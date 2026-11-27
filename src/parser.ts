@@ -33,12 +33,43 @@ const FULL: Record<string, number> = {
   "पच्चीस": 25, "पैंतीस": 35, "पैंतालीस": 45, "पचपन": 55, "पैंसठ": 65, "पचहत्तर": 75,
 };
 
+// Colloquial Tamil teens, hundreds and halves ("ஒண்ணரை" = 1.5, "ரெண்டரை" = 2.5).
+Object.assign(FULL, {
+  "பதினொன்று": 11, "பதினொன்னு": 11, "பதினொண்ணு": 11, "பன்னிரண்டு": 12, "பன்னெண்டு": 12, "பன்னண்டு": 12,
+  "பதின்மூன்று": 13, "பதிமூணு": 13, "பதினான்கு": 14, "பதினாலு": 14, "பதினைந்து": 15, "பதினஞ்சு": 15, "பதினைஞ்சு": 15,
+  "பதினாறு": 16, "பதினேழு": 17, "பதினெட்டு": 18, "பத்தொன்பது": 19, "பத்தொம்பது": 19, "நூறு": 100,
+  "அரை": 0.5, "ஒன்றரை": 1.5, "ஒண்ணரை": 1.5, "ஒன்னரை": 1.5, "இரண்டரை": 2.5, "ரெண்டரை": 2.5, "மூன்றரை": 3.5, "மூணரை": 3.5,
+});
+
+// Spoken Tamil fuses tens and units: "அம்பத்தஞ்சு" (55) = அம்பத்து + அஞ்சு; "முப்பத்தெட்டு" (38).
+const TAMIL_TENS_STEM: Array<[string, number]> = [
+  ["இருபத்", 20], ["இருவத்", 20], ["முப்பத்", 30], ["நாற்பத்", 40], ["நாப்பத்", 40], ["நாற்பது", 40],
+  ["ஐம்பத்", 50], ["அம்பத்", 50], ["அறுபத்", 60], ["அறுவத்", 60], ["எழுபத்", 70], ["எழுவத்", 70],
+  ["எண்பத்", 80], ["தொண்ணூற்", 90], ["தொண்ணூத்", 90],
+];
+const VOWEL_SIGN: Record<string, string> = { "": "அ", "ா": "ஆ", "ி": "இ", "ீ": "ஈ", "ு": "உ", "ூ": "ஊ", "ெ": "எ", "ே": "ஏ", "ை": "ஐ", "ொ": "ஒ", "ோ": "ஓ" };
+
+function tamilCompound(tok: string): number | undefined {
+  for (const [stem, tens] of TAMIL_TENS_STEM) {
+    if (!tok.startsWith(stem) || tok.length === stem.length) continue;
+    const rest = tok.slice(stem.length);
+    const cands = [rest];
+    const m = rest.match(/^[தத்]([ாிீுூெேைொோ]?)(.*)$/);
+    if (m) cands.push((VOWEL_SIGN[m[1]] ?? "") + m[2]);
+    for (const c of cands) {
+      const u = UNITS[c];
+      if (u !== undefined && u > 0 && u < 10) return tens + u;
+    }
+  }
+  return undefined;
+}
+
 function reg(map: Record<string, number>, value: number, words: string) {
   for (const w of words.split(" ")) map[w] = value;
 }
 
 reg(UNITS, 0, "zero sifar பூஜ்ஜியம் பூஜ்யம் शून्य");
-reg(UNITS, 1, "one ek ஒன்று ஒண்ணு ஒரு एक");
+reg(UNITS, 1, "one ek ஒன்று ஒண்ணு ஒன்னு ஒரு एक");
 reg(UNITS, 2, "two do இரண்டு ரெண்டு दो");
 reg(UNITS, 3, "three teen மூன்று மூணு तीन");
 reg(UNITS, 4, "four char நான்கு நாலு चार");
@@ -46,7 +77,7 @@ reg(UNITS, 5, "five paanch panch ஐந்து அஞ்சு पाँच �
 reg(UNITS, 6, "six chhe chah ஆறு छह छः");
 reg(UNITS, 7, "seven saat ஏழு सात");
 reg(UNITS, 8, "eight aath எட்டு आठ");
-reg(UNITS, 9, "nine nau ஒன்பது ஒம்பது नौ");
+reg(UNITS, 9, "nine nau ஒன்பது ஒம்பது ஒம்போது நவ नौ");
 reg(UNITS, 10, "ten das பத்து दस");
 
 reg(TENS, 20, "twenty bees இருபது बीस");
@@ -73,6 +104,8 @@ export function numberFromTokens(toks: string[]): number | undefined {
     const t = toks[i];
     if (/^\d+(\.\d+)?$/.test(t)) return parseFloat(t);
     if (FULL[t] !== undefined) return FULL[t];
+    const fused = tamilCompound(t);
+    if (fused !== undefined) return fused;
     const next = toks[i + 1];
     const nextUnit = next !== undefined && UNITS[next] !== undefined && UNITS[next] > 0 && UNITS[next] < 10 ? UNITS[next] : 0;
     if (TENS[t] !== undefined) return TENS[t] + nextUnit;
@@ -146,14 +179,14 @@ const WORKER = ["கூலி", "தொழிலாளி", "labour", "labor", "
 const STUDENT = ["படிக்கிற", "படிக்கும்", "படிப்ப", "மாணவ", "student", "school", "college", "padh", "पढ़", "पढ", "स्कूल", "विद्यार्थी"];
 const GIRL = ["பொண்ணு", "மகள்", "daughter", "girl", "बेटी", "लड़की", "beti", "ladki"];
 const WIDOW = ["விதவை", "widow", "विधवा", "vidhwa"];
-const ELDERLY = ["முதியவ", "வயதானவ", "senior", "elderly", "बुज़ुर्ग", "बुजुर्ग", "वृद्ध"];
+const ELDERLY = ["முதியவ", "வயதானவ", "வயசான", "பெரியவங்க", "senior", "elderly", "बुज़ुर्ग", "बुजुर्ग", "वृद्ध"];
 const OTHER = ["வேறு", "other", "housewife", "homemaker", "இல்லத்தரசி", "गृहिणी", "unemployed"];
 
-const LOW_START = ["கம்மி", "குறைவ", "குறைந்த", "ஏழை", "வறும", "poor", "गरीब", "garib", "gareeb"];
+const LOW_START = ["கம்மி", "குறைச்ச", "கொஞ்ச", "குறைவ", "குறைந்த", "ஏழை", "வறும", "poor", "गरीब", "garib", "gareeb"];
 const LOW_EXACT = ["low", "कम", "kam", "less"];
-const MED_START = ["நடுத்தர", "medium", "middle", "मध्यम", "madhyam", "average"];
+const MED_START = ["நடுத்தர", "சுமார", "பரவாயில்ல", "medium", "middle", "मध्यम", "madhyam", "average"];
 const MED_EXACT = ["ठीक", "theek", "okay"];
-const HIGH_START = ["அதிக", "high", "ज़्यादा", "ज्यादा", "zyada"];
+const HIGH_START = ["அதிக", "நிறைய", "ஜாஸ்தி", "high", "ज़्यादा", "ज्यादा", "zyada"];
 
 export function parseIncome(text: string): Profile["income"] | undefined {
   const toks = tokenize(text);
