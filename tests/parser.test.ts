@@ -215,4 +215,25 @@ test("language named inside a sentence, and 'what?' means repeat", () => {
   for (const w of ["என்ன", "என்னது", "what", "क्या", "kya", "sorry", "புரியல"]) assert.equal(parseCommand(w), "repeat", w);
 });
 
+test("spelling variants: Tamil letter confusions, Hindi vowel length, Roman doubling", () => {
+  assert.equal(parseIncome("வருமானம் கம்மீ"), "low"); // long ீ for short ி
+  assert.equal(parseLand("ரெண்டு எக்கர்"), 2); // எ for ஏ
+  assert.equal(parseNumber("அருபது"), 60); // ர for ற
+  assert.equal(parseNumber("என்பது"), 80); // ன for ண
+  assert.equal(parseNumber("அம்பத்தேழு"), 57);
+  assert.equal(parseProfile("मैं कीसान हूँ").occupation, "farmer"); // long ी
+  assert.equal(parseNumber("बयालिस"), 42);
+  assert.equal(parseNumber("paintaalis"), 45);
+  assert.equal(parseProfile("mera naam kisaan hai").occupation, "farmer");
+  assert.equal(parseYesNo("thik hai"), true);
+});
+
+test("one-letter slips in longer Tamil/Hindi keywords are tolerated, short words stay exact", () => {
+  assert.equal(parseProfile("நான் விவசயி").occupation, "farmer"); // missing ா
+  assert.equal(parseProfile("मैं किसन हूँ").occupation, "farmer"); // missing ा
+  assert.equal(parseProfile("I want to talk about it").occupation, undefined);
+  assert.equal(parseProfile("a window with a view").widow, undefined);
+  assert.equal(parseProfile("tamil nadu").studentChild, undefined); // "th"/"t" short markers must not fire
+});
+
 console.log(`\n${passed} tests passed`);

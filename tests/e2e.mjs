@@ -47,6 +47,25 @@ const deadRecognition = () => {
   };
 };
 
+const altRecognition = () => {
+  // The engine's first guess is nonsense; its second guess is what was said.
+  window.__n = 0;
+  window.SpeechRecognition = class {
+    start() {
+      const n = ++window.__n;
+      setTimeout(() => {
+        this.onstart && this.onstart();
+        if (n === 1) {
+          const res = Object.assign([{ transcript: "for mirror two ache", confidence: 0.4 }, { transcript: "I am a farmer with 2 acres", confidence: 0.7 }], { isFinal: true });
+          this.onresult && this.onresult({ resultIndex: 0, results: [res] });
+          this.onend && this.onend();
+        }
+      }, 50);
+    }
+    stop() {} abort() {}
+  };
+};
+
 const waitReady = async (page) => {
   await page.waitForSelector('.typebox[data-waiting="true"]', { timeout: 120000 });
 };
@@ -173,6 +192,14 @@ await run("naming a language in a sentence switches to it; 'what?' repeats the q
   await send(page, "என்ன");
   await waitReady(page);
   assert.equal(await page.textContent(".caption"), ask, "a confused 'what?' repeats the same question");
+  await page.context().close();
+});
+
+await run("a later guess from the recognizer is used when the first guess makes no sense", async () => {
+  const page = await newPage(altRecognition, BASE + "?lang=en");
+  await page.click("button.mic");
+  await page.waitForFunction(() => /farmer/i.test(document.querySelector(".caption")?.textContent || ""), null, { timeout: 60000 });
+  assert.match(await page.textContent(".heard"), /farmer/i, "the 'I heard' line shows the guess that was used");
   await page.context().close();
 });
 

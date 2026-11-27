@@ -18,6 +18,8 @@ export const ttsSupported = typeof window !== "undefined" && "speechSynthesis" i
 export interface RecResult {
   text: string;
   confidence: number;
+  /** Other transcripts the engine considered, best first. Lets the app pick the one that makes sense for the question. */
+  alts?: string[];
   error?: string;
 }
 
@@ -35,9 +37,10 @@ export class Listener {
       rec.lang = lang;
       rec.interimResults = true;
       rec.continuous = false;
-      rec.maxAlternatives = 1;
+      rec.maxAlternatives = 5;
 
       let finalText = "";
+      let altTexts: string[] = [];
       let confidence = 0;
       let done = false;
       let watchdog = 0;
@@ -58,28 +61,40 @@ export class Listener {
         watchdog = window.setTimeout(() => {
           try { rec.stop(); } catch { /* ignore */ }
           watchdog = window.setTimeout(
-            () => finish({ text: finalText.trim(), confidence: confidence || 0.8, error: finalText ? undefined : "no-speech" }), 3000);
+            () => finish({ text: finalText.trim(), confidence: confidence || 0.8, alts: altTexts, error: finalText ? undefined : "no-speech" }), 3000);
         }, ms);
       };
       arm(30000);
       rec.onstart = () => arm(15000);
 
+      // Keep every alternative of every final segment, so the caller can choose between them.
+      const segments: Array<Array<{ t: string; c: number }>> = [];
       rec.onresult = (e: any) => {
         let interim = "";
         for (let i = e.resultIndex; i < e.results.length; i++) {
           const res = e.results[i];
           if (res.isFinal) {
-            finalText += res[0].transcript;
-            confidence = res[0].confidence || 0.8; // some browsers report 0 when unknown
+            const alts: Array<{ t: string; c: number }> = [];
+            for (let j = 0; j < res.length; j++) alts.push({ t: res[j].transcript, c: res[j].confidence || 0 });
+            segments[i] = alts;
+            confidence = alts[0]?.c || 0.8; // some browsers report 0 when unknown
           } else {
             interim += res[0].transcript;
           }
+        }
+        const done = segments.filter(Boolean);
+        finalText = done.map((a) => a[0].t).join("");
+        const maxAlt = Math.max(0, ...done.map((a) => a.length));
+        altTexts = [];
+        for (let j = 1; j < maxAlt; j++) {
+          const joined = done.map((a) => (a[j] ?? a[0]).t).join("").trim();
+          if (joined && joined !== finalText.trim() && !altTexts.includes(joined)) altTexts.push(joined);
         }
         onInterim((finalText + " " + interim).trim());
       };
       rec.onerror = (e: any) => finish({ text: finalText, confidence, error: e.error || "error" });
       rec.onend = () =>
-        finish(finalText ? { text: finalText.trim(), confidence: confidence || 0.8 } : { text: "", confidence: 0, error: "no-speech" });
+        finish(finalText ? { text: finalText.trim(), confidence: confidence || 0.8, alts: altTexts } : { text: "", confidence: 0, error: "no-speech" });
 
       this.rec = rec;
       try {

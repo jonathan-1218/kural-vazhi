@@ -41,6 +41,52 @@ Object.assign(FULL, {
   "அரை": 0.5, "ஒன்றரை": 1.5, "ஒண்ணரை": 1.5, "ஒன்னரை": 1.5, "இரண்டரை": 2.5, "ரெண்டரை": 2.5, "மூன்றரை": 3.5, "மூணரை": 3.5,
 });
 
+// ------------------------------------------------------------ spelling tolerance
+// Speech engines spell the same spoken word several ways. Fold the usual confusions so that
+// both sides of a comparison become identical. Folding is applied to the word list as well, so it is symmetric.
+
+const foldCache = new Map<string, string>();
+export function fold(s: string): string {
+  const hit = foldCache.get(s);
+  if (hit !== undefined) return hit;
+  const t = s
+    // Tamil: ந ண ன, ல ள ழ, ர ற and long/short vowel signs are often confused
+    .replace(/[ணந]/g, "ன").replace(/[ளழ]/g, "ல").replace(/ற/g, "ர")
+    .replace(/ே/g, "ெ").replace(/ோ/g, "ொ").replace(/ீ/g, "ி").replace(/ூ/g, "ு")
+    .replace(/ஏ/g, "எ").replace(/ஓ/g, "ஒ").replace(/ஈ/g, "இ").replace(/ஊ/g, "உ")
+    // Devanagari: nukta, chandrabindu/anusvara, long/short vowels, श ष स, ण न
+    .replace(/\u093C/g, "").replace(/ँ/g, "ं").replace(/ी/g, "ि").replace(/ू/g, "ु").replace(/[शष]/g, "स").replace(/ण/g, "न")
+    // Roman: doubled vowels and aspirates (kisaan/kisan, theek/thik, haan/han)
+    .replace(/aa/g, "a").replace(/ee/g, "i").replace(/oo/g, "u").replace(/ii/g, "i").replace(/uu/g, "u")
+    .replace(/th/g, "t").replace(/dh/g, "d").replace(/bh/g, "b").replace(/ph/g, "f").replace(/w/g, "v");
+  foldCache.set(s, t);
+  return t;
+}
+
+/** Edit distance, used only for one-letter slips in longer Tamil/Hindi keywords. */
+function within1(a: string, b: string): boolean {
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0;
+  while (i < a.length && i < b.length && a[i] === b[i]) i++;
+  if (a.length === b.length) return a.slice(i + 1) === b.slice(i + 1) || a === b;
+  return a.length > b.length ? a.slice(i + 1) === b.slice(i) : b.slice(i + 1) === a.slice(i);
+}
+
+const isAscii = (s: string) => /^[\x00-\x7f]+$/.test(s);
+const indexCache = new WeakMap<object, Record<string, number>>();
+/** Look a word up in a number table: exact first, then spelling-folded. */
+function look(map: Record<string, number>, w: string): number | undefined {
+  if (map[w] !== undefined) return map[w];
+  if (w.length < 3) return undefined;
+  let idx = indexCache.get(map);
+  if (!idx) {
+    idx = {};
+    for (const k of Object.keys(map)) if (k.length >= 3 && idx[fold(k)] === undefined) idx[fold(k)] = map[k];
+    indexCache.set(map, idx);
+  }
+  return idx[fold(w)];
+}
+
 // Spoken Tamil fuses tens and units: "அம்பத்தஞ்சு" (55) = அம்பத்து + அஞ்சு; "முப்பத்தெட்டு" (38).
 const TAMIL_TENS_STEM: Array<[string, number]> = [
   ["இருபத்", 20], ["இருவத்", 20], ["முப்பத்", 30], ["நாற்பத்", 40], ["நாப்பத்", 40], ["நாற்பது", 40],
@@ -49,15 +95,17 @@ const TAMIL_TENS_STEM: Array<[string, number]> = [
 ];
 const VOWEL_SIGN: Record<string, string> = { "": "அ", "ா": "ஆ", "ி": "இ", "ீ": "ஈ", "ு": "உ", "ூ": "ஊ", "ெ": "எ", "ே": "ஏ", "ை": "ஐ", "ொ": "ஒ", "ோ": "ஓ" };
 
-function tamilCompound(tok: string): number | undefined {
+function tamilCompound(raw: string): number | undefined {
+  const tok = fold(raw);
   for (const [stem, tens] of TAMIL_TENS_STEM) {
-    if (!tok.startsWith(stem) || tok.length === stem.length) continue;
-    const rest = tok.slice(stem.length);
+    const fs = fold(stem);
+    if (!tok.startsWith(fs) || tok.length === fs.length) continue;
+    const rest = tok.slice(fs.length);
     const cands = [rest];
-    const m = rest.match(/^[தத்]([ாிீுூெேைொோ]?)(.*)$/);
+    const m = rest.match(/^த([ாிுெொை]?)(.*)$/); // folded signs: ீ ூ ே ோ became ி ு ெ ொ
     if (m) cands.push((VOWEL_SIGN[m[1]] ?? "") + m[2]);
     for (const c of cands) {
-      const u = UNITS[c];
+      const u = look(UNITS, c);
       if (u !== undefined && u > 0 && u < 10) return tens + u;
     }
   }
@@ -133,14 +181,19 @@ export function numberFromTokens(toks: string[]): number | undefined {
   for (let i = 0; i < toks.length; i++) {
     const t = toks[i];
     if (/^\d+(\.\d+)?$/.test(t)) return parseFloat(t);
-    if (FULL[t] !== undefined) return FULL[t];
+    const whole = look(FULL, t);
+    if (whole !== undefined) return whole;
     const fused = tamilCompound(t);
     if (fused !== undefined) return fused;
     const next = toks[i + 1];
-    const nextUnit = next !== undefined && UNITS[next] !== undefined && UNITS[next] > 0 && UNITS[next] < 10 ? UNITS[next] : 0;
-    if (TENS[t] !== undefined) return TENS[t] + nextUnit;
-    if (TENS_PREFIX[t] !== undefined) return TENS_PREFIX[t] + nextUnit;
-    if (UNITS[t] !== undefined) return UNITS[t];
+    const nu = next !== undefined ? look(UNITS, next) : undefined;
+    const nextUnit = nu !== undefined && nu > 0 && nu < 10 ? nu : 0;
+    const tens = look(TENS, t);
+    if (tens !== undefined) return tens + nextUnit;
+    const prefix = look(TENS_PREFIX, t);
+    if (prefix !== undefined) return prefix + nextUnit;
+    const unit = look(UNITS, t);
+    if (unit !== undefined) return unit;
   }
   return undefined;
 }
@@ -149,9 +202,20 @@ export const parseNumber = (text: string): number | undefined => numberFromToken
 
 // ----------------------------------------------------------------- helpers
 
-const startsAny = (t: string, list: string[]) => list.some((p) => t.startsWith(p));
+/** Keyword match: exact prefix, or the same word with usual spelling variants, or (Tamil/Hindi, 5+ code units) one letter off. */
+function startsWord(t: string, p: string): boolean {
+  if (t.startsWith(p)) return true;
+  if (p.length < 4 || t.length < 3) return false; // very short words stay exact: too easy to match by accident
+  const ft = fold(t), fp = fold(p);
+  if (ft.startsWith(fp)) return true;
+  if (isAscii(p) || fp.length < 5) return false;
+  // allow one letter missing, extra or wrong: compare the word's start at three lengths
+  return [fp.length - 1, fp.length, fp.length + 1].some((k) => within1(ft.slice(0, k), fp));
+}
+const startsAny = (t: string, list: string[]) => list.some((p) => startsWord(t, p));
+const sameWord = (t: string, e: string) => t === e || (t.length >= 4 && fold(t) === fold(e));
 const anyToken = (toks: string[], starts: string[], exact: string[] = []) =>
-  toks.some((t) => exact.includes(t) || startsAny(t, starts));
+  toks.some((t) => exact.some((e) => sameWord(t, e)) || startsAny(t, starts));
 
 /** Number found just before token i (up to two tokens back). */
 function numberBefore(toks: string[], i: number): number | undefined {
@@ -392,7 +456,7 @@ export function parseDigits(text: string): string {
   let out = "";
   for (const t of tokenize(text)) {
     if (/^\d+$/.test(t)) out += t;
-    else if (UNITS[t] !== undefined && UNITS[t] < 10) out += String(UNITS[t]);
+    else { const u = look(UNITS, t); if (u !== undefined && u < 10) out += String(u); }
   }
   return out;
 }

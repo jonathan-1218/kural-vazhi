@@ -21,6 +21,7 @@ const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 interface Input {
   text: string;
+  alts: string[];
   confidence: number;
   source: "voice" | "ui";
   error?: string;
@@ -169,7 +170,7 @@ export function useKural() {
       };
       injectRef.current = (text: string) => {
         listenerRef.current.abort();
-        done({ text, confidence: 1, source: "ui" });
+        done({ text, alts: [], confidence: 1, source: "ui" });
       };
       if (!auto || textModeRef.current || !speechSupported) {
         setListening(false);
@@ -180,7 +181,7 @@ export function useKural() {
       meter.resetStats();
       setListening(true);
       listenerRef.current.start(speechLang(), setInterim).then((r) =>
-        done({ text: r.text, confidence: r.confidence, source: "voice", error: r.error }),
+        done({ text: r.text, alts: r.alts ?? [], confidence: r.confidence, source: "voice", error: r.error }),
       );
     });
   }
@@ -203,7 +204,7 @@ export function useKural() {
   async function ask<T>(
     tok: number,
     getPrompt: () => string,
-    opts: { parse: (text: string) => T | undefined; buttons?: Button[] },
+    opts: { parse: (text: string) => T | undefined; buttons?: Button[]; score?: (value: T) => number },
   ): Promise<T> {
     let failures = 0;
     let needPrompt = true;
@@ -267,7 +268,28 @@ export function useKural() {
       if (cmd === "stop") throw new Stopped();
       if (cmd === "back") throw new GoBack();
 
-      if (inp.source === "voice" && inp.confidence < 0.6) {
+      adoptSpokenLanguage(inp.text); // reply in the language the person actually speaks
+
+      // The engine often has the right words in its 2nd to 5th guess. Try them all and keep the best parse.
+      let value: T | undefined;
+      let used = inp.text;
+      let best = -1;
+      for (const candidate of [inp.text, ...inp.alts]) {
+        const v = opts.parse(candidate);
+        if (v === undefined) continue;
+        const sc = opts.score ? opts.score(v) : 1;
+        if (sc > best) { best = sc; value = v; used = candidate; }
+      }
+      if (value === undefined) {
+        const altCmd = inp.alts.map(parseCommand).find(Boolean); // e.g. "what?" heard as an alternative
+        if (altCmd === "repeat") { needPrompt = true; continue; }
+        failures++;
+        if (failures >= 2) await say(tok, S().gentle2);
+        else { await say(tok, S().gentle1); needPrompt = true; }
+        await sleep(600);
+        continue;
+      }
+      if (used === inp.text && inp.source === "voice" && inp.confidence < 0.6) {
         failures++;
         const noisy = meter.averageLevel() > NOISY_LEVEL || inp.confidence < 0.4; // confidence fallback when no meter
         if (failures >= 2) await say(tok, S().gentle2);
@@ -275,17 +297,7 @@ export function useKural() {
         await sleep(600);
         continue;
       }
-
-      adoptSpokenLanguage(inp.text); // reply in the language the person actually speaks
-
-      const value = opts.parse(inp.text);
-      if (value === undefined) {
-        failures++;
-        if (failures >= 2) await say(tok, S().gentle2);
-        else { await say(tok, S().gentle1); needPrompt = true; }
-        await sleep(600);
-        continue;
-      }
+      if (used !== inp.text) { setHeard(used); pushLog("user", used); adoptSpokenLanguage(used); }
       setButtons([]);
       setButtonsOnly(false);
       return value;
@@ -309,6 +321,7 @@ export function useKural() {
       let result: { lang?: LangCode; profile?: Profile };
       try {
         result = await ask(tok, () => S().askProblem, {
+          score: (r) => (r.lang ? 100 : Object.keys(r.profile ?? {}).length),
           parse: (t) => {
             const l = detectLanguage(t);
             if (l) return { lang: l };
