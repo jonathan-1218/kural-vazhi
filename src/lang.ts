@@ -196,7 +196,7 @@ const en: Strings = {
   micBlocked: "Microphone access is blocked. Allow the microphone in your browser, or type below.",
   langUnsupported: "This browser cannot recognise that language by voice. Please tap the options or type.",
   networkIssue: "Speech recognition needs an internet connection in this browser. Tap the options or type.",
-  noVoice: "No installed voice for this language, so replies are shown as text.",
+  noVoice: "No voice for this language was found, so replies are shown as text. Use Chrome, and install this language's voice in your device settings.",
 };
 
 const ta: Strings = {
@@ -278,7 +278,7 @@ const ta: Strings = {
   micBlocked: "மைக்ரோஃபோன் அனுமதி தடுக்கப்பட்டுள்ளது. உலாவியில் அனுமதியுங்கள் அல்லது தட்டச்சு செய்யுங்கள்.",
   langUnsupported: "இந்த உலாவி அந்த மொழியைக் குரலில் அறியாது. பொத்தான்களைத் தொடுங்கள் அல்லது தட்டச்சு செய்யுங்கள்.",
   networkIssue: "இந்த உலாவியில் குரல் அறிதலுக்கு இணையம் தேவை. பொத்தான்களைத் தொடுங்கள் அல்லது தட்டச்சு செய்யுங்கள்.",
-  noVoice: "இந்த மொழிக்கான குரல் நிறுவப்படவில்லை, பதில்கள் எழுத்தில் காட்டப்படும்.",
+  noVoice: "இந்த மொழிக்கான குரல் கிடைக்கவில்லை, பதில்கள் எழுத்தில் காட்டப்படும். Chrome பயன்படுத்தி, போன் அமைப்புகளில் இந்த மொழியின் குரலை நிறுவவும்.",
 };
 
 const hi: Strings = {
@@ -360,7 +360,7 @@ const hi: Strings = {
   micBlocked: "माइक्रोफ़ोन की अनुमति बंद है। ब्राउज़र में अनुमति दें, या नीचे लिखें।",
   langUnsupported: "यह ब्राउज़र उस भाषा को आवाज़ से नहीं पहचानता। विकल्प दबाइए या लिखिए।",
   networkIssue: "इस ब्राउज़र में आवाज़ पहचान के लिए इंटरनेट चाहिए। विकल्प दबाइए या लिखिए।",
-  noVoice: "इस भाषा की आवाज़ इंस्टॉल नहीं है, जवाब लिखित में दिखेंगे।",
+  noVoice: "इस भाषा की आवाज़ नहीं मिली, जवाब लिखित में दिखेंगे। Chrome इस्तेमाल करें और फ़ोन की सेटिंग में इस भाषा की आवाज़ इंस्टॉल करें।",
 };
 
 export const STRINGS: Record<UiLang, Strings> = { en, ta, hi };
