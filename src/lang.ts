@@ -56,6 +56,7 @@ export interface Strings {
   notHeard: string;
   notUnderstood: string;
   patience: string;
+  heard: string;
   gentle1: string;
   gentle2: string;
   bye: string;
@@ -142,6 +143,7 @@ const en: Strings = {
   notHeard: "I did not hear you. Please say it again.",
   notUnderstood: "I did not understand. Please say it again.",
   patience: "Take your time. I am listening.",
+  heard: "I heard",
   gentle1: "Sorry, I did not catch that. Please say it slowly, once more.",
   gentle2: "That is okay. You can tap an answer, type, or tap the mic and speak whenever you are ready.",
   bye: "Okay, stopping. Tap the microphone to start again.",
@@ -224,6 +226,7 @@ const ta: Strings = {
   notHeard: "உங்கள் குரல் கேட்கவில்லை, மறுபடி சொல்லுங்கள்.",
   notUnderstood: "புரியவில்லை, மறுபடி சொல்லுங்கள்.",
   patience: "பரவாயில்லை, அவசரமில்லை. நான் கேட்டுக்கொண்டிருக்கிறேன்.",
+  heard: "நான் கேட்டது",
   gentle1: "மன்னிக்கவும், சரியாகப் புரியவில்லை. மெதுவாக ஒருமுறை சொல்லுங்கள்.",
   gentle2: "பரவாயில்லை. பதிலைத் தொடலாம், தட்டச்சு செய்யலாம், அல்லது தயாரானதும் மைக்கைத் தொட்டுப் பேசலாம்.",
   bye: "சரி, நிறுத்துகிறேன். மீண்டும் தொடங்க மைக்கைத் தொடுங்கள்.",
@@ -305,6 +308,7 @@ const hi: Strings = {
   notHeard: "आवाज़ सुनाई नहीं दी, कृपया फिर से बोलिए।",
   notUnderstood: "समझ नहीं आया, कृपया फिर से बोलिए।",
   patience: "कोई जल्दी नहीं, आराम से बोलिए। मैं सुन रहा हूँ।",
+  heard: "मैंने सुना",
   gentle1: "माफ़ कीजिए, ठीक से सुनाई नहीं दिया। धीरे से एक बार फिर बोलिए।",
   gentle2: "कोई बात नहीं। आप जवाब दबा सकते हैं, लिख सकते हैं, या तैयार होकर माइक दबाकर बोल सकते हैं।",
   bye: "ठीक है, रुक रहा हूँ। दोबारा शुरू करने के लिए माइक दबाइए।",

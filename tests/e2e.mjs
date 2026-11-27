@@ -163,6 +163,19 @@ await run("Settings: dark theme, text size, legal pages, delete dialog traps foc
   await page.context().close();
 });
 
+await run("naming a language in a sentence switches to it; 'what?' repeats the question", async () => {
+  const page = await newPage(noRecognition, BASE + "?lang=en");
+  await page.click("button.mic");
+  await send(page, "I need to fill a form in Tamil");
+  await waitReady(page);
+  assert.match(await page.textContent(".caption"), /[\u0B80-\u0BFF]/, "should now ask in Tamil");
+  const ask = await page.textContent(".caption");
+  await send(page, "என்ன");
+  await waitReady(page);
+  assert.equal(await page.textContent(".caption"), ask, "a confused 'what?' repeats the same question");
+  await page.context().close();
+});
+
 await browser.close();
 stop();
 if (failed) process.exit(1);

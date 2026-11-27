@@ -68,6 +68,7 @@ export function useKural() {
   const [log, setLog] = useState<Msg[]>([]);
   const [textMode, setTextModeState] = useState(!speechSupported);
   const [hasSaved, setHasSaved] = useState(false);
+  const [heard, setHeard] = useState(""); // what the recognizer heard last, shown so mistakes are visible
   const [waiting, setWaiting] = useState(false); // true while a getInput() is waiting for an answer
   const [demoText, setDemoText] = useState("");
 
@@ -174,6 +175,7 @@ export function useKural() {
         setListening(false);
         return; // wait for a tap or typed text
       }
+      setHeard("");
       cancelSpeech(); // hard guarantee: no TTS audio while the mic is open
       meter.resetStats();
       setListening(true);
@@ -255,6 +257,7 @@ export function useKural() {
 
       if (inp.source === "ui" && inp.text === "") continue;
       pushLog("user", inp.text);
+      if (inp.source === "voice") setHeard(inp.text);
 
       const cmd = parseCommand(inp.text);
       if (cmd === "repeat") {
@@ -700,7 +703,7 @@ export function useKural() {
 
   return {
     lang, phase, caption, interim, listening, speaking, profile, schemes, selected, form, buttons,
-    buttonsOnly, notice, log, textMode, hasSaved, waiting, demoText,
+    buttonsOnly, notice, log, textMode, hasSaved, waiting, demoText, heard,
     startIn, startDemo, consumeDemo: () => setDemoText(""),
     ui: ui(), S: S(),
     start, resume, startOver, clearData, micTap, inject, changeLanguage, editSlot, selectScheme,
