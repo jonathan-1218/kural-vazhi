@@ -3,14 +3,52 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#0b3d91" />
+    <meta name="theme-color" content="#E0B050" />
     <meta name="description" content="Kural Vazhi: speak to find government schemes and fill forms, in your own language." />
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" type="image/svg+xml" href="./icon.svg" />
     <link rel="apple-touch-icon" href="./icon.svg" />
     <title>Kural Vazhi · குரல் வழி</title>
+    <script>
+      // Apply the saved theme before the first paint so the splash and the app never flash the wrong colours.
+      try { var t = localStorage.getItem("kv-theme"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
+    </script>
+    <style>
+      /* Loading screen. Inline on purpose: it must paint before any script or stylesheet has loaded. */
+      html,body{margin:0;background:#E0B050}
+      #splash{--sp-bg:#E0B050;--sp-fg:#1E2733;position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:var(--sp-bg);color:var(--sp-fg);font-family:'Baloo Thambi 2','Noto Sans Tamil','Tamil Sangam MN','Latha','Nirmala UI',system-ui,sans-serif;text-align:center;padding:24px;pointer-events:none;transition:opacity .4s ease,transform .4s ease}
+      #splash.out{opacity:0;transform:scale(1.03)}
+      @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #splash{--sp-bg:#7A5C1A;--sp-fg:#FFFFFF}:root:not([data-theme="light"]),:root:not([data-theme="light"]) body{background:#7A5C1A}}
+      :root[data-theme="dark"] #splash{--sp-bg:#7A5C1A;--sp-fg:#FFFFFF}
+      :root[data-theme="dark"],:root[data-theme="dark"] body{background:#7A5C1A}
+      #splash .sp-logo{display:block;color:var(--sp-fg);animation:sp-pop .7s cubic-bezier(.2,1.4,.4,1) both}
+      #splash .sp-logo .b{fill:var(--sp-bg)}
+      #splash .sp-name{margin:4px 0 0;font-size:40px;font-weight:800;line-height:1.4;animation:sp-rise .6s .15s ease both}
+      #splash .sp-sub{margin:-8px 0 0;font-size:20px;font-weight:600;opacity:.8;line-height:1.4;animation:sp-rise .6s .25s ease both}
+      #splash .sp-wave{display:flex;align-items:center;justify-content:center;gap:7px;height:52px;margin-top:12px}
+      #splash .sp-wave i{display:block;width:8px;height:14px;border-radius:4px;background:var(--sp-fg);animation:sp-wave 1s ease-in-out infinite}
+      #splash .sp-wave i:nth-child(2n){animation-delay:.12s}#splash .sp-wave i:nth-child(3n){animation-delay:.27s}#splash .sp-wave i:nth-child(5n){animation-delay:.4s}
+      #splash .sp-load span{white-space:nowrap}
+      #splash .sp-load{margin:6px 0 0;font-size:18px;font-weight:600;opacity:.85;line-height:1.5;animation:sp-rise .6s .4s ease both}
+      @keyframes sp-pop{0%{opacity:0;transform:scale(.6) rotate(-6deg)}100%{opacity:1;transform:none}}
+      @keyframes sp-rise{0%{opacity:0;transform:translateY(12px)}100%{opacity:.999;transform:none}}
+      @keyframes sp-wave{0%,100%{height:12px}50%{height:46px}}
+      @media (prefers-reduced-motion:reduce){#splash .sp-logo,#splash .sp-name,#splash .sp-sub,#splash .sp-load span{white-space:nowrap}
+      #splash .sp-load{animation:none}#splash .sp-wave i{animation:none;height:26px}#splash{transition:opacity .2s}#splash.out{transform:none}}
+    </style>
   </head>
   <body>
+    <div id="splash" role="status" aria-live="polite">
+      <svg class="sp-logo" width="104" height="104" viewBox="0 0 44 44" aria-hidden="true">
+        <rect x="2" y="2" width="40" height="40" rx="12" fill="currentColor" />
+        <g class="b"><rect x="9" y="19" width="5" height="10" rx="2.5" /><rect x="17" y="11" width="5" height="26" rx="2.5" /><rect x="25" y="16" width="5" height="16" rx="2.5" /><circle cx="35.5" cy="12" r="3" /></g>
+      </svg>
+      <p class="sp-name">குரல் வழி</p>
+      <p class="sp-sub">Kural Vazhi</p>
+      <div class="sp-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <p class="sp-load"><span>ஏற்றுகிறது…</span> · <span>Loading…</span> · <span>लोड हो रहा है…</span></p>
+    </div>
+    <noscript><p style="padding:24px;font:20px system-ui">Kural Vazhi needs JavaScript. குரல் வழிக்கு JavaScript தேவை.</p></noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
