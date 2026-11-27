@@ -3,7 +3,7 @@ import { DEMO_SENTENCE, STRINGS, describeProfile, incomeLabel, langInfo, occupat
 import type { Strings } from "./lang";
 import { matchSchemes } from "./matcher";
 import {
-  cleanDistrict, cleanName, detectLanguage, hasFacts, parseAge, parseChoice, parseCommand,
+  cleanDistrict, cleanName, detectLanguage, detectSpokenLanguage, hasFacts, parseAge, parseChoice, parseCommand,
   parseDigits, parseIncome, parseLand, parseOccupationAnswer, parseProfile, parseYesNo,
 } from "./parser";
 import { Listener, cancelSpeech, hasVoice, meter, meterEnabled, speak, speechSupported } from "./speech";
@@ -183,6 +183,17 @@ export function useKural() {
     });
   }
 
+  /** If the person speaks Tamil or Hindi while the app is in another language, switch to theirs. */
+  function adoptSpokenLanguage(text: string) {
+    if (langRef.current === "hinglish" || !langInfo(langRef.current).core) return; // explicit choice, keep it
+    const spoken = detectSpokenLanguage(text);
+    if (!spoken || spoken === ui()) return;
+    langRef.current = spoken;
+    setLangState(spoken);
+    persist();
+    setNotice("");
+  }
+
   /**
    * Ask one question and keep trying until a usable answer arrives.
    * Handles noise, misheard words, commands (repeat / stop / back) and button fallback.
@@ -236,7 +247,9 @@ export function useKural() {
         failures++; // includes "aborted" from the engine itself, so it cannot hot-loop
         if (inp.error === "aborted") { await sleep(500); continue; }
         const noisy = meter.averageLevel() > NOISY_LEVEL;
-        await say(tok, noisy ? S().noise : S().notHeard);
+        // Silence is not a mistake: no apology, just patience. Never re-ask the question for silence.
+        await say(tok, failures >= 2 ? S().gentle2 : noisy ? S().noise : S().patience);
+        await sleep(600);
         continue;
       }
 
@@ -254,14 +267,20 @@ export function useKural() {
       if (inp.source === "voice" && inp.confidence < 0.6) {
         failures++;
         const noisy = meter.averageLevel() > NOISY_LEVEL || inp.confidence < 0.4; // confidence fallback when no meter
-        await say(tok, noisy ? S().noise : S().notUnderstood);
+        if (failures >= 2) await say(tok, S().gentle2);
+        else { await say(tok, noisy ? S().noise : S().gentle1); needPrompt = true; } // hear the question again, once
+        await sleep(600);
         continue;
       }
+
+      adoptSpokenLanguage(inp.text); // reply in the language the person actually speaks
 
       const value = opts.parse(inp.text);
       if (value === undefined) {
         failures++;
-        await say(tok, S().notUnderstood);
+        if (failures >= 2) await say(tok, S().gentle2);
+        else { await say(tok, S().gentle1); needPrompt = true; }
+        await sleep(600);
         continue;
       }
       setButtons([]);
@@ -566,6 +585,14 @@ export function useKural() {
     launch(true);
   };
 
+  /** Welcome-screen language buttons: choose the language and begin in one tap. */
+  const startIn = (code: LangCode) => {
+    langRef.current = code;
+    setLangState(code);
+    persist();
+    start();
+  };
+
   const resume = () => {
     try {
       const saved = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
@@ -674,7 +701,7 @@ export function useKural() {
   return {
     lang, phase, caption, interim, listening, speaking, profile, schemes, selected, form, buttons,
     buttonsOnly, notice, log, textMode, hasSaved, waiting, demoText,
-    startDemo, consumeDemo: () => setDemoText(""),
+    startIn, startDemo, consumeDemo: () => setDemoText(""),
     ui: ui(), S: S(),
     start, resume, startOver, clearData, micTap, inject, changeLanguage, editSlot, selectScheme,
     occupationLabel: (p: Profile) => occupationLabel(ui(), p),

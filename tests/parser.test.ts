@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {
-  cleanDistrict, cleanName, detectLanguage, parseAge, parseChoice, parseCommand, parseDigits,
+  cleanDistrict, cleanName, detectLanguage, detectSpokenLanguage, parseAge, parseChoice, parseCommand, parseDigits,
   parseIncome, parseLand, parseNumber, parseOccupationAnswer, parseProfile, parseYesNo,
 } from "../src/parser";
 import { matchSchemes } from "../src/matcher";
@@ -145,6 +145,19 @@ test("matcher: no match returns an empty list, never invents a scheme", () => {
 test("matcher: elderly low-income gets old age pension", () => {
   const ids = matchSchemes({ age: 70, income: "low" }).map((s) => s.id);
   assert.ok(ids.includes("old-age-pension"));
+});
+
+test("casual yes/no: ha, haan ji, theek hai, aamam, illa, na", () => {
+  for (const y of ["ha", "haan ji", "हाँ जी", "theek hai", "bilkul", "ஆமாம்", "ஆமா", "seri", "haa"]) assert.equal(parseYesNo(y), true, y);
+  for (const n of ["na", "nahi", "नहीं", "illa", "இல்லை", "vendam", "mat"]) assert.equal(parseYesNo(n), false, n);
+});
+
+test("spoken language is detected from script and from Roman-letter Hindi/Tamil", () => {
+  assert.equal(detectSpokenLanguage("मेरे पास दो एकड़ ज़मीन है"), "hi");
+  assert.equal(detectSpokenLanguage("எனக்கு 2 ஏக்கர் நிலம் இருக்கு"), "ta");
+  assert.equal(detectSpokenLanguage("mujhe do acre zameen hai"), "hi");
+  assert.equal(detectSpokenLanguage("enakku irukku nilam"), "ta");
+  assert.equal(detectSpokenLanguage("I am a farmer with two acres"), undefined);
 });
 
 console.log(`\n${passed} tests passed`);

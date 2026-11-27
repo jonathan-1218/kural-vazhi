@@ -226,10 +226,17 @@ export function parseOccupationAnswer(text: string): Profile | undefined {
 
 // ------------------------------------------------------------ yes/no, commands
 
-const YES_START = ["ஆம", "சரி", "haan", "हाँ", "हां", "sahi", "सही"];
-const YES_EXACT = ["yes", "yeah", "yep", "ok", "okay", "correct", "right", "ha", "हा", "ji", "जी"];
-const NO_START = ["இல்ல", "வேண்டாம்", "தவறு", "nahi", "नहीं", "नही", "galat", "गलत", "wrong"];
-const NO_EXACT = ["no", "nope"];
+const YES_START = [
+  "ஆம", "சரி", "ஹா", "seri", "sari", "aam", "amam",
+  "haan", "hanji", "haa", "हाँ", "हां", "हा", "सही", "ठीक", "बिल्कुल", "बिलकुल", "जी",
+  "sahi", "theek", "thik", "bilkul", "bilkool",
+];
+const YES_EXACT = ["yes", "yeah", "yep", "yup", "ok", "okay", "correct", "right", "sure", "ha", "han", "ji", "hmm", "haa"];
+const NO_START = [
+  "இல்ல", "வேண்டாம", "தவறு", "illa", "vendam", "venda",
+  "nahi", "nahin", "नहीं", "नही", "नहि", "galat", "गलत", "wrong", "mat",
+];
+const NO_EXACT = ["no", "nope", "na", "naa", "nai", "ना", "नइ"];
 
 export function parseYesNo(text: string): boolean | undefined {
   const toks = tokenize(text);
@@ -274,6 +281,32 @@ export function detectLanguage(text: string): LangCode | undefined {
   const toks = tokenize(text);
   if (toks.length === 0 || toks.length > 3) return undefined;
   for (const [code, names] of LANG_NAMES) if (anyToken(toks, names)) return code;
+  return undefined;
+}
+
+// ------------------------------------------------- language of what was said
+
+const HI_WORDS = ["mera", "meri", "mere", "mujhe", "hai", "hain", "hoon", "main", "kisan", "zameen", "jameen", "khet", "beti", "beta", "paisa", "kam", "bahut", "ghar", "kya", "aap", "aapka", "chahiye", "madad", "nahi", "nahin", "haan", "hanji", "theek", "bilkul", "ek", "do", "teen", "char", "paanch"];
+const HI_STRONG = ["nahi", "nahin", "haan", "hanji", "bilkul", "mujhe", "chahiye", "zameen", "kisan", "beti"];
+const TA_WORDS = ["enakku", "irukku", "irukkiradhu", "naan", "nan", "illai", "illa", "ilai", "nilam", "varumanam", "vayasu", "podhum", "aamam", "seri", "vendam", "pondatti", "ponnu", "payan", "vivasayi", "vivasaayi", "ungal", "sollunga"];
+const TA_STRONG = ["enakku", "irukku", "aamam", "illai", "vendam", "vivasayi", "vivasaayi", "nilam", "varumanam"];
+
+/**
+ * Which language is this text in? Script is decisive (Tamil / Devanagari letters).
+ * For Latin letters we need marker words, because speech engines set to English write
+ * Hindi and Tamil speech in Roman letters. Returns undefined when unsure.
+ */
+export function detectSpokenLanguage(text: string): "ta" | "hi" | undefined {
+  const tamil = (text.match(/[\u0B80-\u0BFF]/g) || []).length;
+  const deva = (text.match(/[\u0900-\u097F]/g) || []).length;
+  if (tamil >= 2 && tamil >= deva) return "ta";
+  if (deva >= 2) return "hi";
+  const toks = tokenize(text);
+  const count = (words: string[]) => toks.filter((t) => words.includes(t)).length;
+  const strong = (words: string[]) => toks.some((t) => words.includes(t));
+  const hi = count(HI_WORDS), ta = count(TA_WORDS);
+  if (hi >= 2 || (hi >= 1 && strong(HI_STRONG))) { if (hi > ta) return "hi"; }
+  if (ta >= 2 || (ta >= 1 && strong(TA_STRONG))) { if (ta > hi) return "ta"; }
   return undefined;
 }
 

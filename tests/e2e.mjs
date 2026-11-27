@@ -128,6 +128,18 @@ await run("no-speech retries are capped and the mic never opens during TTS", asy
   await page.context().close();
 });
 
+await run("speaking Hindi while in English switches the replies to Hindi; 'ha' means yes", async () => {
+  const page = await newPage(noRecognition, BASE + "?lang=en");
+  await page.click("button.mic");
+  await send(page, "मैं किसान हूँ, दो एकड़ ज़मीन है, बेटी 10वीं में पढ़ती है, आमदनी कम है");
+  await waitReady(page);
+  assert.match(await page.textContent(".caption"), /[\u0900-\u097F]/, "read-back should now be in Hindi");
+  await send(page, "ha"); // casual yes
+  await page.waitForSelector(".chips");
+  assert.match(await page.textContent(".chips"), /[\u0900-\u097F]/, "chips should be Hindi");
+  await page.context().close();
+});
+
 await browser.close();
 stop();
 if (failed) process.exit(1);

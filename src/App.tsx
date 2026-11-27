@@ -88,6 +88,14 @@ export default function App() {
         )}
 
         {!started && (
+          <section className="langs" aria-label={S.chooseLanguage}>
+            {LANGS.filter((l) => l.core && l.code !== "hinglish").map((l) => (
+              <button key={l.code} className="big option" onClick={() => k.startIn(l.code)}>{l.native}</button>
+            ))}
+          </section>
+        )}
+
+        {!started && (
           <p className="demo-link">
             <a
               href="?demo=1"
