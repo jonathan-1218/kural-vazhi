@@ -5,7 +5,7 @@ import type { Strings } from "./lang";
 import { explainMisses, matchSchemes } from "./matcher";
 import {
   cleanDistrict, cleanName, detectLanguage, detectSpokenLanguage, parseAge, parseChoice, parseCommand, parseJob, parseNameAnswer,
-  parseDigits, parseIncome, parseLand, parseState, parseYesNo,
+  matchByName, parseDigits, parseIncome, parseMobile, parseLand, parseState, parseYesNo,
 } from "./parser";
 import { Listener, cancelSpeech, hasVoice, meter, meterEnabled, speak, speechSupported } from "./speech";
 import type { Button, FormValues, L3, LangCode, Msg, Phase, Profile, Scheme, Slot, UiLang } from "./types";
@@ -445,7 +445,7 @@ export function useKural() {
     }
     const top = list.slice(0, 5); // every card on screen is selectable
     const buttons: Button[] = top.map((s, i) => ({ label: `${i + 1}. ${s.name[ui()]}`, send: String(i + 1), kind: "option" as const }));
-    const choice = await ask(tok, () => S().askWhichForm, { parse: (t) => parseChoice(t, top.length), buttons });
+    const choice = await ask(tok, () => S().askWhichForm, { parse: (t) => parseChoice(t, top.length) ?? matchByName(t, top.map((x) => [x.name.en, x.name.ta, x.name.hi])), buttons });
     setSelected(top[choice - 1]);
     return top[choice - 1];
   }
@@ -469,10 +469,7 @@ export function useKural() {
       } else {
         label = s().fMobile;
         value = await ask(tok, () => s().askMobile, {
-          parse: (t) => {
-            const d = parseDigits(t);
-            return d.length === 10 ? d : undefined;
-          },
+          parse: parseMobile,
         });
         display = spacedDigits(value);
       }

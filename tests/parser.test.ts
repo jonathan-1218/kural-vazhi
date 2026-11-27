@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {
-  cleanDistrict, cleanName, detectLanguage, detectSpokenLanguage, parseState, parseJob, parseNameAnswer, parseAge, parseChoice, parseCommand, parseDigits,
+  cleanDistrict, cleanName, detectLanguage, detectSpokenLanguage, parseState, parseJob, parseNameAnswer, matchByName, parseAge, parseChoice, parseCommand, parseDigits,
   parseIncome, parseLand, parseNumber, parseOccupationAnswer, parseProfile, parseYesNo,
 } from "../src/parser";
 import { explainMisses, matchSchemes } from "../src/matcher";
@@ -307,6 +307,21 @@ test("work answers: anything else is accepted as free text, 'other' asks what it
   assert.equal(p?.income, "low");
   // "my daughter is a student" is about the child, not the person
   assert.notEqual(parseJob("my daughter is a student in class 10")?.profile.jobId, "student");
+});
+
+test("choosing a scheme by saying its name", () => {
+  const demo = matchSchemes({ occupation: "farmer", landAcres: 2, income: "low", studentChild: true, girlChild: true, childClass: 10, state: "TN" });
+  const names = demo.map((x) => [x.name.en, x.name.ta, x.name.hi]);
+  const pick = (t: string) => matchByName(t, names);
+  assert.equal(demo[0].id, "pm-kisan");
+  assert.equal(pick("PM Kisan"), 1);
+  assert.equal(pick("pm kisan please"), 1);
+  assert.equal(pick("crop insurance"), 2);
+  assert.equal(pick("the credit card"), 3);
+  assert.equal(pick("scholarship"), 4);
+  assert.equal(pick("Pudhumai Penn"), 5);
+  assert.equal(pick("पीएम किसान"), 1);
+  assert.equal(pick("hello there"), undefined);
 });
 
 console.log(`\n${passed} tests passed`);

@@ -148,7 +148,7 @@ const ENGLISH_NUMBERS: Array<[number, string]> = [
 ];
 for (const [n, words] of ENGLISH_NUMBERS) for (const w of words.split(" ")) FULL[w] = n;
 
-reg(UNITS, 0, "zero sifar பூஜ்ஜியம் பூஜ்யம் शून्य");
+reg(UNITS, 0, "zero oh sifar பூஜ்ஜியம் பூஜ்யம் சைபர் ஜீரோ शून्य ज़ीरो जीरो");
 reg(UNITS, 1, "one ek ஒன்று ஒண்ணு ஒன்னு ஒரு एक");
 reg(UNITS, 2, "two do இரண்டு ரெண்டு दो");
 reg(UNITS, 3, "three teen மூன்று மூணு तीन");
@@ -178,13 +178,22 @@ reg(TENS_PREFIX, 70, "எழுபத்தி");
 reg(TENS_PREFIX, 80, "எண்பத்தி");
 reg(TENS_PREFIX, 90, "தொண்ணூற்றி");
 
+const HALF_BEFORE = ["साढ़े", "साढे", "sadhe", "saadhe"];
+/** "two and a half": 0.5 when the words that follow are "and a half". */
+const halfAfter = (toks: string[], i: number) => (/^(and a half|and half)\b/.test(toks.slice(i + 1, i + 4).join(" ")) ? 0.5 : 0);
+
 /** First number found in a token list: digits or number words ("sixty five", "அறுபத்தி ஐந்து"). */
 export function numberFromTokens(toks: string[]): number | undefined {
   for (let i = 0; i < toks.length; i++) {
     const t = toks[i];
-    if (/^\d+(\.\d+)?$/.test(t)) return parseFloat(t);
+    if (/^\d+(\.\d+)?$/.test(t)) return parseFloat(t) + halfAfter(toks, i);
+    // "two and a half", "साढ़े तीन" (three and a half)
+    if (HALF_BEFORE.includes(t) && toks[i + 1] !== undefined) {
+      const n = numberFromTokens([toks[i + 1]]);
+      if (n !== undefined) return n + 0.5;
+    }
     const whole = look(FULL, t);
-    if (whole !== undefined) return whole;
+    if (whole !== undefined) return whole + halfAfter(toks, i);
     const fused = tamilCompound(t);
     if (fused !== undefined) return fused;
     const next = toks[i + 1];
@@ -195,7 +204,7 @@ export function numberFromTokens(toks: string[]): number | undefined {
     const prefix = look(TENS_PREFIX, t);
     if (prefix !== undefined) return prefix + nextUnit;
     const unit = look(UNITS, t);
-    if (unit !== undefined) return unit;
+    if (unit !== undefined) return unit + halfAfter(toks, i);
   }
   return undefined;
 }
@@ -221,6 +230,12 @@ const anyToken = (toks: string[], starts: string[], exact: string[] = [], fuzzy 
 
 /** Number found just before token i (up to two tokens back). */
 function numberBefore(toks: string[], i: number): number | undefined {
+  // "two and a half acres": the half sits between the number and the unit
+  if (toks[i - 1] === "half") {
+    const k = toks[i - 2] === "and" ? 3 : toks[i - 2] === "a" && toks[i - 3] === "and" ? 4 : 0;
+    const base = k ? numberFromTokens([toks[i - k]]) : undefined;
+    if (base !== undefined) return base + 0.5;
+  }
   for (const k of [2, 1]) {
     if (i - k < 0) continue;
     const n = numberFromTokens(toks.slice(i - k, i));
@@ -256,7 +271,37 @@ function findAge(toks: string[]): number | undefined {
   return undefined;
 }
 
+const ORDINAL: Record<string, number> = {};
+const ord = (n: number, words: string) => words.split(" ").forEach((w) => { ORDINAL[w] = n; });
+ord(1, "first முதல் முதலாம் पहली पहला"); ord(2, "second இரண்டாம் இரண்டாவது ரெண்டாவது दूसरी"); ord(3, "third மூன்றாம் மூணாவது மூன்றாவது तीसरी");
+ord(4, "fourth நான்காம் நாலாவது நான்காவது चौथी"); ord(5, "fifth ஐந்தாம் அஞ்சாவது ஐந்தாவது पाँचवीं पांचवीं");
+ord(6, "sixth ஆறாம் ஆறாவது छठी छठवीं"); ord(7, "seventh ஏழாம் ஏழாவது सातवीं"); ord(8, "eighth எட்டாம் எட்டாவது आठवीं");
+ord(9, "ninth ஒன்பதாம் ஒம்பதாவது ஒன்பதாவது नौवीं"); ord(10, "tenth பத்தாம் பத்தாவது दसवीं");
+ord(11, "eleventh பதினொன்றாம் பதினோராம் பதினொன்றாவது ग्यारहवीं"); ord(12, "twelfth பன்னிரண்டாம் பன்னெண்டாவது பன்னிரண்டாவது बारहवीं");
+
 function findClass(toks: string[]): number | undefined {
+  const byWord = findClassWord(toks);
+  return byWord ?? findClassDigits(toks);
+}
+
+function findClassWord(toks: string[]): number | undefined {
+  for (let i = 0; i < toks.length; i++) {
+    const n = look(ORDINAL, toks[i]);
+    if (n !== undefined) {
+      const near = [toks[i - 1], toks[i + 1]].filter(Boolean) as string[];
+      // Hindi "दसवीं" already means the class; the others need the word class/standard/வகுப்பு beside them
+      if (/[\u0900-\u097F]/.test(toks[i]) || near.some((w) => startsAny(w, CLASS_BEFORE) || startsAny(w, CLASS_AFTER))) return n;
+    }
+    // "class twelve", "standard ten"
+    if (i > 0 && startsAny(toks[i - 1], CLASS_BEFORE)) {
+      const w = numberFromTokens([toks[i]]);
+      if (w !== undefined && w >= 1 && w <= 12) return Math.round(w);
+    }
+  }
+  return undefined;
+}
+
+function findClassDigits(toks: string[]): number | undefined {
   for (let i = 0; i < toks.length; i++) {
     if (!/^\d{1,2}$/.test(toks[i])) continue;
     const n = parseInt(toks[i], 10);
@@ -278,17 +323,20 @@ const WIDOW = ["விதவை", "widow", "विधवा", "vidhwa"];
 const ELDERLY = ["pensioner", "retired", "old age", "senior citizen", "बूढ़े", "बूढ़ा", "बुढ़ापा", "budha", "ரிட்டயர்","முதியவ", "வயதானவ", "வயசான", "பெரியவங்க", "senior", "elderly", "बुज़ुर्ग", "बुजुर्ग", "वृद्ध"];
 const OTHER = ["வேறு", "other", "housewife", "homemaker", "இல்லத்தரசி", "गृहिणी", "unemployed"];
 
-const LOW_START = ["बहुत कम", "थोड़ी", "thodi", "kamzor", "कमज़ोर", "மிகக் குறைவு", "கம்மி", "குறைச்ச", "கொஞ்ச", "குறைவ", "குறைந்த", "ஏழை", "வறும", "poor", "गरीब", "garib", "gareeb"];
+const LOW_START = ["थोड़ी", "thodi", "kamzor", "कमज़ोर", "கம்மி", "குறைச்ச", "கொஞ்ச", "குறைவ", "குறைந்த", "ஏழை", "வறுமை", "little", "hardly", "meagre", "meager", "poor", "गरीब", "garib", "gareeb"];
 const LOW_EXACT = ["low", "कम", "kam", "less"];
 const MED_START = ["நடுத்தர", "சுமார", "பரவாயில்ல", "medium", "middle", "मध्यम", "madhyam", "average"];
 const MED_EXACT = ["ठीक", "theek", "okay"];
-const HIGH_START = ["bahut zyada", "ज़्यादा", "good income", "அதிக", "நிறைய", "ஜாஸ்தி", "high", "ज़्यादा", "ज्यादा", "zyada"];
+const HIGH_EXACT = ["good", "well", "high"];
+const LOW_PHRASE = /(not much|not enough|not good|very little|so little|very less|bahut kam|बहुत कम)/i;
+const HIGH_START = ["ज़्यादा", "अच्छी", "अच्छा", "நல்ல", "அதிக", "நிறைய", "ஜாஸ்தி", "rich", "comfortable", "decent", "high", "ज़्यादा", "ज्यादा", "zyada"];
 
 export function parseIncome(text: string): Profile["income"] | undefined {
   const toks = tokenize(text);
-  if (anyToken(toks, LOW_START, LOW_EXACT)) return "low";
-  if (anyToken(toks, MED_START, MED_EXACT)) return "medium";
-  if (anyToken(toks, HIGH_START)) return "high";
+  // No one-letter tolerance here: after spelling folding, "வருமானம்" (income) is one letter from "வறுமை" (poverty).
+  if (LOW_PHRASE.test(text) || anyToken(toks, LOW_START, LOW_EXACT, false)) return "low";
+  if (anyToken(toks, MED_START, MED_EXACT, false)) return "medium";
+  if (anyToken(toks, HIGH_START, HIGH_EXACT, false)) return "high";
   return undefined;
 }
 
@@ -334,6 +382,10 @@ export const hasFacts = (p: Profile) => Object.keys(p).length > 0;
 
 export function parseAge(text: string): number | undefined {
   const toks = tokenize(text);
+  // "born in 1970": turn a birth year into an age
+  const year = toks.map((t) => (/^(19|20)\d\d$/.test(t) ? parseInt(t, 10) : 0)).find((y) => y > 0);
+  const thisYear = new Date().getFullYear();
+  if (year && year <= thisYear - 1 && thisYear - year <= 110) return thisYear - year;
   const n = findAge(toks) ?? numberFromTokens(toks);
   return n !== undefined && n >= 1 && n <= 110 ? Math.round(n) : undefined;
 }
@@ -364,10 +416,10 @@ const YES_START = [
 ];
 const YES_EXACT = ["yes", "yeah", "yep", "yup", "ok", "okay", "correct", "right", "sure", "ha", "han", "ji", "hmm", "haa"];
 const NO_START = [
-  "இல்ல", "வேண்டாம", "தவறு", "illa", "vendam", "venda",
+  "இல்ல", "வேண்டாம", "தவறு", "தப்பு", "சரியில்ல", "illa", "vendam", "venda", "incorrect",
   "nahi", "nahin", "नहीं", "नही", "नहि", "galat", "गलत", "wrong", "mat",
 ];
-const NO_EXACT = ["no", "nope", "na", "naa", "nai", "ना", "नइ"];
+const NO_EXACT = ["no", "nope", "na", "naa", "nai", "not", "isnt", "incorrect", "ना", "नइ"];
 
 export function parseYesNo(text: string): boolean | undefined {
   const toks = tokenize(text);
@@ -463,6 +515,8 @@ export function parseChoice(text: string, max: number): number | undefined {
   if (anyToken(toks, ["முதல", "first", "pehla", "पहला", "पहली"])) return 1;
   if (anyToken(toks, ["இரண்டாவ", "second", "doosra", "दूसरा", "दूसरी"])) return Math.min(2, max);
   if (anyToken(toks, ["மூன்றாவ", "third", "teesra", "तीसरा", "तीसरी"])) return Math.min(3, max);
+  if (anyToken(toks, ["நான்காவ", "நாலாவ", "fourth", "chautha", "चौथा", "चौथी"])) return Math.min(4, max);
+  if (anyToken(toks, ["ஐந்தாவ", "அஞ்சாவ", "fifth", "paanchva", "पाँचवा", "पांचवा", "पाँचवाँ", "पांचवां", "पाँचवीं", "पांचवीं"])) return Math.min(5, max);
   const n = numberFromTokens(toks);
   return n !== undefined && n >= 1 && n <= max ? Math.round(n) : undefined;
 }
@@ -470,7 +524,15 @@ export function parseChoice(text: string, max: number): number | undefined {
 /** Spoken digits ("nine eight seven ...") or typed digits into one string. */
 export function parseDigits(text: string): string {
   let out = "";
+  let repeat = 1;
   for (const t of tokenize(text)) {
+    if (["double", "डबल", "டபுள்"].includes(t)) { repeat = 2; continue; }
+    if (["triple", "ट्रिपल", "டிரிபிள்"].includes(t)) { repeat = 3; continue; }
+    if (repeat > 1) {
+      const u = look(UNITS, t);
+      if (u !== undefined && u < 10) { out += String(u).repeat(repeat); repeat = 1; continue; }
+      repeat = 1;
+    }
     if (/^\d+$/.test(t)) out += t;
     else { const u = look(UNITS, t); if (u !== undefined && u < 10) out += String(u); }
   }
@@ -482,6 +544,8 @@ export function parseDigits(text: string): string {
 const NAME_FILLER = /^(என்\s*பெயர்|என் பெயர்|நான்|பெயர்|my name is|my name's|name is|call me|i am|i'm|it's|this is|मेरा नाम|मेरा नाम है|मैं|नाम)\s+/i;
 const NAME_SUFFIX = /\s+(என்பது|ஆகும்|என்று பெயர்|है|हूँ|हूं|हैं)\s*$/i;
 const DISTRICT_FILLER = /\s*(மாவட்டம்|மாவட்டத்தில்|district|ज़िला|जिला|ज़िले|जिले)\s*$/i;
+const DISTRICT_PREFIX = /^(i live in|i am from|i'm from|i stay in|we live in|from|my district is|my district|district is|district|it is|it's|its|என் மாவட்டம்|மாவட்டம்|என் ஊர்|எங்க ஊர்|நான்|मेरा ज़िला|मेरा जिला|ज़िला|जिला|मैं|मेरा गाँव|मेरा गांव)\s+/i;
+const DISTRICT_SUFFIX = /\s*(में रहता हूँ|में रहती हूँ|में रहता हूं|में रहती हूं|से हूँ|से हूं|में|है|हूँ|हूं|இருக்கிறேன்|இருக்கேன்|இருக்கோம்|என் ஊர்)\s*$/i;
 
 export function cleanName(text: string): string | undefined {
   const t = text.trim().replace(NAME_FILLER, "").replace(NAME_SUFFIX, "").replace(/[.!?।]+$/, "").trim();
@@ -490,7 +554,9 @@ export function cleanName(text: string): string | undefined {
 }
 
 export function cleanDistrict(text: string): string | undefined {
-  const t = text.trim().replace(DISTRICT_FILLER, "").replace(/[.!?।]+$/, "").trim();
+  let t = text.trim().replace(/[.!?।]+$/, "").trim();
+  for (let i = 0; i < 2; i++) t = t.replace(DISTRICT_PREFIX, "").replace(DISTRICT_SUFFIX, "").replace(DISTRICT_FILLER, "").trim();
+  t = t.replace(/(.{3,})யில்$/, "$1").trim(); // Tamil "in": மதுரையில் -> மதுரை
   if (!t || /\d/.test(t)) return undefined;
   return t.length > 60 ? t.slice(0, 60) : t;
 }
@@ -565,4 +631,41 @@ export function parseJob(text: string): JobAnswer | undefined {
   if (!phrase || /^\d+$/.test(phrase) || phrase.length < 2 || phrase.split(/\s+/).length > 6) return undefined;
   phrase = phrase.charAt(0).toUpperCase() + phrase.slice(1);
   return { profile: { ...facts, occupation: "other", jobText: phrase }, free: true };
+}
+
+
+// ------------------------------------------------------------ choosing a scheme by its name
+
+/**
+ * "PM Kisan", "crop insurance", "the credit card": pick the scheme whose name the words point to.
+ * Words that appear in several names count for less, so "kisan" alone is ambiguous but "PM Kisan" is not.
+ * Returns 1-based position, or undefined when no single scheme stands out.
+ */
+export function matchByName(text: string, names: string[][]): number | undefined {
+  const toks = tokenize(text).filter((t) => t.length >= 2).map(fold);
+  if (toks.length === 0) return undefined;
+  const sets = names.map((group) => new Set(group.flatMap((n) => tokenize(n)).filter((w) => w.length >= 2).map(fold)));
+  const freq = new Map<string, number>();
+  for (const set of sets) for (const w of set) freq.set(w, (freq.get(w) ?? 0) + 1);
+  const scores = sets.map((set) => {
+    let score = 0;
+    for (const w of set) {
+      const hit = toks.some((t) => t === w || (t.length >= 4 && w.length >= 4 && (w.startsWith(t) || t.startsWith(w))));
+      if (hit) score += 1 / (freq.get(w) ?? 1);
+    }
+    return score;
+  });
+  const best = Math.max(...scores);
+  if (best <= 0) return undefined;
+  const winners = scores.filter((x) => Math.abs(x - best) < 1e-9).length;
+  return winners === 1 ? scores.findIndex((x) => Math.abs(x - best) < 1e-9) + 1 : undefined;
+}
+
+
+/** A 10-digit mobile number from speech or typing. "+91 98765 43210" and "098765 43210" are accepted. */
+export function parseMobile(text: string): string | undefined {
+  let d = parseDigits(text);
+  if (d.length === 12 && d.startsWith("91")) d = d.slice(2);
+  else if (d.length === 11 && d.startsWith("0")) d = d.slice(1);
+  return /^[6-9]\d{9}$/.test(d) ? d : undefined; // Indian mobile numbers start with 6, 7, 8 or 9
 }
