@@ -99,6 +99,7 @@ await run("English typed flow fills the printable form", async () => {
   await send(page, "yes"); // read-back of the profile
   await send(page, "55"); // age
   await send(page, "yes");
+  await send(page, "Tamil Nadu"); // state
   await send(page, "1"); // first scheme
   await send(page, "Ravi Kumar");
   await send(page, "yes");

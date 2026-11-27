@@ -37,6 +37,7 @@ export interface Strings {
   askAge: string;
   askLand: string;
   askIncome: string;
+  askState: string;
   confirmAge: (n: number) => string;
   confirmLand: (n: number) => string;
   summary: (parts: string) => string;
@@ -91,6 +92,11 @@ export interface Strings {
   fOccupation: string;
   fLand: string;
   fIncome: string;
+  fState: string;
+  stateTN: string;
+  stateOther: string;
+  almost: string;
+  applyAt: string;
   fDistrict: string;
   fMobile: string;
   fScheme: string;
@@ -124,6 +130,7 @@ const en: Strings = {
   askAge: "How old are you?",
   askLand: "How many acres of land do you have?",
   askIncome: "Is your family income low or medium?",
+  askState: "Which state do you live in?",
   confirmAge: (n) => `Your age is ${n}. Is that correct?`,
   confirmLand: (n) => `${n} acres. Is that correct?`,
   summary: (parts) => `Here is what I understood: ${parts}. Is that correct?`,
@@ -176,6 +183,11 @@ const en: Strings = {
   fOccupation: "Occupation",
   fLand: "Land (acres)",
   fIncome: "Family income",
+  fState: "State",
+  stateTN: "Tamil Nadu",
+  stateOther: "Another state",
+  almost: "Almost eligible",
+  applyAt: "Where to apply",
   fDistrict: "District",
   fMobile: "Mobile number",
   fScheme: "Scheme",
@@ -207,6 +219,7 @@ const ta: Strings = {
   askAge: "உங்கள் வயது என்ன?",
   askLand: "உங்களிடம் எத்தனை ஏக்கர் நிலம் உள்ளது?",
   askIncome: "உங்கள் குடும்ப வருமானம் குறைவா அல்லது நடுத்தரமா?",
+  askState: "நீங்கள் எந்த மாநிலத்தில் வசிக்கிறீர்கள்?",
   confirmAge: (n) => `உங்கள் வயது ${n}. சரியா?`,
   confirmLand: (n) => `${n} ஏக்கர். சரியா?`,
   summary: (parts) => `நான் புரிந்துகொண்டது: ${parts}. சரியா?`,
@@ -258,6 +271,11 @@ const ta: Strings = {
   fOccupation: "தொழில்",
   fLand: "நிலம் (ஏக்கர்)",
   fIncome: "குடும்ப வருமானம்",
+  fState: "மாநிலம்",
+  stateTN: "தமிழ்நாடு",
+  stateOther: "வேறு மாநிலம்",
+  almost: "கிட்டத்தட்ட தகுதி",
+  applyAt: "எங்கே விண்ணப்பிப்பது",
   fDistrict: "மாவட்டம்",
   fMobile: "மொபைல் எண்",
   fScheme: "திட்டம்",
@@ -289,6 +307,7 @@ const hi: Strings = {
   askAge: "आपकी उम्र कितनी है?",
   askLand: "आपके पास कितने एकड़ ज़मीन है?",
   askIncome: "आपके परिवार की आमदनी कम है या मध्यम?",
+  askState: "आप किस राज्य में रहते हैं?",
   confirmAge: (n) => `आपकी उम्र ${n} है। सही है?`,
   confirmLand: (n) => `${n} एकड़। सही है?`,
   summary: (parts) => `मैंने समझा: ${parts}। सही है?`,
@@ -340,6 +359,11 @@ const hi: Strings = {
   fOccupation: "पेशा",
   fLand: "ज़मीन (एकड़)",
   fIncome: "परिवार की आमदनी",
+  fState: "राज्य",
+  stateTN: "तमिलनाडु",
+  stateOther: "दूसरा राज्य",
+  almost: "लगभग पात्र",
+  applyAt: "आवेदन कहाँ करें",
   fDistrict: "ज़िला",
   fMobile: "मोबाइल नंबर",
   fScheme: "योजना",

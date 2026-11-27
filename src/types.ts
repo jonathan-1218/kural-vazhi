@@ -15,9 +15,10 @@ export interface Profile {
   studentChild?: boolean;
   childClass?: number;
   girlChild?: boolean;
+  state?: "TN" | "other";
 }
 
-export type Slot = "occupation" | "age" | "land" | "income";
+export type Slot = "occupation" | "age" | "land" | "income" | "state";
 
 export interface L3 {
   en: string;
@@ -34,7 +35,13 @@ export interface Scheme {
   /** Official page the facts were checked against, and the date of that check. */
   source: string;
   verified: string;
+  /** Where and how to apply, from the official page. */
+  apply: L3;
+  /** Set for state schemes; shown only when the person's state matches. */
+  state?: "TN";
   eligible: (p: Profile) => boolean;
+  /** Why the person does NOT qualify, when it is close (age, income, class). Undefined when the scheme is simply not relevant. */
+  why?: (p: Profile) => L3 | undefined;
 }
 
 export interface FormValues {

@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import {
-  cleanDistrict, cleanName, detectLanguage, detectSpokenLanguage, parseAge, parseChoice, parseCommand, parseDigits,
+  cleanDistrict, cleanName, detectLanguage, detectSpokenLanguage, parseState, parseAge, parseChoice, parseCommand, parseDigits,
   parseIncome, parseLand, parseNumber, parseOccupationAnswer, parseProfile, parseYesNo,
 } from "../src/parser";
-import { matchSchemes } from "../src/matcher";
+import { explainMisses, matchSchemes } from "../src/matcher";
 import { SCHEMES } from "../src/schemes";
 
 let passed = 0;
@@ -158,15 +158,16 @@ test("scheme data: every entry is complete, sourced and free of interest rates",
   for (const s of SCHEMES) {
     assert.ok(!ids.has(s.id), "duplicate id " + s.id);
     ids.add(s.id);
-    assert.match(s.source, /^https:\/\/(www\.)?(myscheme\.gov\.in|nsiindia\.gov\.in|indiapost\.gov\.in|pib\.gov\.in)/, s.id + " needs an official source");
+    assert.match(s.source, /^https:\/\/(www\.)?(myscheme\.gov\.in|nsiindia\.gov\.in|indiapost\.gov\.in|pib\.gov\.in|tnsocialwelfare\.tn\.gov\.in|cmchistn\.com)/, s.id + " needs an official source");
     assert.match(s.verified, /^\d{4}-\d{2}-\d{2}$/, s.id);
     for (const l of ["en", "ta", "hi"] as const) {
       assert.ok(s.name[l].trim() && s.benefit[l].trim(), `${s.id} missing ${l} text`);
+      assert.ok(s.apply[l].trim(), `${s.id} missing ${l} 'where to apply'`);
       assert.ok(s.docs.length > 0 && s.docs.every((d) => d[l].trim()), `${s.id} missing ${l} documents`);
     }
     assert.ok(!/\d\s?(%|percent)\s+(per annum|a year|interest)/i.test(s.benefit.en), s.id + " must not quote an interest rate");
   }
-  assert.ok(SCHEMES.length >= 17);
+  assert.ok(SCHEMES.length >= 19);
 });
 
 test("casual yes/no: ha, haan ji, theek hai, aamam, illa, na", () => {
@@ -234,6 +235,26 @@ test("one-letter slips in longer Tamil/Hindi keywords are tolerated, short words
   assert.equal(parseProfile("I want to talk about it").occupation, undefined);
   assert.equal(parseProfile("a window with a view").widow, undefined);
   assert.equal(parseProfile("tamil nadu").studentChild, undefined); // "th"/"t" short markers must not fire
+});
+
+test("state: Tamil Nadu in three languages, other states, and TN-only schemes", () => {
+  for (const t of ["Tamil Nadu", "tamilnadu", "தமிழ்நாடு", "तमिलनाडु", "TN"]) assert.equal(parseState(t), "TN", t);
+  for (const t of ["Kerala", "other state", "வேறு மாநிலம்", "दूसरा राज्य"]) assert.equal(parseState(t), "other", t);
+  assert.equal(parseState("I do not know"), undefined);
+  assert.equal(parseProfile("நான் தமிழ்நாடு விவசாயி").state, "TN");
+  const girl = { girlChild: true, studentChild: true, childClass: 10, income: "low" as const };
+  const ids = (p: Parameters<typeof matchSchemes>[0]) => matchSchemes(p, 99).map((s) => s.id);
+  assert.ok(ids({ ...girl, state: "TN" }).includes("pudhumai-penn") && ids({ ...girl, state: "TN" }).includes("cmchis"));
+  assert.ok(!ids({ ...girl, state: "other" }).includes("pudhumai-penn") && !ids({ ...girl }).includes("cmchis"), "state schemes never leak to other states");
+});
+
+test("why not: near misses are explained, irrelevant schemes are not", () => {
+  const why = (p: Parameters<typeof explainMisses>[0]) => explainMisses(p, 99).map((m) => m.scheme.id);
+  assert.ok(why({ age: 55, income: "low" }).includes("pmjjby"), "55 is just past the life-cover limit");
+  assert.ok(why({ age: 65, income: "low" }).includes("vay-vandana"), "65 is close to 70");
+  assert.ok(why({ occupation: "farmer", landAcres: 2, income: "high" }).includes("pm-kisan"), "income tax payers");
+  assert.ok(!why({ occupation: "other", income: "low", age: 30 }).includes("pm-kisan"), "a non-farmer is not told about farmer schemes");
+  assert.ok(explainMisses({ age: 55, income: "low" })[0].reason.ta.trim().length > 0);
 });
 
 console.log(`\n${passed} tests passed`);

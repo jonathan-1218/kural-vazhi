@@ -90,6 +90,7 @@ export default function App() {
   if (p.age !== undefined) chips.push({ id: "age", label: S.fAge, value: String(p.age) });
   if (p.landAcres !== undefined) chips.push({ id: "land", label: S.fLand, value: `${p.landAcres} ${S.acres}` });
   if (p.income) chips.push({ id: "income", label: S.fIncome, value: k.incomeLabel(p.income) });
+  if (p.state) chips.push({ id: "state", label: S.fState, value: p.state === "TN" ? S.stateTN : S.stateOther });
 
   const askDelete = () => setConfirmDelete(true);
   const dialog = confirmDelete && (
@@ -262,11 +263,22 @@ export default function App() {
             rows={[
               [S.fName, k.form.name ?? ""], [S.fAge, p.age !== undefined ? String(p.age) : ""], [S.fOccupation, k.occupationLabel(p)],
               ...(p.landAcres !== undefined ? ([[S.fLand, `${p.landAcres} ${S.acres}`]] as Array<[string, string]>) : []),
-              [S.fIncome, k.incomeLabel(p.income)], [S.fDistrict, k.form.district ?? ""], [S.fMobile, k.form.mobile ?? ""],
+              [S.fIncome, k.incomeLabel(p.income)], ...(p.state ? ([[S.fState, p.state === "TN" ? S.stateTN : S.stateOther]] as Array<[string, string]>) : []), [S.fDistrict, k.form.district ?? ""], [S.fMobile, k.form.mobile ?? ""],
             ]}
-            docsTitle={S.docsTitle} docs={k.selected.docs.map((d) => d[ui])} foot={S.sampleNote}
+            docsTitle={S.docsTitle} docs={k.selected.docs.map((d) => d[ui])} applyLabel={S.applyAt} apply={k.selected.apply[ui]} foot={S.sampleNote}
             printLabel={S.printPdf} startLabel={S.startOver} onStart={k.startOver}
           />
+        )}
+
+        {k.nearMiss.length > 0 && k.schemes.length > 0 && k.phase !== "done" && (
+          <section className="group no-print">
+            <h2>{S.almost}</h2>
+            <ul className="points">
+              {k.nearMiss.map((m) => (
+                <li key={m.id}><span className="pi"><Icon name="info" size={24} sw={2.6} /></span><span><b>{m.name[ui]}</b><br />{m.reason[ui]}</span></li>
+              ))}
+            </ul>
+          </section>
         )}
 
         {chips.length > 0 && k.phase !== "done" && (

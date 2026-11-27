@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DEMO_SENTENCE, STRINGS, describeProfile, incomeLabel, langInfo, occupationLabel } from "./lang";
 import type { Strings } from "./lang";
-import { matchSchemes } from "./matcher";
+import { explainMisses, matchSchemes } from "./matcher";
 import {
   cleanDistrict, cleanName, detectLanguage, detectSpokenLanguage, hasFacts, parseAge, parseChoice, parseCommand,
-  parseDigits, parseIncome, parseLand, parseOccupationAnswer, parseProfile, parseYesNo,
+  parseDigits, parseIncome, parseLand, parseOccupationAnswer, parseProfile, parseState, parseYesNo,
 } from "./parser";
 import { Listener, cancelSpeech, hasVoice, meter, meterEnabled, speak, speechSupported } from "./speech";
-import type { Button, FormValues, LangCode, Msg, Phase, Profile, Scheme, Slot, UiLang } from "./types";
+import type { Button, FormValues, L3, LangCode, Msg, Phase, Profile, Scheme, Slot, UiLang } from "./types";
 
 // -------------------------------------------------------------------- control flow
 
@@ -47,6 +47,7 @@ function nextSlot(p: Profile): Slot | undefined {
   if (p.age === undefined && !p.elderly) return "age";
   if (p.occupation === "farmer" && p.landAcres === undefined) return "land";
   if (p.income === undefined) return "income";
+  if (p.state === undefined) return "state";
   return undefined;
 }
 
@@ -69,6 +70,7 @@ export function useKural() {
   const [log, setLog] = useState<Msg[]>([]);
   const [textMode, setTextModeState] = useState(!speechSupported);
   const [hasSaved, setHasSaved] = useState(false);
+  const [nearMiss, setNearMiss] = useState<Array<{ id: string; name: L3; reason: L3 }>>([]);
   const [heard, setHeard] = useState(""); // what the recognizer heard last, shown so mistakes are visible
   const [waiting, setWaiting] = useState(false); // true while a getInput() is waiting for an answer
   const [demoText, setDemoText] = useState("");
@@ -381,6 +383,14 @@ export function useKural() {
       if (!ok) return;
       historyRef.current.push({ kind: "slot", slot });
       mergeProfile({ landAcres: land });
+    } else if (slot === "state") {
+      const buttons: Button[] = [
+        { label: S().stateTN, send: "tamil nadu", kind: "option" },
+        { label: S().stateOther, send: "other", kind: "option" },
+      ];
+      const state = await ask(tok, () => S().askState, { parse: parseState, buttons });
+      historyRef.current.push({ kind: "slot", slot });
+      mergeProfile({ state });
     } else {
       const buttons: Button[] = [
         { label: S().incLow, send: "low", kind: "option" },
@@ -405,6 +415,7 @@ export function useKural() {
     setPhase("results");
     const list = matchSchemes(profileRef.current);
     setSchemes(list);
+    setNearMiss(explainMisses(profileRef.current).map((m) => ({ id: m.scheme.id, name: m.scheme.name, reason: m.reason })));
     if (!resultsSpokenRef.current) {
       resultsSpokenRef.current = true;
       if (list.length === 0) {
@@ -505,6 +516,7 @@ export function useKural() {
     if (item.slot === "age") delete p.age;
     else if (item.slot === "land") delete p.landAcres;
     else if (item.slot === "income") delete p.income;
+    else if (item.slot === "state") delete p.state;
     else {
       delete p.occupation;
       delete p.widow;
@@ -580,6 +592,7 @@ export function useKural() {
     setForm({});
     setSelected(undefined);
     setSchemes([]);
+    setNearMiss([]);
     setButtons([]);
     setLog([]);
     setNotice("");
@@ -682,6 +695,7 @@ export function useKural() {
     if (slot === "age") { delete p.age; delete p.elderly; }
     if (slot === "land") delete p.landAcres;
     if (slot === "income") delete p.income;
+    if (slot === "state") delete p.state;
     if (slot === "occupation") { delete p.occupation; delete p.widow; delete p.elderly; delete p.studentChild; }
     setProfile(p);
     resultsSpokenRef.current = false;
@@ -716,7 +730,7 @@ export function useKural() {
 
   return {
     lang, phase, caption, interim, listening, speaking, profile, schemes, selected, form, buttons,
-    buttonsOnly, notice, log, textMode, hasSaved, waiting, demoText, heard,
+    buttonsOnly, notice, log, textMode, hasSaved, waiting, demoText, heard, nearMiss,
     startIn, startDemo, consumeDemo: () => setDemoText(""),
     ui: ui(), S: S(),
     start, resume, startOver, clearData, micTap, inject, changeLanguage, editSlot, selectScheme,

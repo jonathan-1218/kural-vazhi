@@ -49,7 +49,7 @@ function ageOk(p: Profile, min: number, max = 200): boolean {
   return true;
 }
 
-export const SCHEMES: Scheme[] = [
+const BASE: Array<Omit<Scheme, "apply" | "why">> = [
   // ----------------------------------------------------------------------- farmers
   {
     id: "pm-kisan", priority: 1, source: MYSCHEME + "pm-kisan", verified: VERIFIED,
@@ -246,4 +246,70 @@ export const SCHEMES: Scheme[] = [
     docs: [D.id, D.pan, D.photo, D.address],
     eligible: () => true,
   },
+  // -------------------------------------------------------------- Tamil Nadu (state schemes)
+  {
+    id: "pudhumai-penn", priority: 7.5, state: "TN", source: "https://tnsocialwelfare.tn.gov.in/en/specilisationswoman-welfare/pudhumai-penn", verified: VERIFIED,
+    name: { en: "Pudhumai Penn (Tamil Nadu)", ta: "புதுமைப் பெண் (தமிழ்நாடு)", hi: "पुदुमै पेण (तमिलनाडु)" },
+    benefit: {
+      en: "1,000 rupees a month, paid into her bank account, for girls who studied classes 6 to 12 in a government school, when they go on to college or higher study.",
+      ta: "அரசுப் பள்ளியில் 6 முதல் 12 ஆம் வகுப்பு படித்த பெண்கள் கல்லூரி அல்லது உயர்கல்வி செல்லும்போது மாதம் 1,000 ரூபாய் அவர்களின் வங்கிக் கணக்கில் செலுத்தப்படும்.",
+      hi: "सरकारी स्कूल में कक्षा 6 से 12 तक पढ़ी लड़कियों को कॉलेज या उच्च शिक्षा में जाने पर हर महीने 1,000 रुपये उनके बैंक खाते में।",
+    },
+    docs: [{ en: "School certificate (government school, classes 6 to 12)", ta: "பள்ளிச் சான்றிதழ் (அரசுப் பள்ளி, 6 முதல் 12)", hi: "स्कूल प्रमाण पत्र (सरकारी स्कूल, कक्षा 6 से 12)" }, D.bank, D.aadhaar],
+    eligible: (p) => p.state === "TN" && !!p.girlChild && !!p.studentChild,
+  },
+  {
+    id: "cmchis", priority: 10.5, state: "TN", source: "https://www.cmchistn.com/eligibility", verified: VERIFIED,
+    name: { en: "Chief Minister's Health Insurance (Tamil Nadu)", ta: "முதலமைச்சரின் மருத்துவக் காப்பீட்டுத் திட்டம் (தமிழ்நாடு)", hi: "मुख्यमंत्री स्वास्थ्य बीमा योजना (तमिलनाडु)" },
+    benefit: {
+      en: "Cashless hospital treatment for Tamil Nadu families under the income limit who hold a family ration card. The income limit and cover amount have changed recently, so ask at your Village Administrative Officer or hospital for the current figures.",
+      ta: "குடும்ப அட்டை உள்ள, வருமான வரம்புக்குள் இருக்கும் தமிழ்நாட்டுக் குடும்பங்களுக்கு பணமில்லா மருத்துவமனை சிகிச்சை. வருமான வரம்பும் காப்பீட்டுத் தொகையும் சமீபத்தில் மாறியுள்ளதால், தற்போதைய விவரங்களை கிராம நிர்வாக அலுவலர் அல்லது மருத்துவமனையில் கேளுங்கள்.",
+      hi: "परिवार राशन कार्ड वाले, आय सीमा के भीतर के तमिलनाडु परिवारों को अस्पताल में कैशलेस इलाज। आय सीमा और बीमा राशि हाल में बदली है, इसलिए ताज़ा जानकारी ग्राम प्रशासनिक अधिकारी या अस्पताल से पूछें।",
+    },
+    docs: [{ en: "Family ration card", ta: "குடும்ப அட்டை", hi: "परिवार राशन कार्ड" }, D.income, D.aadhaar],
+    eligible: (p) => p.state === "TN" && low(p),
+  },
 ];
+
+// ------------------------------------------------------------------ where to apply
+const L = (en: string, ta: string, hi: string): L3 => ({ en, ta, hi });
+const APPLY: Record<string, L3> = {
+  "pm-kisan": L("Through a Common Service Centre (CSC), or the local agriculture office.", "பொது சேவை மையம் (CSC) அல்லது உள்ளூர் வேளாண் அலுவலகம் வழியாக.", "कॉमन सर्विस सेंटर (CSC) या स्थानीय कृषि कार्यालय से।"),
+  pmfby: L("Online at pmfby.gov.in, or through your bank or a Common Service Centre.", "pmfby.gov.in இணையதளம், அல்லது உங்கள் வங்கி / பொது சேவை மையம் வழியாக.", "pmfby.gov.in पर ऑनलाइन, या अपने बैंक या कॉमन सर्विस सेंटर से।"),
+  kcc: L("At your bank branch.", "உங்கள் வங்கிக் கிளையில்.", "अपनी बैंक शाखा में।"),
+  ignwps: L("At your local panchayat, municipality or social welfare office. A Common Service Centre can help.", "உங்கள் ஊராட்சி, நகராட்சி அல்லது சமூக நல அலுவலகத்தில். பொது சேவை மையமும் உதவும்.", "अपनी पंचायत, नगरपालिका या समाज कल्याण कार्यालय में। कॉमन सर्विस सेंटर भी मदद करेगा।"),
+  ignoaps: L("At your local panchayat, municipality or social welfare office. A Common Service Centre can help.", "உங்கள் ஊராட்சி, நகராட்சி அல்லது சமூக நல அலுவலகத்தில். பொது சேவை மையமும் உதவும்.", "अपनी पंचायत, नगरपालिका या समाज कल्याण कार्यालय में। कॉमन सर्विस सेंटर भी मदद करेगा।"),
+  "vay-vandana": L("Through the Ayushman Bharat registration channels: a Common Service Centre or a hospital help desk.", "ஆயுஷ்மான் பாரத் பதிவு வழிகள் மூலம்: பொது சேவை மையம் அல்லது மருத்துவமனை உதவி மையம்.", "आयुष्मान भारत पंजीकरण के रास्तों से: कॉमन सर्विस सेंटर या अस्पताल का हेल्प डेस्क।"),
+  nmmss: L("Through your school and the National Scholarship Portal.", "உங்கள் பள்ளி மற்றும் தேசிய உதவித்தொகை இணையதளம் வழியாக.", "अपने स्कूल और नेशनल स्कॉलरशिप पोर्टल के ज़रिए।"),
+  ssy: L("At a post office or an authorised bank, by a parent or guardian.", "அஞ்சலகம் அல்லது அங்கீகரிக்கப்பட்ட வங்கியில், பெற்றோர் அல்லது பாதுகாவலர் மூலம்.", "डाकघर या अधिकृत बैंक में, माता-पिता या अभिभावक द्वारा।"),
+  pmuy: L("At your nearest LPG gas distributor.", "அருகிலுள்ள எரிவாயு விநியோகஸ்தரிடம்.", "अपने नज़दीकी एलपीजी गैस वितरक के पास।"),
+  "pm-jay": L("At a Common Service Centre or the help desk of a listed hospital.", "பொது சேவை மையம் அல்லது பட்டியலிடப்பட்ட மருத்துவமனை உதவி மையத்தில்.", "कॉमन सर्विस सेंटर या सूचीबद्ध अस्पताल के हेल्प डेस्क पर।"),
+  "pm-sym": L("At a Common Service Centre.", "பொது சேவை மையத்தில்.", "कॉमन सर्विस सेंटर पर।"),
+  apy: L("At your bank or post office where you hold the savings account.", "உங்கள் சேமிப்புக் கணக்கு உள்ள வங்கி அல்லது அஞ்சலகத்தில்.", "जिस बैंक या डाकघर में आपका बचत खाता है, वहाँ।"),
+  pmsby: L("At your bank branch or post office, with a consent form for auto-debit.", "உங்கள் வங்கிக் கிளை அல்லது அஞ்சலகத்தில், தானியங்கிப் பற்றுக்கான ஒப்புதல் படிவத்துடன்.", "अपनी बैंक शाखा या डाकघर में, ऑटो-डेबिट की सहमति के फ़ॉर्म के साथ।"),
+  pmjjby: L("At your bank branch or post office, with a consent form for auto-debit.", "உங்கள் வங்கிக் கிளை அல்லது அஞ்சலகத்தில், தானியங்கிப் பற்றுக்கான ஒப்புதல் படிவத்துடன்.", "अपनी बैंक शाखा या डाकघर में, ऑटो-डेबिट की सहमति के फ़ॉर्म के साथ।"),
+  scss: L("At a post office or an authorised bank.", "அஞ்சலகம் அல்லது அங்கீகரிக்கப்பட்ட வங்கியில்.", "डाकघर या अधिकृत बैंक में।"),
+  pmjdy: L("At any bank branch.", "ஏதேனும் வங்கிக் கிளையில்.", "किसी भी बैंक शाखा में।"),
+  posa: L("At your nearest post office.", "அருகிலுள்ள அஞ்சலகத்தில்.", "अपने नज़दीकी डाकघर में।"),
+  "pudhumai-penn": L("Through her college or the Tamil Nadu Social Welfare Department. Ask the college office.", "அவரது கல்லூரி அல்லது தமிழ்நாடு சமூக நலத் துறை வழியாக. கல்லூரி அலுவலகத்தில் கேளுங்கள்.", "उसके कॉलेज या तमिलनाडु समाज कल्याण विभाग के ज़रिए। कॉलेज कार्यालय में पूछें।"),
+  cmchis: L("At your Village Administrative Officer (VAO) office or a Common Service Centre, with the family ration card.", "கிராம நிர்வாக அலுவலர் (VAO) அலுவலகம் அல்லது பொது சேவை மையத்தில், குடும்ப அட்டையுடன்.", "ग्राम प्रशासनिक अधिकारी (VAO) कार्यालय या कॉमन सर्विस सेंटर पर, परिवार राशन कार्ड के साथ।"),
+};
+
+// -------------------------------------------------- why NOT (only when it is a near miss)
+const hi_ = (p: Profile) => p.income === "high";
+const WHY: Record<string, (p: Profile) => L3 | undefined> = {
+  "pm-kisan": (p) => (farmer(p) && hi_(p) ? L("Families that pay income tax are not covered.", "வருமான வரி செலுத்தும் குடும்பங்களுக்கு இது இல்லை.", "आयकर देने वाले परिवारों को यह योजना नहीं मिलती।") : undefined),
+  apy: (p) => (p.age !== undefined && p.age > 40 ? L("Only for ages 18 to 40.", "18 முதல் 40 வயதினருக்கு மட்டும்.", "सिर्फ़ 18 से 40 साल के लिए।") : hi_(p) ? L("Not for people who pay income tax.", "வருமான வரி செலுத்துபவர்களுக்கு இல்லை.", "आयकर देने वालों के लिए नहीं।") : undefined),
+  pmjjby: (p) => (p.age !== undefined && p.age > 50 ? L("Only for ages 18 to 50.", "18 முதல் 50 வயதினருக்கு மட்டும்.", "सिर्फ़ 18 से 50 साल के लिए।") : undefined),
+  pmsby: (p) => (p.age !== undefined && p.age > 70 ? L("Only for ages 18 to 70.", "18 முதல் 70 வயதினருக்கு மட்டும்.", "सिर्फ़ 18 से 70 साल के लिए।") : undefined),
+  "pm-sym": (p) => (p.occupation === "worker" ? (p.age !== undefined && p.age > 40 ? L("Only for ages 18 to 40.", "18 முதல் 40 வயதினருக்கு மட்டும்.", "सिर्फ़ 18 से 40 साल के लिए।") : hi_(p) ? L("Only for people earning up to 15,000 rupees a month.", "மாதம் 15,000 ரூபாய் வரை சம்பாதிப்பவர்களுக்கு மட்டும்.", "सिर्फ़ महीने में 15,000 रुपये तक कमाने वालों के लिए।") : undefined) : undefined),
+  "vay-vandana": (p) => (p.age !== undefined && p.age >= 60 && p.age < 70 ? L("Starts at age 70.", "70 வயதிலிருந்து தொடங்குகிறது.", "70 साल की उम्र से शुरू होता है।") : undefined),
+  ignoaps: (p) => (isSenior(p) && !low(p) ? L("Only for families below the poverty line.", "வறுமைக் கோட்டுக்குக் கீழுள்ள குடும்பங்களுக்கு மட்டும்.", "सिर्फ़ गरीबी रेखा से नीचे के परिवारों के लिए।") : undefined),
+  ignwps: (p) => (p.widow ? (!low(p) ? L("Only for families below the poverty line.", "வறுமைக் கோட்டுக்குக் கீழுள்ள குடும்பங்களுக்கு மட்டும்.", "सिर्फ़ गरीबी रेखा से नीचे के परिवारों के लिए।") : p.age !== undefined && (p.age < 40 || p.age > 79) ? L("Only for widows aged 40 to 79.", "40 முதல் 79 வயது விதவைகளுக்கு மட்டும்.", "सिर्फ़ 40 से 79 साल की विधवाओं के लिए।") : undefined) : undefined),
+  nmmss: (p) => (p.studentChild ? (hi_(p) ? L("Family income must be up to 3.5 lakh rupees a year.", "குடும்ப ஆண்டு வருமானம் 3.5 லட்சம் வரை இருக்க வேண்டும்.", "परिवार की सालाना आमदनी 3.5 लाख रुपये तक होनी चाहिए।") : p.childClass !== undefined && (p.childClass < 8 || p.childClass > 12) ? L("Only for students in classes 9 to 12.", "9 முதல் 12 ஆம் வகுப்பு மாணவர்களுக்கு மட்டும்.", "सिर्फ़ कक्षा 9 से 12 के बच्चों के लिए।") : undefined) : undefined),
+  ssy: (p) => (p.girlChild && p.childClass !== undefined && p.childClass > 4 ? L("Only for girls under 10 years old.", "10 வயதுக்குக் குறைவான பெண் குழந்தைகளுக்கு மட்டும்.", "सिर्फ़ 10 साल से छोटी बेटियों के लिए।") : undefined),
+  scss: (p) => (p.age !== undefined && p.age >= 55 && p.age < 60 ? L("Starts at age 60.", "60 வயதிலிருந்து தொடங்குகிறது.", "60 साल की उम्र से शुरू होता है।") : undefined),
+  pmuy: (p) => (p.widow && !low(p) ? L("Only for poor households.", "ஏழைக் குடும்பங்களுக்கு மட்டும்.", "सिर्फ़ गरीब परिवारों के लिए।") : undefined),
+};
+
+export const SCHEMES: Scheme[] = BASE.map((s) => ({ ...s, apply: APPLY[s.id], why: WHY[s.id] }));

@@ -1,37 +1,39 @@
 # Scheme data and sources
 
-Every scheme below was checked on **2026-11-27** against the official page linked here, then written in our own words. Interest rates are deliberately left out (they change every quarter; the app says "ask at the post office"). State-specific schemes are not included yet. Tamil and Hindi text still needs a native-speaker review. Always confirm at the local office.
+Every scheme below was checked on **2026-11-27** against the official page linked here, then written in our own words. Interest rates are deliberately left out (they change every quarter; the app says "ask at the post office"). Tamil and Hindi text still needs a native-speaker review. Always confirm at the local office.
 
-| # | Scheme | Official source |
-|---|---|---|
-| 1 | PM-KISAN | https://www.myscheme.gov.in/schemes/pm-kisan |
-| 2 | PM Fasal Bima Yojana (crop insurance) | https://www.myscheme.gov.in/schemes/pmfby |
-| 3 | Kisan Credit Card | https://www.myscheme.gov.in/schemes/kcc |
-| 4 | Widow Pension (Indira Gandhi National Widow Pension) | https://www.myscheme.gov.in/schemes/ignwpsm |
-| 5 | Old Age Pension (Indira Gandhi National Old Age Pension) | https://www.myscheme.gov.in/schemes/nsap-ignoaps |
-| 6 | Ayushman Vay Vandana (health cover for 70 and above) | https://www.pib.gov.in/PressReleaseIframePage.aspx?PRID=2082288 |
-| 7 | National Means-cum-Merit Scholarship | https://www.myscheme.gov.in/schemes/nmmss |
-| 8 | Sukanya Samriddhi (girl child savings) | https://www.nsiindia.gov.in/InternalPage.aspx?Id_Pk=89 |
-| 9 | Ujjwala (free gas connection) | https://www.myscheme.gov.in/schemes/pmuy |
-| 10 | Ayushman Bharat Health Cover | https://www.pib.gov.in/PressReleaseIframePage.aspx?PRID=2082288 |
-| 11 | PM Shram Yogi Maan-dhan (worker pension) | https://www.myscheme.gov.in/schemes/pm-sym |
-| 12 | Atal Pension Yojana | https://www.myscheme.gov.in/schemes/apy |
-| 13 | PM Suraksha Bima (accident cover) | https://www.myscheme.gov.in/schemes/pmsby |
-| 14 | PM Jeevan Jyoti Bima (life cover) | https://www.myscheme.gov.in/schemes/pmjjby |
-| 15 | Senior Citizens Savings Scheme (post office) | https://www.nsiindia.gov.in/InternalPage.aspx?Id_Pk=62 |
-| 16 | Jan Dhan Bank Account | https://www.myscheme.gov.in/schemes/pmjdy |
-| 17 | Post Office Savings Account | https://www.myscheme.gov.in/schemes/posa |
+| # | Scheme | State | Official source |
+|---|---|---|---|
+| 1 | PM-KISAN | All India | https://www.myscheme.gov.in/schemes/pm-kisan |
+| 2 | PM Fasal Bima Yojana (crop insurance) | All India | https://www.myscheme.gov.in/schemes/pmfby |
+| 3 | Kisan Credit Card | All India | https://www.myscheme.gov.in/schemes/kcc |
+| 4 | Widow Pension (Indira Gandhi National Widow Pension) | All India | https://www.myscheme.gov.in/schemes/ignwpsm |
+| 5 | Old Age Pension (Indira Gandhi National Old Age Pension) | All India | https://www.myscheme.gov.in/schemes/nsap-ignoaps |
+| 6 | Ayushman Vay Vandana (health cover for 70 and above) | All India | https://www.pib.gov.in/PressReleaseIframePage.aspx?PRID=2082288 |
+| 7 | National Means-cum-Merit Scholarship | All India | https://www.myscheme.gov.in/schemes/nmmss |
+| 8 | Sukanya Samriddhi (girl child savings) | All India | https://www.nsiindia.gov.in/InternalPage.aspx?Id_Pk=89 |
+| 9 | Ujjwala (free gas connection) | All India | https://www.myscheme.gov.in/schemes/pmuy |
+| 10 | Ayushman Bharat Health Cover | All India | https://www.pib.gov.in/PressReleaseIframePage.aspx?PRID=2082288 |
+| 11 | PM Shram Yogi Maan-dhan (worker pension) | All India | https://www.myscheme.gov.in/schemes/pm-sym |
+| 12 | Atal Pension Yojana | All India | https://www.myscheme.gov.in/schemes/apy |
+| 13 | PM Suraksha Bima (accident cover) | All India | https://www.myscheme.gov.in/schemes/pmsby |
+| 14 | PM Jeevan Jyoti Bima (life cover) | All India | https://www.myscheme.gov.in/schemes/pmjjby |
+| 15 | Senior Citizens Savings Scheme (post office) | All India | https://www.nsiindia.gov.in/InternalPage.aspx?Id_Pk=62 |
+| 16 | Jan Dhan Bank Account | All India | https://www.myscheme.gov.in/schemes/pmjdy |
+| 17 | Post Office Savings Account | All India | https://www.myscheme.gov.in/schemes/posa |
+| 7.5 | Pudhumai Penn (Tamil Nadu) | TN | https://tnsocialwelfare.tn.gov.in/en/specilisationswoman-welfare/pudhumai-penn |
+| 10.5 | Chief Minister's Health Insurance (Tamil Nadu) | TN | https://www.cmchistn.com/eligibility |
 
-Rules live in `src/schemes.ts` (one `eligible` function per scheme) and are covered by `tests/parser.test.ts`.
+Rules live in `src/schemes.ts` (one `eligible` function per scheme, an optional `why` function that explains near misses, and a "where to apply" line). They are covered by `tests/parser.test.ts`.
 
-## Adding a scheme
-1. Read the official page. Write the benefit, eligibility and documents in your own words (no interest rates).
-2. Add an entry with `source` and `verified`, plus Tamil and Hindi text.
-3. Add an edge-case assertion to the matcher test. The data test will reject incomplete entries.
+## What the app does with a scheme
+It does **not** submit anything to any government system. It asks questions, shows matching schemes, explains near misses ("Almost eligible"), and prepares a printable help sheet with the person's details, the documents to bring and where to apply. The person takes it to the office, Common Service Centre or post office.
 
 ## Known weak spots (be honest about these)
 - **Widow Pension:** the page we read is myScheme's Maharashtra listing of the *central* scheme (ages 40 to 79, BPL). Pension amounts differ by state, so the app does not quote one.
-- **Ayushman Bharat (PM-JAY):** the 5 lakh per family cover and the "your family must be on the list" rule come from PIB's Vay Vandana release, not a PM-JAY eligibility page. Verify before relying on it.
-- **Kisan Credit Card and Ujjwala:** eligibility was verified; the document lists are typical ones, not an official checklist.
+- **Ayushman Bharat (PM-JAY):** the 5 lakh per family cover and the "family must be on the list" rule come from PIB's Vay Vandana release, not a PM-JAY eligibility page. Verify before relying on it.
+- **Tamil Nadu health insurance (CMCHIS):** sources disagree on the income limit and cover (1.2 lakh / 5 lakh on the scheme site, 2.5 lakh / 25 lakh in a recent news report), so the app quotes no numbers.
+- **Pudhumai Penn:** verified on the Tamil Nadu Social Welfare Department page. The app cannot tell whether the school was a government school, so it shows the scheme and states the condition.
+- **Kisan Credit Card and Ujjwala:** eligibility verified; the document lists are typical ones, not an official checklist. "Where to apply" lines for pensions, Ujjwala and PM-JAY are the usual channels, not quoted from one official page.
 - **Income:** the app only knows low / medium / high. Real schemes use exact limits or BPL lists, so "low" is a stand-in.
-- **Not covered:** MGNREGA, e-Shram, housing, state schemes (for example Tamil Nadu's), and scholarships other than NMMSS.
+- **Not covered:** Tamil Nadu's Magalir Urimai Thogai (the app does not ask gender or head-of-family, and the current amount could not be confirmed), MGNREGA, housing, other states' schemes, and scholarships other than NMMSS.

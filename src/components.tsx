@@ -164,15 +164,16 @@ export const Digits = ({ value = "", length = 10 }: { value?: string; length?: n
       <span className={value[i] ? "" : "blank"}>{value[i] ?? "0"}</span></React.Fragment>))}</div>
 );
 
-export const Sheet = ({ title, rows, scheme, docsTitle, docs, foot, printLabel, startLabel, onPrint, onStart }: {
-  title: string; rows: Array<[string, string]>; scheme: { label: string; name: string }; docsTitle: string; docs: string[]; foot: string;
+export const Sheet = ({ title, rows, scheme, docsTitle, docs, applyLabel, apply, foot, printLabel, startLabel, onPrint, onStart }: {
+  title: string; rows: Array<[string, string]>; scheme: { label: string; name: string }; docsTitle: string; docs: string[]; applyLabel: string; apply: string; foot: string;
   printLabel: string; startLabel: string; onPrint?: () => void; onStart: () => void;
 }) => (
   <section className="sheet">
     <article className="paper">
       <h2>{title}</h2>
       <dl><dt>{scheme.label}</dt><dd>{scheme.name}</dd>{rows.map((r) => (<React.Fragment key={r[0]}><dt>{r[0]}</dt><dd>{r[1]}</dd></React.Fragment>))}</dl>
-      <h3>{docsTitle}</h3><ul>{docs.map((d) => <li key={d}>{d}</li>)}</ul><p className="foot">{foot}</p>
+      <h3>{docsTitle}</h3><ul>{docs.map((d) => <li key={d}>{d}</li>)}</ul>
+      <h3>{applyLabel}</h3><p className="apply">{apply}</p><p className="foot">{foot}</p>
     </article>
     <div className="buttons one no-print">
       <button className="big go" onClick={onPrint ?? (() => window.print())}><Icon name="printer" size={34} /><span>{printLabel}</span></button>
