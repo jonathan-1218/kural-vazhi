@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Kural Vazhi · Pitch deck (draft)</title>
+<style>
+  @font-face{font-family:"Baloo T";font-weight:800;src:url("../../node_modules/@fontsource/baloo-thambi-2/files/baloo-thambi-2-latin-800-normal.woff2") format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20A0-20CF}
+  @font-face{font-family:"Baloo T";font-weight:800;src:url("../../node_modules/@fontsource/baloo-thambi-2/files/baloo-thambi-2-tamil-800-normal.woff2") format("woff2");unicode-range:U+0B80-0BFF}
+  @font-face{font-family:"Mukta M";font-weight:400;src:url("../../node_modules/@fontsource/mukta-malar/files/mukta-malar-latin-400-normal.woff2") format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20A0-20CF}
+  @font-face{font-family:"Mukta M";font-weight:400;src:url("../../node_modules/@fontsource/mukta-malar/files/mukta-malar-tamil-400-normal.woff2") format("woff2");unicode-range:U+0B80-0BFF}
+  @font-face{font-family:"Mukta M";font-weight:700;src:url("../../node_modules/@fontsource/mukta-malar/files/mukta-malar-latin-700-normal.woff2") format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20A0-20CF}
+  @font-face{font-family:"Mukta M";font-weight:700;src:url("../../node_modules/@fontsource/mukta-malar/files/mukta-malar-tamil-700-normal.woff2") format("woff2");unicode-range:U+0B80-0BFF}
+  :root{--ink:#1E2733;--ink2:#445064;--gold:#E0B050;--gold-l:#F8EFD6;--line:#CBD2DB;--green:#276B49;--red:#B2402F}
+  *{box-sizing:border-box}
+  @page{size:1280px 720px;margin:0}
+  html,body{margin:0;background:#fff;color:var(--ink);font-family:"Helvetica Neue",Helvetica,Arial,"Tamil Sangam MN","Noto Sans Tamil",sans-serif;font-size:21px;line-height:1.42}
+  .dense th,.dense td{padding:5px 9px;line-height:1.3}
+  .slide{width:1280px;height:720px;position:relative;overflow:hidden;page-break-after:always;break-after:page;padding:48px 64px 56px;background:#fff}
+  .slide:last-child{page-break-after:auto;break-after:auto}
+  h1,h2,h3{font-family:"Baloo T","Tamil Sangam MN",system-ui,sans-serif;margin:0;line-height:1.25}
+  h2{font-size:40px;font-weight:800;margin-bottom:6px}
+  h2+.sub{font-size:21px;color:var(--ink2);margin:0 0 20px}
+  h3{font-size:25px;font-weight:800;margin:0 0 6px}
+  .bar{position:absolute;left:0;top:0;bottom:0;width:14px;background:var(--gold)}
+  .foot{position:absolute;left:64px;right:64px;bottom:18px;display:flex;justify-content:space-between;font-size:15px;color:var(--ink2)}
+  ul{margin:8px 0 0;padding-left:26px}li{margin:5px 0}
+  b,strong{font-weight:700}
+  .cols{display:grid;gap:28px}.c2{grid-template-columns:1fr 1fr}.c3{grid-template-columns:1fr 1fr 1fr}.c21{grid-template-columns:1.55fr 1fr}.c12{grid-template-columns:1fr 1.5fr}
+  .card{border:3px solid var(--ink);border-radius:16px;padding:16px 20px;background:#fff;box-shadow:0 5px 0 rgba(30,39,51,.18)}
+  .card.gold{background:var(--gold-l);border-color:#C79A3A}
+  .big{font-family:"Baloo T",system-ui,sans-serif;font-weight:800;font-size:54px;line-height:1.1;color:var(--ink)}
+  .small{font-size:17px;color:var(--ink2)}
+  .tag{display:inline-block;background:var(--gold);color:var(--ink);font-weight:700;font-size:16px;padding:2px 12px;border-radius:999px;margin-bottom:8px}
+  table{border-collapse:collapse;width:100%;font-size:18px}
+  th,td{border:2px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+  th{background:var(--gold-l);font-weight:700}
+  .shot{border:3px solid var(--ink);border-radius:18px;overflow:hidden;background:#fff}
+  .shot img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
+  .no{color:var(--red);font-weight:700}.yes{color:var(--green);font-weight:700}
+  .title{background:var(--gold)}
+  .title h1{font-size:96px;font-weight:800;line-height:1.1}
+  .title .lead{font-size:34px;font-weight:700;max-width:960px;margin-top:18px;line-height:1.35}
+  .src{font-size:15px;color:var(--ink2)}
+</style>
+</head>
+<body>
+
+<!-- 1 TITLE -->
+<section class="slide title" style="padding-top:70px">
+  <h1>குரல் வழி<br/>Kural Vazhi</h1>
+  <p class="lead">Speak in your language. Find the government schemes you may qualify for. Know exactly what to carry.</p>
+  <p style="margin-top:34px;font-size:24px"><b>A voice-first first-stop buddy for civic services</b><br/>Scaler × Wispr Flow · Build for Bharat · Round 2 · Theme: Public infrastructure and civic services</p>
+  <p style="position:absolute;left:64px;bottom:48px;font-size:22px;line-height:1.5"><b>Jonathan Jeshua S</b> (solo)<br/>Live app: https://kural-vazhi.vercel.app &nbsp;·&nbsp; Code: https://github.com/jonathan-1218/kural-vazhi</p>
+</section>
+
+<!-- 2 PROBLEM -->
+<section class="slide"><div class="bar"></div>
+  <h2>The problem</h2>
+  <p class="sub">Help exists. Finding out what fits you, and what to carry, still needs reading, searching and middlemen.</p>
+  <ul style="font-size:23px">
+    <li><b>Too many schemes to navigate.</b> The government's myScheme portal alone lists more than 4,500 schemes.</li>
+    <li><b>The key question is simple, the answer is not:</b> "Which scheme fits me, and what do I take to the office?" Getting it means reading portals and forms, or asking a relative, a middleman or a CSC operator.</li>
+    <li><b>Many people cannot comfortably read those portals.</b> Among rural Indians aged 7 and above, literacy is 77.4%, and 70.3% for rural women. About 1 in 4 rural people cannot read (PLFS 2023-24).</li>
+    <li><b>A missing document means another trip.</b> Another day of lost wages, another bus fare, another queue.</li>
+    <li><b>Voice help is thin in regional languages.</b> The official myScheme Voice Bot, per its launch post, answers questions in English and Hindi.</li>
+  </ul>
+  <div class="card gold" style="position:absolute;left:64px;right:64px;bottom:62px;font-size:21px"><b>Who has the problem:</b> first-time smartphone users, low-literacy adults, farmers, older people, widows, parents of school children, and the helpers who serve them (CSC and panchayat staff).</div>
+  <div class="foot"><span>Kural Vazhi · Pitch deck (draft)</span><span>2</span></div>
+</section>
+
+<!-- 3 SOLUTION -->
+<section class="slide"><div class="bar"></div>
+  <h2>The solution: a patient first-stop buddy</h2>
+  <p class="sub">You talk. It asks only what it needs, repeats back what it heard, and hands you a one-page checklist.</p>
+  <div class="cols c2">
+    <div>
+      <h3>What it does</h3>
+      <ul>
+        <li><b>Speaks and listens in Tamil, Hindi and English</b>, including mixed speech and everyday or regional words. Tap buttons or type if you prefer.</li>
+        <li><b>Asks your name, age and work.</b> It reads the work options aloud and accepts anything else you say ("potter", "வாத்தியார்", "शिक्षक").</li>
+        <li><b>Confirms every answer</b> and waits up to 15 seconds in silence before it says anything.</li>
+        <li><b>Matches 19 sourced schemes</b> and explains near misses ("Almost eligible: only for ages 18 to 50").</li>
+        <li><b>Prepares a printable sheet:</b> your details, documents to bring, and where to apply.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>What it deliberately does not do</h3>
+      <ul>
+        <li class="no" style="color:var(--ink)"><span class="no">It does not submit applications.</span> Official portals need Aadhaar login and OTPs. The person, or a CSC operator, submits.</li>
+        <li><span class="no">It never asks</span> for Aadhaar, bank numbers, OTPs or passwords.</li>
+        <li>It is <b>not official advice.</b> Every sheet says to confirm at the local office, and every scheme carries a source link and a verification date.</li>
+      </ul>
+      <div class="card gold" style="margin-top:16px"><b>Value in one line:</b> it replaces the research and the repeat trips, not the officer. It turns "what can I get, and what do I carry?" into a two-minute conversation.</div>
+    </div>
+  </div>
+  <div class="foot"><span>Kural Vazhi · Pitch deck (draft)</span><span>3</span></div>
+</section>
+
+<!-- 4 HOW IT WORKS -->
+<section class="slide"><div class="bar"></div>
+  <h2>How it works</h2>
+  <p class="sub">One conversation, no forms to read. Anything said earlier is skipped later.</p>
+  <div class="cols" style="grid-template-columns:1fr 230px 230px;align-items:start;gap:26px">
+    <ol style="margin:0;padding-left:26px;font-size:19.5px;line-height:1.36">
+      <li>Greets you and asks your <b>name</b>; reads it back.</li>
+      <li>Asks your <b>age</b>; confirms.</li>
+      <li>Asks your <b>work</b>: reads the options (farmer, daily worker, shop, teacher, homemaker, student, retired) and accepts any other.</li>
+      <li>Asks land, income and state <b>only if still missing</b>.</li>
+      <li>Shows the <b>top 5 schemes</b> and "Almost eligible".</li>
+      <li>You pick by saying <b>"one"</b> or <b>"PM Kisan"</b>.</li>
+      <li>Asks district and mobile number; reads digits back.</li>
+      <li>Shows the <b>printable sheet</b>: documents to bring and where to apply.</li>
+    </ol>
+    <div class="shot" style="height:410px"><img src="../screenshots/ta-2-listening.png" alt="Listening screen in Tamil"/></div>
+    <div class="shot" style="height:410px"><img src="../screenshots/en-3-results.png" alt="Scheme results"/></div>
+  </div>
+  <p class="small" style="position:absolute;left:64px;bottom:40px;right:64px">Screens: Tamil listening state, and scheme results with "Almost eligible". Installable PWA; the app works offline after the first load. A two-panel layout is used on desktop.</p>
+  <div class="foot"><span>Kural Vazhi · Pitch deck (draft)</span><span>4</span></div>
+</section>
+
+<!-- 5 BUILT TODAY -->
+<section class="slide"><div class="bar"></div>
+  <h2>What is built and working today</h2>
+  <p class="sub">A working prototype, not a mock-up. Everything below is in the public repository.</p>
+  <div class="cols c3">
+    <div class="card"><div class="big">19</div><b>schemes</b>, each checked against an official page (myScheme, India Post and NSI, PIB, Tamil Nadu departments), with source link and date. Includes three post office savings products.</div>
+    <div class="card"><div class="big">3</div><b>languages</b>: Tamil, Hindi, English, with everyday and regional words, spelling variants and spoken numbers (அம்பத்தஞ்சு = 55, पचपन = 55).</div>
+    <div class="card"><div class="big">0</div><b>API keys or servers needed.</b> Speech uses only the browser's built-in Web Speech API. The app starts with one command.</div>
+  </div>
+  <ul style="margin-top:16px;font-size:19.5px">
+    <li><b>Tested:</b> 30 unit tests, a corpus of 130+ realistic utterances in three languages, and 14 end-to-end browser tests including a full automatic conversation in English and Tamil.</li>
+    <li><b>Reliable by design:</b> up to 5 recognizer guesses are parsed per answer, silence is tolerated, the mic never opens while the app speaks, and every retry loop is capped.</li>
+    <li><b>Easy to run:</b> <code>docker compose up --build</code> from the public repo, or open the live link. MIT licence.</li>
+    <li><b>Built for low-literacy users:</b> large captions, 56 px touch targets, Tamil and Devanagari fonts bundled for offline use, light and dark themes, text-size and voice-speed settings.</li>
+  </ul>
+  <div class="foot"><span>Kural Vazhi · Pitch deck (draft)</span><span>5</span></div>
+</section>
+
+<!-- 6 USERS AND MARKET -->
+<section class="slide"><div class="bar"></div>
+  <h2>Users and addressable market</h2>
+  <p class="sub">Sourced figures. The last line is our own illustrative estimate and is labelled as such.</p>
+  <table>
+    <tr><th style="width:34%">What</th><th style="width:20%">Figure</th><th>Source</th></tr>
+    <tr><td>Active internet users in rural India (reachable by a web app)</td><td><b>488 million</b> (55% of 886 million)</td><td>IAMAI × Kantar, Internet in India 2024</td></tr>
+    <tr><td>Rural literacy, age 7+ (and rural women)</td><td><b>77.4%</b> (70.3%)</td><td>PLFS 2023-24, via PIB. All-India 80.9%, Tamil Nadu 85.5%</td></tr>
+    <tr><td>Hindi and Tamil mother-tongue speakers (first release languages)</td><td><b>52.8 crore</b> and <b>6.9 crore</b></td><td>Census of India 2011, language tables (Hindi includes related mother tongues)</td></tr>
+    <tr><td>Assisted channel: CSCs and village-level entrepreneurs</td><td><b>about 5.4 lakh</b> (4.35 lakh in Gram Panchayats)</td><td>CSC e-Governance Services India (csc.gov.in)</td></tr>
+    <tr><td>Demand for scheme enrolment: PM-KISAN farmers; Jan Dhan accounts</td><td><b>9.49 crore</b>; <b>59.7 crore</b></td><td>PIB (23rd instalment); pmjdy.gov.in</td></tr>
+    <tr style="background:var(--gold-l)"><td><b>Our illustrative estimate:</b> rural internet users who cannot comfortably read</td><td><b>about 11 crore</b></td><td>488 million × (100% − 77.4%) = 110 million. An upper bound: it assumes literacy and internet use are unrelated, which overstates it. To be measured in the pilot.</td></tr>
+  </table>
+  <p class="small" style="margin-top:12px"><b>Two kinds of user:</b> (1) citizens who use the buddy directly, (2) CSC and panchayat helpers who use it to serve more people faster. The helper channel gives a path to scale without each citizen needing to discover the app.</p>
+  <div class="foot"><span>Kural Vazhi · Pitch deck (draft)</span><span>6</span></div>
+</section>
+
+<!-- 7 COMPETITION -->
+<section class="slide"><div class="bar"></div>
+  <h2>Why this, and what already exists</h2>
+  <p class="sub">The idea is not new. We win on being usable by anyone, anywhere, with no setup.</p>
+  <table>
+    <tr><th style="width:25%">Existing effort</th><th style="width:34%">What it is</th><th>Gap Kural Vazhi fills</th></tr>
+    <tr><td>myScheme Voice Bot (Government of India)</td><td>Official voice Q&amp;A over 4,500+ schemes; English and Hindi.</td><td>Tamil; a guided conversation that ends in a personal checklist, not only answers.</td></tr>
+    <tr><td>Jan-Sahayak (IndiaAI AIKosh); Dhvani (published 2024)</td><td>Voice-first public-service platform; a voicebot for form filling for aged, monolingual users.</td><td>Open, installable, runs in a browser with no server or key; confirms every answer.</td></tr>
+    <tr><td>Open-source hackathon agents we found</td><td>Scheme agents built on LLM, speech and vector-database services.</td><td>Most of them rely on servers or paid APIs to run. Ours starts and works without any.</td></tr>
+    <tr><td>Commercial voice agents for government</td><td>Call-centre style agents sold to departments.</td><td>Built for departments, not for a person with a phone and a pending form.</td></tr>
+  </table>
+  <div class="card gold" style="margin-top:18px;font-size:21px"><b>Our edge:</b> it works for a judge, a CSC operator or a farmer the moment the link opens. It is honest about what it does not do. And because the keyless path is the base, adding a key (next slides) only makes it better, never required.</div>
+  <div class="foot"><span>Kural Vazhi · Pitch deck (draft)</span><span>7</span></div>
+</section>
+
+<!-- 8 DEPENDENCIES -->
+<section class="slide"><div class="bar"></div>
+  <h2>What it depends on, and what happens if it fails</h2>
+  <p class="sub">No paid service is needed to run it. Every dependency has a fallback.</p>
+  <table class="dense" style="font-size:16px">
+    <tr><th style="width:19%">Dependency</th><th style="width:15%">Role</th><th style="width:10%">Cost to us</th><th style="width:27%">Availability risk</th><th>Fallback</th></tr>
+    <tr><td><b>Browser speech recognition</b> (Chrome's Web Speech API)</td><td>Speech to text</td><td>None</td><td>Works best in Chrome and on Android; not in Brave or Firefox. Needs internet. The vendor can change it.</td><td>Typed box and large answer buttons keep the whole flow usable; Wispr Flow dictation can fill the typed box.</td></tr>
+    <tr><td><b>Device voices</b> (browser speech synthesis)</td><td>Reads questions aloud</td><td>None</td><td>Quality depends on installed voices; a missing Tamil voice would be read wrongly.</td><td>Stays silent for a language with no voice, shows every line as large text, explains how to install the voice.</td></tr>
+    <tr><td><b>Scheme data</b> (our static file)</td><td>Rules, documents, where to apply</td><td>Our time</td><td>Rules change; 19 of 4,500+ schemes covered.</td><td>Source link and date per scheme; "confirm at the office" on every sheet; roadmap: official feeds with reviewers.</td></tr>
+    <tr><td><b>Hosting</b> (Vercel static hosting)</td><td>Public live link</td><td>Free tier</td><td>Downtime or account limits.</td><td>The same build runs anywhere with <code>docker compose up</code>.</td></tr>
+    <tr><td><b>Open-source libraries</b> (React, Vite)</td><td>The app itself</td><td>None</td><td>None at runtime; no remote calls.</td><td>Bundled; works offline after first load (speech itself needs internet).</td></tr>
+  </table>
+  <div class="foot"><span>Kural Vazhi · Pitch deck (draft)</span><span>8</span></div>
+</section>
+
+<!-- 9 API UPGRADE -->
+<section class="slide"><div class="bar"></div>
+  <h2>How it improves with an API key</h2>
+  <p class="sub">Optional upgrades. With no key the app shows "key not set" and uses the built-in path, exactly as the hackathon rules allow.</p>
+  <table class="dense" style="font-size:16.5px">
+    <tr><th style="width:24%">Upgrade</th><th style="width:44%">What gets better</th><th>Why it matters for our users</th></tr>
+    <tr><td><b>1. Stronger Tamil and Hindi speech recognition</b> (e.g. Sarvam speech-to-text, a Whisper-class model, BHASHINI)</td><td>Better accuracy on accents, noise, mixed-language speech and one-word answers like "yes"; works in any browser, not only Chrome.</td><td>Removes our biggest accuracy risk: the browser recognizer.</td></tr>
+    <tr><td><b>2. AI understanding of free-form answers</b> (a language model)</td><td>Any profession, long mixed sentences, regional phrasing and corrections ("no, I meant 55") become structured fields. <b>Eligibility stays rule-based</b>, so the model cannot invent a scheme.</td><td>People talk the way they talk; the app adapts, not the person.</td></tr>
+    <tr><td><b>3. Natural voices</b> (e.g. Sarvam Bulbul)</td><td>Natural Tamil and Hindi speech on any phone, with no voice data to install.</td><td>The browser voice is the weakest part today.</td></tr>
+    <tr><td><b>4. Bigger, fresher scheme data</b></td><td>Official feeds and state schemes beyond Tamil Nadu, reviewed by officials.</td><td>Far more than 19 of 4,500+ schemes.</td></tr>
+  </table>
+  <div class="card gold" style="margin-top:12px;font-size:16.5px;padding:10px 16px"><b>How it is wired:</b> the browser calls a small server function that holds the key (never placed in browser code). With no key it answers "key not set" and the app continues on the built-in path. Settings are listed with placeholders in <code>.env.example</code>. Judges run the keyless path.</div>
+  <div class="foot"><span>Kural Vazhi · Pitch deck (draft)</span><span>9</span></div>
+</section>
+
+<!-- 10 COST AND SAFETY OF KEYS -->
+<section class="slide"><div class="bar"></div>
+  <h2>What the upgrades cost, and what protects us</h2>
+  <p class="sub">Verified list prices, then a transparent estimate. The estimate is ours and will be measured in the pilot.</p>
+  <div class="cols c2">
+    <div>
+      <table class="dense" style="font-size:15.5px">
+        <tr><th>Service</th><th>Verified price</th></tr>
+        <tr><td>Sarvam speech-to-text</td><td>about ₹0.38 to ₹0.49 per minute, by credit tier</td></tr>
+        <tr><td>Sarvam text-to-speech (Bulbul)</td><td>about ₹2 to ₹3 per 1,000 characters</td></tr>
+        <tr><td>OpenAI transcription (gpt-transcribe)</td><td>$0.0045 per minute; streaming about $0.017 per minute</td></tr>
+        <tr><td>OpenAI whisper-1</td><td>$0.006 per minute; <b>removed on 26 Feb 2027</b></td></tr>
+      </table>
+      <p class="small" style="margin-top:6px;font-size:15px"><b>Availability risk, shown by example:</b> a popular model is being retired on a fixed date. We keep each provider behind one adapter so we can switch.</p>
+      <div class="card" style="margin-top:8px;font-size:15.5px;padding:10px 14px"><b>Estimate per full conversation</b> (assumes about 2 minutes of speech and about 2,000 characters spoken back): speech recognition about ₹1, voice output about ₹4 to ₹6, plus a small model cost to be measured. <b>Roughly ₹5 to ₹7.</b> At 1 lakh conversations a month: about ₹5 to ₹7 lakh.</div>
+    </div>
+    <div>
+      <h3>Controls so cost and abuse stay bounded</h3>
+      <ul style="font-size:19px">
+        <li><b>Pre-generate fixed prompts once</b> and ship them as static audio, so only personalised read-backs use live voice. This cuts the voice cost sharply.</li>
+        <li><b>Spending cap, daily quota and per-visitor rate limit</b> on the server function, with a kill switch.</li>
+        <li><b>Automatic fallback:</b> any failure, limit or missing key drops to the built-in browser path. The user never sees an error.</li>
+        <li><b>Use keyed voice only where needed</b>, for example when the device has no Tamil voice.</li>
+        <li><b>No keys in the repo.</b> <code>.env</code> is git-ignored; <code>.env.example</code> lists placeholders.</li>
+        <li><b>Privacy:</b> answers stay on the device; audio goes only to the chosen provider and only when a key is set.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>Kural Vazhi · Pitch deck (draft)</span><span>10</span></div>
+</section>
+
+<!-- 11 ACCURACY -->
+<section class="slide"><div class="bar"></div>
+  <h2>Accuracy and reliability</h2>
+  <p class="sub">Speech is messy. The design assumes mistakes and makes them cheap to fix.</p>
+  <div class="cols c2">
+    <div>
+      <h3>How we handle mishearing</h3>
+      <ul>
+        <li><b>Up to 5 guesses</b> from the recognizer are parsed; the one that makes sense for the question wins.</li>
+        <li><b>Spelling-tolerant matching:</b> Tamil letter confusions (ந/ன/ண, ழ/ள/ல), Hindi vowel length, Roman variants (kisaan/kisan), and one-letter slips in longer words.</li>
+        <li><b>Read-back and tap-to-correct:</b> names, ages, free-text work and phone digits are confirmed; every saved detail is a button to fix.</li>
+        <li>An <b>"I heard" line</b> shows what the recognizer actually produced, so errors are visible, not hidden.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>How we stay patient</h3>
+      <ul>
+        <li>Waits <b>about 15 seconds</b> of silence before saying anything, then one gentle prompt, then waits for a tap. No endless retries.</li>
+        <li>"Yes" in many forms: ha, haan, ஆமா, सही है, theek hai, and "not correct" correctly means no.</li>
+        <li><b>The mic never opens while the app is speaking</b>, so it cannot hear itself.</li>
+        <li>Language follows the person: speaking Hindi or Tamil switches the replies to that language.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="card gold" style="margin-top:14px;font-size:20px"><b>Evidence:</b> a permanent test corpus of 130+ realistic utterances in English, Tamil and Hindi (ages, land, income, yes/no, phone numbers, scheme choice, districts, school classes) passes, alongside 14 end-to-end browser tests. <b>Honest status:</b> real-phone accuracy across accents is still being measured; the optional upgrades on slides 9 and 10 target exactly this.</div>
+  <div class="foot"><span>Kural Vazhi · Pitch deck (draft)</span><span>11</span></div>
+</section>
+
+<!-- 12 LIMITS AND RISKS -->
+<section class="slide"><div class="bar"></div>
+  <h2>Honest limits and risks</h2>
+  <p class="sub">What a judge should know before trusting it, and what we do about each.</p>
+  <table class="dense" style="font-size:16.5px">
+    <tr><th style="width:27%">Risk</th><th style="width:36%">Why it matters</th><th>Mitigation</th></tr>
+    <tr><td><b>Wrong or stale scheme information</b></td><td>A wrong checklist wastes someone's day.</td><td>Source link and verification date on every scheme; "confirm at the office" on every sheet; interest rates and unverified claims left out on purpose; official data feeds in the roadmap.</td></tr>
+    <tr><td><b>Small data coverage</b></td><td>19 schemes of 4,500+; income is only low, medium or high.</td><td>Published list of what is and is not covered (docs/SCHEMES.md); expand with reviewers; exact income limits per scheme.</td></tr>
+    <tr><td><b>Recognizer accuracy and browser support</b></td><td>Chrome-dependent; accents and noise vary.</td><td>Typed and button fallback; multiple guesses; optional stronger recognition with a key.</td></tr>
+    <tr><td><b>Voice quality on the device</b></td><td>Browser voices can be robotic or missing in Tamil and Hindi.</td><td>Silent-and-text fallback; guidance to install voice data; optional natural voices with a key.</td></tr>
+    <tr><td><b>Tamil and Hindi wording</b></td><td>Written by us; regional variants will have gaps.</td><td>Native-speaker review; every miss found in a pilot becomes a test.</td></tr>
+    <tr><td><b>Trust and privacy</b></td><td>Users share personal details.</td><td>Details stay on the device; Aadhaar, bank numbers and OTPs are never asked; one-tap delete; plain-language privacy page.</td></tr>
+  </table>
+  <div class="foot"><span>Kural Vazhi · Pitch deck (draft)</span><span>12</span></div>
+</section>
+
+<!-- 13 GO TO MARKET -->
+<section class="slide"><div class="bar"></div>
+  <h2>Go-to-market: how it reaches its first users and grows</h2>
+  <p class="sub">Start where help already happens: the people who sit with a villager and a pending form.</p>
+  <div class="cols c3">
+    <div class="card"><span class="tag">Months 0 to 3</span><h3>Pilot</h3><ul style="font-size:17px;margin-top:4px"><li>3 to 5 CSC operators and 1 or 2 panchayat help desks in one Tamil Nadu district.</li><li>They use it with real visitors, in Tamil first, then Hindi.</li><li><b>Measure:</b> conversations completed, minutes per person, recognition success, documents-right-first-time, helper feedback.</li></ul></div>
+    <div class="card"><span class="tag">Months 3 to 9</span><h3>Make it official</h3><ul style="font-size:17px;margin-top:4px"><li>Replace the hand-built data with official sources, reviewed by officials.</li><li>Add state schemes for more states; use BHASHINI-class speech where available.</li><li>Partner with the CSC network and state e-governance bodies for distribution.</li></ul></div>
+    <div class="card"><span class="tag">Months 9 to 18</span><h3>Scale</h3><ul style="font-size:17px;margin-top:4px"><li>More languages (Telugu, Kannada, Malayalam are already in trial).</li><li>Offer the helper edition to banks, post offices, NGOs and departments.</li><li>Publish measured results: trips saved and completion rates.</li></ul></div>
+  </div>
+  <h3 style="margin-top:12px">How people find it</h3>
+  <ul style="font-size:18px;margin-top:2px"><li>Through helpers: CSC and panchayat staff open it for a visitor; QR-code posters at help desks and post offices.</li><li>Share by link and WhatsApp; install as an app on the home screen; works for any browser-capable phone.</li></ul>
+  <p class="small" style="margin-top:4px;font-size:16px"><b>Sustainability (hypothesis, not yet validated):</b> free for citizens; paid helper and department editions, or sponsorship by agencies that want more completed applications. The keyless base keeps running costs near zero.</p>
+  <div class="foot"><span>Kural Vazhi · Pitch deck (draft)</span><span>13</span></div>
+</section>
+
+<!-- 14 NEXT AND ASK -->
+<section class="slide"><div class="bar"></div>
+  <h2>Where it goes next, and what we need</h2>
+  <p class="sub">The product works. The next gains come from real users and official data.</p>
+  <div class="cols c2">
+    <div>
+      <h3>Next 30 days</h3>
+      <ul style="font-size:21px">
+        <li>Real-phone accuracy testing in Tamil and Hindi; turn every miss into a test.</li>
+        <li>Native-speaker review of all Tamil and Hindi text and job words.</li>
+        <li>Optional enhanced mode behind <code>.env</code> keys, with spending cap and fallback.</li>
+        <li>Expand to 50 sourced schemes, including more state schemes.</li>
+        <li>Ask for gender and head-of-family where a scheme needs it.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>What we are looking for</h3>
+      <ul style="font-size:21px">
+        <li><b>Pilot partners:</b> a CSC operator or panchayat help desk in a Tamil Nadu district.</li>
+        <li><b>Official data access</b> or a data partner for scheme rules.</li>
+        <li><b>Language reviewers</b> for Tamil and Hindi, including regional speech.</li>
+        <li><b>Speech partners</b> for the stronger-recognition path.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="card gold" style="margin-top:20px;font-size:21px"><b>Try it now:</b> https://kural-vazhi.vercel.app (open in Chrome, tap தமிழ், and speak) &nbsp;·&nbsp; <b>Code:</b> https://github.com/jonathan-1218/kural-vazhi &nbsp;·&nbsp; <b>Run it:</b> <code>docker compose up --build</code> &nbsp;·&nbsp; <b>Demo video:</b> [YouTube link to be added]</div>
+  <div class="foot"><span>Kural Vazhi · Pitch deck (draft)</span><span>14</span></div>
+</section>
+
+<!-- 15 SOURCES -->
+<section class="slide"><div class="bar"></div>
+  <h2>Sources</h2>
+  <p class="sub">Figures and scheme facts were checked on 27 and 28 November 2026.</p>
+  <ul class="src" style="columns:2;column-gap:36px;font-size:15.5px;line-height:1.38">
+    <li>Internet in India 2024 (IAMAI × Kantar): iamai.in/sites/default/files/research/Kantar_ IAMAI report_2024_.pdf</li>
+    <li>Literacy, PLFS 2023-24 (PIB): pib.gov.in/PressReleaseDetail.aspx?PRID=2316357</li>
+    <li>State literacy table, PLFS 2023-24 (Lok Sabha answer 4441, 20.08.2025): sansad.in</li>
+    <li>Census of India 2011 language tables: censusindia.gov.in (Statement 4 and abstract of speakers' strength)</li>
+    <li>CSC and VLE network: csc.gov.in/vle</li>
+    <li>PM-KISAN, 23rd instalment, 9.49 crore farmers (PIB): pib.gov.in/PressReleasePage.aspx?PRID=2292437</li>
+    <li>Jan Dhan accounts: pmjdy.gov.in</li>
+    <li>myScheme Voice Bot announcement and scheme count: myscheme.gov.in (official social post)</li>
+    <li>Scheme pages: myscheme.gov.in/schemes/ (pm-kisan, pmfby, kcc, pmsby, pmjjby, apy, pm-sym, nmmss, nsap-ignoaps, ignwpsm, pmuy, pmjdy, posa)</li>
+    <li>Sukanya Samriddhi and Senior Citizens Savings Scheme: nsiindia.gov.in</li>
+    <li>Ayushman Vay Vandana (PIB): pib.gov.in/PressReleaseIframePage.aspx?PRID=2082288</li>
+    <li>Pudhumai Penn: tnsocialwelfare.tn.gov.in; CMCHIS: cmchistn.com/eligibility</li>
+    <li>Sarvam API pricing: sarvam.ai/api-pricing; docs.sarvam.ai/api/getting-started/pricing</li>
+    <li>OpenAI transcription pricing and whisper-1 retirement (26 Feb 2027): developers.openai.com/api/docs/pricing, as summarised by cekura.ai and cartesia.ai (verified against OpenAI's page on 28 Oct 2026)</li>
+    <li>Full per-scheme source list, weak spots and what is not covered: docs/SCHEMES.md in the repository</li>
+  </ul>
+  <div class="foot"><span>Kural Vazhi · Pitch deck (draft)</span><span>15</span></div>
+</section>
+
+</body>
+</html>
