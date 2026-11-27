@@ -1,0 +1,7 @@
+# One command:  docker compose up --build   then open http://localhost:8080
+# (the microphone works on localhost without HTTPS)
+services:
+  app:
+    build: .
+    ports:
+      - "8080:80"

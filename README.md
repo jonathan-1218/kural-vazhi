@@ -25,6 +25,8 @@ First e2e run needs `npx playwright install chromium`.
 Docs: `docs/DEMO_SCRIPT.md`, `docs/PITCH_OUTLINE.md`.
 Microphone needs HTTPS or `localhost`.
 
+**One command (Docker):** `docker compose up --build`, then open http://localhost:8080. No keys or setup needed.
+
 ## What is real / what is sample
 - Real: voice loop, multilingual rule-based parser (one sentence fills several details), read-back confirmation, noise / misheard / silence handling (retries capped: after 2 misses it waits for a tap), "say back / repeat / stop", tap-to-correct chips, button and typed fallback, print-to-PDF form, on-device storage (nothing leaves the device; Aadhaar is never asked or stored).
 - Sample: the 8 schemes and their eligibility rules are **illustrative sample data**, not official. Always confirm at the local office.
