@@ -11,3 +11,9 @@
 9. **Launch plan**: (1) Pilot with a CSC / panchayat helper in one district, measure completion rate and misrecognitions. (2) Replace sample data with real scheme rules from official sources (myScheme / ministry portals) with review by officials. (3) More languages and dialect phrases from pilot transcripts.
 10. **Risks**: Wrong eligibility advice (mitigate: official data, "confirm at office" notice); privacy of speech sent by the browser; recognition failures in noise; dependence on browser vendor APIs changing; data staleness of schemes; trust of non-literate users.
 11. **Ask / close**: Pilot partner, official data access, language reviewers.
+
+## Round 2 rubric checklist (the deck is read as text, so write these as sentences)
+1. **Problem and solution:** who has the problem and how Kural Vazhi solves it.
+2. **Who it is for and how many:** add a number with its source (for example, count of CSCs or eligible beneficiaries). TODO: find and cite real figures.
+3. **What it depends on, and what happens if it gets costly or stops working:** browser speech is free; if it stops, the typed box and buttons still complete the flow; no paid API, so no bill to blow up; scheme data is static JSON in the repo.
+4. **Launch plan:** how first users are reached and how it grows.
