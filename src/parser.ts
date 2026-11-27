@@ -316,7 +316,7 @@ export type Command = "repeat" | "stop" | "back";
 export function parseCommand(text: string): Command | undefined {
   const toks = tokenize(text);
   if (toks.length === 0 || toks.length > 3) return undefined;
-  if (anyToken(toks, ["மீண்டும்", "மறுபடி", "repeat", "again", "दोबारा", "फिर"])) return "repeat";
+  if (anyToken(toks, ["மீண்டும்", "மறுபடி", "என்னது", "புரியல", "புரியவில்லை", "repeat", "again", "pardon", "sorry", "huh", "enna", "दोबारा", "फिर", "क्या", "समझ", "मतलब"], ["what", "kya", "என்ன", "help"])) return "repeat";
   if (anyToken(toks, ["நிறுத்த", "stop", "रुक", "बंद"], ["bas", "बस"])) return "stop";
   if (anyToken(toks, ["பின்னால", "back", "पीछे", "pichhe"])) return "back";
   return undefined;
@@ -342,7 +342,9 @@ const LANG_NAMES: Array<[LangCode, string[]]> = [
 
 export function detectLanguage(text: string): LangCode | undefined {
   const toks = tokenize(text);
-  if (toks.length === 0 || toks.length > 3) return undefined;
+  if (toks.length === 0 || toks.length > 12) return undefined;
+  // A long sentence names a language only when it says nothing else useful ("I need to fill a form in Tamil").
+  if (toks.length > 3 && hasFacts(parseProfile(text))) return undefined;
   for (const [code, names] of LANG_NAMES) if (anyToken(toks, names)) return code;
   return undefined;
 }

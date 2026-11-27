@@ -61,8 +61,8 @@ export const Status = ({ phase = "idle", label, retry }: { phase?: MicPhase; lab
   </p>
 );
 
-export const Stage = ({ caption, phase, interim, row, onMic, micLabel, statusLabel, retry }: {
-  caption: string; phase: MicPhase; interim?: string; row?: boolean; onMic: () => void; micLabel: string; statusLabel: string; retry?: boolean;
+export const Stage = ({ caption, phase, interim, heard, row, onMic, micLabel, statusLabel, retry }: {
+  caption: string; phase: MicPhase; interim?: string; heard?: string; row?: boolean; onMic: () => void; micLabel: string; statusLabel: string; retry?: boolean;
 }) => {
   const live = phase === "listening";
   const extras = live && (
@@ -71,6 +71,7 @@ export const Stage = ({ caption, phase, interim, row, onMic, micLabel, statusLab
       <p className="interim">{interim ? `“${interim}”` : ""}</p>
     </>
   );
+  const heardLine = !live && heard ? <p className="heard">{heard}</p> : null;
   if (row) {
     return (
       <section className="stage row">
@@ -78,6 +79,7 @@ export const Stage = ({ caption, phase, interim, row, onMic, micLabel, statusLab
         <div className="grow">
           <p className="caption" aria-live="polite">{caption}</p>
           <Status phase={phase} label={statusLabel} retry={retry} />
+          {heardLine}
         </div>
         {extras}
       </section>
@@ -88,6 +90,7 @@ export const Stage = ({ caption, phase, interim, row, onMic, micLabel, statusLab
       <p className={`caption ${live ? "sm" : ""}`} aria-live="polite">{caption}</p>
       <Mic phase={phase} onPress={onMic} label={micLabel} />
       <Status phase={phase} label={statusLabel} retry={retry} />
+      {heardLine}
       {extras}
     </section>
   );

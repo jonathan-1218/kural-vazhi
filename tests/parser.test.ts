@@ -186,4 +186,11 @@ test("Hindi, Roman Hindi and English numbers and halves", () => {
   assert.equal(parseProfile("I do daily wage construction work").occupation, "worker");
 });
 
+test("language named inside a sentence, and 'what?' means repeat", () => {
+  assert.equal(detectLanguage("I need to fill a form in Tamil"), "ta");
+  assert.equal(detectLanguage("please speak in Hindi"), "hi");
+  assert.equal(detectLanguage("I am a farmer with two acres in Tamil Nadu"), undefined); // facts win
+  for (const w of ["என்ன", "என்னது", "what", "क्या", "kya", "sorry", "புரியல"]) assert.equal(parseCommand(w), "repeat", w);
+});
+
 console.log(`\n${passed} tests passed`);

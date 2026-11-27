@@ -162,6 +162,9 @@ export async function speak(text: string, lang: string): Promise<void> {
   }
   const myFlag = ++cancelFlag;
   window.speechSynthesis.cancel();
+  // Chrome fills the voice list a moment after load. Without a voice a Tamil sentence can be
+  // read by an English voice, which sounds like nonsense. Wait up to 1.2 s for the list.
+  for (let i = 0; i < 12 && voicesCache.length === 0; i++) { loadVoices(); if (voicesCache.length) break; await sleep(100); }
   const voice = findVoice(lang);
   // Voice list loaded but nothing for this language: an English voice would mumble or stay silent.
   // The caption on screen carries the message (the app also shows a "no voice" notice).

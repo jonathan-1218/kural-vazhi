@@ -264,3 +264,5 @@ button.big>span,.chip>span{display:block;padding-top:.08em}
   .typebox input{flex:1 1 100%}
   .typebox button{flex:1 1 100%;justify-content:center}
 }
+
+.heard{margin:var(--s2) 0 0;max-width:100%;font-size:var(--t-body);line-height:1.5;color:var(--fg);overflow-wrap:anywhere;opacity:.92}

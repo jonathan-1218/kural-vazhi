@@ -188,7 +188,7 @@ export default function App() {
           // design: the finished form is the first thing under the header, so the hero is just the header here
           ? <p className="sr-only" aria-live="polite">{k.caption}</p>
           : <Stage
-              caption={k.caption || S.greeting} phase={micPhase} interim={k.interim} row={compact}
+              caption={k.caption || S.greeting} phase={micPhase} interim={k.interim} heard={k.heard ? `${S.heard}: “${k.heard}”` : ""} row={compact}
               onMic={k.micTap} micLabel={statusLabel} statusLabel={statusLabel} retry={retry}
             />}
       </Hero>
