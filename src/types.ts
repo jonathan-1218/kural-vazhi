@@ -31,6 +31,9 @@ export interface Scheme {
   name: L3;
   benefit: L3;
   docs: L3[];
+  /** Official page the facts were checked against, and the date of that check. */
+  source: string;
+  verified: string;
   eligible: (p: Profile) => boolean;
 }
 

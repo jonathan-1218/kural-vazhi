@@ -29,7 +29,7 @@ Microphone needs HTTPS or `localhost`.
 
 ## What is real / what is sample
 - Real: voice loop, multilingual rule-based parser (one sentence fills several details), read-back confirmation, noise / misheard / silence handling (retries capped: after 2 misses it waits for a tap), "say back / repeat / stop", tap-to-correct chips, button and typed fallback, print-to-PDF form, on-device storage (nothing leaves the device; Aadhaar is never asked or stored).
-- Sample: the 8 schemes and their eligibility rules are **illustrative sample data**, not official. Always confirm at the local office.
+- Data: 17 central schemes (farmers, pensions, health, children, insurance, Jan Dhan and post office savings), each checked against an official page with a source link and date, listed in `docs/SCHEMES.md`. Interest rates and state-specific schemes are left out on purpose. Tamil and Hindi wording still needs native-speaker review. It is a prototype, not official advice: always confirm at the local office.
 - Wispr Flow: not integrated via API. It can be used to dictate into the typed-fallback box.
 
 ## Honest limits
