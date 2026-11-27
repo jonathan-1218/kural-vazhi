@@ -4,8 +4,8 @@
   "description": "Speak to find government schemes and fill forms, in your own language.",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#0b3d91",
+  "background_color": "#E0B050",
+  "theme_color": "#E0B050",
   "icons": [
     { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
   ]
