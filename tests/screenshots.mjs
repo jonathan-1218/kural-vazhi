@@ -26,8 +26,8 @@ const listeningSR = () => {
 const noSR = () => { delete window.SpeechRecognition; delete window.webkitSpeechRecognition; };
 
 const browser = await chromium.launch();
-const open = async (init, lang) => {
-  const ctx = await browser.newContext({ viewport: { width: 360, height: 740 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
+const open = async (init, lang, scheme = "light") => {
+  const ctx = await browser.newContext({ viewport: { width: 360, height: 740 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, colorScheme: scheme });
   const page = await ctx.newPage();
   await page.addInitScript(fakeTts);
   await page.addInitScript(init);
@@ -36,7 +36,6 @@ const open = async (init, lang) => {
 };
 const ready = async (page) => {
   await page.waitForSelector('.typebox[data-waiting="true"]', { timeout: 120000 });
-  await page.waitForFunction(() => document.querySelector(".status")?.textContent === "", null, { timeout: 120000 });
 };
 const send = async (page, t) => {
   await ready(page);
@@ -44,11 +43,13 @@ const send = async (page, t) => {
   await page.click(".typebox button[type=submit]");
   await page.waitForSelector('.typebox[data-waiting="false"]');
 };
-const shot = (page, lang, name) => page.screenshot({ path: `docs/screenshots/${lang}-${name}.png`, fullPage: true });
+let tag = "";
+const shot = (page, lang, name) => page.screenshot({ path: `docs/screenshots/${lang}${tag}-${name}.png`, fullPage: true });
 const SENT = { ta: "எனக்கு 2 ஏக்கர் நிலம் இருக்கு, பொண்ணு 10th படிக்கிறா, வருமானம் கம்மி", en: "I am a farmer, I have 2 acres, my daughter studies in class 10, income is low" };
 
-for (const lang of ["ta", "en"]) {
-  let page = await open(listeningSR, lang);
+for (const [lang, scheme] of [["ta", "light"], ["en", "light"], ["ta", "dark"]]) {
+  tag = scheme === "dark" ? "-dark" : "";
+  let page = await open(listeningSR, lang, scheme);
   await shot(page, lang, "1-welcome");
   await page.click("button.mic");
   await page.waitForSelector("button.mic.on", { timeout: 60000 });
@@ -56,7 +57,7 @@ for (const lang of ["ta", "en"]) {
   await shot(page, lang, "2-listening");
   await page.context().close();
 
-  page = await open(noSR, lang);
+  page = await open(noSR, lang, scheme);
   await page.click("button.mic");
   await send(page, SENT[lang]);
   await send(page, "yes");

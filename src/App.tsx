@@ -1,23 +1,53 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { LANGS } from "./lang";
 import { useKural } from "./useKural";
-import type { Slot } from "./types";
+import { setSpeechRate } from "./speech";
+import { UI_TEXT } from "./uitext";
+import type { LangCode, Slot } from "./types";
+import {
+  App as Shell, Chips, DeleteDialog, DemoLink, Dock, DocSection, Digits, Group, Hero, Icon, Notice, Options, Page, PageBar,
+  Row, SampleHint, Schemes, Segmented, Sheet, Stage, Tools, Top, TypeBox, YesNo, useTheme,
+} from "./components";
+import type { MicPhase } from "./components";
+
+type View = "home" | "settings" | "profile" | "legal" | "privacy" | "terms";
+const PARENT: Record<View, View> = { home: "home", settings: "home", profile: "settings", legal: "settings", privacy: "legal", terms: "legal" };
+const SPEEDS = { slow: 0.75, normal: 0.9, fast: 1.05 } as const;
+type Speed = keyof typeof SPEEDS;
+type Size = "normal" | "large" | "xl";
+const DEMO_LABEL = { ta: "டெமோ முறை (மைக் இல்லை)", hi: "डेमो मोड (बिना माइक)", en: "Demo mode (no mic)" } as const;
+const PREFS_KEY = "kv-prefs";
+
+function loadPrefs(): { speed: Speed; size: Size } {
+  try {
+    const p = JSON.parse(localStorage.getItem(PREFS_KEY) || "{}");
+    return { speed: p.speed in SPEEDS ? p.speed : "normal", size: ["normal", "large", "xl"].includes(p.size) ? p.size : "normal" };
+  } catch { return { speed: "normal", size: "normal" }; }
+}
 
 export default function App() {
   const k = useKural();
   const { S, ui } = k;
+  const T = UI_TEXT[ui];
+  const theme = useTheme();
+  const [view, setView] = useState<View>("home");
   const [typed, setTyped] = useState("");
+  const [prefs, setPrefs] = useState(loadPrefs);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const closeDelete = useCallback(() => setConfirmDelete(false), []);
+
   const started = k.phase !== "welcome";
   const p = k.profile;
-  const chips: { slot: Slot; label: string; value: string }[] = [];
-  if (p.occupation || p.widow || p.elderly || p.studentChild)
-    chips.push({ slot: "occupation", label: S.fOccupation, value: k.occupationLabel(p) });
-  if (p.age !== undefined) chips.push({ slot: "age", label: S.fAge, value: String(p.age) });
-  if (p.landAcres !== undefined) chips.push({ slot: "land", label: S.fLand, value: `${p.landAcres} ${S.acres}` });
-  if (p.income) chips.push({ slot: "income", label: S.fIncome, value: k.incomeLabel(p.income) });
-
-  const status = k.speaking ? S.speaking : k.listening ? S.listening : k.buttonsOnly ? S.tapToRetry : started ? "" : S.tapToStart;
   const current = LANGS.find((l) => l.code === k.lang);
+
+  // language, text size and voice speed apply to the whole page
+  useEffect(() => { document.documentElement.lang = ui; }, [ui]);
+  useEffect(() => {
+    const r = document.documentElement;
+    if (prefs.size === "normal") r.removeAttribute("data-text"); else r.setAttribute("data-text", prefs.size);
+    setSpeechRate(SPEEDS[prefs.speed]);
+    try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch { /* storage may be unavailable */ }
+  }, [prefs]);
 
   // Demo mode: type the demo sentence into the box, then send it once the app is waiting for an answer.
   useEffect(() => {
@@ -40,156 +70,224 @@ export default function App() {
 
   // On a phone the finished form sits below the fold: bring it into view.
   useEffect(() => {
-    if (k.phase === "done") document.querySelector(".sheet")?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, [k.phase]);
+    if (k.phase === "done" && view === "home") document.querySelector(".sheet")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [k.phase, view]);
 
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!typed.trim()) return;
-    if (k.inject(typed.trim())) setTyped(""); // keep the text if the app was still speaking and could not take it
+  const submit = (text: string) => {
+    if (!text.trim()) return;
+    if (k.inject(text.trim())) setTyped(""); // keep the text if the app was still speaking and could not take it
   };
 
+  // ---- state -> look (colour AND icon AND label, never colour alone)
+  const micPhase: MicPhase = k.speaking ? "speaking" : k.listening ? "listening" : "idle";
+  const retry = !k.speaking && !k.listening && k.buttonsOnly;
+  const heroState = k.phase === "done" ? "ok" : retry ? "off" : k.listening ? "on" : k.speaking ? "talk" : "";
+  const statusLabel = k.speaking ? S.speaking : k.listening ? S.listening : retry ? S.tapToRetry : S.tapToStart;
+  const compact = started && ["results", "form", "done"].includes(k.phase);
+
+  const chips: { id: Slot; label: string; value: string }[] = [];
+  if (p.occupation || p.widow || p.elderly || p.studentChild) chips.push({ id: "occupation", label: S.fOccupation, value: k.occupationLabel(p) });
+  if (p.age !== undefined) chips.push({ id: "age", label: S.fAge, value: String(p.age) });
+  if (p.landAcres !== undefined) chips.push({ id: "land", label: S.fLand, value: `${p.landAcres} ${S.acres}` });
+  if (p.income) chips.push({ id: "income", label: S.fIncome, value: k.incomeLabel(p.income) });
+
+  const askDelete = () => setConfirmDelete(true);
+  const dialog = confirmDelete && (
+    <DeleteDialog
+      title={T.deleteTitle} body={T.deleteBody} yes={T.deleteYes} no={T.deleteNo}
+      onNo={closeDelete}
+      onYes={() => { k.clearData(); setConfirmDelete(false); setView("home"); }}
+    />
+  );
+
+  // ================================================================ other pages
+  if (view !== "home") {
+    const back = () => setView(PARENT[view]);
+    const title = { settings: T.settings, profile: T.profile, legal: T.legal, privacy: T.privacy, terms: T.terms }[view];
+    return (
+      <Shell className={`paged ${confirmDelete ? "dialogged" : ""}`}>
+        <PageBar title={title} onBack={back} backLabel={T.back} />
+        <Page>
+          {view === "settings" && (
+            <>
+              <Group title={T.theme}>
+                <div className="row col"><Segmented value={theme.mode} onChange={(m) => theme.setMode(m as "auto" | "light" | "dark")} options={[
+                  { id: "light", label: T.light, icon: "sun" }, { id: "dark", label: T.dark, icon: "moon" }, { id: "auto", label: T.system, icon: "sliders" },
+                ]} /></div>
+              </Group>
+              <Group title={T.language}>
+                {LANGS.map((l) => (
+                  <Row key={l.code} title={l.native} sub={l.core ? undefined : S.beta} lang={l.speech.slice(0, 2)} onClick={() => k.changeLanguage(l.code)}>
+                    {l.code === k.lang ? <Icon name="check" size={26} sw={3} /> : <span style={{ width: 26 }} />}
+                  </Row>
+                ))}
+              </Group>
+              <Group title={T.voiceSpeed}>
+                <div className="row col"><Segmented value={prefs.speed} onChange={(v) => setPrefs({ ...prefs, speed: v as Speed })} options={[
+                  { id: "slow", label: T.slow }, { id: "normal", label: T.normal }, { id: "fast", label: T.fast },
+                ]} /></div>
+              </Group>
+              <Group title={T.textSize}>
+                <div className="row col"><Segmented value={prefs.size} onChange={(v) => setPrefs({ ...prefs, size: v as Size })} options={[
+                  { id: "normal", label: T.sizeNormal }, { id: "large", label: T.sizeLarge }, { id: "xl", label: T.sizeXL },
+                ]} /></div>
+              </Group>
+              <Group title={T.profile}>
+                <Row icon="user" title={T.profile} sub={T.savedOnPhone} onClick={() => setView("profile")} />
+                <Row icon="shield" title={T.legal} onClick={() => setView("legal")} />
+                <Row icon="trash" title={T.deleteData} onClick={askDelete} />
+              </Group>
+            </>
+          )}
+          {view === "profile" && (
+            <>
+              <p className="hint"><Icon name="lock" size={26} /><span>{T.savedOnPhone}</span></p>
+              {chips.length > 0 ? (
+                <>
+                  <p className="hint"><Icon name="pencil" size={26} /><span>{S.tapToCorrect}</span></p>
+                  <Chips items={chips} onEdit={(id) => { k.editSlot(id as Slot); setView("home"); }} />
+                </>
+              ) : <p className="center">{T.profileEmpty}</p>}
+              <button className="big danger" onClick={askDelete}><Icon name="trash" size={26} /><span>{T.deleteData}</span></button>
+            </>
+          )}
+          {view === "legal" && (
+            <Group title={T.legal}>
+              <Row icon="shield" title={T.privacy} onClick={() => setView("privacy")} />
+              <Row icon="doc" title={T.terms} onClick={() => setView("terms")} />
+            </Group>
+          )}
+          {(view === "privacy" || view === "terms") && (
+            <div className="doc">
+              {(view === "privacy" ? T.privacyDoc : T.termsDoc).map(([h, body]) => <DocSection key={h} title={h}>{body}</DocSection>)}
+            </div>
+          )}
+        </Page>
+        {dialog}
+      </Shell>
+    );
+  }
+
+  // ====================================================================== home
+  const yes = k.buttons.find((b) => b.kind === "yes");
+  const no = k.buttons.find((b) => b.kind === "no");
+  const isYesNo = k.buttons.length > 0 && k.buttons.every((b) => b.kind === "yes" || b.kind === "no");
+  const showButtons = k.buttons.length > 0 && k.phase !== "results"; // scheme choices are the cards themselves
+  const formKeys = ["name", "district", "mobile"] as const;
+  const formLabel = { name: S.fName, district: S.fDistrict, mobile: S.fMobile };
+  const formCur = formKeys.find((x) => !k.form[x]);
+  const formDone = formKeys.filter((x) => k.form[x]).length;
+  const coreLangs = LANGS.filter((l) => l.core);
+  const trialLangs = LANGS.filter((l) => !l.core).slice(0, 3);
+  const top = <Top name="குரல் வழி" settingsLabel={T.settingsLabel} onSettings={() => setView("settings")} />;
+
   return (
-    <div className="app">
-      <header className="top no-print">
-        <h1>குரல் வழி <span>Kural Vazhi</span></h1>
-        <select aria-label={S.chooseLanguage} value={k.lang} onChange={(e) => k.changeLanguage(e.target.value as never)}>
-          {LANGS.map((l) => (
-            <option key={l.code} value={l.code}>{l.native}{l.core ? "" : ` (${S.beta})`}</option>
-          ))}
-        </select>
-      </header>
+    <Shell className={confirmDelete ? "dialogged" : ""}>
+      <Hero state={heroState} top={top}>
+        {k.phase === "done"
+          // design: the finished form is the first thing under the header, so the hero is just the header here
+          ? <p className="sr-only" aria-live="polite">{k.caption}</p>
+          : <Stage
+              caption={k.caption || S.greeting} phase={micPhase} interim={k.interim} row={compact}
+              onMic={k.micTap} micLabel={statusLabel} statusLabel={statusLabel} retry={retry}
+            />}
+      </Hero>
 
-      {k.notice && <div className="notice no-print" role="alert">{k.notice}</div>}
-      {current && !current.core && <div className="notice soft no-print">{S.beta}</div>}
-
-      <main className="no-print">
-        <section className="stage">
-          <p className="caption" aria-live="polite">{k.caption || S.greeting}</p>
-          {k.interim && <p className="interim">“{k.interim}”</p>}
-          <button
-            className={`mic ${k.listening ? "on" : ""} ${k.speaking ? "talk" : ""}`}
-            onClick={k.micTap}
-            aria-label={status || S.tapToStart}
-          >
-            <svg viewBox="0 0 24 24" width="48" height="48" aria-hidden="true">
-              <path fill="currentColor" d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V22h2v-3.1A7 7 0 0 0 19 12z" />
-            </svg>
-          </button>
-          <p className="status">{status}</p>
-        </section>
-
-        {k.buttons.length > 0 && (
-          <section className="buttons">
-            {k.buttons.map((b) => (
-              <button key={b.label} className={`big ${b.kind ?? "option"}`} onClick={() => k.inject(b.send)}>{b.label}</button>
-            ))}
-          </section>
-        )}
+      <Dock>
+        {k.notice && <Notice icon="info" text={k.notice} role="alert" />}
+        {current && !current.core && <Notice calm text={S.beta} />}
 
         {!started && (
-          <section className="langs" aria-label={S.chooseLanguage}>
-            {LANGS.filter((l) => l.core && l.code !== "hinglish").map((l) => (
-              <button key={l.code} className="big option" onClick={() => k.startIn(l.code)}>{l.native}</button>
-            ))}
-          </section>
-        )}
-
-        {!started && (
-          <p className="demo-link">
-            <a
-              href="?demo=1"
-              onClick={(e) => {
-                e.preventDefault(); // stay in this tap so audio is allowed
-                window.history.replaceState(null, "", "?demo=1");
-                k.startDemo();
-              }}
-            >
-              Demo mode (no mic)
-            </a>
-          </p>
-        )}
-
-        {started && (
-          <form className="typebox" onSubmit={submit} data-waiting={k.waiting}>
-            <input
-              value={typed}
-              onChange={(e) => setTyped(e.target.value)}
-              placeholder={S.typePlaceholder}
-              aria-label={S.typeInstead}
-              inputMode="text"
-            />
-            <button type="submit">{S.send}</button>
-          </form>
-        )}
-
-        {chips.length > 0 && (
-          <section className="chips">
-            <h2>{S.yourDetails}</h2>
-            <p className="hint">{S.tapToCorrect}</p>
-            <div>
-              {chips.map((c) => (
-                <button key={c.slot} className="chip" onClick={() => k.editSlot(c.slot)}>
-                  <b>{c.label}</b> {c.value}
+          <>
+            <p className="lang-note">{S.chooseLanguage}</p>
+            <section className="langs" aria-label={S.chooseLanguage}>
+              {coreLangs.map((l) => (
+                <button key={l.code} className={l.code === k.lang ? "sel" : ""} lang={l.speech.slice(0, 2)} onClick={() => k.startIn(l.code as LangCode)}>
+                  {l.code === k.lang && <Icon name="check" size={22} sw={3} />}<span>{l.native}</span>
                 </button>
               ))}
-            </div>
+            </section>
+            <p className="lang-note">{T.trialLanguages}</p>
+            <section className="langs beta">
+              {trialLangs.map((l) => (
+                <button key={l.code} lang={l.speech.slice(0, 2)} onClick={() => k.startIn(l.code as LangCode)}><span>{l.native}</span></button>
+              ))}
+            </section>
+            {k.hasSaved && (
+              <div className="resume no-print">
+                <button className="big go" onClick={k.resume}><Icon name="restart" size={30} /><span>{S.resume}</span></button>
+                <button className="big ghost" onClick={askDelete}><Icon name="trash" size={26} /><span>{S.clearData}</span></button>
+              </div>
+            )}
+            <DemoLink label={DEMO_LABEL[ui]} onClick={() => { window.history.replaceState(null, "", "?demo=1"); k.startDemo(); }} />
+          </>
+        )}
+
+        {showButtons && (isYesNo && yes && no
+          ? <YesNo yes={yes.label} no={no.label} onYes={() => k.inject(yes.send)} onNo={() => k.inject(no.send)} />
+          : <Options items={k.buttons.map((b) => ({ id: b.send, label: b.label }))} onPick={(id) => k.inject(id)} />)}
+
+        {k.phase === "form" && (
+          <section className="progress" aria-label={S.formTitle}>
+            <div className="bar">{formKeys.map((x) => <i key={x} className={k.form[x] ? "done" : x === formCur ? "cur" : ""} />)}</div>
+            {formKeys.map((x) => (
+              <div key={x} className={`field ${x === formCur ? "cur" : ""}`}>
+                <div>
+                  <span className="lbl">{formLabel[x]}</span>
+                  <span className="val">{x === "mobile" ? <Digits value={k.form.mobile ?? ""} /> : (k.form[x] ?? "")}</span>
+                </div>
+                <span className="st">{k.form[x] ? <Icon name="check" size={28} sw={3} /> : x === formCur ? <Icon name="mic" size={28} /> : null}</span>
+              </div>
+            ))}
+            <p className="hint"><Icon name="info" size={26} /><span>{formDone + (formCur ? 1 : 0)} / 3</span></p>
           </section>
         )}
 
-        {k.schemes.length > 0 && (
-          <section className="schemes">
+        {k.schemes.length > 0 && k.phase !== "done" && (
+          <section className="group">
             <h2>{S.schemesTitle}</h2>
-            {k.schemes.map((s, i) => (
-              <article key={s.id} className={k.selected?.id === s.id ? "scheme sel" : "scheme"}>
-                <h3>{i + 1}. {s.name[ui]}</h3>
-                <p>{s.benefit[ui]}</p>
-              </article>
-            ))}
-            <p className="hint">{S.sampleNote}</p>
+            <Schemes
+              items={k.schemes.map((s) => ({ id: s.id, name: s.name[ui], benefit: s.benefit[ui] }))}
+              selected={k.selected?.id}
+              onPick={(id) => { if (k.phase === "results") k.selectScheme(id); }}
+            />
+            <SampleHint text={S.sampleNote} />
+          </section>
+        )}
+
+        {k.phase === "done" && k.selected && (
+          <Sheet
+            title={S.formTitle}
+            scheme={{ label: S.fScheme, name: k.selected.name[ui] }}
+            rows={[
+              [S.fName, k.form.name ?? ""], [S.fAge, p.age !== undefined ? String(p.age) : ""], [S.fOccupation, k.occupationLabel(p)],
+              ...(p.landAcres !== undefined ? ([[S.fLand, `${p.landAcres} ${S.acres}`]] as Array<[string, string]>) : []),
+              [S.fIncome, k.incomeLabel(p.income)], [S.fDistrict, k.form.district ?? ""], [S.fMobile, k.form.mobile ?? ""],
+            ]}
+            docsTitle={S.docsTitle} docs={k.selected.docs.map((d) => d[ui])} foot={S.sampleNote}
+            printLabel={S.printPdf} startLabel={S.startOver} onStart={k.startOver}
+          />
+        )}
+
+        {chips.length > 0 && k.phase !== "done" && (
+          <section className="group no-print">
+            <h2>{S.yourDetails}</h2>
+            <p className="hint"><Icon name="pencil" size={26} /><span>{S.tapToCorrect}</span></p>
+            <Chips items={chips} onEdit={(id) => k.editSlot(id as Slot)} />
           </section>
         )}
 
         {started && (
-          <section className="tools">
-            <button onClick={() => k.inject("repeat")}>{S.repeat}</button>
-            <button onClick={() => k.inject("back")}>{S.back}</button>
-            <button onClick={k.startOver}>{S.startOver}</button>
-          </section>
+          <>
+            <TypeBox
+              value={typed} onChange={setTyped} onSend={submit} placeholder={S.typePlaceholder} ariaLabel={S.typeInstead}
+              send={S.send} waiting={k.waiting}
+            />
+            <Tools onRepeat={() => k.inject("repeat")} onBack={() => k.inject("back")} onStart={k.startOver} repeat={S.repeat} back={S.back} start={S.startOver} />
+          </>
         )}
-
-        {!started && k.hasSaved && (
-          <section className="tools">
-            <button onClick={k.resume}>{S.resume}</button>
-            <button onClick={k.clearData}>{S.clearData}</button>
-          </section>
-        )}
-      </main>
-
-      {k.phase === "done" && k.selected && (
-        <section className="sheet">
-          <h2 className="no-print">{S.formTitle}</h2>
-          <div className="paper">
-            <h1>{k.selected.name[ui]}</h1>
-            <table>
-              <tbody>
-                <tr><th>{S.fName}</th><td>{k.form.name}</td></tr>
-                <tr><th>{S.fAge}</th><td>{p.age ?? ""}</td></tr>
-                <tr><th>{S.fOccupation}</th><td>{k.occupationLabel(p)}</td></tr>
-                {p.landAcres !== undefined && <tr><th>{S.fLand}</th><td>{p.landAcres} {S.acres}</td></tr>}
-                <tr><th>{S.fIncome}</th><td>{k.incomeLabel(p.income)}</td></tr>
-                <tr><th>{S.fDistrict}</th><td>{k.form.district}</td></tr>
-                <tr><th>{S.fMobile}</th><td>{k.form.mobile}</td></tr>
-                <tr><th>{S.fScheme}</th><td>{k.selected.name[ui]}</td></tr>
-              </tbody>
-            </table>
-            <h3>{S.docsTitle}</h3>
-            <ul>{k.selected.docs.map((d) => <li key={d.en}>{d[ui]}</li>)}</ul>
-            <p className="hint">{S.sampleNote}</p>
-          </div>
-          <button className="big yes no-print" onClick={() => window.print()}>{S.printPdf}</button>
-        </section>
-      )}
-    </div>
+      </Dock>
+      {dialog}
+    </Shell>
   );
 }

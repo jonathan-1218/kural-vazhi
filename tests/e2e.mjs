@@ -49,7 +49,6 @@ const deadRecognition = () => {
 
 const waitReady = async (page) => {
   await page.waitForSelector('.typebox[data-waiting="true"]', { timeout: 120000 });
-  await page.waitForFunction(() => document.querySelector(".status")?.textContent === "", null, { timeout: 120000 });
 };
 async function send(page, text) {
   await waitReady(page);
@@ -89,14 +88,14 @@ await run("English typed flow fills the printable form", async () => {
   await send(page, "9876543210");
   await send(page, "yes");
   await page.waitForSelector(".paper", { timeout: 60000 });
-  const rows = await page.$$eval(".paper tr", (trs) => Object.fromEntries(trs.map((tr) => [tr.children[0].textContent, tr.children[1].textContent])));
+  const rows = await page.$$eval(".paper dt", (dts) => Object.fromEntries(dts.map((dt) => [dt.textContent, dt.nextElementSibling.textContent])));
   console.log("       form:", JSON.stringify(rows));
   const v = Object.values(rows).join(" | ");
   for (const want of ["Ravi Kumar", "55", "Madurai", "9876543210"]) assert.ok(v.includes(want), `form is missing ${want}: ${v}`);
   assert.match(rows["Land (acres)"] ?? "", /^2 /, "land should be 2 acres");
   assert.match(rows["Occupation"] ?? "", /farmer/i);
   assert.match(rows["Family income"] ?? "", /low/i);
-  assert.match(await page.textContent(".paper h1"), /\S/);
+  assert.match(await page.textContent(".paper h2"), /\S/);
   await page.context().close();
 });
 
@@ -137,6 +136,30 @@ await run("speaking Hindi while in English switches the replies to Hindi; 'ha' m
   await send(page, "ha"); // casual yes
   await page.waitForSelector(".chips");
   assert.match(await page.textContent(".chips"), /[\u0900-\u097F]/, "chips should be Hindi");
+  await page.context().close();
+});
+
+await run("Settings: dark theme, text size, legal pages, delete dialog traps focus", async () => {
+  const page = await newPage(noRecognition, BASE + "?lang=en");
+  await page.click('button[aria-label="Settings"]');
+  await page.click('.seg button:has-text("Dark")');
+  assert.equal(await page.evaluate(() => document.documentElement.getAttribute("data-theme")), "dark");
+  await page.click('.seg button:has-text("Large")');
+  assert.equal(await page.evaluate(() => document.documentElement.getAttribute("data-text")), "large");
+  await page.reload(); // choices survive a reload
+  assert.equal(await page.evaluate(() => document.documentElement.getAttribute("data-theme")), "dark");
+  await page.click('button[aria-label="Settings"]');
+  await page.click('.row:has-text("Legal")');
+  await page.click('.row:has-text("Privacy policy")');
+  assert.match(await page.textContent(".doc"), /Aadhaar/);
+  await page.click('button[aria-label="Back"]'); await page.click('button[aria-label="Back"]');
+  await page.click('.row:has-text("Delete my data")');
+  assert.ok(await page.isVisible('[role="alertdialog"]'));
+  assert.match(await page.evaluate(() => document.activeElement.textContent), /Keep my data/, "safe choice is focused first");
+  await page.keyboard.press("Tab"); await page.keyboard.press("Tab"); // Tab twice must stay inside the dialog
+  assert.ok(await page.evaluate(() => !!document.activeElement.closest('[role="alertdialog"]')));
+  await page.keyboard.press("Escape");
+  assert.equal(await page.isVisible('[role="alertdialog"]'), false);
   await page.context().close();
 });
 

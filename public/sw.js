@@ -1,6 +1,6 @@
 // Minimal offline cache so the app shell opens without a network connection.
 // Speech recognition itself may still need a network in some browsers.
-const CACHE = "kural-vazhi-v2";
+const CACHE = "kural-vazhi-v3";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", (event) => {
@@ -12,6 +12,13 @@ self.addEventListener("install", (event) => {
       const html = await (await fetch("./index.html", { cache: "no-store" })).text();
       const assets = [...html.matchAll(/(?:src|href)="(\.\/assets\/[^"]+)"/g)].map((m) => m[1]);
       await cache.addAll(assets);
+      // Fonts are referenced from inside the CSS, so they are not in index.html either. Cache the woff2 files.
+      for (const css of assets.filter((a) => a.endsWith(".css"))) {
+        const abs = new URL(css, self.registration.scope).href;
+        const text = await (await fetch(abs)).text();
+        const fonts = [...text.matchAll(/url\(([^)]+\.woff2)\)/g)].map((m) => new URL(m[1].replace(/["']/g, ""), abs).href);
+        await Promise.all([...new Set(fonts)].map((f) => cache.add(f).catch(() => {})));
+      }
     })
   );
   self.skipWaiting();

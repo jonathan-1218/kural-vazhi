@@ -1,0 +1,92 @@
+import type { UiLang } from "./types";
+
+/** Text for Settings, Profile and the legal pages. Prompts and captions live in lang.ts. */
+export interface UiText {
+  settings: string;
+  theme: string; light: string; dark: string; system: string;
+  language: string; moreLanguages: string; trialLanguages: string;
+  voiceSpeed: string; slow: string; normal: string; fast: string;
+  textSize: string; sizeNormal: string; sizeLarge: string; sizeXL: string;
+  legal: string; privacy: string; terms: string; profile: string; profileEmpty: string;
+  deleteData: string; deleteTitle: string; deleteBody: string; deleteYes: string; deleteNo: string;
+  savedOnPhone: string; settingsLabel: string; back: string;
+  privacyDoc: Array<[string, string]>;
+  termsDoc: Array<[string, string]>;
+}
+
+const en: UiText = {
+  settings: "Settings", theme: "Screen colours", light: "Light", dark: "Dark", system: "Phone",
+  language: "Language", moreLanguages: "More languages", trialLanguages: "Trial languages",
+  voiceSpeed: "Voice speed", slow: "Slow", normal: "Normal", fast: "Fast",
+  textSize: "Text size", sizeNormal: "Normal", sizeLarge: "Large", sizeXL: "Extra large",
+  legal: "Legal", privacy: "Privacy policy", terms: "Terms of use", profile: "My details", profileEmpty: "Nothing is saved yet.",
+  deleteData: "Delete my data", deleteTitle: "Delete my data?",
+  deleteBody: "This removes everything saved on this phone. It cannot be undone.",
+  deleteYes: "Delete", deleteNo: "Keep my data",
+  savedOnPhone: "Saved only on this phone", settingsLabel: "Settings", back: "Back",
+  privacyDoc: [
+    ["What stays on your phone", "Your answers (work, age, land, income, name, district and mobile number) are saved only in this browser on this phone. There is no account and no server of ours. You can delete everything in Settings."],
+    ["What we never ask", "We never ask for Aadhaar, bank account numbers, OTPs or passwords."],
+    ["Your voice", "To turn speech into text, your browser (for example Chrome) may send your voice to its own speech service. This app does not record or store your voice. Please read your browser's privacy policy."],
+    ["Spoken replies", "The voice you hear comes from the text-to-speech already on your phone."],
+    ["Sample information", "Scheme details here are examples for demonstration. They are not official advice."],
+  ],
+  termsDoc: [
+    ["Using this app", "This is a prototype built for a hackathon. Use it to learn about schemes and to prepare a form."],
+    ["Not a government service", "It does not submit applications. The printed sheet is only a help sheet. Submit at your local office or Common Service Centre."],
+    ["Check the facts", "Scheme rules and benefits change. We cannot promise the information is complete or current. Always confirm at your local office."],
+    ["Open source", "The code is open source under the MIT licence."],
+  ],
+};
+
+const ta: UiText = {
+  settings: "அமைப்புகள்", theme: "திரை நிறங்கள்", light: "வெளிச்சம்", dark: "இருள்", system: "போன்",
+  language: "மொழி", moreLanguages: "மேலும் மொழிகள்", trialLanguages: "சோதனை மொழிகள்",
+  voiceSpeed: "குரல் வேகம்", slow: "மெதுவாக", normal: "சாதாரணம்", fast: "வேகமாக",
+  textSize: "எழுத்தின் அளவு", sizeNormal: "சாதாரணம்", sizeLarge: "பெரியது", sizeXL: "மிகப் பெரியது",
+  legal: "சட்டம்", privacy: "தனியுரிமைக் கொள்கை", terms: "பயன்பாட்டு விதிகள்", profile: "என் விவரங்கள்", profileEmpty: "இன்னும் எதுவும் சேமிக்கப்படவில்லை.",
+  deleteData: "என் தகவலை அழி", deleteTitle: "என் தகவலை அழிக்கவா?",
+  deleteBody: "இந்த போனில் சேமித்த அனைத்தும் அழிக்கப்படும். மீட்க முடியாது.",
+  deleteYes: "அழி", deleteNo: "வைத்துக்கொள்",
+  savedOnPhone: "இந்த போனில் மட்டும் சேமிக்கப்படுகிறது", settingsLabel: "அமைப்புகள்", back: "பின்",
+  privacyDoc: [
+    ["உங்கள் போனில் இருப்பவை", "உங்கள் பதில்கள் (தொழில், வயது, நிலம், வருமானம், பெயர், மாவட்டம், மொபைல் எண்) இந்த போனின் உலாவியில் மட்டுமே சேமிக்கப்படும். கணக்கு இல்லை, எங்கள் சர்வரும் இல்லை. அமைப்புகளில் அனைத்தையும் அழிக்கலாம்."],
+    ["நாங்கள் கேட்காதவை", "ஆதார், வங்கிக் கணக்கு எண், OTP, கடவுச்சொல் எதையும் நாங்கள் கேட்பதில்லை."],
+    ["உங்கள் குரல்", "குரலை எழுத்தாக மாற்ற, உங்கள் உலாவி (எ.கா. Chrome) உங்கள் குரலைத் தன் சொந்த சேவைக்கு அனுப்பலாம். இந்த செயலி உங்கள் குரலைப் பதிவு செய்யாது, சேமிக்காது. உங்கள் உலாவியின் தனியுரிமைக் கொள்கையைப் படிக்கவும்."],
+    ["பேசும் பதில்கள்", "நீங்கள் கேட்கும் குரல் உங்கள் போனில் உள்ள பேச்சு வசதியிலிருந்து வருகிறது."],
+    ["மாதிரி தகவல்", "இங்குள்ள திட்ட விவரங்கள் செய்முறைக்கான மாதிரிகள். இவை அதிகாரப்பூர்வ ஆலோசனை அல்ல."],
+  ],
+  termsDoc: [
+    ["இந்த செயலியைப் பயன்படுத்துதல்", "இது ஒரு ஹேக்கத்தானுக்காக உருவாக்கிய முன்மாதிரி. திட்டங்களை அறியவும் படிவத்தைத் தயாரிக்கவும் பயன்படுத்துங்கள்."],
+    ["அரசு சேவை அல்ல", "இது விண்ணப்பங்களை அனுப்பாது. அச்சிடும் தாள் உதவிக்கு மட்டுமே. உங்கள் அருகிலுள்ள அலுவலகம் அல்லது பொது சேவை மையத்தில் சமர்ப்பிக்கவும்."],
+    ["உண்மையைச் சரிபாருங்கள்", "திட்ட விதிகளும் பலன்களும் மாறலாம். தகவல் முழுமையானது அல்லது புதியது என்று உறுதி கூற முடியாது. அருகிலுள்ள அலுவலகத்தில் உறுதிசெய்யுங்கள்."],
+    ["திறந்த மூலம்", "குறியீடு MIT உரிமத்தின் கீழ் திறந்த மூலமாக உள்ளது."],
+  ],
+};
+
+const hi: UiText = {
+  settings: "सेटिंग", theme: "स्क्रीन के रंग", light: "हल्का", dark: "गहरा", system: "फ़ोन के अनुसार",
+  language: "भाषा", moreLanguages: "और भाषाएँ", trialLanguages: "परीक्षण भाषाएँ",
+  voiceSpeed: "आवाज़ की गति", slow: "धीमी", normal: "सामान्य", fast: "तेज़",
+  textSize: "अक्षर का आकार", sizeNormal: "सामान्य", sizeLarge: "बड़ा", sizeXL: "बहुत बड़ा",
+  legal: "कानूनी", privacy: "गोपनीयता नीति", terms: "उपयोग की शर्तें", profile: "मेरी जानकारी", profileEmpty: "अभी कुछ सहेजा नहीं गया।",
+  deleteData: "मेरा डेटा मिटाएँ", deleteTitle: "मेरा डेटा मिटाएँ?",
+  deleteBody: "इस फ़ोन में सहेजा सब कुछ मिट जाएगा। इसे वापस नहीं लाया जा सकता।",
+  deleteYes: "मिटाएँ", deleteNo: "रहने दें",
+  savedOnPhone: "सिर्फ़ इस फ़ोन में सहेजा गया", settingsLabel: "सेटिंग", back: "पीछे",
+  privacyDoc: [
+    ["आपके फ़ोन में क्या रहता है", "आपके जवाब (काम, उम्र, ज़मीन, आमदनी, नाम, ज़िला और मोबाइल नंबर) सिर्फ़ इस फ़ोन के ब्राउज़र में सहेजे जाते हैं। कोई खाता नहीं है और हमारा कोई सर्वर नहीं है। सेटिंग में जाकर सब कुछ मिटा सकते हैं।"],
+    ["हम क्या नहीं माँगते", "हम आधार, बैंक खाता नंबर, OTP या पासवर्ड कभी नहीं माँगते।"],
+    ["आपकी आवाज़", "बोली को लिखावट में बदलने के लिए आपका ब्राउज़र (जैसे Chrome) आपकी आवाज़ अपनी सेवा को भेज सकता है। यह ऐप आपकी आवाज़ रिकॉर्ड या सहेजता नहीं है। कृपया अपने ब्राउज़र की गोपनीयता नीति पढ़ें।"],
+    ["बोलकर जवाब", "जो आवाज़ आप सुनते हैं वह आपके फ़ोन की अपनी बोलने की सुविधा से आती है।"],
+    ["नमूना जानकारी", "यहाँ दी योजनाओं की जानकारी प्रदर्शन के लिए उदाहरण है। यह आधिकारिक सलाह नहीं है।"],
+  ],
+  termsDoc: [
+    ["ऐप का उपयोग", "यह एक हैकाथॉन के लिए बना प्रोटोटाइप है। इसका उपयोग योजनाएँ जानने और फ़ॉर्म तैयार करने के लिए करें।"],
+    ["सरकारी सेवा नहीं", "यह आवेदन जमा नहीं करता। छपा हुआ पन्ना सिर्फ़ मदद के लिए है। अपने नज़दीकी दफ़्तर या कॉमन सर्विस सेंटर में जमा करें।"],
+    ["तथ्य जाँच लें", "योजनाओं के नियम और लाभ बदलते रहते हैं। हम जानकारी के पूरी या ताज़ा होने की गारंटी नहीं दे सकते। नज़दीकी दफ़्तर में पक्का कर लें।"],
+    ["ओपन सोर्स", "कोड MIT लाइसेंस के तहत ओपन सोर्स है।"],
+  ],
+};
+
+export const UI_TEXT: Record<UiLang, UiText> = { en, ta, hi };

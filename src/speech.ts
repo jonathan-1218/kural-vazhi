@@ -145,6 +145,10 @@ const chunks = (text: string) => text.match(/[^.!?।]+[.!?।]*/g)?.map((s) => 
 
 let cancelFlag = 0;
 
+/** Speaking speed, set from Settings (slow / normal / fast). */
+let speechRate = 0.9;
+export const setSpeechRate = (r: number) => { speechRate = r; };
+
 export function cancelSpeech() {
   cancelFlag++;
   if (ttsSupported) window.speechSynthesis.cancel();
@@ -170,7 +174,7 @@ export async function speak(text: string, lang: string): Promise<void> {
     await new Promise<void>((resolve) => {
       const u = new SpeechSynthesisUtterance(part);
       u.lang = lang;
-      u.rate = 0.9; // calm; much slower than this sounds more robotic, not less
+      u.rate = speechRate; // calm by default; much slower than ~0.8 sounds more robotic, not less
       u.pitch = 1;
       if (voice) u.voice = voice;
       let ended = false;
