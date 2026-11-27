@@ -117,12 +117,23 @@ if (ttsSupported) {
   window.speechSynthesis.addEventListener?.("voiceschanged", loadVoices);
 }
 
+/** Higher = more natural. Neural / enhanced / network voices beat compact local ones. */
+function voiceScore(v: SpeechSynthesisVoice, want: string): number {
+  const tag = v.lang.replace("_", "-").toLowerCase();
+  let n = tag === want ? 10 : 0;
+  const name = v.name.toLowerCase();
+  if (/natural|neural|premium|enhanced|siri|wavenet|online/.test(name)) n += 8;
+  if (/google/.test(name)) n += 5;
+  if (!v.localService) n += 2; // network voices are usually neural
+  if (/compact|espeak|robot|novelty/.test(name)) n -= 6;
+  return n;
+}
+
 export function findVoice(lang: string): SpeechSynthesisVoice | undefined {
   const want = lang.toLowerCase();
-  const exact = voicesCache.find((v) => v.lang.replace("_", "-").toLowerCase() === want);
-  if (exact) return exact;
   const prefix = want.slice(0, 2);
-  return voicesCache.find((v) => v.lang.replace("_", "-").toLowerCase().startsWith(prefix));
+  const matches = voicesCache.filter((v) => v.lang.replace("_", "-").toLowerCase().startsWith(prefix));
+  return matches.sort((a, b) => voiceScore(b, want) - voiceScore(a, want))[0];
 }
 
 export const hasVoice = (lang: string) => !!findVoice(lang);
@@ -159,7 +170,8 @@ export async function speak(text: string, lang: string): Promise<void> {
     await new Promise<void>((resolve) => {
       const u = new SpeechSynthesisUtterance(part);
       u.lang = lang;
-      u.rate = 0.82; // slow and calm for first-time users
+      u.rate = 0.9; // calm; much slower than this sounds more robotic, not less
+      u.pitch = 1;
       if (voice) u.voice = voice;
       let ended = false;
       let timer = 0;
