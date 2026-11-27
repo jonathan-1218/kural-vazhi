@@ -41,6 +41,7 @@ export class Listener {
 
       let finalText = "";
       let altTexts: string[] = [];
+      let lastInterim = ""; // short answers ("yes") sometimes end with only an interim guess
       let confidence = 0;
       let done = false;
       let watchdog = 0;
@@ -61,7 +62,7 @@ export class Listener {
         watchdog = window.setTimeout(() => {
           try { rec.stop(); } catch { /* ignore */ }
           watchdog = window.setTimeout(
-            () => finish({ text: finalText.trim(), confidence: confidence || 0.8, alts: altTexts, error: finalText ? undefined : "no-speech" }), 3000);
+            () => finish((finalText || lastInterim) ? { text: (finalText || lastInterim).trim(), confidence: confidence || 0.6, alts: altTexts } : { text: "", confidence: 0, error: "no-speech" }), 3000);
         }, ms);
       };
       arm(30000);
@@ -90,11 +91,15 @@ export class Listener {
           const joined = done.map((a) => (a[j] ?? a[0]).t).join("").trim();
           if (joined && joined !== finalText.trim() && !altTexts.includes(joined)) altTexts.push(joined);
         }
+        if (interim.trim()) lastInterim = interim.trim();
         onInterim((finalText + " " + interim).trim());
       };
       rec.onerror = (e: any) => finish({ text: finalText, confidence, error: e.error || "error" });
-      rec.onend = () =>
-        finish(finalText ? { text: finalText.trim(), confidence: confidence || 0.8, alts: altTexts } : { text: "", confidence: 0, error: "no-speech" });
+      rec.onend = () => {
+        if (finalText) finish({ text: finalText.trim(), confidence: confidence || 0.8, alts: altTexts });
+        else if (lastInterim) finish({ text: lastInterim, confidence: 0.6, alts: [] }); // better than discarding what was heard
+        else finish({ text: "", confidence: 0, error: "no-speech" });
+      };
 
       this.rec = rec;
       try {

@@ -66,6 +66,33 @@ const altRecognition = () => {
   };
 };
 
+const slowSilence = () => {
+  // Chrome's real behaviour: no speech for ~1.6 s, then a "no-speech" error. Nobody speaks.
+  window.__starts = 0;
+  window.SpeechRecognition = class {
+    start() { window.__starts++; setTimeout(() => { this.onstart && this.onstart(); }, 20); setTimeout(() => { this.onerror && this.onerror({ error: "no-speech" }); this.onend && this.onend(); }, 1600); }
+    stop() {} abort() {}
+  };
+};
+const interimOnly = () => {
+  // A short answer that ends with a guess but never a final result.
+  window.__n = 0;
+  window.SpeechRecognition = class {
+    start() {
+      const n = ++window.__n;
+      setTimeout(() => {
+        this.onstart && this.onstart();
+        if (n === 1) {
+          const res = Object.assign([{ transcript: "I am a farmer", confidence: 0 }], { isFinal: false });
+          this.onresult && this.onresult({ resultIndex: 0, results: [res] });
+          this.onend && this.onend();
+        }
+      }, 50);
+    }
+    stop() {} abort() {}
+  };
+};
+
 const waitReady = async (page) => {
   await page.waitForSelector('.typebox[data-waiting="true"]', { timeout: 120000 });
 };
@@ -201,6 +228,23 @@ await run("a later guess from the recognizer is used when the first guess makes 
   await page.click("button.mic");
   await page.waitForFunction(() => /farmer/i.test(document.querySelector(".caption")?.textContent || ""), null, { timeout: 60000 });
   assert.match(await page.textContent(".heard"), /farmer/i, "the 'I heard' line shows the guess that was used");
+  await page.context().close();
+});
+
+await run("silence: keeps listening quietly, says nothing for about 15 s, then asks to take your time", async () => {
+  const page = await newPage(slowSilence, BASE + "?lang=en");
+  await page.click("button.mic");
+  await page.waitForFunction(() => window.__starts >= 3, null, { timeout: 60000 });
+  const quiet = await page.textContent(".caption");
+  assert.doesNotMatch(quiet, /Take your time|did not catch/i, "must not nag while still inside the first 15 s");
+  await page.waitForFunction(() => /Take your time/i.test(document.querySelector(".caption")?.textContent || ""), null, { timeout: 40000 });
+  await page.context().close();
+});
+
+await run("a short answer that only arrives as an interim guess is still used", async () => {
+  const page = await newPage(interimOnly, BASE + "?lang=en");
+  await page.click("button.mic");
+  await page.waitForFunction(() => /farmer/i.test(document.querySelector(".caption")?.textContent || ""), null, { timeout: 60000 });
   await page.context().close();
 });
 

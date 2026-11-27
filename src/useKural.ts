@@ -16,6 +16,8 @@ class Stopped extends Error {}
 class GoBack extends Error {}
 
 const NOISY_LEVEL = 0.05;
+/** How long to keep listening in silence before saying "take your time". */
+const SILENCE_PATIENCE_MS = 15000;
 const STORE_KEY = "kural-vazhi-v1";
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
@@ -210,14 +212,16 @@ export function useKural() {
   ): Promise<T> {
     let failures = 0;
     let needPrompt = true;
+    let askedAt = Date.now();
     for (;;) {
-      if (needPrompt) await say(tok, getPrompt());
+      if (needPrompt) { await say(tok, getPrompt()); askedAt = Date.now(); }
       needPrompt = false;
       setButtons(opts.buttons ?? []);
 
       // After 2 misses stop auto-listening and wait for a tap (mic, buttons or typing). Never loops forever.
       const auto = failures < 2;
       setButtonsOnly(!auto);
+      const listenedFrom = Date.now();
       const inp = await getInput(tok, auto);
       check(tok);
 
@@ -249,12 +253,19 @@ export function useKural() {
           meter.stop(); // another capture may be blocking recognition; retry without the meter
           continue;
         }
+        // Silence is not a mistake. Chrome gives up after ~5 s, so quietly start listening again
+        // until about 15 s have passed since the question. Only then say anything.
+        if (inp.error === "no-speech" && auto && Date.now() - listenedFrom > 1200 && Date.now() - askedAt < SILENCE_PATIENCE_MS) {
+          await sleep(200);
+          continue;
+        }
         failures++; // includes "aborted" from the engine itself, so it cannot hot-loop
         if (inp.error === "aborted") { await sleep(500); continue; }
         const noisy = meter.averageLevel() > NOISY_LEVEL;
         // Silence is not a mistake: no apology, just patience. Never re-ask the question for silence.
         await say(tok, failures >= 2 ? S().gentle2 : noisy ? S().noise : S().patience);
         await sleep(600);
+        askedAt = Date.now(); // a fresh 15 s of patience after we spoke
         continue;
       }
 
@@ -291,9 +302,9 @@ export function useKural() {
         await sleep(600);
         continue;
       }
-      if (used === inp.text && inp.source === "voice" && inp.confidence < 0.6) {
+      if (used === inp.text && inp.source === "voice" && inp.confidence < 0.25) { // we read back and confirm anyway, so be generous
         failures++;
-        const noisy = meter.averageLevel() > NOISY_LEVEL || inp.confidence < 0.4; // confidence fallback when no meter
+        const noisy = true; // a very poor guess is almost always background noise
         if (failures >= 2) await say(tok, S().gentle2);
         else { await say(tok, noisy ? S().noise : S().gentle1); needPrompt = true; } // hear the question again, once
         await sleep(600);
