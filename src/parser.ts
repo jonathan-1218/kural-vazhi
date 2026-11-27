@@ -68,6 +68,36 @@ function reg(map: Record<string, number>, value: number, words: string) {
   for (const w of words.split(" ")) map[w] = value;
 }
 
+
+// Hindi numbers 11-100 are irregular, so they are listed in full (Devanagari and Roman).
+const HINDI_NUMBERS: Array<[number, string]> = [
+  [11, "ग्यारह gyarah gyaarah"], [12, "बारह barah baarah"], [13, "तेरह terah"], [14, "चौदह chaudah"], [15, "पंद्रह पन्द्रह pandrah"],
+  [16, "सोलह solah"], [17, "सत्रह satrah"], [18, "अठारह atharah"], [19, "उन्नीस unnis"], [21, "इक्कीस ikkis"], [22, "बाईस baais bais"],
+  [23, "तेईस teis"], [24, "चौबीस chaubis"], [25, "पच्चीस pachchis pachis"], [26, "छब्बीस chhabbis"], [27, "सत्ताईस sattais"],
+  [28, "अट्ठाईस अठाईस atthais"], [29, "उनतीस untis"], [31, "इकतीस iktis"], [32, "बत्तीस battis"], [33, "तैंतीस taintis"],
+  [34, "चौंतीस chauntis"], [35, "पैंतीस paintis"], [36, "छत्तीस chhattis"], [37, "सैंतीस saintis"], [38, "अड़तीस adtis"],
+  [39, "उनतालीस untalis"], [41, "इकतालीस iktalis"], [42, "बयालीस byalis bayalis"], [43, "तैंतालीस taintalis"], [44, "चौवालीस chaualis"],
+  [45, "पैंतालीस paintalis"], [46, "छियालीस chhiyalis"], [47, "सैंतालीस saintalis"], [48, "अड़तालीस adtalis"], [49, "उनचास unchas"],
+  [51, "इक्यावन ikyavan"], [52, "बावन bavan"], [53, "तिरपन तिरेपन tirpan"], [54, "चौवन chauvan"], [55, "पचपन pachpan"],
+  [56, "छप्पन chhappan"], [57, "सत्तावन sattavan"], [58, "अट्ठावन अठावन atthavan"], [59, "उनसठ unsath"], [61, "इकसठ iksath"],
+  [62, "बासठ basath"], [63, "तिरसठ tirsath"], [64, "चौंसठ chaunsath"], [65, "पैंसठ painsath"], [66, "छियासठ chhiyasath"],
+  [67, "सड़सठ sadsath"], [68, "अड़सठ adsath"], [69, "उनहत्तर unhattar"], [71, "इकहत्तर ikhattar"], [72, "बहत्तर bahattar"],
+  [73, "तिहत्तर tihattar"], [74, "चौहत्तर chauhattar"], [75, "पचहत्तर pachhattar"], [76, "छिहत्तर chhihattar"], [77, "सतहत्तर sathattar"],
+  [78, "अठहत्तर athattar"], [79, "उनासी unasi"], [81, "इक्यासी ikyasi"], [82, "बयासी bayasi"], [83, "तिरासी tirasi"],
+  [84, "चौरासी chaurasi"], [85, "पचासी pachasi"], [86, "छियासी chhiyasi"], [87, "सत्तासी sattasi"], [88, "अट्ठासी atthasi"],
+  [89, "नवासी navasi"], [91, "इक्यानबे ikyanbe"], [92, "बानवे banve"], [93, "तिरानवे tiranve"], [94, "चौरानवे chauranve"],
+  [95, "पचानवे pachanve"], [96, "छियानवे chhiyanve"], [97, "सत्तानवे sattanve"], [98, "अट्ठानवे atthanve"], [99, "निन्यानवे ninyanve"],
+  [100, "सौ sau"], [0.5, "आधा आधी aadha aadhi adha"], [1.5, "डेढ़ डेढ dedh derh"], [2.5, "ढाई dhai adhai"],
+];
+for (const [n, words] of HINDI_NUMBERS) for (const w of words.split(" ")) FULL[w] = n;
+
+// English teens, half and hundred.
+const ENGLISH_NUMBERS: Array<[number, string]> = [
+  [11, "eleven"], [12, "twelve"], [13, "thirteen"], [14, "fourteen"], [15, "fifteen"], [16, "sixteen"], [17, "seventeen"],
+  [18, "eighteen"], [19, "nineteen"], [100, "hundred"], [0.5, "half"],
+];
+for (const [n, words] of ENGLISH_NUMBERS) for (const w of words.split(" ")) FULL[w] = n;
+
 reg(UNITS, 0, "zero sifar பூஜ்ஜியம் பூஜ்யம் शून्य");
 reg(UNITS, 1, "one ek ஒன்று ஒண்ணு ஒன்னு ஒரு एक");
 reg(UNITS, 2, "two do இரண்டு ரெண்டு दो");
@@ -174,19 +204,19 @@ function findClass(toks: string[]): number | undefined {
 
 // ----------------------------------------------------------- keyword groups
 
-const FARMER = ["விவசாய", "உழவ", "farmer", "farm", "kisan", "किसान", "खेत", "खेती", "khet", "kheti"];
-const WORKER = ["கூலி", "தொழிலாளி", "labour", "labor", "worker", "wage", "मजदूर", "मज़दूर", "mazdoor", "daily"];
+const FARMER = ["விவசாய", "உழவ", "பயிர்", "நெல்", "தோட்ட", "farmer", "farm", "cultivat", "agricultur", "crop", "paddy", "kheti", "kisaan", "किसान", "खेती", "किसानी", "फसल", "धान", "kisan", "किसान", "खेत", "खेती", "khet", "kheti"];
+const WORKER = ["கூலி", "தொழிலாளி", "வேலைக்கு", "construction", "mason", "mistri", "मिस्त्री", "मज़दूरी", "मजदूरी", "दिहाड़ी", "dihadi", "labour", "labor", "worker", "wage", "मजदूर", "मज़दूर", "mazdoor", "daily"];
 const STUDENT = ["படிக்கிற", "படிக்கும்", "படிப்ப", "மாணவ", "student", "school", "college", "padh", "पढ़", "पढ", "स्कूल", "विद्यार्थी"];
-const GIRL = ["பொண்ணு", "மகள்", "daughter", "girl", "बेटी", "लड़की", "beti", "ladki"];
+const GIRL = ["பொண்ணு", "பெண்", "மகள", "பொண்", "daughter", "girl", "daughter", "girl", "बेटी", "लड़की", "beti", "ladki"];
 const WIDOW = ["விதவை", "widow", "विधवा", "vidhwa"];
-const ELDERLY = ["முதியவ", "வயதானவ", "வயசான", "பெரியவங்க", "senior", "elderly", "बुज़ुर्ग", "बुजुर्ग", "वृद्ध"];
+const ELDERLY = ["pensioner", "retired", "old age", "senior citizen", "बूढ़े", "बूढ़ा", "बुढ़ापा", "budha", "ரிட்டயர்","முதியவ", "வயதானவ", "வயசான", "பெரியவங்க", "senior", "elderly", "बुज़ुर्ग", "बुजुर्ग", "वृद्ध"];
 const OTHER = ["வேறு", "other", "housewife", "homemaker", "இல்லத்தரசி", "गृहिणी", "unemployed"];
 
-const LOW_START = ["கம்மி", "குறைச்ச", "கொஞ்ச", "குறைவ", "குறைந்த", "ஏழை", "வறும", "poor", "गरीब", "garib", "gareeb"];
+const LOW_START = ["बहुत कम", "थोड़ी", "thodi", "kamzor", "कमज़ोर", "மிகக் குறைவு", "கம்மி", "குறைச்ச", "கொஞ்ச", "குறைவ", "குறைந்த", "ஏழை", "வறும", "poor", "गरीब", "garib", "gareeb"];
 const LOW_EXACT = ["low", "कम", "kam", "less"];
 const MED_START = ["நடுத்தர", "சுமார", "பரவாயில்ல", "medium", "middle", "मध्यम", "madhyam", "average"];
 const MED_EXACT = ["ठीक", "theek", "okay"];
-const HIGH_START = ["அதிக", "நிறைய", "ஜாஸ்தி", "high", "ज़्यादा", "ज्यादा", "zyada"];
+const HIGH_START = ["bahut zyada", "ज़्यादा", "good income", "அதிக", "நிறைய", "ஜாஸ்தி", "high", "ज़्यादा", "ज्यादा", "zyada"];
 
 export function parseIncome(text: string): Profile["income"] | undefined {
   const toks = tokenize(text);
