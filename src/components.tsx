@@ -1,0 +1,270 @@
+// Kural Vazhi "Signboard" components. Plain React, no libraries. Styles: styles.css (from docs/design).
+// Ported from docs/design/Components.jsx. Deliberate additions are marked "added".
+import React, { useEffect, useRef, useState } from "react";
+
+const P: Record<string, React.ReactNode> = {
+  mic: <><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></>,
+  volume: <><path d="M4 9v6h4l5 4V5L8 9H4z" /><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" /></>,
+  micoff: <path d="M3 3l18 18M9 6a3 3 0 0 1 6 0v5M15 14a3 3 0 0 1-6-2M5 11a7 7 0 0 0 11 5.7M12 18v3" />,
+  repeat: <path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5" />,
+  back: <path d="M10 6l-6 6 6 6M4 12h16" />,
+  restart: <path d="M4 4v6h6M5.5 15a8 8 0 1 0 1-7.5L4 10" />,
+  pencil: <path d="M4 20l1-4L16 5l3 3L8 19l-4 1zM14 7l3 3" />,
+  check: <path d="M4 12.5l5 5L20 6.5" />,
+  x: <path d="M5 5l14 14M19 5L5 19" />,
+  info: <><circle cx="12" cy="12" r="9" /><path d="M12 11v6M12 7.5v.5" /></>,
+  wave: <path d="M4 12h.5M8 8v8M12 4v16M16 8v8M20 12h.5" />,
+  printer: <path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z" />,
+  arrow: <path d="M4 12h16M14 6l6 6-6 6" />,
+  keyboard: <><rect x="2" y="6" width="20" height="12" rx="2" /><path d="M6 10h.5M10 10h.5M14 10h.5M18 10h.5M7 14h10" /></>,
+  wifioff: <path d="M3 3l18 18M5 9.5a11 11 0 0 1 4-2.3M19 9.5a11 11 0 0 0-3.5-2.1M8.5 13a6 6 0 0 1 3-1.5M12 18v.5" />,
+  spkoff: <path d="M4 9v6h4l5 4V5L8 9H4zM17 9l5 6M22 9l-5 6" />,
+  sliders: <><path d="M4 7h10M18 7h2M4 17h2M10 17h10" /><circle cx="16" cy="7" r="2" /><circle cx="8" cy="17" r="2" /></>,
+  sun: <><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></>,
+  moon: <path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z" />,
+  chevr: <path d="M9 6l6 6-6 6" />,
+  shield: <><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z" /><path d="M9 12l2 2 4-4" /></>,
+  trash: <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" />,
+  lock: <><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></>,
+  warn: <path d="M12 3l10 18H2L12 3zM12 10v5M12 18v.5" />,
+  globe: <><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" /></>,
+  // added: document and person icons for the Settings rows
+  doc: <path d="M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5" />,
+  user: <><circle cx="12" cy="8" r="4" /><path d="M4 21c1-4 4-6 8-6s7 2 8 6" /></>,
+  text: <path d="M4 19l5-14 5 14M6 14h6M16 19l3-8 3 8M17 17h4" />,
+  speed: <path d="M4 18a8 8 0 1 1 16 0M12 18l4-6" />,
+};
+
+export const Icon = ({ name, size = 28, sw = 2.4 }: { name: string; size?: number; sw?: number }) => (
+  <svg className="ic" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
+       strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{P[name]}</svg>
+);
+
+export type MicPhase = "idle" | "speaking" | "listening" | "disabled";
+const MIC_CLASS: Record<MicPhase, [string, string]> = {
+  idle: ["", ""], speaking: ["talk", "talk"], listening: ["on", "on"], disabled: ["off", "warn"],
+};
+const MIC_ICON: Record<MicPhase, string> = { idle: "mic", speaking: "volume", listening: "wave", disabled: "micoff" };
+
+export function Mic({ phase = "idle", small, onPress, label }: { phase?: MicPhase; small?: boolean; onPress?: () => void; label: string }) {
+  return (
+    <button className={`mic ${MIC_CLASS[phase][0]} ${small ? "sm" : ""}`} onClick={onPress} disabled={phase === "disabled"} aria-label={label}>
+      <Icon name={phase === "listening" ? "mic" : MIC_ICON[phase]} size={small ? 52 : 84} sw={2.2} />
+    </button>
+  );
+}
+
+/** Never colour alone: every state has an icon and a label. data-state is used by the tests. */
+export const Status = ({ phase = "idle", label, retry }: { phase?: MicPhase; label: string; retry?: boolean }) => (
+  <p className={`status ${MIC_CLASS[phase][1]}`} role="status" data-state={retry ? "retry" : phase}>
+    <Icon name={retry ? "mic" : MIC_ICON[phase]} size={26} /><span>{label}</span>
+  </p>
+);
+
+export const Stage = ({ caption, phase, interim, row, onMic, micLabel, statusLabel, retry }: {
+  caption: string; phase: MicPhase; interim?: string; row?: boolean; onMic: () => void; micLabel: string; statusLabel: string; retry?: boolean;
+}) => {
+  const live = phase === "listening";
+  const extras = live && (
+    <>
+      <div className="wave" aria-hidden="true">{Array.from({ length: 11 }, (_, i) => <i key={i} />)}</div>
+      <p className="interim">{interim ? `“${interim}”` : ""}</p>
+    </>
+  );
+  if (row) {
+    return (
+      <section className="stage row">
+        <Mic phase={phase} small onPress={onMic} label={micLabel} />
+        <div className="grow">
+          <p className="caption" aria-live="polite">{caption}</p>
+          <Status phase={phase} label={statusLabel} retry={retry} />
+        </div>
+        {extras}
+      </section>
+    );
+  }
+  return (
+    <section className="stage">
+      <p className={`caption ${live ? "sm" : ""}`} aria-live="polite">{caption}</p>
+      <Mic phase={phase} onPress={onMic} label={micLabel} />
+      <Status phase={phase} label={statusLabel} retry={retry} />
+      {extras}
+    </section>
+  );
+};
+
+// Logo: voice waveform (3 bars) + kolam dot. Bars take the hero colour via .logo .b
+export const Logo = () => (
+  <svg className="logo" width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">
+    <rect x="2" y="2" width="40" height="40" rx="12" fill="currentColor" />
+    <g className="b"><rect x="9" y="19" width="5" height="10" rx="2.5" /><rect x="17" y="11" width="5" height="26" rx="2.5" />
+      <rect x="25" y="16" width="5" height="16" rx="2.5" /><circle cx="35.5" cy="12" r="3" /></g>
+  </svg>
+);
+
+export const Top = ({ name, onSettings, settingsLabel, langLabel, onLang }: {
+  name: string; onSettings: () => void; settingsLabel: string; langLabel?: string; onLang?: () => void;
+}) => (
+  <header className="top no-print">
+    <div className="brand"><Logo /><span>{name}</span></div>
+    <div className="top-actions">
+      {langLabel && <button className="langbtn" onClick={onLang ?? onSettings} aria-label={langLabel}><Icon name="globe" size={24} /><span>{langLabel}</span></button>}
+      <button className="iconbtn" onClick={onSettings} aria-label={settingsLabel}><Icon name="sliders" size={28} /></button>
+    </div>
+  </header>
+);
+
+// The hero changes colour with the app state: '' idle | 'on' listening | 'talk' speaking | 'off' not heard | 'ok' done
+export const Hero = ({ state = "", top, children }: { state?: string; top?: React.ReactNode; children?: React.ReactNode }) => (
+  <div className={`hero ${state} no-print`}>{top}{children}</div>
+);
+export const Dock = ({ children }: { children?: React.ReactNode }) => <div className="dock">{children}</div>;
+
+// added: optional action button and a role, so a notice without a useful action stays a plain message
+export const Notice = ({ icon = "info", text, action, onAction, calm, role = "status" }: {
+  icon?: string; text: string; action?: string; onAction?: () => void; calm?: boolean; role?: "status" | "alert";
+}) => (
+  <div className={`notice no-print ${calm ? "info" : ""}`} role={role}>
+    <span className="ico"><Icon name={icon} size={28} /></span><p>{text}</p>
+    {action && onAction && <button onClick={onAction}>{action}</button>}
+  </div>
+);
+
+export const YesNo = ({ yes, no, onYes, onNo }: { yes: string; no: string; onYes: () => void; onNo: () => void }) => (
+  <div className="buttons">
+    <button className="big yes" onClick={onYes}><Icon name="check" size={40} sw={3} /><span>{yes}</span></button>
+    <button className="big no" onClick={onNo}><Icon name="x" size={40} sw={3} /><span>{no}</span></button>
+  </div>
+);
+export const Options = ({ items, onPick }: { items: Array<{ id: string; label: string; icon?: string }>; onPick: (id: string) => void }) => (
+  <div className="buttons">{items.map((o) => (
+    <button key={o.id} className="big option" onClick={() => onPick(o.id)}>{o.icon && <Icon name={o.icon} size={30} />}<span>{o.label}</span></button>))}</div>
+);
+
+export const Chips = ({ items, onEdit }: { items: Array<{ id: string; label: string; value: string }>; onEdit: (id: string) => void }) => (
+  <div className="chips">{items.map((c) => (
+    <button key={c.id} className="chip" onClick={() => onEdit(c.id)} aria-label={`${c.label} ${c.value}`}>
+      <span>{c.label} · <b>{c.value}</b></span><span className="pen"><Icon name="pencil" size={22} /></span></button>))}</div>
+);
+
+export const Schemes = ({ items, selected, onPick }: { items: Array<{ id: string; name: string; benefit: string }>; selected?: string; onPick: (id: string) => void }) => (
+  <ul className="schemes">{items.map((x, i) => (
+    <li key={x.id}><button className={`scheme ${selected === x.id ? "sel" : ""}`} onClick={() => onPick(x.id)} aria-pressed={selected === x.id}>
+      <span className="rank">{i + 1}</span><span className="txt"><span className="name">{x.name}</span><span className="benefit">{x.benefit}</span></span>
+      <span className="tick"><Icon name="check" size={22} sw={3} /></span></button></li>))}</ul>
+);
+export const SampleHint = ({ text }: { text: string }) => <p className="hint"><Icon name="info" size={26} /><span>{text}</span></p>;
+
+export const Digits = ({ value = "", length = 10 }: { value?: string; length?: number }) => (
+  <div className="digits" aria-label={value.split("").join(" ")}>
+    {Array.from({ length }, (_, i) => (<React.Fragment key={i}>{i === 5 && <span className="gap" />}
+      <span className={value[i] ? "" : "blank"}>{value[i] ?? "0"}</span></React.Fragment>))}</div>
+);
+
+export const Sheet = ({ title, rows, scheme, docsTitle, docs, foot, printLabel, startLabel, onPrint, onStart }: {
+  title: string; rows: Array<[string, string]>; scheme: { label: string; name: string }; docsTitle: string; docs: string[]; foot: string;
+  printLabel: string; startLabel: string; onPrint?: () => void; onStart: () => void;
+}) => (
+  <section className="sheet">
+    <article className="paper">
+      <h2>{title}</h2>
+      <dl><dt>{scheme.label}</dt><dd>{scheme.name}</dd>{rows.map((r) => (<React.Fragment key={r[0]}><dt>{r[0]}</dt><dd>{r[1]}</dd></React.Fragment>))}</dl>
+      <h3>{docsTitle}</h3><ul>{docs.map((d) => <li key={d}>{d}</li>)}</ul><p className="foot">{foot}</p>
+    </article>
+    <div className="buttons one no-print">
+      <button className="big go" onClick={onPrint ?? (() => window.print())}><Icon name="printer" size={34} /><span>{printLabel}</span></button>
+      <button className="big ghost" onClick={onStart}><Icon name="restart" size={30} /><span>{startLabel}</span></button>
+    </div>
+  </section>
+);
+
+export const Tools = ({ onRepeat, onBack, onStart, repeat, back, start }: {
+  onRepeat: () => void; onBack: () => void; onStart: () => void; repeat: string; back: string; start: string;
+}) => (
+  <nav className="tools no-print" aria-label="Tools">
+    <button onClick={onRepeat}><Icon name="repeat" size={26} /><span>{repeat}</span></button>
+    <button onClick={onBack}><Icon name="back" size={26} /><span>{back}</span></button>
+    <button onClick={onStart}><Icon name="restart" size={26} /><span>{start}</span></button>
+  </nav>
+);
+export const TypeBox = ({ value, onChange, onSend, placeholder, ariaLabel, send, waiting }: {
+  value: string; onChange: (v: string) => void; onSend: (v: string) => void; placeholder: string; ariaLabel: string; send: string; waiting: boolean;
+}) => (
+  <form className="typebox no-print" onSubmit={(e) => { e.preventDefault(); onSend(value); }} data-waiting={waiting}>
+    <input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} aria-label={ariaLabel} inputMode="text" />
+    <button type="submit"><Icon name="arrow" size={26} /><span>{send}</span></button>
+  </form>
+);
+export const DemoLink = ({ onClick, label }: { onClick: () => void; label: string }) => (
+  <button className="demo-link no-print" onClick={onClick}>{label}</button>
+);
+
+export const App = ({ children, className = "" }: { children?: React.ReactNode; className?: string }) => <main className={`app ${className}`}>{children}</main>;
+
+// ================= Settings, profile, documents =================
+export type ThemeMode = "auto" | "light" | "dark";
+/** Theme: 'auto' follows the phone; 'light' | 'dark' forces it. Stored on this phone only. */
+export function useTheme() {
+  const [mode, setMode] = useState<ThemeMode>(() => {
+    try { return (localStorage.getItem("kv-theme") as ThemeMode) || "auto"; } catch { return "auto"; }
+  });
+  useEffect(() => {
+    const r = document.documentElement;
+    if (mode === "auto") r.removeAttribute("data-theme"); else r.setAttribute("data-theme", mode);
+    try { localStorage.setItem("kv-theme", mode); } catch { /* storage may be unavailable */ }
+  }, [mode]);
+  return { mode, setMode };
+}
+
+export const PageBar = ({ title, onBack, backLabel }: { title: string; onBack: () => void; backLabel: string }) => (
+  <header className="pagebar no-print"><button className="iconbtn" onClick={onBack} aria-label={backLabel}><Icon name="back" size={28} /></button><h1>{title}</h1></header>
+);
+export const Page = ({ children }: { children?: React.ReactNode }) => <div className="page">{children}</div>;
+export const Group = ({ title, children }: { title: string; children?: React.ReactNode }) => (
+  <section className="group"><h2>{title}</h2><div className="list">{children}</div></section>
+);
+export const Row = ({ icon, title, sub, value, onClick, children, lang }: {
+  icon?: string; title: string; sub?: string; value?: string; onClick?: () => void; children?: React.ReactNode; lang?: string;
+}) => (
+  <button className="row" onClick={onClick} lang={lang}>
+    {icon && <span className="rico"><Icon name={icon} size={26} /></span>}
+    <span className="rt">{title}{sub && <small>{sub}</small>}</span>
+    {value && <span className="rv">{value}</span>}{children ?? <Icon name="chevr" size={24} />}
+  </button>
+);
+export const Segmented = ({ options, value, onChange }: { options: Array<{ id: string; label: string; icon?: string }>; value: string; onChange: (id: string) => void }) => (
+  <div className="seg" role="group">{options.map((o) => (
+    <button key={o.id} className={value === o.id ? "sel" : ""} onClick={() => onChange(o.id)} aria-pressed={value === o.id}>
+      {o.icon && <Icon name={o.icon} size={24} />}<span>{o.label}</span></button>))}</div>
+);
+export const Points = ({ items }: { items: Array<{ icon: string; text: string }> }) => (
+  <ul className="points">{items.map((p, i) => <li key={i}><span className="pi"><Icon name={p.icon} size={24} sw={2.6} /></span><span>{p.text}</span></li>)}</ul>
+);
+export const DocSection = ({ title, children }: { title: string; children?: React.ReactNode }) => <div className="sec"><h3>{title}</h3><p>{children}</p></div>;
+
+/** Delete-my-data dialog. Traps Tab inside the dialog, closes on Escape, and returns focus to the opener. */
+export function DeleteDialog({ title, body, yes, no, onYes, onNo }: {
+  title: string; body: string; yes: string; no: string; onYes: () => void; onNo: () => void;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null;
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { e.preventDefault(); onNo(); return; }
+      if (e.key !== "Tab") return;
+      const items = Array.from(ref.current?.querySelectorAll<HTMLElement>("button") ?? []);
+      if (items.length === 0) return;
+      const first = items[0], last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    };
+    document.addEventListener("keydown", key);
+    return () => { document.removeEventListener("keydown", key); opener?.focus?.(); };
+  }, [onNo]);
+  return (
+    <div className="scrim"><div className="dialog" role="alertdialog" aria-modal="true" aria-labelledby="kv-del-title" ref={ref}>
+      <span className="dico"><Icon name="warn" size={36} sw={2.6} /></span><h2 id="kv-del-title">{title}</h2><p>{body}</p>
+      <div className="buttons"><button className="big yes" onClick={onNo} autoFocus><Icon name="check" size={28} sw={3} /><span>{no}</span></button>
+        <button className="big no" onClick={onYes}><Icon name="trash" size={26} /><span>{yes}</span></button></div></div></div>
+  );
+}

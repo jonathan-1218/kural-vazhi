@@ -407,7 +407,7 @@ export function useKural() {
       setSelected(list[0]);
       return list[0];
     }
-    const top = list.slice(0, 3);
+    const top = list.slice(0, 5); // every card on screen is selectable
     const buttons: Button[] = top.map((s, i) => ({ label: `${i + 1}. ${s.name[ui()]}`, send: String(i + 1), kind: "option" as const }));
     const choice = await ask(tok, () => S().askWhichForm, { parse: (t) => parseChoice(t, top.length), buttons });
     setSelected(top[choice - 1]);
@@ -680,7 +680,7 @@ export function useKural() {
     const s = schemes.find((x) => x.id === id);
     if (!s || !startedRef.current) return;
     const idx = schemes.findIndex((x) => x.id === id);
-    if (injectRef.current && idx < 3) injectRef.current(String(idx + 1));
+    if (injectRef.current && idx < 5) injectRef.current(String(idx + 1));
   };
 
   // Warn once if no voice is installed for the chosen language.
