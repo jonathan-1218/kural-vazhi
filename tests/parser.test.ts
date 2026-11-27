@@ -174,4 +174,16 @@ test("spoken Tamil numbers: fused tens, teens, halves, colloquial units", () => 
   assert.equal(parseIncome("வருமானம் ரொம்ப கொஞ்சம்தான்"), "low");
 });
 
+test("Hindi, Roman Hindi and English numbers and halves", () => {
+  for (const [w, n] of [["पचपन", 55], ["पैंसठ", 65], ["सैंतालीस", 47], ["उनहत्तर", 69], ["निन्यानवे", 99], ["pachpan", 55], ["bayalis", 42],
+    ["fifteen", 15], ["nineteen", 19], ["sixty five", 65], ["सौ", 100]] as Array<[string, number]>) assert.equal(parseNumber(w), n, w);
+  assert.equal(parseLand("डेढ़ एकड़"), 1.5);
+  assert.equal(parseLand("ढाई एकड़ ज़मीन"), 2.5);
+  assert.equal(parseLand("half acre"), 0.5);
+  assert.equal(parseAge("मेरी उम्र पचपन साल है"), 55);
+  assert.equal(parseAge("I am sixty two years old"), 62);
+  assert.equal(parseProfile("main kheti karta hoon do acre zameen hai").occupation, "farmer");
+  assert.equal(parseProfile("I do daily wage construction work").occupation, "worker");
+});
+
 console.log(`\n${passed} tests passed`);
