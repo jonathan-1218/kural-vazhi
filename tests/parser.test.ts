@@ -160,4 +160,18 @@ test("spoken language is detected from script and from Roman-letter Hindi/Tamil"
   assert.equal(detectSpokenLanguage("I am a farmer with two acres"), undefined);
 });
 
+test("spoken Tamil numbers: fused tens, teens, halves, colloquial units", () => {
+  const cases: Array<[string, number]> = [
+    ["அம்பத்தஞ்சு", 55], ["நாப்பத்தெட்டு", 48], ["முப்பத்தாறு", 36], ["அறுபத்தேழு", 67], ["இருபத்தொன்னு", 21],
+    ["முப்பத்திரண்டு", 32], ["எழுபத்தைந்து", 75], ["அம்பத்தி மூணு", 53], ["பதினஞ்சு", 15], ["நூறு", 100],
+    ["ஒன்னு", 1], ["ரெண்டு", 2], ["ஒம்போது", 9], ["அம்பது", 50], ["நாப்பது", 40],
+  ];
+  for (const [w, n] of cases) assert.equal(parseNumber(w), n, w);
+  assert.equal(parseLand("ரெண்டரை ஏக்கர்"), 2.5);
+  assert.equal(parseLand("அரை ஏக்கர்"), 0.5);
+  assert.equal(parseAge("எனக்கு அம்பத்தஞ்சு வயசு"), 55);
+  assert.equal(parseAge("அறுபது"), 60);
+  assert.equal(parseIncome("வருமானம் ரொம்ப கொஞ்சம்தான்"), "low");
+});
+
 console.log(`\n${passed} tests passed`);
