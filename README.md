@@ -22,7 +22,7 @@ First e2e run needs `npx playwright install chromium`.
 **Demo mode:** open `?demo=1` (or tap "Demo mode" on the welcome screen). No mic needed: the whole conversation (name, age, work, state, scheme, district, mobile) is typed and answered for you, ending with the printable form. Combine with `?lang=ta|hi|en`.
 **Optional mic meter:** `?meter=1` opens getUserMedia for a noise estimate. Off by default because on Android it can compete with SpeechRecognition; by default noise handling uses the recognizer's confidence.
 
-Docs: `docs/DEMO_SCRIPT.md`, `docs/PITCH_OUTLINE.md`.
+Docs: `docs/DEMO_SCRIPT.md`, `docs/PITCH_OUTLINE.md`, `docs/SCHEMES.md`, and the draft pitch deck in `docs/deck/` (`node docs/deck/build.mjs` rebuilds the PDF from `deck.html`).
 Microphone needs HTTPS or `localhost`.
 
 **One command (Docker):** `docker compose up --build`, then open http://localhost:8080. No keys or setup needed.
