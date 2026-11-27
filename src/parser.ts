@@ -321,6 +321,8 @@ export function parseProfile(text: string): Profile {
 
   const income = parseIncome(text);
   if (income) p.income = income;
+  const state = parseState(text);
+  if (state === "TN") p.state = state; // only when named; "other" words alone are too ambiguous inside a sentence
   return p;
 }
 
@@ -410,6 +412,18 @@ export function detectLanguage(text: string): LangCode | undefined {
   // A long sentence names a language only when it says nothing else useful ("I need to fill a form in Tamil").
   if (toks.length > 3 && hasFacts(parseProfile(text))) return undefined;
   for (const [code, names] of LANG_NAMES) if (anyToken(toks, names)) return code;
+  return undefined;
+}
+
+// ------------------------------------------------------------------ state
+
+const TN_WORDS = ["tamil nadu", "tamilnadu", "tamilnad", "தமிழ்நாடு", "தமிழகம்", "तमिलनाडु", "तमिल नाडु"];
+const OTHER_STATE = ["kerala", "karnataka", "andhra", "telangana", "maharashtra", "gujarat", "rajasthan", "punjab", "haryana", "bihar", "bengal", "odisha", "orissa", "assam", "delhi", "uttar pradesh", "madhya pradesh", "goa", "himachal", "kashmir", "jharkhand", "chhattisgarh", "uttarakhand", "puducherry", "pondicherry", "other", "another", "வேறு", "दूसरा", "अन्य", "doosra", "dusra", "केरल", "कर्नाटक", "महाराष्ट्र", "गुजरात", "राजस्थान", "बिहार", "पंजाब", "ஆந்திரா", "கேரளா", "கர்நாடகா", "புதுச்சேரி"];
+
+export function parseState(text: string): "TN" | "other" | undefined {
+  const t = normalize(text);
+  if (TN_WORDS.some((w) => t.includes(w)) || tokenize(text).includes("tn")) return "TN";
+  if (OTHER_STATE.some((w) => t.includes(w))) return "other";
   return undefined;
 }
 
