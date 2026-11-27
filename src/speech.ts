@@ -144,6 +144,7 @@ const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 const chunks = (text: string) => text.match(/[^.!?।]+[.!?।]*/g)?.map((s) => s.trim()).filter(Boolean) ?? [text];
 
 let cancelFlag = 0;
+let waitedForVoices = false;
 
 /** Speaking speed, set from Settings (slow / normal / fast). */
 let speechRate = 0.9;
@@ -164,11 +165,13 @@ export async function speak(text: string, lang: string): Promise<void> {
   window.speechSynthesis.cancel();
   // Chrome fills the voice list a moment after load. Without a voice a Tamil sentence can be
   // read by an English voice, which sounds like nonsense. Wait up to 1.2 s for the list.
-  for (let i = 0; i < 12 && voicesCache.length === 0; i++) { loadVoices(); if (voicesCache.length) break; await sleep(100); }
+  for (let i = 0; i < 12 && voicesCache.length === 0 && !waitedForVoices; i++) { loadVoices(); if (voicesCache.length) break; await sleep(100); }
+  waitedForVoices = true; // only the first sentence pays this wait
   const voice = findVoice(lang);
-  // Voice list loaded but nothing for this language: an English voice would mumble or stay silent.
-  // The caption on screen carries the message (the app also shows a "no voice" notice).
-  if (!voice && voicesCache.length > 0 && !lang.toLowerCase().startsWith("en")) {
+  // No voice for this language (or the browser hides its voice list, as Brave does): do NOT speak.
+  // An English voice reading Tamil or Hindi letters says only the punctuation ("dot", "exclamation mark").
+  // The caption on screen carries the message, and the app shows a "no voice installed" notice.
+  if (!voice && !lang.toLowerCase().startsWith("en")) {
     await sleep(Math.min(text.length * 40, 2500));
     return;
   }
