@@ -15,12 +15,11 @@
     </script>
     <style>
       /* Loading screen. Inline on purpose: it must paint before any script or stylesheet has loaded. */
-      html,body{margin:0;background:#E0B050}
+      html,body{margin:0}
       #splash{--sp-bg:#E0B050;--sp-fg:#1E2733;position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:var(--sp-bg);color:var(--sp-fg);font-family:'Baloo Thambi 2','Noto Sans Tamil','Tamil Sangam MN','Latha','Nirmala UI',system-ui,sans-serif;text-align:center;padding:24px;pointer-events:none;transition:opacity .4s ease,transform .4s ease}
       #splash.out{opacity:0;transform:scale(1.03)}
-      @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #splash{--sp-bg:#7A5C1A;--sp-fg:#FFFFFF}:root:not([data-theme="light"]),:root:not([data-theme="light"]) body{background:#7A5C1A}}
+      @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #splash{--sp-bg:#7A5C1A;--sp-fg:#FFFFFF}}
       :root[data-theme="dark"] #splash{--sp-bg:#7A5C1A;--sp-fg:#FFFFFF}
-      :root[data-theme="dark"],:root[data-theme="dark"] body{background:#7A5C1A}
       #splash .sp-logo{display:block;color:var(--sp-fg);animation:sp-pop .7s cubic-bezier(.2,1.4,.4,1) both}
       #splash .sp-logo .b{fill:var(--sp-bg)}
       #splash .sp-name{margin:4px 0 0;font-size:40px;font-weight:800;line-height:1.4;animation:sp-rise .6s .15s ease both}

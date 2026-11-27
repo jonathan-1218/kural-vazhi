@@ -215,6 +215,8 @@ button.big.danger{background:transparent;border-color:var(--red);color:var(--red
 @page{size:A4;margin:14mm}
 @media print{
   html,body{background:#fff}
+  .app,.app:has(>.hero){display:block!important;max-width:none!important;margin:0!important;border-radius:0!important;box-shadow:none!important;min-height:0!important}
+  .app:has(>.hero)>.dock{padding:0!important}
   .no-print{display:none !important}
   .app{max-width:none;min-height:0;display:block;background:#fff}
   .dock{padding:0}
@@ -248,9 +250,24 @@ button.big>span,.chip>span{display:block;padding-top:.08em}
 .top-actions{display:flex;align-items:center;gap:var(--s2)}
 .resume{display:grid;grid-template-columns:1fr;gap:var(--s2)}
 /* tablets and desktops: same design, a wider column */
+/* tablets and desktops: the app becomes a card on a neutral page */
 @media (min-width:700px){
-  .app{max-width:600px}
+  html,body{background:var(--fill)}
+  .app{max-width:600px;margin:24px auto;min-height:calc(100dvh - 48px);border-radius:32px;overflow:clip;box-shadow:0 14px 44px var(--drop),0 0 0 2px var(--line)}
   .hero{border-radius:0 0 40px 40px}
+}
+/* wide screens: coloured panel (mic and what is being said) on the left, answers on the right */
+@media (min-width:1000px){
+  .app:has(>.hero){display:grid;grid-template-columns:minmax(400px,5fr) 6fr;max-width:1120px}
+  .app:has(>.hero)>.hero{position:sticky;top:0;align-self:start;height:calc(100dvh - 48px);border-radius:0;box-shadow:none;display:flex;flex-direction:column;padding-bottom:var(--s6)}
+  .app:has(>.hero)>.hero .stage{margin:auto 0}
+  .app:has(>.hero)>.hero .stage.row{flex-direction:column;align-items:center;text-align:center}
+  .app:has(>.hero)>.hero .stage.row .grow{align-items:center}
+  .app:has(>.hero)>.hero .stage.row .mic.sm{width:172px;height:172px;margin:26px 0}
+  .app:has(>.hero)>.hero .stage.row .mic.sm .ic{width:84px;height:84px}
+  .app:has(>.hero)>.hero .stage.row .caption{font-size:var(--t-cap)}
+  .app:has(>.hero)>.dock{padding:var(--s7) var(--s6);justify-content:flex-start}
+  .app.paged{max-width:680px}
 }
 /* phone held sideways: keep the mic and the answers reachable */
 @media (max-height:520px) and (orientation:landscape){
