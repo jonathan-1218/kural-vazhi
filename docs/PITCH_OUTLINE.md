@@ -17,3 +17,6 @@
 2. **Who it is for and how many:** add a number with its source (for example, count of CSCs or eligible beneficiaries). TODO: find and cite real figures.
 3. **What it depends on, and what happens if it gets costly or stops working:** browser speech is free; if it stops, the typed box and buttons still complete the flow; no paid API, so no bill to blow up; scheme data is static JSON in the repo.
 4. **Launch plan:** how first users are reached and how it grows.
+
+## Format rules from the official FAQ
+PDF, at most 30 pages and 10 MB. **Only the text is read, not the images**, so every key point must be written as sentences. The deck must cover: problem and solution; **addressable market** (cite sources); **third-party dependencies (voice providers, models, APIs) with their cost or availability risks** (browser speech engine: free but vendor-controlled and may need internet; device voices; scheme data we maintain; Vercel hosting for the live link; no paid APIs, so no bill to blow up, and the typed box is the fallback); and the go-to-market plan.

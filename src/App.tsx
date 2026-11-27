@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { LANGS } from "./lang";
 import { useKural } from "./useKural";
 import { setSpeechRate } from "./speech";
@@ -49,24 +49,25 @@ export default function App() {
     try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch { /* storage may be unavailable */ }
   }, [prefs]);
 
-  // Demo mode: type the demo sentence into the box, then send it once the app is waiting for an answer.
+  // Demo mode: whenever the app is waiting for an answer, type the next scripted answer and send it.
+  const typing = useRef(false);
+  const [demoStep, setDemoStep] = useState(0);
   useEffect(() => {
-    if (!k.demoText) return;
+    if (k.demoAnswers.length === 0) { setDemoStep(0); return; }
+    const text = k.demoAnswers[demoStep];
+    if (text === undefined || !k.waiting || typing.current) return;
+    typing.current = true;
     let i = 0;
-    const t = window.setInterval(() => {
+    const timer = window.setInterval(() => {
       i++;
-      setTyped(k.demoText.slice(0, i));
-      if (i >= k.demoText.length) window.clearInterval(t);
-    }, 45);
-    return () => window.clearInterval(t);
-  }, [k.demoText]);
-  useEffect(() => {
-    if (k.demoText && typed === k.demoText && k.waiting) {
-      k.inject(typed);
-      setTyped("");
-      k.consumeDemo();
-    }
-  }, [typed, k.waiting, k.demoText]); // eslint-disable-line react-hooks/exhaustive-deps
+      setTyped(text.slice(0, i));
+      if (i >= text.length) {
+        window.clearInterval(timer);
+        window.setTimeout(() => { k.inject(text); setTyped(""); typing.current = false; setDemoStep((n) => n + 1); }, 300);
+      }
+    }, 30);
+    return () => window.clearInterval(timer);
+  }, [k.waiting, k.demoAnswers, demoStep]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // On a phone the finished form sits below the fold: bring it into view.
   useEffect(() => {
@@ -86,7 +87,8 @@ export default function App() {
   const compact = started && ["results", "form", "done"].includes(k.phase);
 
   const chips: { id: Slot; label: string; value: string }[] = [];
-  if (p.occupation || p.widow || p.elderly || p.studentChild) chips.push({ id: "occupation", label: S.fOccupation, value: k.occupationLabel(p) });
+  if (p.name) chips.push({ id: "name", label: S.fName, value: p.name });
+  if (p.occupation) chips.push({ id: "occupation", label: S.fOccupation, value: k.occupationLabel(p) });
   if (p.age !== undefined) chips.push({ id: "age", label: S.fAge, value: String(p.age) });
   if (p.landAcres !== undefined) chips.push({ id: "land", label: S.fLand, value: `${p.landAcres} ${S.acres}` });
   if (p.income) chips.push({ id: "income", label: S.fIncome, value: k.incomeLabel(p.income) });

@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { DEMO_SENTENCE, STRINGS, describeProfile, incomeLabel, langInfo, occupationLabel } from "./lang";
+import { DEMO_FLOW, STRINGS, incomeLabel, langInfo, occupationLabel } from "./lang";
+import { JOB_OPTIONS, jobById } from "./jobs";
 import type { Strings } from "./lang";
 import { explainMisses, matchSchemes } from "./matcher";
 import {
-  cleanDistrict, cleanName, detectLanguage, detectSpokenLanguage, hasFacts, parseAge, parseChoice, parseCommand,
-  parseDigits, parseIncome, parseLand, parseOccupationAnswer, parseProfile, parseState, parseYesNo,
+  cleanDistrict, cleanName, detectLanguage, detectSpokenLanguage, parseAge, parseChoice, parseCommand, parseJob, parseNameAnswer,
+  parseDigits, parseIncome, parseLand, parseState, parseYesNo,
 } from "./parser";
 import { Listener, cancelSpeech, hasVoice, meter, meterEnabled, speak, speechSupported } from "./speech";
 import type { Button, FormValues, L3, LangCode, Msg, Phase, Profile, Scheme, Slot, UiLang } from "./types";
@@ -44,9 +45,11 @@ function initialLang(): LangCode {
   return "en";
 }
 
+/** What to ask next. Anything the person already said (in any order) is skipped. */
 function nextSlot(p: Profile): Slot | undefined {
-  if (!p.occupation && !p.widow && !p.studentChild && !p.elderly) return "occupation";
-  if (p.age === undefined && !p.elderly) return "age";
+  if (!p.name) return "name";
+  if (p.age === undefined) return "age";
+  if (!p.occupation) return "occupation";
   if (p.occupation === "farmer" && p.landAcres === undefined) return "land";
   if (p.income === undefined) return "income";
   if (p.state === undefined) return "state";
@@ -75,7 +78,7 @@ export function useKural() {
   const [nearMiss, setNearMiss] = useState<Array<{ id: string; name: L3; reason: L3 }>>([]);
   const [heard, setHeard] = useState(""); // what the recognizer heard last, shown so mistakes are visible
   const [waiting, setWaiting] = useState(false); // true while a getInput() is waiting for an answer
-  const [demoText, setDemoText] = useState("");
+  const [demoAnswers, setDemoAnswers] = useState<string[]>([]);
 
   const langRef = useRef(lang);
   const profileRef = useRef<Profile>({});
@@ -84,7 +87,6 @@ export function useKural() {
   const tokenRef = useRef(0);
   const injectRef = useRef<((t: string) => void) | null>(null);
   const listenerRef = useRef(new Listener());
-  const problemDoneRef = useRef(false);
   const resultsSpokenRef = useRef(false);
   const formIntroRef = useRef(false);
   const historyRef = useRef<HistoryItem[]>([]);
@@ -327,60 +329,56 @@ export function useKural() {
 
   // ------------------------------------------------------------------- steps
 
-  async function problemStep(tok: number, greet: boolean) {
-    setPhase("problem");
-    if (greet) await say(tok, S().greeting);
-    for (;;) {
-      let result: { lang?: LangCode; profile?: Profile };
-      try {
-        result = await ask(tok, () => S().askProblem, {
-          score: (r) => (r.lang ? 100 : Object.keys(r.profile ?? {}).length),
-          parse: (t) => {
-            const l = detectLanguage(t);
-            if (l) return { lang: l };
-            return t.trim() ? { profile: parseProfile(t) } : undefined;
-          },
-        });
-      } catch (e) {
-        if (e instanceof GoBack) continue; // nothing to go back to yet
-        throw e;
-      }
-      if (result.lang) {
-        langRef.current = result.lang;
-        setLangState(result.lang);
-        persist();
-        continue; // ask again in the newly chosen language
-      }
-      const facts = result.profile ?? {};
-      if (hasFacts(facts)) {
-        // One sentence filled several slots. Read the understanding back for confirmation.
-        const summary = describeProfile(ui(), facts);
-        const ok = await confirm(tok, () => S().summary(describeProfile(ui(), facts) || summary));
-        if (!ok) continue;
-        mergeProfile(facts);
-      }
-      problemDoneRef.current = true;
-      return;
-    }
+  /** Options read out and shown for the work question, plus "other". */
+  function jobButtons(): Button[] {
+    return [
+      ...JOB_OPTIONS.map((o) => ({ label: jobById(o.id)?.label[ui()] ?? o.send, send: o.send, kind: "option" as const })),
+      { label: S().btnOther, send: "other", kind: "option" as const },
+    ];
   }
 
-  function occupationButtons(): Button[] {
-    return [
-      { label: S().btnFarmer, send: "farmer", kind: "option" },
-      { label: S().btnWorker, send: "worker", kind: "option" },
-      { label: S().btnElderly, send: "elderly", kind: "option" },
-      { label: S().btnWidow, send: "widow", kind: "option" },
-      { label: S().btnStudentParent, send: "school student", kind: "option" },
-      { label: S().btnOther, send: "other", kind: "option" },
-    ];
+  /** Facts mentioned along the way (age, land, income...) are kept, so those questions are skipped later. */
+  function harvest(facts: Profile) {
+    const keep = { ...facts };
+    delete keep.name;
+    if (Object.keys(keep).length > 0) mergeProfile(keep);
   }
 
   async function askSlot(tok: number, slot: Slot) {
     setPhase("followup");
-    if (slot === "occupation") {
-      const p = await ask(tok, () => S().askOccupation, { parse: parseOccupationAnswer, buttons: occupationButtons() });
+    if (slot === "name") {
+      const r = await ask(tok, () => S().askName, {
+        score: (a) => (a.lang ? 100 : (a.facts ? Object.keys(a.facts).length * 10 : 0) + (a.name ? 1 : 0)),
+        parse: parseNameAnswer,
+      });
+      if (r.lang) { // "in Tamil": switch, and the next question comes in that language
+        langRef.current = r.lang;
+        setLangState(r.lang);
+        persist();
+        return;
+      }
+      if (r.facts) harvest(r.facts);
+      if (r.name) {
+        const name = r.name;
+        const ok = await confirm(tok, () => S().readBack(S().fName, name));
+        if (!ok) return;
+        historyRef.current.push({ kind: "slot", slot });
+        mergeProfile({ name });
+        await say(tok, S().nice(name));
+      }
+    } else if (slot === "occupation") {
+      let r = await ask(tok, () => S().askJob, { parse: parseJob, buttons: jobButtons() });
+      if (r.generic) {
+        // only "other" was said: ask what it is, and take whatever they say
+        r = await ask(tok, () => S().askJobOther, { parse: (t) => { const a = parseJob(t); return a && !a.generic ? a : undefined; } });
+      }
+      if (r.free) {
+        const said = r.profile.jobText ?? "";
+        const ok = await confirm(tok, () => S().readBack(S().fOccupation, said));
+        if (!ok) return;
+      }
       historyRef.current.push({ kind: "slot", slot });
-      mergeProfile(p);
+      mergeProfile(r.profile);
     } else if (slot === "age") {
       const age = await ask(tok, () => S().askAge, { parse: parseAge });
       const ok = await confirm(tok, () => S().confirmAge(age));
@@ -490,6 +488,7 @@ export function useKural() {
       await say(tok, S().formIntro);
       await say(tok, S().docsLine(scheme.docs.map((d) => d[ui()]).join(", ")));
     }
+    if (profileRef.current.name && !formRef.current.name) setForm({ ...formRef.current, name: profileRef.current.name });
     for (const key of ["name", "district", "mobile"] as const) {
       if (formRef.current[key]) continue;
       const value = await askFormField(tok, key);
@@ -524,15 +523,15 @@ export function useKural() {
       return;
     }
     const p = { ...profileRef.current };
-    if (item.slot === "age") delete p.age;
+    if (item.slot === "name") delete p.name;
+    else if (item.slot === "age") delete p.age;
     else if (item.slot === "land") delete p.landAcres;
     else if (item.slot === "income") delete p.income;
     else if (item.slot === "state") delete p.state;
     else {
       delete p.occupation;
-      delete p.widow;
-      delete p.elderly;
-      delete p.studentChild;
+      delete p.jobId;
+      delete p.jobText;
     }
     setProfile(p);
     resultsSpokenRef.current = false;
@@ -545,8 +544,9 @@ export function useKural() {
     try {
       for (;;) {
         try {
-          if (!problemDoneRef.current) {
-            await problemStep(tok, first);
+          if (first) {
+            setPhase("followup");
+            await say(tok, S().greeting);
             first = false;
           }
           await fillProfile(tok);
@@ -595,7 +595,6 @@ export function useKural() {
   // ----------------------------------------------------------- public actions
 
   const resetState = () => {
-    problemDoneRef.current = false;
     resultsSpokenRef.current = false;
     formIntroRef.current = false;
     historyRef.current = [];
@@ -617,11 +616,11 @@ export function useKural() {
     launch(true);
   };
 
-  /** Demo mode: no mic needed. The demo sentence is typed into the box by App.tsx. */
+  /** Demo mode: no mic needed. App.tsx types each scripted answer into the box when the app asks. */
   const startDemo = () => {
     resetState();
     setTextMode(true);
-    setDemoText(DEMO_SENTENCE[ui()]);
+    setDemoAnswers(DEMO_FLOW[ui()]);
     launch(true);
   };
 
@@ -639,7 +638,6 @@ export function useKural() {
       resetState();
       setProfile(saved.profile || {});
       setForm(saved.form || {});
-      problemDoneRef.current = true;
     } catch { /* ignore */ }
     if (meterEnabled) void meter.start();
     launch(false);
@@ -707,7 +705,8 @@ export function useKural() {
     if (slot === "land") delete p.landAcres;
     if (slot === "income") delete p.income;
     if (slot === "state") delete p.state;
-    if (slot === "occupation") { delete p.occupation; delete p.widow; delete p.elderly; delete p.studentChild; }
+    if (slot === "occupation") { delete p.occupation; delete p.jobId; delete p.jobText; }
+    if (slot === "name") { delete p.name; const f = { ...formRef.current }; delete f.name; setForm(f); }
     setProfile(p);
     resultsSpokenRef.current = false;
     setSelected(undefined);
@@ -741,8 +740,8 @@ export function useKural() {
 
   return {
     lang, phase, caption, interim, listening, speaking, profile, schemes, selected, form, buttons,
-    buttonsOnly, notice, log, textMode, hasSaved, waiting, demoText, heard, nearMiss,
-    startIn, startDemo, consumeDemo: () => setDemoText(""),
+    buttonsOnly, notice, log, textMode, hasSaved, waiting, demoAnswers, heard, nearMiss,
+    startIn, startDemo,
     ui: ui(), S: S(),
     start, resume, startOver, clearData, micTap, inject, changeLanguage, editSlot, selectScheme,
     occupationLabel: (p: Profile) => occupationLabel(ui(), p),

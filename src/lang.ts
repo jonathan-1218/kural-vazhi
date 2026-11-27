@@ -1,3 +1,4 @@
+import { jobById } from "./jobs";
 import type { LangCode, Profile, UiLang } from "./types";
 
 export interface LangInfo {
@@ -34,6 +35,9 @@ export interface Strings {
   greeting: string;
   askProblem: string;
   askOccupation: string;
+  askJob: string;
+  askJobOther: string;
+  nice: (name: string) => string;
   askAge: string;
   askLand: string;
   askIncome: string;
@@ -127,6 +131,9 @@ const en: Strings = {
   greeting: "Hello! I am Kural Vazhi. Please speak in your language.",
   askProblem: "What help do you need? Tell me about your situation.",
   askOccupation: "What work do you do?",
+  askJob: "What work do you do? You can say: farmer, daily worker, shop or business, teacher, homemaker, student, or retired. If it is something else, just tell me.",
+  askJobOther: "Please tell me what work you do.",
+  nice: (name) => `Nice to meet you, ${name}.`,
   askAge: "How old are you?",
   askLand: "How many acres of land do you have?",
   askIncome: "Is your family income low or medium?",
@@ -216,6 +223,9 @@ const ta: Strings = {
   greeting: "வணக்கம்! நான் குரல் வழி. உங்கள் மொழியில் பேசுங்கள்.",
   askProblem: "என்ன உதவி வேண்டும்? உங்கள் நிலையைச் சொல்லுங்கள்.",
   askOccupation: "நீங்கள் என்ன வேலை செய்கிறீர்கள்?",
+  askJob: "நீங்கள் என்ன வேலை செய்கிறீர்கள்? விவசாயி, தினக்கூலி, கடை அல்லது வியாபாரம், ஆசிரியர், இல்லத்தரசி, மாணவர், அல்லது ஓய்வு பெற்றவர் என்று சொல்லலாம். வேறு ஏதாவது என்றால், அதைச் சொல்லுங்கள்.",
+  askJobOther: "நீங்கள் என்ன வேலை செய்கிறீர்கள் என்று சொல்லுங்கள்.",
+  nice: (name) => `வணக்கம் ${name}, உங்களைச் சந்தித்ததில் மகிழ்ச்சி.`,
   askAge: "உங்கள் வயது என்ன?",
   askLand: "உங்களிடம் எத்தனை ஏக்கர் நிலம் உள்ளது?",
   askIncome: "உங்கள் குடும்ப வருமானம் குறைவா அல்லது நடுத்தரமா?",
@@ -304,6 +314,9 @@ const hi: Strings = {
   greeting: "नमस्ते! मैं कुरल वाझी हूँ। अपनी भाषा में बोलिए।",
   askProblem: "आपको क्या मदद चाहिए? अपनी स्थिति बताइए।",
   askOccupation: "आप क्या काम करते हैं?",
+  askJob: "आप क्या काम करते हैं? आप कह सकते हैं: किसान, दिहाड़ी मज़दूर, दुकान या व्यापार, शिक्षक, गृहिणी, विद्यार्थी, या सेवानिवृत्त। कुछ और हो तो बता दीजिए।",
+  askJobOther: "कृपया बताइए आप क्या काम करते हैं।",
+  nice: (name) => `${name} जी, आपसे मिलकर अच्छा लगा।`,
   askAge: "आपकी उम्र कितनी है?",
   askLand: "आपके पास कितने एकड़ ज़मीन है?",
   askIncome: "आपके परिवार की आमदनी कम है या मध्यम?",
@@ -424,6 +437,9 @@ export function describeProfile(ui: UiLang, p: Profile): string {
 
 export function occupationLabel(ui: UiLang, p: Profile): string {
   const s = STRINGS[ui];
+  const job = jobById(p.jobId);
+  if (job) return job.label[ui];
+  if (p.jobText) return p.jobText; // what the person said, shown exactly
   if (p.occupation === "farmer") return s.occFarmer;
   if (p.occupation === "worker") return s.occWorker;
   if (p.elderly) return describeProfile(ui, { elderly: true });
@@ -434,6 +450,13 @@ export function occupationLabel(ui: UiLang, p: Profile): string {
 export const incomeLabel = (ui: UiLang, income: Profile["income"]): string => {
   const s = STRINGS[ui];
   return income === "low" ? s.incLow : income === "medium" ? s.incMedium : income === "high" ? s.incHigh : "";
+};
+
+/** Demo mode: the whole conversation, answered automatically in the typed box. */
+export const DEMO_FLOW: Record<UiLang, string[]> = {
+  en: ["Ravi Kumar", "yes", "55", "yes", "I am a farmer, I have two acres of land, my daughter studies in class 10, income is low", "Tamil Nadu", "1", "Madurai", "yes", "9876543210", "yes"],
+  ta: ["முருகன்", "ஆமா", "55", "ஆமா", "எனக்கு 2 ஏக்கர் நிலம் இருக்கு, பொண்ணு 10th படிக்கிறா, வருமானம் கம்மி", "தமிழ்நாடு", "1", "மதுரை", "ஆமா", "9876543210", "ஆமா"],
+  hi: ["राम कुमार", "हाँ", "55", "हाँ", "मैं किसान हूँ, दो एकड़ ज़मीन है, बेटी 10वीं में पढ़ती है, आमदनी कम है", "तमिलनाडु", "1", "मदुरै", "हाँ", "9876543210", "हाँ"],
 };
 
 /** Demo mode (?demo=1): this sentence is typed into the box automatically. */

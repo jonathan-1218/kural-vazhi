@@ -122,15 +122,14 @@ await run("English typed flow fills the printable form", async () => {
   const page = await newPage(noRecognition, BASE + "?lang=en");
   assert.equal(await page.evaluate(() => "SpeechRecognition" in window || "webkitSpeechRecognition" in window), false);
   await page.click("button.mic");
-  await send(page, "I am a farmer, I have 2 acres, my daughter studies in class 10, income is low");
-  await send(page, "yes"); // read-back of the profile
-  await send(page, "55"); // age
+  await send(page, "Ravi Kumar"); // name first
   await send(page, "yes");
+  await send(page, "55"); // then age
+  await send(page, "yes");
+  await send(page, "I am a farmer, I have 2 acres, my daughter studies in class 10, income is low"); // then work, with extra facts
   await send(page, "Tamil Nadu"); // state
   await send(page, "1"); // first scheme
-  await send(page, "Ravi Kumar");
-  await send(page, "yes");
-  await send(page, "Madurai");
+  await send(page, "Madurai"); // the name is already known, so the form only asks district and mobile
   await send(page, "yes");
   await send(page, "9876543210");
   await send(page, "yes");
@@ -146,18 +145,20 @@ await run("English typed flow fills the printable form", async () => {
   await page.context().close();
 });
 
-await run("Tamil demo sentence parses (?lang=ta)", async () => {
+await run("Tamil: name, age, then the whole situation in one sentence parses", async () => {
   const page = await newPage(noRecognition, BASE + "?lang=ta");
   await page.click("button.mic");
+  await send(page, "முருகன்");
+  await send(page, "ஆமா");
+  await send(page, "அம்பத்தஞ்சு");
+  await send(page, "ஆமா");
   await send(page, "எனக்கு 2 ஏக்கர் நிலம் இருக்கு, பொண்ணு 10th படிக்கிறா, வருமானம் கம்மி");
   await waitReady(page);
-  const caption = await page.textContent(".caption");
-  assert.match(caption, /[஀-௿]/, "read-back should be in Tamil");
-  await send(page, "yes");
-  await page.waitForSelector(".chips");
+  assert.match(await page.textContent(".caption"), /[\u0B80-\u0BFF]/, "next question is in Tamil");
   const chips = await page.$$eval(".chip", (c) => c.map((x) => x.textContent));
   console.log("       chips:", JSON.stringify(chips));
-  assert.ok(chips.length >= 3, "occupation, land and income chips expected");
+  assert.ok(chips.some((c) => /முருகன்/.test(c)), "name chip");
+  assert.ok(chips.some((c) => /55/.test(c)), "age 55 from the spoken Tamil number");
   assert.ok(chips.some((c) => /2/.test(c)), "land chip shows 2");
   await page.context().close();
 });
@@ -177,12 +178,13 @@ await run("no-speech retries are capped and the mic never opens during TTS", asy
 await run("speaking Hindi while in English switches the replies to Hindi; 'ha' means yes", async () => {
   const page = await newPage(noRecognition, BASE + "?lang=en");
   await page.click("button.mic");
-  await send(page, "मैं किसान हूँ, दो एकड़ ज़मीन है, बेटी 10वीं में पढ़ती है, आमदनी कम है");
+  await send(page, "मैं किसान हूँ, दो एकड़ ज़मीन है, बेटी 10वीं में पढ़ती है, आमदनी कम है"); // a sentence instead of a name
   await waitReady(page);
-  assert.match(await page.textContent(".caption"), /[\u0900-\u097F]/, "read-back should now be in Hindi");
-  await send(page, "ha"); // casual yes
-  await page.waitForSelector(".chips");
-  assert.match(await page.textContent(".chips"), /[\u0900-\u097F]/, "chips should be Hindi");
+  assert.match(await page.textContent(".caption"), /[\u0900-\u097F]/, "the next question should now be in Hindi");
+  assert.match(await page.textContent(".chips"), /[\u0900-\u097F]/, "facts in the sentence were kept, in Hindi");
+  await send(page, "राम");
+  await send(page, "ha"); // casual yes to "is the name right?"
+  await page.waitForFunction(() => /राम/.test(document.querySelector(".chips")?.textContent || ""), null, { timeout: 30000 });
   await page.context().close();
 });
 
@@ -226,7 +228,7 @@ await run("naming a language in a sentence switches to it; 'what?' repeats the q
 await run("a later guess from the recognizer is used when the first guess makes no sense", async () => {
   const page = await newPage(altRecognition, BASE + "?lang=en");
   await page.click("button.mic");
-  await page.waitForFunction(() => /farmer/i.test(document.querySelector(".caption")?.textContent || ""), null, { timeout: 60000 });
+  await page.waitForFunction(() => /farmer/i.test(document.querySelector(".chips")?.textContent || ""), null, { timeout: 60000 });
   assert.match(await page.textContent(".heard"), /farmer/i, "the 'I heard' line shows the guess that was used");
   await page.context().close();
 });
@@ -244,8 +246,73 @@ await run("silence: keeps listening quietly, says nothing for about 15 s, then a
 await run("a short answer that only arrives as an interim guess is still used", async () => {
   const page = await newPage(interimOnly, BASE + "?lang=en");
   await page.click("button.mic");
-  await page.waitForFunction(() => /farmer/i.test(document.querySelector(".caption")?.textContent || ""), null, { timeout: 60000 });
+  await page.waitForFunction(() => /farmer/i.test(document.querySelector(".chips")?.textContent || ""), null, { timeout: 60000 });
   await page.context().close();
+});
+
+const toWork = async (page) => { // name and age first, so the next question is the work question
+  await page.click("button.mic");
+  await send(page, "Asha");
+  await send(page, "yes");
+  await send(page, "34");
+  await send(page, "yes");
+};
+
+await run("work: 'teacher' is recognised without any retry, and the options are read out", async () => {
+  const page = await newPage(noRecognition, BASE + "?lang=en");
+  await toWork(page);
+  await waitReady(page);
+  const ask = await page.textContent(".caption");
+  for (const word of ["farmer", "worker", "shop", "teacher", "homemaker", "student", "retired", "something else"]) assert.match(ask, new RegExp(word, "i"), `the question lists ${word}`);
+  assert.ok((await page.$$(".buttons button")).length >= 8, "the options are also buttons");
+  await send(page, "I am a teacher");
+  await page.waitForFunction(() => /Teacher/.test(document.querySelector(".chips")?.textContent || ""), null, { timeout: 30000 });
+  await waitReady(page);
+  assert.doesNotMatch(await page.textContent(".caption"), /catch|understand|Take your time/i, "no 'not understood' message");
+  await page.context().close();
+});
+
+await run("work: a profession not in the list is accepted as said, after a read-back", async () => {
+  const page = await newPage(noRecognition, BASE + "?lang=en");
+  await toWork(page);
+  await send(page, "I am a potter");
+  await waitReady(page);
+  assert.match(await page.textContent(".caption"), /Potter/, "reads back exactly what was said");
+  await send(page, "yes");
+  await page.waitForFunction(() => /Potter/.test(document.querySelector(".chips")?.textContent || ""), null, { timeout: 30000 });
+  await page.context().close();
+});
+
+await run("work: saying 'other' asks what it is, then accepts it", async () => {
+  const page = await newPage(noRecognition, BASE + "?lang=en");
+  await toWork(page);
+  await send(page, "other");
+  await waitReady(page);
+  assert.match(await page.textContent(".caption"), /tell me what work/i);
+  await send(page, "bamboo craft");
+  await send(page, "yes");
+  await page.waitForFunction(() => /Bamboo craft/i.test(document.querySelector(".chips")?.textContent || ""), null, { timeout: 30000 });
+  await page.context().close();
+});
+
+await run("work: Tamil and Hindi words for the same jobs", async () => {
+  for (const [lang, name, yes, age, job, want] of [["ta", "முருகன்", "ஆமா", "40", "ஆசிரியர்", "ஆசிரியர்"], ["hi", "राम", "हाँ", "40", "शिक्षक", "शिक्षक"]]) {
+    const page = await newPage(noRecognition, BASE + `?lang=${lang}`);
+    await page.click("button.mic");
+    await send(page, name); await send(page, yes); await send(page, age); await send(page, yes);
+    await send(page, job);
+    await page.waitForFunction((word) => (document.querySelector(".chips")?.textContent || "").includes(word), want, { timeout: 30000 });
+    await page.context().close();
+  }
+});
+
+await run("demo mode plays the whole conversation by itself, in English and Tamil", async () => {
+  for (const lang of ["en", "ta"]) {
+    const page = await newPage(noRecognition, BASE + `?lang=${lang}&demo=1`);
+    await page.waitForSelector(".paper", { timeout: 150000 });
+    assert.match(await page.textContent(".paper"), /9876543210/);
+    await page.context().close();
+  }
 });
 
 await browser.close();

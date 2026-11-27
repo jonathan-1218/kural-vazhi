@@ -59,16 +59,15 @@ for (const [lang, scheme] of [["ta", "light"], ["en", "light"], ["ta", "dark"]])
 
   page = await open(noSR, lang, scheme);
   await page.click("button.mic");
-  await send(page, SENT[lang]);
+  await send(page, "Ravi Kumar");
   await send(page, "yes");
   await send(page, "55");
   await send(page, "yes");
+  await send(page, SENT[lang]);
   await send(page, "Tamil Nadu");
   await ready(page); // waiting at the "which form?" question: results are on screen
   await shot(page, lang, "3-results");
   await send(page, "1");
-  await send(page, "Ravi Kumar");
-  await send(page, "yes");
   await send(page, "Madurai");
   await send(page, "yes");
   await send(page, "9876543210");
