@@ -1,0 +1,254 @@
+/**
+ * Voice layer.
+ *
+ * Competition rule note: this app uses ONLY the browser's built-in Web Speech API.
+ *   - Speech recognition: window.SpeechRecognition / webkitSpeechRecognition
+ *   - Speech synthesis:   window.speechSynthesis
+ * There are no API keys, no third-party speech services, and no backend of ours.
+ * (The browser vendor may process audio on its own servers. See README, Privacy.)
+ */
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+const w = window as any;
+const SR: any = w.SpeechRecognition || w.webkitSpeechRecognition;
+
+export const speechSupported = !!SR;
+export const ttsSupported = typeof window !== "undefined" && "speechSynthesis" in window;
+
+export interface RecResult {
+  text: string;
+  confidence: number;
+  error?: string;
+}
+
+export class Listener {
+  private rec: any = null;
+  private finish: ((r: RecResult) => void) | null = null;
+
+  /** Listen for one utterance. Resolves with the final text, or an error code. */
+  start(lang: string, onInterim: (t: string) => void): Promise<RecResult> {
+    return new Promise<RecResult>((resolve) => {
+      if (!SR) return resolve({ text: "", confidence: 0, error: "unsupported" });
+      this.abort();
+
+      const rec = new SR();
+      rec.lang = lang;
+      rec.interimResults = true;
+      rec.continuous = false;
+      rec.maxAlternatives = 1;
+
+      let finalText = "";
+      let confidence = 0;
+      let done = false;
+      let watchdog = 0;
+      const finish = (r: RecResult) => {
+        if (done) return;
+        done = true;
+        window.clearTimeout(watchdog);
+        // Detach handlers so a late event from this session cannot touch the next one.
+        rec.onresult = rec.onerror = rec.onend = rec.onstart = null;
+        if (this.rec === rec) { this.rec = null; this.finish = null; }
+        resolve(r);
+      };
+      this.finish = finish;
+      // Some engines never fire onend/onerror (permission prompt ignored, audio focus lost).
+      // After `ms`, ask the engine to stop; if it still says nothing 3 s later, give up.
+      const arm = (ms: number) => {
+        window.clearTimeout(watchdog);
+        watchdog = window.setTimeout(() => {
+          try { rec.stop(); } catch { /* ignore */ }
+          watchdog = window.setTimeout(
+            () => finish({ text: finalText.trim(), confidence: confidence || 0.8, error: finalText ? undefined : "no-speech" }), 3000);
+        }, ms);
+      };
+      arm(30000);
+      rec.onstart = () => arm(15000);
+
+      rec.onresult = (e: any) => {
+        let interim = "";
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          const res = e.results[i];
+          if (res.isFinal) {
+            finalText += res[0].transcript;
+            confidence = res[0].confidence || 0.8; // some browsers report 0 when unknown
+          } else {
+            interim += res[0].transcript;
+          }
+        }
+        onInterim((finalText + " " + interim).trim());
+      };
+      rec.onerror = (e: any) => finish({ text: finalText, confidence, error: e.error || "error" });
+      rec.onend = () =>
+        finish(finalText ? { text: finalText.trim(), confidence: confidence || 0.8 } : { text: "", confidence: 0, error: "no-speech" });
+
+      this.rec = rec;
+      try {
+        rec.start();
+      } catch {
+        finish({ text: "", confidence: 0, error: "start-failed" });
+      }
+    });
+  }
+
+  get active() { return !!this.rec; }
+
+  /** Stop listening and keep whatever was heard so far. */
+  stop() {
+    try { this.rec?.stop(); } catch { /* ignore */ }
+  }
+
+  /** Throw the current utterance away. */
+  abort() {
+    const finish = this.finish;
+    const rec = this.rec;
+    finish?.({ text: "", confidence: 0, error: "aborted" }); // detaches handlers first
+    try { rec?.abort(); } catch { /* ignore */ }
+  }
+}
+
+// ------------------------------------------------------------------ synthesis
+
+let voicesCache: SpeechSynthesisVoice[] = [];
+function loadVoices() {
+  if (ttsSupported) voicesCache = window.speechSynthesis.getVoices();
+}
+if (ttsSupported) {
+  loadVoices();
+  window.speechSynthesis.addEventListener?.("voiceschanged", loadVoices);
+}
+
+export function findVoice(lang: string): SpeechSynthesisVoice | undefined {
+  const want = lang.toLowerCase();
+  const exact = voicesCache.find((v) => v.lang.replace("_", "-").toLowerCase() === want);
+  if (exact) return exact;
+  const prefix = want.slice(0, 2);
+  return voicesCache.find((v) => v.lang.replace("_", "-").toLowerCase().startsWith(prefix));
+}
+
+export const hasVoice = (lang: string) => !!findVoice(lang);
+
+const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
+/** Split so long replies do not hit Chrome's ~15 second cut-off. */
+const chunks = (text: string) => text.match(/[^.!?।]+[.!?।]*/g)?.map((s) => s.trim()).filter(Boolean) ?? [text];
+
+let cancelFlag = 0;
+
+export function cancelSpeech() {
+  cancelFlag++;
+  if (ttsSupported) window.speechSynthesis.cancel();
+}
+
+/** Speak text aloud. Resolves when finished or cancelled. Always resolves. */
+export async function speak(text: string, lang: string): Promise<void> {
+  if (!ttsSupported) {
+    await sleep(Math.min(text.length * 40, 2500));
+    return;
+  }
+  const myFlag = ++cancelFlag;
+  window.speechSynthesis.cancel();
+  const voice = findVoice(lang);
+  // Voice list loaded but nothing for this language: an English voice would mumble or stay silent.
+  // The caption on screen carries the message (the app also shows a "no voice" notice).
+  if (!voice && voicesCache.length > 0 && !lang.toLowerCase().startsWith("en")) {
+    await sleep(Math.min(text.length * 40, 2500));
+    return;
+  }
+  for (const part of chunks(text)) {
+    if (myFlag !== cancelFlag) return;
+    await new Promise<void>((resolve) => {
+      const u = new SpeechSynthesisUtterance(part);
+      u.lang = lang;
+      u.rate = 0.9;
+      if (voice) u.voice = voice;
+      let ended = false;
+      let timer = 0;
+      const end = () => {
+        if (ended) return;
+        ended = true;
+        window.clearTimeout(timer);
+        resolve();
+      };
+      u.onend = end;
+      u.onerror = end;
+      window.speechSynthesis.speak(u);
+      // Safety net if the engine never fires onend. Cancel so it cannot keep talking over the mic.
+      timer = window.setTimeout(() => {
+        if (!ended && myFlag === cancelFlag) window.speechSynthesis.cancel();
+        end();
+      }, Math.max(4000, part.length * 200));
+    });
+  }
+}
+
+// ---------------------------------------------------------------- level meter
+
+/** Optional mic level meter, used for the live waveform and a simple noise estimate. */
+class Meter {
+  available = false;
+  private analyser?: AnalyserNode;
+  private buf?: Float32Array;
+  private ctx?: AudioContext;
+  private stream?: MediaStream;
+  private timer?: number;
+  private sum = 0;
+  private n = 0;
+
+  async start() {
+    if (this.available || !navigator.mediaDevices?.getUserMedia) return;
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: { noiseSuppression: true, echoCancellation: true, autoGainControl: true },
+      });
+      const Ctx = (window as any).AudioContext || (window as any).webkitAudioContext;
+      this.ctx = new Ctx();
+      const src = this.ctx!.createMediaStreamSource(stream);
+      this.analyser = this.ctx!.createAnalyser();
+      this.analyser.fftSize = 512;
+      src.connect(this.analyser);
+      this.buf = new Float32Array(this.analyser.fftSize);
+      this.stream = stream;
+      this.available = true;
+      this.timer = window.setInterval(() => {
+        this.sum += this.level();
+        this.n++;
+      }, 100);
+    } catch {
+      this.available = false;
+    }
+  }
+
+  level(): number {
+    if (!this.analyser || !this.buf) return 0;
+    this.analyser.getFloatTimeDomainData(this.buf as Float32Array<ArrayBuffer>);
+    let s = 0;
+    for (let i = 0; i < this.buf.length; i++) s += this.buf[i] * this.buf[i];
+    return Math.sqrt(s / this.buf.length);
+  }
+
+  resetStats() {
+    this.sum = 0;
+    this.n = 0;
+  }
+
+  /** Average mic level since resetStats(). High values with no recognised words suggest a noisy place. */
+  averageLevel(): number {
+    return this.n ? this.sum / this.n : 0;
+  }
+
+  stop() {
+    if (this.timer) window.clearInterval(this.timer);
+    this.stream?.getTracks().forEach((t) => t.stop());
+    this.ctx?.close().catch(() => {});
+    this.available = false;
+  }
+}
+
+export const meter = new Meter();
+
+/**
+ * The meter opens getUserMedia next to SpeechRecognition. On Android Chrome two mic consumers
+ * can starve the recognizer, so it is OFF by default. Enable for testing with ?meter=1.
+ * Without it, noise handling falls back to the recognizer's confidence score.
+ */
+export const meterEnabled = new URLSearchParams(window.location.search).get("meter") === "1";

@@ -1,0 +1,404 @@
+import type { LangCode, Profile, UiLang } from "./types";
+
+export interface LangInfo {
+  code: LangCode;
+  native: string;
+  english: string;
+  /** BCP-47 tag passed to the browser's speech recognition and speech synthesis. */
+  speech: string;
+  /** Which prompt set is used. Languages outside the core four show English prompts and a beta label. */
+  ui: UiLang;
+  core: boolean;
+}
+
+export const LANGS: LangInfo[] = [
+  { code: "ta", native: "தமிழ்", english: "Tamil", speech: "ta-IN", ui: "ta", core: true },
+  { code: "hi", native: "हिन्दी", english: "Hindi", speech: "hi-IN", ui: "hi", core: true },
+  { code: "hinglish", native: "Hinglish", english: "Hinglish", speech: "en-IN", ui: "en", core: true },
+  { code: "en", native: "English", english: "English", speech: "en-IN", ui: "en", core: true },
+  { code: "te", native: "తెలుగు", english: "Telugu", speech: "te-IN", ui: "en", core: false },
+  { code: "kn", native: "ಕನ್ನಡ", english: "Kannada", speech: "kn-IN", ui: "en", core: false },
+  { code: "ml", native: "മലയാളം", english: "Malayalam", speech: "ml-IN", ui: "en", core: false },
+  { code: "bn", native: "বাংলা", english: "Bengali", speech: "bn-IN", ui: "en", core: false },
+  { code: "mr", native: "मराठी", english: "Marathi", speech: "mr-IN", ui: "en", core: false },
+  { code: "gu", native: "ગુજરાતી", english: "Gujarati", speech: "gu-IN", ui: "en", core: false },
+  { code: "pa", native: "ਪੰਜਾਬੀ", english: "Punjabi", speech: "pa-IN", ui: "en", core: false },
+  { code: "as", native: "অসমীয়া", english: "Assamese", speech: "as-IN", ui: "en", core: false },
+  { code: "ur", native: "اردو", english: "Urdu", speech: "ur-IN", ui: "en", core: false },
+];
+
+export const langInfo = (code: LangCode): LangInfo => LANGS.find((l) => l.code === code) ?? LANGS[3];
+
+export interface Strings {
+  // spoken prompts
+  greeting: string;
+  askProblem: string;
+  askOccupation: string;
+  askAge: string;
+  askLand: string;
+  askIncome: string;
+  confirmAge: (n: number) => string;
+  confirmLand: (n: number) => string;
+  summary: (parts: string) => string;
+  resultsNone: string;
+  resultsIntro: (n: number) => string;
+  schemeSpoken: (i: number, name: string, benefit: string) => string;
+  askWhichForm: string;
+  formIntro: string;
+  docsLine: (list: string) => string;
+  askName: string;
+  askDistrict: string;
+  askMobile: string;
+  readBack: (label: string, value: string) => string;
+  formReady: string;
+  confirmOffice: string;
+  noise: string;
+  notHeard: string;
+  notUnderstood: string;
+  bye: string;
+  // screen text
+  tapToStart: string;
+  listening: string;
+  speaking: string;
+  tapToRetry: string;
+  typePlaceholder: string;
+  send: string;
+  typeInstead: string;
+  printPdf: string;
+  startOver: string;
+  clearData: string;
+  repeat: string;
+  back: string;
+  stop: string;
+  yes: string;
+  no: string;
+  chooseLanguage: string;
+  beta: string;
+  sampleNote: string;
+  yourDetails: string;
+  tapToCorrect: string;
+  schemesTitle: string;
+  docsTitle: string;
+  formTitle: string;
+  resume: string;
+  // form labels
+  fName: string;
+  fAge: string;
+  fOccupation: string;
+  fLand: string;
+  fIncome: string;
+  fDistrict: string;
+  fMobile: string;
+  fScheme: string;
+  // occupation and income display
+  occFarmer: string;
+  occWorker: string;
+  occOther: string;
+  incLow: string;
+  incMedium: string;
+  incHigh: string;
+  acres: string;
+  // occupation buttons
+  btnFarmer: string;
+  btnWorker: string;
+  btnElderly: string;
+  btnWidow: string;
+  btnStudentParent: string;
+  btnOther: string;
+  // notices
+  noSpeechApi: string;
+  micBlocked: string;
+  langUnsupported: string;
+  networkIssue: string;
+  noVoice: string;
+}
+
+const en: Strings = {
+  greeting: "Hello! I am Kural Vazhi. Please speak in your language.",
+  askProblem: "What help do you need? Tell me about your situation.",
+  askOccupation: "What work do you do?",
+  askAge: "How old are you?",
+  askLand: "How many acres of land do you have?",
+  askIncome: "Is your family income low or medium?",
+  confirmAge: (n) => `Your age is ${n}. Is that correct?`,
+  confirmLand: (n) => `${n} acres. Is that correct?`,
+  summary: (parts) => `Here is what I understood: ${parts}. Is that correct?`,
+  resultsNone: "Sorry, I could not find a matching scheme. Please ask at your nearest office.",
+  resultsIntro: (n) => (n === 1 ? "You may qualify for 1 scheme." : `You may qualify for ${n} schemes.`),
+  schemeSpoken: (i, name, benefit) => `Number ${i}: ${name}. ${benefit}`,
+  askWhichForm: "Which one should we fill a form for? Say 1, 2 or 3.",
+  formIntro: "I have already filled in what you told me. I will only ask for the rest.",
+  docsLine: (list) => `Documents to bring: ${list}.`,
+  askName: "What is your name?",
+  askDistrict: "Which district do you live in?",
+  askMobile: "What is your mobile number?",
+  readBack: (label, value) => `${label}: ${value}. Is that correct?`,
+  formReady: "Your form is ready. You can print it or save it as a PDF. Submit it at your nearest CSC or panchayat office.",
+  confirmOffice: "Please confirm the final details at your local office.",
+  noise: "It is noisy. Please say it again.",
+  notHeard: "I did not hear you. Please say it again.",
+  notUnderstood: "I did not understand. Please say it again.",
+  bye: "Okay, stopping. Tap the microphone to start again.",
+  tapToStart: "Tap to speak",
+  listening: "Listening…",
+  speaking: "Speaking… tap to interrupt",
+  tapToRetry: "Tap the mic to try speaking again",
+  typePlaceholder: "Type or dictate here",
+  send: "Send",
+  typeInstead: "Type instead of speaking",
+  printPdf: "Print / Save as PDF",
+  startOver: "Start over",
+  clearData: "Clear my data",
+  repeat: "Repeat",
+  back: "Back",
+  stop: "Stop",
+  yes: "Yes",
+  no: "No",
+  chooseLanguage: "Choose your language",
+  beta: "beta",
+  sampleNote: "Sample data for demonstration. Always confirm at your local office.",
+  yourDetails: "Your details",
+  tapToCorrect: "Tap a detail to correct it",
+  schemesTitle: "Schemes you may qualify for",
+  docsTitle: "Documents to bring",
+  formTitle: "Application form (sample)",
+  resume: "Continue last session",
+  fName: "Name",
+  fAge: "Age",
+  fOccupation: "Occupation",
+  fLand: "Land (acres)",
+  fIncome: "Family income",
+  fDistrict: "District",
+  fMobile: "Mobile number",
+  fScheme: "Scheme",
+  occFarmer: "Farmer",
+  occWorker: "Daily-wage worker",
+  occOther: "Other",
+  incLow: "Low",
+  incMedium: "Medium",
+  incHigh: "High",
+  acres: "acres",
+  btnFarmer: "Farmer",
+  btnWorker: "Daily-wage worker",
+  btnElderly: "Senior citizen (60+)",
+  btnWidow: "Widow",
+  btnStudentParent: "Parent of a student",
+  btnOther: "Other",
+  noSpeechApi: "This browser has no built-in speech recognition. Use Chrome on Android or desktop, or type below. The app still speaks answers aloud.",
+  micBlocked: "Microphone access is blocked. Allow the microphone in your browser, or type below.",
+  langUnsupported: "This browser cannot recognise that language by voice. Please tap the options or type.",
+  networkIssue: "Speech recognition needs an internet connection in this browser. Tap the options or type.",
+  noVoice: "No installed voice for this language, so replies are shown as text.",
+};
+
+const ta: Strings = {
+  ...en,
+  greeting: "வணக்கம்! நான் குரல் வழி. உங்கள் மொழியில் பேசுங்கள்.",
+  askProblem: "என்ன உதவி வேண்டும்? உங்கள் நிலையைச் சொல்லுங்கள்.",
+  askOccupation: "நீங்கள் என்ன வேலை செய்கிறீர்கள்?",
+  askAge: "உங்கள் வயது என்ன?",
+  askLand: "உங்களிடம் எத்தனை ஏக்கர் நிலம் உள்ளது?",
+  askIncome: "உங்கள் குடும்ப வருமானம் குறைவா அல்லது நடுத்தரமா?",
+  confirmAge: (n) => `உங்கள் வயது ${n}. சரியா?`,
+  confirmLand: (n) => `${n} ஏக்கர். சரியா?`,
+  summary: (parts) => `நான் புரிந்துகொண்டது: ${parts}. சரியா?`,
+  resultsNone: "மன்னிக்கவும், பொருத்தமான திட்டம் எதுவும் கிடைக்கவில்லை. அருகிலுள்ள அலுவலகத்தில் கேளுங்கள்.",
+  resultsIntro: (n) => (n === 1 ? "உங்களுக்கு 1 திட்டம் உள்ளது." : `உங்களுக்கு ${n} திட்டங்கள் உள்ளன.`),
+  schemeSpoken: (i, name, benefit) => `${i}. ${name}. ${benefit}`,
+  askWhichForm: "எந்தத் திட்டத்திற்குப் படிவம் நிரப்பலாம்? 1, 2 அல்லது 3 என்று சொல்லுங்கள்.",
+  formIntro: "நீங்கள் சொன்ன விவரங்களை நான் ஏற்கெனவே நிரப்பிவிட்டேன். மீதியை மட்டும் கேட்கிறேன்.",
+  docsLine: (list) => `கொண்டு செல்ல வேண்டிய ஆவணங்கள்: ${list}.`,
+  askName: "உங்கள் பெயர் என்ன?",
+  askDistrict: "எந்த மாவட்டம்?",
+  askMobile: "உங்கள் மொபைல் எண் என்ன?",
+  readBack: (label, value) => `${label}: ${value}. சரியா?`,
+  formReady: "படிவம் தயார். அச்சிடலாம் அல்லது PDF ஆகச் சேமிக்கலாம். அருகிலுள்ள CSC அல்லது பஞ்சாயத்து அலுவலகத்தில் சமர்ப்பிக்கவும்.",
+  confirmOffice: "இறுதி உறுதிப்படுத்தலுக்கு உங்கள் அருகிலுள்ள அலுவலகத்தை அணுகுங்கள்.",
+  noise: "சத்தம் அதிகமாக இருக்கிறது, மறுபடி சொல்லுங்கள்.",
+  notHeard: "உங்கள் குரல் கேட்கவில்லை, மறுபடி சொல்லுங்கள்.",
+  notUnderstood: "புரியவில்லை, மறுபடி சொல்லுங்கள்.",
+  bye: "சரி, நிறுத்துகிறேன். மீண்டும் தொடங்க மைக்கைத் தொடுங்கள்.",
+  tapToStart: "பேச தொடுங்கள்",
+  listening: "கேட்கிறேன்…",
+  speaking: "பேசுகிறேன்… நிறுத்த தொடுங்கள்",
+  tapToRetry: "மீண்டும் பேச மைக்கைத் தொடுங்கள்",
+  typePlaceholder: "இங்கே தட்டச்சு செய்யுங்கள்",
+  send: "அனுப்பு",
+  typeInstead: "பேசுவதற்குப் பதிலாகத் தட்டச்சு",
+  printPdf: "அச்சிடு / PDF சேமி",
+  startOver: "மீண்டும் தொடங்கு",
+  clearData: "என் தரவை அழி",
+  repeat: "மீண்டும்",
+  back: "பின்னால்",
+  stop: "நிறுத்து",
+  yes: "ஆம்",
+  no: "இல்லை",
+  chooseLanguage: "உங்கள் மொழியைத் தேர்ந்தெடுங்கள்",
+  sampleNote: "இது மாதிரித் தரவு. இறுதி உறுதிப்படுத்தலுக்கு உங்கள் அருகிலுள்ள அலுவலகத்தை அணுகுங்கள்.",
+  yourDetails: "உங்கள் விவரங்கள்",
+  tapToCorrect: "திருத்த ஒரு விவரத்தைத் தொடுங்கள்",
+  schemesTitle: "உங்களுக்கான திட்டங்கள்",
+  docsTitle: "கொண்டு செல்ல வேண்டிய ஆவணங்கள்",
+  formTitle: "விண்ணப்பப் படிவம் (மாதிரி)",
+  resume: "கடைசி அமர்வைத் தொடர்",
+  fName: "பெயர்",
+  fAge: "வயது",
+  fOccupation: "தொழில்",
+  fLand: "நிலம் (ஏக்கர்)",
+  fIncome: "குடும்ப வருமானம்",
+  fDistrict: "மாவட்டம்",
+  fMobile: "மொபைல் எண்",
+  fScheme: "திட்டம்",
+  occFarmer: "விவசாயி",
+  occWorker: "தினக்கூலி தொழிலாளி",
+  occOther: "மற்றவை",
+  incLow: "குறைவு",
+  incMedium: "நடுத்தரம்",
+  incHigh: "அதிகம்",
+  acres: "ஏக்கர்",
+  btnFarmer: "விவசாயி",
+  btnWorker: "தினக்கூலி",
+  btnElderly: "முதியவர் (60+)",
+  btnWidow: "கணவரை இழந்தவர்",
+  btnStudentParent: "மாணவரின் பெற்றோர்",
+  btnOther: "மற்றவை",
+  noSpeechApi: "இந்த உலாவியில் குரல் அறிதல் இல்லை. ஆண்ட்ராய்டு அல்லது கணினியில் Chrome பயன்படுத்துங்கள், அல்லது கீழே தட்டச்சு செய்யுங்கள்.",
+  micBlocked: "மைக்ரோஃபோன் அனுமதி தடுக்கப்பட்டுள்ளது. உலாவியில் அனுமதியுங்கள் அல்லது தட்டச்சு செய்யுங்கள்.",
+  langUnsupported: "இந்த உலாவி அந்த மொழியைக் குரலில் அறியாது. பொத்தான்களைத் தொடுங்கள் அல்லது தட்டச்சு செய்யுங்கள்.",
+  networkIssue: "இந்த உலாவியில் குரல் அறிதலுக்கு இணையம் தேவை. பொத்தான்களைத் தொடுங்கள் அல்லது தட்டச்சு செய்யுங்கள்.",
+  noVoice: "இந்த மொழிக்கான குரல் நிறுவப்படவில்லை, பதில்கள் எழுத்தில் காட்டப்படும்.",
+};
+
+const hi: Strings = {
+  ...en,
+  greeting: "नमस्ते! मैं कुरल वाझी हूँ। अपनी भाषा में बोलिए।",
+  askProblem: "आपको क्या मदद चाहिए? अपनी स्थिति बताइए।",
+  askOccupation: "आप क्या काम करते हैं?",
+  askAge: "आपकी उम्र कितनी है?",
+  askLand: "आपके पास कितने एकड़ ज़मीन है?",
+  askIncome: "आपके परिवार की आमदनी कम है या मध्यम?",
+  confirmAge: (n) => `आपकी उम्र ${n} है। सही है?`,
+  confirmLand: (n) => `${n} एकड़। सही है?`,
+  summary: (parts) => `मैंने समझा: ${parts}। सही है?`,
+  resultsNone: "माफ़ कीजिए, कोई उपयुक्त योजना नहीं मिली। कृपया नज़दीकी कार्यालय में पूछें।",
+  resultsIntro: (n) => (n === 1 ? "आपके लिए 1 योजना है।" : `आपके लिए ${n} योजनाएँ हैं।`),
+  schemeSpoken: (i, name, benefit) => `${i}. ${name}। ${benefit}`,
+  askWhichForm: "किस योजना का फ़ॉर्म भरें? 1, 2 या 3 बोलिए।",
+  formIntro: "आपने जो बताया, वह मैंने पहले ही भर दिया है। बाकी मैं पूछूँगा।",
+  docsLine: (list) => `साथ ले जाने वाले कागज़ात: ${list}।`,
+  askName: "आपका नाम क्या है?",
+  askDistrict: "आप किस ज़िले में रहते हैं?",
+  askMobile: "आपका मोबाइल नंबर क्या है?",
+  readBack: (label, value) => `${label}: ${value}। सही है?`,
+  formReady: "फ़ॉर्म तैयार है। आप इसे प्रिंट कर सकते हैं या PDF में सहेज सकते हैं। इसे नज़दीकी CSC या पंचायत कार्यालय में जमा करें।",
+  confirmOffice: "अंतिम पुष्टि के लिए अपने नज़दीकी कार्यालय में संपर्क करें।",
+  noise: "शोर ज़्यादा है, कृपया फिर से बोलिए।",
+  notHeard: "आवाज़ सुनाई नहीं दी, कृपया फिर से बोलिए।",
+  notUnderstood: "समझ नहीं आया, कृपया फिर से बोलिए।",
+  bye: "ठीक है, रुक रहा हूँ। दोबारा शुरू करने के लिए माइक दबाइए।",
+  tapToStart: "बोलने के लिए दबाइए",
+  listening: "सुन रहा हूँ…",
+  speaking: "बोल रहा हूँ… रोकने के लिए दबाइए",
+  tapToRetry: "फिर से बोलने के लिए माइक दबाइए",
+  typePlaceholder: "यहाँ लिखिए",
+  send: "भेजें",
+  typeInstead: "बोलने की जगह लिखें",
+  printPdf: "प्रिंट / PDF सहेजें",
+  startOver: "फिर से शुरू करें",
+  clearData: "मेरा डेटा मिटाएँ",
+  repeat: "दोहराएँ",
+  back: "पीछे",
+  stop: "रुकें",
+  yes: "हाँ",
+  no: "नहीं",
+  chooseLanguage: "अपनी भाषा चुनें",
+  sampleNote: "यह नमूना डेटा है। अंतिम पुष्टि के लिए अपने नज़दीकी कार्यालय में संपर्क करें।",
+  yourDetails: "आपकी जानकारी",
+  tapToCorrect: "सुधारने के लिए किसी जानकारी को दबाइए",
+  schemesTitle: "आपके लिए योजनाएँ",
+  docsTitle: "साथ ले जाने वाले कागज़ात",
+  formTitle: "आवेदन फ़ॉर्म (नमूना)",
+  resume: "पिछला सत्र जारी रखें",
+  fName: "नाम",
+  fAge: "उम्र",
+  fOccupation: "पेशा",
+  fLand: "ज़मीन (एकड़)",
+  fIncome: "परिवार की आमदनी",
+  fDistrict: "ज़िला",
+  fMobile: "मोबाइल नंबर",
+  fScheme: "योजना",
+  occFarmer: "किसान",
+  occWorker: "दिहाड़ी मज़दूर",
+  occOther: "अन्य",
+  incLow: "कम",
+  incMedium: "मध्यम",
+  incHigh: "अधिक",
+  acres: "एकड़",
+  btnFarmer: "किसान",
+  btnWorker: "दिहाड़ी मज़दूर",
+  btnElderly: "बुज़ुर्ग (60+)",
+  btnWidow: "विधवा",
+  btnStudentParent: "विद्यार्थी के अभिभावक",
+  btnOther: "अन्य",
+  noSpeechApi: "इस ब्राउज़र में आवाज़ पहचान नहीं है। Android या कंप्यूटर पर Chrome इस्तेमाल करें, या नीचे लिखें।",
+  micBlocked: "माइक्रोफ़ोन की अनुमति बंद है। ब्राउज़र में अनुमति दें, या नीचे लिखें।",
+  langUnsupported: "यह ब्राउज़र उस भाषा को आवाज़ से नहीं पहचानता। विकल्प दबाइए या लिखिए।",
+  networkIssue: "इस ब्राउज़र में आवाज़ पहचान के लिए इंटरनेट चाहिए। विकल्प दबाइए या लिखिए।",
+  noVoice: "इस भाषा की आवाज़ इंस्टॉल नहीं है, जवाब लिखित में दिखेंगे।",
+};
+
+export const STRINGS: Record<UiLang, Strings> = { en, ta, hi };
+
+export function describeProfile(ui: UiLang, p: Profile): string {
+  const s = STRINGS[ui];
+  const parts: string[] = [];
+  const t = {
+    en: {
+      elderly: "senior citizen", widow: "widow", age: (n: number) => `age ${n}`,
+      land: (n: number) => `${n} acres of land`, student: (c?: number) => `a child studying in school${c ? ` (class ${c})` : ""}`,
+      girl: "a daughter", income: { low: "low income", medium: "medium income", high: "high income" },
+    },
+    ta: {
+      elderly: "முதியவர்", widow: "கணவரை இழந்தவர்", age: (n: number) => `வயது ${n}`,
+      land: (n: number) => `${n} ஏக்கர் நிலம்`, student: (c?: number) => `பள்ளியில் படிக்கும் குழந்தை${c ? ` (வகுப்பு ${c})` : ""}`,
+      girl: "மகள்", income: { low: "வருமானம் குறைவு", medium: "வருமானம் நடுத்தரம்", high: "வருமானம் அதிகம்" },
+    },
+    hi: {
+      elderly: "बुज़ुर्ग", widow: "विधवा", age: (n: number) => `उम्र ${n}`,
+      land: (n: number) => `${n} एकड़ ज़मीन`, student: (c?: number) => `स्कूल में पढ़ने वाला बच्चा${c ? ` (कक्षा ${c})` : ""}`,
+      girl: "बेटी", income: { low: "कम आमदनी", medium: "मध्यम आमदनी", high: "अधिक आमदनी" },
+    },
+  }[ui];
+
+  if (p.occupation === "farmer") parts.push(s.occFarmer);
+  if (p.occupation === "worker") parts.push(s.occWorker);
+  if (p.elderly) parts.push(t.elderly);
+  if (p.widow) parts.push(t.widow);
+  if (p.age !== undefined) parts.push(t.age(p.age));
+  if (p.landAcres !== undefined && p.landAcres > 0) parts.push(t.land(p.landAcres));
+  if (p.studentChild) parts.push(t.student(p.childClass));
+  if (p.girlChild) parts.push(t.girl);
+  if (p.income) parts.push(t.income[p.income]);
+  return parts.join(", ");
+}
+
+export function occupationLabel(ui: UiLang, p: Profile): string {
+  const s = STRINGS[ui];
+  if (p.occupation === "farmer") return s.occFarmer;
+  if (p.occupation === "worker") return s.occWorker;
+  if (p.elderly) return describeProfile(ui, { elderly: true });
+  if (p.widow) return describeProfile(ui, { widow: true });
+  return s.occOther;
+}
+
+export const incomeLabel = (ui: UiLang, income: Profile["income"]): string => {
+  const s = STRINGS[ui];
+  return income === "low" ? s.incLow : income === "medium" ? s.incMedium : income === "high" ? s.incHigh : "";
+};
+
+/** Demo mode (?demo=1): this sentence is typed into the box automatically. */
+export const DEMO_SENTENCE: Record<UiLang, string> = {
+  ta: "எனக்கு 2 ஏக்கர் நிலம் இருக்கு, பொண்ணு 10th படிக்கிறா, வருமானம் கம்மி",
+  hi: "मैं किसान हूँ, दो एकड़ ज़मीन है, बेटी 10वीं में पढ़ती है, आमदनी कम है",
+  en: "I am a farmer, I have two acres of land, my daughter studies in class 10, income is low",
+};

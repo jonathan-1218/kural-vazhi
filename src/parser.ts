@@ -1,0 +1,317 @@
+import type { LangCode, Profile } from "./types";
+
+/**
+ * Rule-based understanding for Tamil, Hindi (Devanagari and romanised), and English.
+ * It runs entirely in the browser, with no API key.
+ * One spoken sentence can fill several profile slots at once.
+ */
+
+const DIGITS: Record<string, string> = {
+  "௦": "0", "௧": "1", "௨": "2", "௩": "3", "௪": "4", "௫": "5", "௬": "6", "௭": "7", "௮": "8", "௯": "9",
+  "०": "0", "१": "1", "२": "2", "३": "3", "४": "4", "५": "5", "६": "6", "७": "7", "८": "8", "९": "9",
+};
+
+export function normalize(text: string): string {
+  let t = text.toLowerCase().normalize("NFC");
+  t = t.replace(/[௦-௯०-९]/g, (c) => DIGITS[c] ?? c);
+  // Drop punctuation but keep decimals such as 2.5
+  t = t.replace(/(?<!\d)[.,]|[.,](?!\d)/g, " ");
+  t = t.replace(/[!?;:।"'()\-–_/₹]/g, " ");
+  // Split digits glued to letters: "2ஏக்கர்" -> "2 ஏக்கர்", "10th" -> "10 th"
+  t = t.replace(/(\d)([^\d\s.])/g, "$1 $2").replace(/([^\d\s.])(\d)/g, "$1 $2");
+  return t.replace(/\s+/g, " ").trim();
+}
+
+export const tokenize = (text: string): string[] => normalize(text).split(" ").filter(Boolean);
+
+// ---------------------------------------------------------------- number words
+
+const UNITS: Record<string, number> = {};
+const TENS: Record<string, number> = {};
+const TENS_PREFIX: Record<string, number> = {};
+const FULL: Record<string, number> = {
+  "पच्चीस": 25, "पैंतीस": 35, "पैंतालीस": 45, "पचपन": 55, "पैंसठ": 65, "पचहत्तर": 75,
+};
+
+function reg(map: Record<string, number>, value: number, words: string) {
+  for (const w of words.split(" ")) map[w] = value;
+}
+
+reg(UNITS, 0, "zero sifar பூஜ்ஜியம் பூஜ்யம் शून्य");
+reg(UNITS, 1, "one ek ஒன்று ஒண்ணு ஒரு एक");
+reg(UNITS, 2, "two do இரண்டு ரெண்டு दो");
+reg(UNITS, 3, "three teen மூன்று மூணு तीन");
+reg(UNITS, 4, "four char நான்கு நாலு चार");
+reg(UNITS, 5, "five paanch panch ஐந்து அஞ்சு पाँच पांच");
+reg(UNITS, 6, "six chhe chah ஆறு छह छः");
+reg(UNITS, 7, "seven saat ஏழு सात");
+reg(UNITS, 8, "eight aath எட்டு आठ");
+reg(UNITS, 9, "nine nau ஒன்பது ஒம்பது नौ");
+reg(UNITS, 10, "ten das பத்து दस");
+
+reg(TENS, 20, "twenty bees இருபது बीस");
+reg(TENS, 30, "thirty tees முப்பது तीस");
+reg(TENS, 40, "forty chalis நாற்பது நாப்பது चालीस");
+reg(TENS, 50, "fifty pachas ஐம்பது அம்பது पचास");
+reg(TENS, 60, "sixty saath அறுபது அறுவது साठ");
+reg(TENS, 70, "seventy sattar எழுபது सत्तर");
+reg(TENS, 80, "eighty assi எண்பது अस्सी");
+reg(TENS, 90, "ninety nabbe தொண்ணூறு नब्बे");
+
+reg(TENS_PREFIX, 20, "இருபத்தி இருபத்து");
+reg(TENS_PREFIX, 30, "முப்பத்தி முப்பத்து");
+reg(TENS_PREFIX, 40, "நாற்பத்தி நாப்பத்தி");
+reg(TENS_PREFIX, 50, "ஐம்பத்தி அம்பத்தி");
+reg(TENS_PREFIX, 60, "அறுபத்தி");
+reg(TENS_PREFIX, 70, "எழுபத்தி");
+reg(TENS_PREFIX, 80, "எண்பத்தி");
+reg(TENS_PREFIX, 90, "தொண்ணூற்றி");
+
+/** First number found in a token list: digits or number words ("sixty five", "அறுபத்தி ஐந்து"). */
+export function numberFromTokens(toks: string[]): number | undefined {
+  for (let i = 0; i < toks.length; i++) {
+    const t = toks[i];
+    if (/^\d+(\.\d+)?$/.test(t)) return parseFloat(t);
+    if (FULL[t] !== undefined) return FULL[t];
+    const next = toks[i + 1];
+    const nextUnit = next !== undefined && UNITS[next] !== undefined && UNITS[next] > 0 && UNITS[next] < 10 ? UNITS[next] : 0;
+    if (TENS[t] !== undefined) return TENS[t] + nextUnit;
+    if (TENS_PREFIX[t] !== undefined) return TENS_PREFIX[t] + nextUnit;
+    if (UNITS[t] !== undefined) return UNITS[t];
+  }
+  return undefined;
+}
+
+export const parseNumber = (text: string): number | undefined => numberFromTokens(tokenize(text));
+
+// ----------------------------------------------------------------- helpers
+
+const startsAny = (t: string, list: string[]) => list.some((p) => t.startsWith(p));
+const anyToken = (toks: string[], starts: string[], exact: string[] = []) =>
+  toks.some((t) => exact.includes(t) || startsAny(t, starts));
+
+/** Number found just before token i (up to two tokens back). */
+function numberBefore(toks: string[], i: number): number | undefined {
+  for (const k of [2, 1]) {
+    if (i - k < 0) continue;
+    const n = numberFromTokens(toks.slice(i - k, i));
+    if (n !== undefined) return n;
+  }
+  return undefined;
+}
+
+const ACRE = ["ஏக்கர்", "ஏக்கர", "acre", "एकड़", "एकड", "ekad", "ekkar"];
+const AGE_KW = ["வயது", "வயசு", "year", "yr", "साल", "वर्ष", "उम्र", "umar", "age"];
+const CLASS_AFTER = ["th", "st", "nd", "rd", "வது", "ஆம்", "वीं", "वी", "standard", "std"];
+const CLASS_BEFORE = ["class", "standard", "std", "வகுப்பு", "கிளாஸ்", "कक्षा", "क्लास"];
+
+function findLand(toks: string[]): number | undefined {
+  for (let i = 0; i < toks.length; i++) {
+    if (startsAny(toks[i], ACRE)) {
+      const n = numberBefore(toks, i);
+      if (n !== undefined) return n;
+    }
+  }
+  return undefined;
+}
+
+function findAge(toks: string[]): number | undefined {
+  for (let i = 0; i < toks.length; i++) {
+    if (startsAny(toks[i], AGE_KW)) {
+      const before = numberBefore(toks, i);
+      if (before !== undefined && before >= 1 && before <= 110) return before;
+      const after = numberFromTokens(toks.slice(i + 1, i + 3));
+      if (after !== undefined && after >= 1 && after <= 110) return after;
+    }
+  }
+  return undefined;
+}
+
+function findClass(toks: string[]): number | undefined {
+  for (let i = 0; i < toks.length; i++) {
+    if (!/^\d{1,2}$/.test(toks[i])) continue;
+    const n = parseInt(toks[i], 10);
+    if (n < 1 || n > 12) continue;
+    const next = toks[i + 1];
+    const prev = toks[i - 1];
+    if ((next && startsAny(next, CLASS_AFTER)) || (prev && startsAny(prev, CLASS_BEFORE))) return n;
+  }
+  return undefined;
+}
+
+// ----------------------------------------------------------- keyword groups
+
+const FARMER = ["விவசாய", "உழவ", "farmer", "farm", "kisan", "किसान", "खेत", "खेती", "khet", "kheti"];
+const WORKER = ["கூலி", "தொழிலாளி", "labour", "labor", "worker", "wage", "मजदूर", "मज़दूर", "mazdoor", "daily"];
+const STUDENT = ["படிக்கிற", "படிக்கும்", "படிப்ப", "மாணவ", "student", "school", "college", "padh", "पढ़", "पढ", "स्कूल", "विद्यार्थी"];
+const GIRL = ["பொண்ணு", "மகள்", "daughter", "girl", "बेटी", "लड़की", "beti", "ladki"];
+const WIDOW = ["விதவை", "widow", "विधवा", "vidhwa"];
+const ELDERLY = ["முதியவ", "வயதானவ", "senior", "elderly", "बुज़ुर्ग", "बुजुर्ग", "वृद्ध"];
+const OTHER = ["வேறு", "other", "housewife", "homemaker", "இல்லத்தரசி", "गृहिणी", "unemployed"];
+
+const LOW_START = ["கம்மி", "குறைவ", "குறைந்த", "ஏழை", "வறும", "poor", "गरीब", "garib", "gareeb"];
+const LOW_EXACT = ["low", "कम", "kam", "less"];
+const MED_START = ["நடுத்தர", "medium", "middle", "मध्यम", "madhyam", "average"];
+const MED_EXACT = ["ठीक", "theek", "okay"];
+const HIGH_START = ["அதிக", "high", "ज़्यादा", "ज्यादा", "zyada"];
+
+export function parseIncome(text: string): Profile["income"] | undefined {
+  const toks = tokenize(text);
+  if (anyToken(toks, LOW_START, LOW_EXACT)) return "low";
+  if (anyToken(toks, MED_START, MED_EXACT)) return "medium";
+  if (anyToken(toks, HIGH_START)) return "high";
+  return undefined;
+}
+
+/**
+ * Extract everything we can from one spoken sentence.
+ * Example: "எனக்கு 2 ஏக்கர் நிலம் இருக்கு, பொண்ணு 10th படிக்கிறா, வருமானம் கம்மி"
+ *   -> farmer, 2 acres, daughter in class 10, low income.
+ */
+export function parseProfile(text: string): Profile {
+  const toks = tokenize(text);
+  const str = normalize(text);
+  const p: Profile = {};
+
+  const land = findLand(toks);
+  if (land !== undefined) p.landAcres = land;
+
+  if (anyToken(toks, FARMER) || (land !== undefined && land > 0)) p.occupation = "farmer";
+  else if (anyToken(toks, WORKER)) p.occupation = "worker";
+
+  const age = findAge(toks);
+  if (age !== undefined) p.age = age;
+
+  if (anyToken(toks, WIDOW) || (str.includes("கணவ") && (str.includes("இறந்") || str.includes("இழந்")))) p.widow = true;
+  if (anyToken(toks, ELDERLY)) p.elderly = true;
+
+  const cls = findClass(toks);
+  if (cls !== undefined || anyToken(toks, STUDENT)) {
+    p.studentChild = true;
+    if (cls !== undefined) p.childClass = cls;
+  }
+  if (anyToken(toks, GIRL)) p.girlChild = true;
+
+  const income = parseIncome(text);
+  if (income) p.income = income;
+  return p;
+}
+
+export const hasFacts = (p: Profile) => Object.keys(p).length > 0;
+
+// ------------------------------------------------------------- slot answers
+
+export function parseAge(text: string): number | undefined {
+  const toks = tokenize(text);
+  const n = findAge(toks) ?? numberFromTokens(toks);
+  return n !== undefined && n >= 1 && n <= 110 ? Math.round(n) : undefined;
+}
+
+export function parseLand(text: string): number | undefined {
+  const toks = tokenize(text);
+  const none = anyToken(toks, ["இல்ல", "nahi", "नहीं", "नही", "none"], ["no", "zero"]);
+  if (none) return 0;
+  const n = findLand(toks) ?? numberFromTokens(toks);
+  return n !== undefined && n >= 0 && n <= 1000 ? n : undefined;
+}
+
+export function parseOccupationAnswer(text: string): Profile | undefined {
+  const p = parseProfile(text);
+  const specific = p.occupation || p.widow || p.elderly || p.studentChild;
+  if (specific) return p;
+  const toks = tokenize(text);
+  if (anyToken(toks, OTHER)) return { occupation: "other" };
+  return undefined;
+}
+
+// ------------------------------------------------------------ yes/no, commands
+
+const YES_START = ["ஆம", "சரி", "haan", "हाँ", "हां", "sahi", "सही"];
+const YES_EXACT = ["yes", "yeah", "yep", "ok", "okay", "correct", "right", "ha", "हा", "ji", "जी"];
+const NO_START = ["இல்ல", "வேண்டாம்", "தவறு", "nahi", "नहीं", "नही", "galat", "गलत", "wrong"];
+const NO_EXACT = ["no", "nope"];
+
+export function parseYesNo(text: string): boolean | undefined {
+  const toks = tokenize(text);
+  const no = anyToken(toks, NO_START, NO_EXACT);
+  const yes = anyToken(toks, YES_START, YES_EXACT);
+  if (no) return false;
+  if (yes) return true;
+  return undefined;
+}
+
+export type Command = "repeat" | "stop" | "back";
+
+/** Only short utterances count as commands, so a long sentence containing "again" is not misread. */
+export function parseCommand(text: string): Command | undefined {
+  const toks = tokenize(text);
+  if (toks.length === 0 || toks.length > 3) return undefined;
+  if (anyToken(toks, ["மீண்டும்", "மறுபடி", "repeat", "again", "दोबारा", "फिर"])) return "repeat";
+  if (anyToken(toks, ["நிறுத்த", "stop", "रुक", "बंद"], ["bas", "बस"])) return "stop";
+  if (anyToken(toks, ["பின்னால", "back", "पीछे", "pichhe"])) return "back";
+  return undefined;
+}
+
+// ----------------------------------------------------------- language names
+
+const LANG_NAMES: Array<[LangCode, string[]]> = [
+  ["hinglish", ["hinglish"]],
+  ["ta", ["தமிழ்", "tamil", "தமிழில்"]],
+  ["hi", ["हिन्दी", "हिंदी", "hindi", "ஹிந்தி", "இந்தி"]],
+  ["en", ["english", "இங்கிலீஷ்", "ஆங்கிலம்", "अंग्रेज़ी", "अंग्रेजी", "angrezi"]],
+  ["te", ["తెలుగు", "telugu", "தெலுங்கு"]],
+  ["kn", ["ಕನ್ನಡ", "kannada", "கன்னடம்"]],
+  ["ml", ["മലയാളം", "malayalam", "மலையாளம்"]],
+  ["bn", ["বাংলা", "bengali", "bangla", "வங்காளம்"]],
+  ["mr", ["मराठी", "marathi", "மராத்தி"]],
+  ["gu", ["ગુજરાતી", "gujarati", "குஜராத்தி"]],
+  ["pa", ["ਪੰਜਾਬੀ", "punjabi", "பஞ்சாபி", "पंजाबी"]],
+  ["as", ["অসমীয়া", "assamese"]],
+  ["ur", ["اردو", "urdu", "உருது", "उर्दू"]],
+];
+
+export function detectLanguage(text: string): LangCode | undefined {
+  const toks = tokenize(text);
+  if (toks.length === 0 || toks.length > 3) return undefined;
+  for (const [code, names] of LANG_NAMES) if (anyToken(toks, names)) return code;
+  return undefined;
+}
+
+// ------------------------------------------------------- choice and digits
+
+/** "1", "second", "இரண்டாவது", "तीसरा" -> index 1..max */
+export function parseChoice(text: string, max: number): number | undefined {
+  const toks = tokenize(text);
+  if (anyToken(toks, ["முதல", "first", "pehla", "पहला", "पहली"])) return 1;
+  if (anyToken(toks, ["இரண்டாவ", "second", "doosra", "दूसरा", "दूसरी"])) return Math.min(2, max);
+  if (anyToken(toks, ["மூன்றாவ", "third", "teesra", "तीसरा", "तीसरी"])) return Math.min(3, max);
+  const n = numberFromTokens(toks);
+  return n !== undefined && n >= 1 && n <= max ? Math.round(n) : undefined;
+}
+
+/** Spoken digits ("nine eight seven ...") or typed digits into one string. */
+export function parseDigits(text: string): string {
+  let out = "";
+  for (const t of tokenize(text)) {
+    if (/^\d+$/.test(t)) out += t;
+    else if (UNITS[t] !== undefined && UNITS[t] < 10) out += String(UNITS[t]);
+  }
+  return out;
+}
+
+// -------------------------------------------------------------- free text
+
+const NAME_FILLER = /^(என்\s*பெயர்|என் பெயர்|my name is|i am|this is|मेरा नाम|मेरा नाम है|नाम)\s+/i;
+const DISTRICT_FILLER = /\s*(மாவட்டம்|மாவட்டத்தில்|district|ज़िला|जिला|ज़िले|जिले)\s*$/i;
+
+export function cleanName(text: string): string | undefined {
+  const t = text.trim().replace(NAME_FILLER, "").replace(/[.!?।]+$/, "").trim();
+  if (!t || /\d/.test(t)) return undefined;
+  return t.length > 60 ? t.slice(0, 60) : t;
+}
+
+export function cleanDistrict(text: string): string | undefined {
+  const t = text.trim().replace(DISTRICT_FILLER, "").replace(/[.!?।]+$/, "").trim();
+  if (!t || /\d/.test(t)) return undefined;
+  return t.length > 60 ? t.slice(0, 60) : t;
+}

@@ -1,0 +1,134 @@
+// End-to-end tests (Playwright). Run: npm run e2e   (builds, serves dist/ with vite preview, drives Chromium)
+// 1. Typed fallback, English, full flow -> printable form values
+// 2. Tamil (?lang=ta): Tamil demo sentence parses
+// 3. Fake SpeechRecognition that always ends with no-speech: retries are capped, mic never opens while TTS is speaking
+import { spawn } from "node:child_process";
+import assert from "node:assert/strict";
+import { chromium } from "playwright";
+
+const PORT = 4173;
+const BASE = `http://localhost:${PORT}/`;
+const server = spawn("npx", ["vite", "preview", "--port", String(PORT), "--strictPort"], { stdio: "ignore" });
+const stop = () => server.kill();
+process.on("exit", stop);
+
+for (let i = 0; ; i++) {
+  try { if ((await fetch(BASE)).ok) break; } catch { /* not up yet */ }
+  if (i > 50) throw new Error("preview server did not start");
+  await new Promise((r) => setTimeout(r, 200));
+}
+
+// Fast fake TTS (headless has none). It "speaks" for 150 ms and records that it is speaking.
+const fakeTts = () => {
+  const w = window;
+  w.__speaking = false;
+  Object.defineProperty(w, "speechSynthesis", {
+    configurable: true,
+    value: {
+      speak(u) { w.__speaking = true; setTimeout(() => { w.__speaking = false; u.onend && u.onend(); }, 150); },
+      cancel() { w.__speaking = false; },
+      getVoices() { return []; },
+      addEventListener() {},
+    },
+  });
+};
+const noRecognition = () => { delete window.SpeechRecognition; delete window.webkitSpeechRecognition; };
+const deadRecognition = () => {
+  // Android Chrome failure mode: the session ends at once with no result.
+  window.__starts = 0;
+  window.__overlap = 0;
+  window.SpeechRecognition = class {
+    start() {
+      window.__starts++;
+      if (window.__speaking) window.__overlap++;
+      setTimeout(() => { this.onstart && this.onstart(); this.onerror && this.onerror({ error: "no-speech" }); this.onend && this.onend(); }, 50);
+    }
+    stop() {} abort() {}
+  };
+};
+
+const waitReady = async (page) => {
+  await page.waitForSelector('.typebox[data-waiting="true"]', { timeout: 120000 });
+  await page.waitForFunction(() => document.querySelector(".status")?.textContent === "", null, { timeout: 120000 });
+};
+async function send(page, text) {
+  await waitReady(page);
+  await page.fill(".typebox input", text);
+  await page.click(".typebox button[type=submit]");
+  await page.waitForSelector('.typebox[data-waiting="false"]');
+}
+
+const browser = await chromium.launch();
+const newPage = async (init, url) => {
+  const ctx = await browser.newContext({ viewport: { width: 360, height: 740 } });
+  const page = await ctx.newPage();
+  page.on("pageerror", (e) => { throw e; });
+  await page.addInitScript(fakeTts);
+  await page.addInitScript(init);
+  await page.goto(url);
+  return page;
+};
+let failed = false;
+const run = async (name, fn) => {
+  try { await fn(); console.log("  ok  ", name); } catch (e) { failed = true; console.error("  FAIL", name, "\n", e); }
+};
+
+await run("English typed flow fills the printable form", async () => {
+  const page = await newPage(noRecognition, BASE + "?lang=en");
+  assert.equal(await page.evaluate(() => "SpeechRecognition" in window || "webkitSpeechRecognition" in window), false);
+  await page.click("button.mic");
+  await send(page, "I am a farmer, I have 2 acres, my daughter studies in class 10, income is low");
+  await send(page, "yes"); // read-back of the profile
+  await send(page, "55"); // age
+  await send(page, "yes");
+  await send(page, "1"); // first scheme
+  await send(page, "Ravi Kumar");
+  await send(page, "yes");
+  await send(page, "Madurai");
+  await send(page, "yes");
+  await send(page, "9876543210");
+  await send(page, "yes");
+  await page.waitForSelector(".paper", { timeout: 60000 });
+  const rows = await page.$$eval(".paper tr", (trs) => Object.fromEntries(trs.map((tr) => [tr.children[0].textContent, tr.children[1].textContent])));
+  console.log("       form:", JSON.stringify(rows));
+  const v = Object.values(rows).join(" | ");
+  for (const want of ["Ravi Kumar", "55", "Madurai", "9876543210"]) assert.ok(v.includes(want), `form is missing ${want}: ${v}`);
+  assert.match(rows["Land (acres)"] ?? "", /^2 /, "land should be 2 acres");
+  assert.match(rows["Occupation"] ?? "", /farmer/i);
+  assert.match(rows["Family income"] ?? "", /low/i);
+  assert.match(await page.textContent(".paper h1"), /\S/);
+  await page.context().close();
+});
+
+await run("Tamil demo sentence parses (?lang=ta)", async () => {
+  const page = await newPage(noRecognition, BASE + "?lang=ta");
+  await page.click("button.mic");
+  await send(page, "எனக்கு 2 ஏக்கர் நிலம் இருக்கு, பொண்ணு 10th படிக்கிறா, வருமானம் கம்மி");
+  await waitReady(page);
+  const caption = await page.textContent(".caption");
+  assert.match(caption, /[஀-௿]/, "read-back should be in Tamil");
+  await send(page, "yes");
+  await page.waitForSelector(".chips");
+  const chips = await page.$$eval(".chip", (c) => c.map((x) => x.textContent));
+  console.log("       chips:", JSON.stringify(chips));
+  assert.ok(chips.length >= 3, "occupation, land and income chips expected");
+  assert.ok(chips.some((c) => /2/.test(c)), "land chip shows 2");
+  await page.context().close();
+});
+
+await run("no-speech retries are capped and the mic never opens during TTS", async () => {
+  const page = await newPage(deadRecognition, BASE + "?lang=en");
+  await page.click("button.mic");
+  await page.waitForFunction(() => document.querySelector(".status")?.textContent?.includes("try speaking again"), null, { timeout: 60000 });
+  await page.waitForTimeout(6000); // would keep growing if the loop were unbounded
+  assert.equal(await page.evaluate(() => window.__starts), 2, "exactly two automatic listens, then wait for a tap");
+  assert.equal(await page.evaluate(() => window.__overlap), 0, "mic opened while TTS was speaking");
+  await page.click("button.mic"); // tap = retry
+  await page.waitForFunction(() => window.__starts >= 3, null, { timeout: 15000 });
+  await page.context().close();
+});
+
+await browser.close();
+stop();
+if (failed) process.exit(1);
+console.log("e2e passed");

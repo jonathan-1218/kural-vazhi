@@ -1,0 +1,40 @@
+# Kural Vazhi (குரல் வழி) — speak, find your government scheme, get a filled form
+
+Voice-first prototype for the Scaler x Wispr Flow **Build for Bharat** hackathon.
+Theme: **Public infrastructure and civic services.**
+
+**Core flow (end to end):** speak your situation in Tamil / Hindi / Hinglish / English → app reads back what it understood → asks only the missing questions → shows matching schemes → you pick one → it fills the application form by voice with read-back confirmation → print / save as PDF.
+
+## Competition rule: no secret keys
+This prototype uses **only the browser's built-in speech recognition (`SpeechRecognition` / `webkitSpeechRecognition`) and speech synthesis (`window.speechSynthesis`)** — the Web Speech API. There are **no API keys, no backend, no paid services**. Clone, `npm install`, `npm run dev`, done.
+
+## Run
+```
+npm install
+npm run dev        # open the shown URL in Chrome (Android or desktop)
+npm test           # parser + matcher tests
+npm run e2e        # Playwright end-to-end (typed flow EN, Tamil parse, no-speech retry cap)
+npm run shots      # 360x740 screenshots to docs/screenshots/
+npm run build      # static site in dist/
+```
+First e2e run needs `npx playwright install chromium`.
+
+**Demo mode:** open `?demo=1` (or tap "Demo mode" on the welcome screen). No mic needed; the demo sentence is typed for you. Combine with `?lang=ta|hi|en`.
+**Optional mic meter:** `?meter=1` opens getUserMedia for a noise estimate. Off by default because on Android it can compete with SpeechRecognition; by default noise handling uses the recognizer's confidence.
+
+Docs: `docs/DEMO_SCRIPT.md`, `docs/PITCH_OUTLINE.md`.
+Microphone needs HTTPS or `localhost`.
+
+## What is real / what is sample
+- Real: voice loop, multilingual rule-based parser (one sentence fills several details), read-back confirmation, noise / misheard / silence handling (retries capped: after 2 misses it waits for a tap), "say back / repeat / stop", tap-to-correct chips, button and typed fallback, print-to-PDF form, on-device storage (nothing leaves the device; Aadhaar is never asked or stored).
+- Sample: the 8 schemes and their eligibility rules are **illustrative sample data**, not official. Always confirm at the local office.
+- Wispr Flow: not integrated via API. It can be used to dictate into the typed-fallback box.
+
+## Honest limits
+- Chrome (Android/desktop) works best. Safari/iOS speech recognition is limited; the typed/button fallback keeps the flow usable.
+- Recognition and voices depend on the browser/OS. Tamil/Hindi voices must be installed on the device; the app warns if missing. Chrome may send audio to Google for recognition (browser behaviour, not this app).
+- Interrupting is by tapping the mic, not true voice barge-in.
+- Languages beyond Tamil, Hindi, Hinglish, English are beta (English prompts).
+
+## Structure
+`src/parser.ts` language parser · `src/matcher.ts` + `src/schemes.ts` matching · `src/useKural.ts` dialogue controller · `src/speech.ts` Web Speech wrapper · `src/lang.ts` prompts · `tests/` unit tests.
