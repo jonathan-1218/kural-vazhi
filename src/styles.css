@@ -41,3 +41,5 @@ h2{font-size:18px;margin:18px 0 4px}
   .app{max-width:none;padding:0}
   .paper{border:0;padding:0}
 }
+
+.langs{display:flex;gap:10px;margin:14px 0}.langs button{flex:1 1 0;min-width:0}

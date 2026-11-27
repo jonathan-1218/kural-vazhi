@@ -159,7 +159,7 @@ export async function speak(text: string, lang: string): Promise<void> {
     await new Promise<void>((resolve) => {
       const u = new SpeechSynthesisUtterance(part);
       u.lang = lang;
-      u.rate = 0.9;
+      u.rate = 0.82; // slow and calm for first-time users
       if (voice) u.voice = voice;
       let ended = false;
       let timer = 0;
