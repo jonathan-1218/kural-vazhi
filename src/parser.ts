@@ -1,3 +1,5 @@
+import { JOBS } from "./jobs";
+import type { Job } from "./jobs";
 import type { LangCode, Profile } from "./types";
 
 /**
@@ -203,19 +205,19 @@ export const parseNumber = (text: string): number | undefined => numberFromToken
 // ----------------------------------------------------------------- helpers
 
 /** Keyword match: exact prefix, or the same word with usual spelling variants, or (Tamil/Hindi, 5+ code units) one letter off. */
-function startsWord(t: string, p: string): boolean {
+function startsWord(t: string, p: string, fuzzy = true): boolean {
   if (t.startsWith(p)) return true;
   if (p.length < 4 || t.length < 3) return false; // very short words stay exact: too easy to match by accident
   const ft = fold(t), fp = fold(p);
   if (ft.startsWith(fp)) return true;
-  if (isAscii(p) || fp.length < 5) return false;
+  if (!fuzzy || isAscii(p) || fp.length < 5) return false;
   // allow one letter missing, extra or wrong: compare the word's start at three lengths
   return [fp.length - 1, fp.length, fp.length + 1].some((k) => within1(ft.slice(0, k), fp));
 }
-const startsAny = (t: string, list: string[]) => list.some((p) => startsWord(t, p));
+const startsAny = (t: string, list: string[], fuzzy = true) => list.some((p) => startsWord(t, p, fuzzy));
 const sameWord = (t: string, e: string) => t === e || (t.length >= 4 && fold(t) === fold(e));
-const anyToken = (toks: string[], starts: string[], exact: string[] = []) =>
-  toks.some((t) => exact.some((e) => sameWord(t, e)) || startsAny(t, starts));
+const anyToken = (toks: string[], starts: string[], exact: string[] = [], fuzzy = true) =>
+  toks.some((t) => exact.some((e) => sameWord(t, e)) || startsAny(t, starts, fuzzy));
 
 /** Number found just before token i (up to two tokens back). */
 function numberBefore(toks: string[], i: number): number | undefined {
@@ -477,11 +479,12 @@ export function parseDigits(text: string): string {
 
 // -------------------------------------------------------------- free text
 
-const NAME_FILLER = /^(என்\s*பெயர்|என் பெயர்|my name is|i am|this is|मेरा नाम|मेरा नाम है|नाम)\s+/i;
+const NAME_FILLER = /^(என்\s*பெயர்|என் பெயர்|நான்|பெயர்|my name is|my name's|name is|call me|i am|i'm|it's|this is|मेरा नाम|मेरा नाम है|मैं|नाम)\s+/i;
+const NAME_SUFFIX = /\s+(என்பது|ஆகும்|என்று பெயர்|है|हूँ|हूं|हैं)\s*$/i;
 const DISTRICT_FILLER = /\s*(மாவட்டம்|மாவட்டத்தில்|district|ज़िला|जिला|ज़िले|जिले)\s*$/i;
 
 export function cleanName(text: string): string | undefined {
-  const t = text.trim().replace(NAME_FILLER, "").replace(/[.!?।]+$/, "").trim();
+  const t = text.trim().replace(NAME_FILLER, "").replace(NAME_SUFFIX, "").replace(/[.!?।]+$/, "").trim();
   if (!t || /\d/.test(t)) return undefined;
   return t.length > 60 ? t.slice(0, 60) : t;
 }
@@ -490,4 +493,76 @@ export function cleanDistrict(text: string): string | undefined {
   const t = text.trim().replace(DISTRICT_FILLER, "").replace(/[.!?।]+$/, "").trim();
   if (!t || /\d/.test(t)) return undefined;
   return t.length > 60 ? t.slice(0, 60) : t;
+}
+
+
+// ------------------------------------------------------- the first questions: name, work
+
+export interface NameAnswer { lang?: LangCode; name?: string; facts?: Profile }
+
+/**
+ * The answer to "what is your name?". Usually a name. But people also say a language ("in Tamil"),
+ * or tell their whole situation in one breath. Keep whatever facts are in it, and only call it a name
+ * when it looks like one.
+ */
+export function parseNameAnswer(text: string): NameAnswer | undefined {
+  const lang = detectLanguage(text);
+  if (lang) return { lang };
+  const toks = tokenize(text);
+  if (toks.length === 0) return undefined;
+  const facts = parseProfile(text);
+  if (hasFacts(facts) && (toks.length > 3 || facts.occupation)) return { facts }; // a sentence, not a name
+  if (toks.length <= 2 && parseYesNo(text) !== undefined) return undefined; // "yes" is not a name
+  const name = toks.length <= 5 ? cleanName(text) : undefined;
+  return name ? { name } : undefined;
+}
+
+const CHILD_WORDS = ["மகன்", "மகள்", "பிள்ளை", "குழந்தை", "பொண்ணு", "பையன்", "son", "daughter", "child", "kid", "बेटा", "बेटी", "बच्चा", "बच्ची", "लड़का", "लड़की"];
+const GENERIC_OTHER = ["other", "another", "else", "something", "வேறு", "மற்றது", "अन्य", "दूसरा", "कुछ और", "और"];
+const NON_ANSWER_RE = /(don'?t know|do not know|no idea|not sure|nothing|none|தெரியாது|தெரியல|இல்லை|இல்ல|पता नहीं|मालूम नहीं|कुछ नहीं|नहीं)/i;
+const JOB_PREFIX = /^(i work as an?|i work as|i am an?|i am|i'm an?|i'm|my job is|my work is|i do|நான் ஒரு|நான்|என் வேலை|मैं एक|मैं|मेरा काम)\s+/i;
+const JOB_SUFFIX = /\s+(வேலை பார்க்கிறேன்|வேலை செய்கிறேன்|பண்றேன்|செய்கிறேன்|பார்க்கிறேன்|करता हूँ|करती हूँ|करता हूं|करती हूं|हूँ|हूं|काम करता|काम करती|है)\s*$/i;
+
+/** First profession named in the words. Student is only meaningful when the person asks about themselves. */
+export function matchJob(toks: string[], opts: { student?: boolean } = {}): Job | undefined {
+  // Two passes: a clean (spelling-folded) match anywhere beats a one-letter-off match, so a word that is
+  // really "student" is never taken for the similar-looking "physician".
+  for (const fuzzy of [false, true]) {
+    for (const job of JOBS) {
+      if (job.id === "student" && !opts.student) continue;
+      if (anyToken(toks, job.words, job.exact, fuzzy)) return job;
+    }
+  }
+  return undefined;
+}
+
+export interface JobAnswer {
+  profile: Profile;
+  /** Only "other" was said: ask them to say what it is. */
+  generic?: boolean;
+  /** Not in our list. Stored exactly as said, after the person confirms it. */
+  free?: boolean;
+}
+
+/**
+ * The answer to "what work do you do?". Known professions are recognised in English, Tamil and Hindi
+ * (and everyday words). Anything else is accepted as free text, never rejected.
+ */
+export function parseJob(text: string): JobAnswer | undefined {
+  const toks = tokenize(text);
+  if (toks.length === 0) return undefined;
+  if (toks.length <= 3 && anyToken(toks, GENERIC_OTHER) && !matchJob(toks, { student: true })) return { profile: {}, generic: true };
+  const facts = parseProfile(text); // anything else said in the same breath: age, land, income, children
+  const hasChild = anyToken(toks, CHILD_WORDS);
+  const job = hasChild && toks.length > 3 ? undefined : matchJob(toks, { student: true });
+  if (job) return { profile: { ...facts, occupation: job.category, jobId: job.id } };
+  if (facts.occupation) return { profile: facts };
+  if (facts.widow) return { profile: { ...facts, occupation: "other", jobText: "Widow" } };
+  if (facts.elderly) return { profile: { ...facts, occupation: "other", jobId: "retired" } };
+  // Not in the list: take it as said.
+  if ((toks.length <= 2 && parseYesNo(text) !== undefined) || NON_ANSWER_RE.test(text)) return undefined; // "yes", "I don't know"
+  let phrase = text.trim().replace(JOB_PREFIX, "").replace(JOB_SUFFIX, "").replace(/[.!?।,]+$/, "").trim();
+  if (!phrase || /^\d+$/.test(phrase) || phrase.length < 2 || phrase.split(/\s+/).length > 6) return undefined;
+  phrase = phrase.charAt(0).toUpperCase() + phrase.slice(1);
+  return { profile: { ...facts, occupation: "other", jobText: phrase }, free: true };
 }

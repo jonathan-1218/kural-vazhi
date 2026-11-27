@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {
-  cleanDistrict, cleanName, detectLanguage, detectSpokenLanguage, parseState, parseAge, parseChoice, parseCommand, parseDigits,
+  cleanDistrict, cleanName, detectLanguage, detectSpokenLanguage, parseState, parseJob, parseNameAnswer, parseAge, parseChoice, parseCommand, parseDigits,
   parseIncome, parseLand, parseNumber, parseOccupationAnswer, parseProfile, parseYesNo,
 } from "../src/parser";
 import { explainMisses, matchSchemes } from "../src/matcher";
@@ -255,6 +255,58 @@ test("why not: near misses are explained, irrelevant schemes are not", () => {
   assert.ok(why({ occupation: "farmer", landAcres: 2, income: "high" }).includes("pm-kisan"), "income tax payers");
   assert.ok(!why({ occupation: "other", income: "low", age: 30 }).includes("pm-kisan"), "a non-farmer is not told about farmer schemes");
   assert.ok(explainMisses({ age: 55, income: "low" })[0].reason.ta.trim().length > 0);
+});
+
+test("name answers: plain names, fillers, a language, or a whole sentence (kept as facts)", () => {
+  assert.equal(parseNameAnswer("Ravi Kumar")?.name, "Ravi Kumar");
+  assert.equal(parseNameAnswer("my name is Ravi")?.name, "Ravi");
+  assert.equal(parseNameAnswer("I'm Ravi")?.name, "Ravi");
+  assert.equal(parseNameAnswer("என் பெயர் முருகன்")?.name, "முருகன்");
+  assert.equal(parseNameAnswer("நான் முருகன்")?.name, "முருகன்");
+  assert.equal(parseNameAnswer("मेरा नाम राम कुमार है")?.name, "राम कुमार");
+  assert.equal(parseNameAnswer("I need to fill a form in Tamil")?.lang, "ta");
+  const sentence = parseNameAnswer("I am a farmer with two acres");
+  assert.equal(sentence?.name, undefined);
+  assert.equal(sentence?.facts?.occupation, "farmer");
+  assert.equal(parseNameAnswer("yes"), undefined);
+});
+
+test("work answers: known jobs in English, Tamil, Hindi and everyday words", () => {
+  const job = (t: string) => parseJob(t)?.profile;
+  for (const [t, id] of [
+    ["teacher", "teacher"], ["I am a teacher", "teacher"], ["ஆசிரியர்", "teacher"], ["வாத்தியார்", "teacher"], ["டீச்சர்", "teacher"], ["मैं शिक्षक हूँ", "teacher"], ["मास्टर", "teacher"],
+    ["driver", "driver"], ["ஆட்டோ ஓட்டுநர்", "driver"], ["ड्राइवर", "driver"],
+    ["shop", "shop"], ["கடை வச்சிருக்கேன்", "shop"], ["दुकान", "shop"],
+    ["homemaker", "homemaker"], ["இல்லத்தரசி", "homemaker"], ["गृहिणी", "homemaker"],
+    ["student", "student"], ["மாணவர்", "student"], ["विद्यार्थी", "student"],
+    ["retired", "retired"], ["ஓய்வு பெற்றவர்", "retired"], ["सेवानिवृत्त", "retired"],
+    ["tailor", "tailor"], ["தையல்", "tailor"], ["दर्जी", "tailor"],
+  ] as Array<[string, string]>) assert.equal(job(t)?.jobId, id, t);
+  assert.equal(job("farmer")?.occupation, "farmer");
+  assert.equal(job("கூலி வேலை")?.occupation, "worker");
+  assert.equal(job("daily wage")?.occupation, "worker");
+  assert.equal(job("driver")?.occupation, "worker", "drivers count as unorganised workers for scheme rules");
+  assert.equal(job("teacher")?.occupation, "other");
+});
+
+test("work answers: anything else is accepted as free text, 'other' asks what it is", () => {
+  const potter = parseJob("I am a potter");
+  assert.equal(potter?.free, true);
+  assert.equal(potter?.profile.jobText, "Potter");
+  assert.equal(potter?.profile.occupation, "other");
+  assert.equal(parseJob("மண்பாண்டம் செய்கிறேன்")?.free, true);
+  assert.equal(parseJob("other")?.generic, true);
+  assert.equal(parseJob("வேறு")?.generic, true);
+  assert.equal(parseJob("अन्य")?.generic, true);
+  assert.equal(parseJob("I don't know"), undefined);
+  assert.equal(parseJob("yes"), undefined);
+  // facts said in the same breath are kept
+  const p = parseJob("I am a teacher, 40 years old, income is low")?.profile;
+  assert.equal(p?.jobId, "teacher");
+  assert.equal(p?.age, 40);
+  assert.equal(p?.income, "low");
+  // "my daughter is a student" is about the child, not the person
+  assert.notEqual(parseJob("my daughter is a student in class 10")?.profile.jobId, "student");
 });
 
 console.log(`\n${passed} tests passed`);

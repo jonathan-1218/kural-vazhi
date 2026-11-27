@@ -3,7 +3,7 @@
 Voice-first prototype for the Scaler x Wispr Flow **Build for Bharat** hackathon.
 Theme: **Public infrastructure and civic services.**
 
-**Core flow (end to end):** speak your situation in Tamil / Hindi / Hinglish / English → app reads back what it understood → asks only the missing questions → shows matching schemes → you pick one → it fills the application form by voice with read-back confirmation → print / save as PDF.
+**Core flow (end to end):** it greets you and asks your name, then your age, then your work (it reads out the options and accepts any other work you name, in Tamil, Hindi or English) → asks only what is still missing, and skips anything you already said → shows matching schemes → you pick one → it fills the application form by voice with read-back confirmation → print / save as PDF.
 
 ## Competition rule: no secret keys
 This prototype uses **only the browser's built-in speech recognition (`SpeechRecognition` / `webkitSpeechRecognition`) and speech synthesis (`window.speechSynthesis`)** — the Web Speech API. There are **no API keys, no backend, no paid services**. Clone, `npm install`, `npm run dev`, done.
@@ -19,7 +19,7 @@ npm run build      # static site in dist/
 ```
 First e2e run needs `npx playwright install chromium`.
 
-**Demo mode:** open `?demo=1` (or tap "Demo mode" on the welcome screen). No mic needed; the demo sentence is typed for you. Combine with `?lang=ta|hi|en`.
+**Demo mode:** open `?demo=1` (or tap "Demo mode" on the welcome screen). No mic needed: the whole conversation (name, age, work, state, scheme, district, mobile) is typed and answered for you, ending with the printable form. Combine with `?lang=ta|hi|en`.
 **Optional mic meter:** `?meter=1` opens getUserMedia for a noise estimate. Off by default because on Android it can compete with SpeechRecognition; by default noise handling uses the recognizer's confidence.
 
 Docs: `docs/DEMO_SCRIPT.md`, `docs/PITCH_OUTLINE.md`.

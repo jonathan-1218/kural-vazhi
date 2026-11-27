@@ -6,6 +6,10 @@ export type LangCode =
 export type UiLang = "ta" | "hi" | "en";
 
 export interface Profile {
+  name?: string;
+  /** A known profession (see jobs.ts), or free text for anything else. Never rejected. */
+  jobId?: string;
+  jobText?: string;
   age?: number;
   occupation?: "farmer" | "worker" | "other";
   landAcres?: number;
@@ -18,7 +22,7 @@ export interface Profile {
   state?: "TN" | "other";
 }
 
-export type Slot = "occupation" | "age" | "land" | "income" | "state";
+export type Slot = "name" | "occupation" | "age" | "land" | "income" | "state";
 
 export interface L3 {
   en: string;
