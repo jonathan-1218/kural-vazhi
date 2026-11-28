@@ -16,6 +16,7 @@ check("mobile", parseMobile, [
 ]);
 
 check("age", parseAge, [
+  ["onnu", 1], ["moonu", 3], ["pathu", 10], ["irubathu", 20], ["irubathi onnu", 21], ["ambathi anju", 55], ["muppathu", 30], ["naarpathi naalu", 44], ["pathinettu", 18], ["இருவத்தி ஒண்ணு", 21], ["saat", 7],
   ["55", 55], ["I am 55", 55], ["55 years old", 55], ["fifty five", 55], ["fifty-five years", 55], ["I am fifty five years old", 55], ["my age is sixty", 60], ["age is 55", 55],
   ["55 வயது", 55], ["எனக்கு 55 வயசு", 55], ["ஐம்பத்தைந்து", 55], ["அம்பத்தஞ்சு வயசு", 55], ["அறுபது வயது", 60], ["நாற்பது", 40], ["இருபத்தெட்டு", 28], ["முப்பத்தி இரண்டு", 32], ["எனக்கு நாப்பத்தி ஐந்து வயசு", 45], ["பதினெட்டு", 18], ["எனக்கு எழுபது வயசாச்சு", 70],
   ["I was born in 1970", new Date().getFullYear() - 1970], ["1990ல பொறந்தேன்", new Date().getFullYear() - 1990], ["मैं 1965 में पैदा हुआ", new Date().getFullYear() - 1965],
@@ -35,6 +36,7 @@ check("income", parseIncome, [
 ]);
 
 check("yesno", parseYesNo, [
+  ["aama", true], ["aamam", true], ["illa", false], ["seri", true],
   ["அம்மா", true], ["அமா", true], ["ஆமாங்க", true], ["யெஸ்", true], ["ஓகே", true], ["यस", true], ["ओके", true], ["நோ", false], ["नो", false],
   ["yes", true], ["yeah", true], ["yep", true], ["correct", true], ["that's right", true], ["right", true], ["ok", true], ["okay", true], ["sure", true], ["ha", true], ["haan", true], ["ji haan", true], ["yes it's correct", true], ["yes that is right", true],
   ["हाँ", true], ["हां जी", true], ["सही है", true], ["ठीक है", true], ["बिल्कुल", true], ["ஆமா", true], ["ஆமாம்", true], ["சரி", true], ["சரிதான்", true], ["ஆம்", true], ["seri", true], ["aamam", true], ["அது சரி", true],
