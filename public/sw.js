@@ -1,6 +1,6 @@
 // Minimal offline cache so the app shell opens without a network connection.
 // Speech recognition itself may still need a network in some browsers.
-const CACHE = "kural-vazhi-v4";
+const CACHE = "kural-vazhi-v5";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", (event) => {
@@ -34,10 +34,13 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   event.respondWith(
-    fetch(event.request)
+    // Network-first, but a stalled connection falls back to the cache after 3 s instead of hanging.
+    new Promise((resolve, reject) => {
+      const t = setTimeout(() => caches.match(event.request).then((hit) => (hit ? resolve(hit) : undefined)), 3000);
+      fetch(event.request).then((r) => { clearTimeout(t); resolve(r); }, (e) => { clearTimeout(t); reject(e); });
+    })
       .then((res) => {
-        const copy = res.clone();
-        caches.open(CACHE).then((cache) => cache.put(event.request, copy)).catch(() => {});
+        if (res.ok && res.type === "basic") { const copy = res.clone(); caches.open(CACHE).then((cache) => cache.put(event.request, copy)).catch(() => {}); }
         return res;
       })
       .catch(() => caches.match(event.request).then((hit) => hit || caches.match("./index.html")))

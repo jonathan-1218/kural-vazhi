@@ -653,6 +653,7 @@ export function useKural() {
   const startOver = () => {
     cancelAll();
     resetState();
+    setDemoAnswers([]); // so Demo mode can run again
     setPhase("welcome");
     setCaption("");
     setListening(false);
