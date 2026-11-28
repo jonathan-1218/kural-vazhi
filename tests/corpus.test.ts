@@ -35,6 +35,7 @@ check("income", parseIncome, [
 ]);
 
 check("yesno", parseYesNo, [
+  ["அம்மா", true], ["அமா", true], ["ஆமாங்க", true], ["யெஸ்", true], ["ஓகே", true], ["यस", true], ["ओके", true], ["நோ", false], ["नो", false],
   ["yes", true], ["yeah", true], ["yep", true], ["correct", true], ["that's right", true], ["right", true], ["ok", true], ["okay", true], ["sure", true], ["ha", true], ["haan", true], ["ji haan", true], ["yes it's correct", true], ["yes that is right", true],
   ["हाँ", true], ["हां जी", true], ["सही है", true], ["ठीक है", true], ["बिल्कुल", true], ["ஆமா", true], ["ஆமாம்", true], ["சரி", true], ["சரிதான்", true], ["ஆம்", true], ["seri", true], ["aamam", true], ["அது சரி", true],
   ["no", false], ["nope", false], ["not correct", false], ["it is not correct", false], ["wrong", false], ["that's wrong", false], ["incorrect", false], ["no that is wrong", false], ["nahi", false], ["नहीं", false], ["गलत है", false], ["सही नहीं है", false],
@@ -42,6 +43,7 @@ check("yesno", parseYesNo, [
 ]);
 
 check("digits", parseDigits, [
+  ["ஒன் டூ த்ரீ ஃபோர்", "1234"], ["वन टू थ्री फोर फाइव", "12345"], ["ஒன் டூ ஒன்", "121"], ["சிக்ஸ் செவன் எய்ட் நைன் ஜீரோ", "67890"],
   ["9876543210", "9876543210"], ["98765 43210", "9876543210"], ["nine eight seven six five four three two one zero", "9876543210"], ["double nine eight seven six five four three two one", "9987654321"],
   ["ஒன்பது எட்டு ஏழு ஆறு ஐந்து நான்கு மூன்று இரண்டு ஒன்று பூஜ்யம்", "9876543210"], ["ஒம்போது எட்டு ஏழு ஆறு அஞ்சு நாலு மூணு ரெண்டு ஒண்ணு சைபர்", "9876543210"],
   ["नौ आठ सात छह पाँच चार तीन दो एक शून्य", "9876543210"], ["नौ आठ सात छः पांच चार तीन दो एक ज़ीरो", "9876543210"], ["डबल नौ आठ सात छह पाँच चार तीन दो एक", "9987654321"],
