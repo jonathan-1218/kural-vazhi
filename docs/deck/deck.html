@@ -79,7 +79,7 @@
         <li><b>Speaks and listens in Tamil, Hindi and English</b>, including mixed speech and everyday or regional words. Tap buttons or type if you prefer.</li>
         <li><b>Asks your name, age and work.</b> It reads the work options aloud and accepts anything else you say ("potter", "வாத்தியார்", "शिक्षक").</li>
         <li><b>Confirms every answer</b> and waits up to 15 seconds in silence before it says anything.</li>
-        <li><b>Matches 19 sourced schemes</b> and explains near misses ("Almost eligible: only for ages 18 to 50").</li>
+        <li><b>Matches 25 sourced schemes</b> and explains near misses ("Almost eligible: only for ages 18 to 50").</li>
         <li><b>Prepares a printable sheet:</b> your details, documents to bring, and where to apply.</li>
       </ul>
     </div>
@@ -161,10 +161,10 @@
     <tr><th style="width:25%">Existing effort</th><th style="width:34%">What it is</th><th>Gap Kural Vazhi fills</th></tr>
     <tr><td>myScheme Voice Bot (Government of India)</td><td>Official voice Q&amp;A over 4,500+ schemes; English and Hindi.</td><td>Tamil; a guided conversation that ends in a personal checklist, not only answers.</td></tr>
     <tr><td>Jan-Sahayak (IndiaAI AIKosh); Dhvani (published 2024)</td><td>Voice-first public-service platform; a voicebot for form filling for aged, monolingual users.</td><td>Open, installable, runs in a browser with no server or key; confirms every answer.</td></tr>
-    <tr><td>Yojana Sahayak (open source, GitHub)</td><td>Offline Hindi/English voice assistant, 25 schemes; needs Python and local models.</td><td>No install: opens in a phone browser. Adds Tamil, near-miss reasons and a printed checklist.</td></tr>
+    <tr><td>Yojana Sahayak (open source, GitHub)</td><td>Offline Hindi/English voice assistant, 25 schemes; needs Python and local models.</td><td>Adds Tamil, near-miss reasons and a printed checklist.</td></tr>
     <tr><td>Namma Arasu (Tamil Nadu e-Governance, WhatsApp)</td><td>AI chatbot for state services such as certificates and bills.</td><td>A chat for services, not a voice-first scheme finder that says what you miss and why.</td></tr>
   </table>
-  <div class="card gold" style="margin-top:18px;font-size:21px"><b>Our edge:</b> Tamil first, near-miss reasons, a printed visit checklist, and no setup. Our limit: 19 sourced schemes against thousands, so we are a first stop. It is honest about what it does not do. And because the keyless path is the base, adding a key (next slides) only makes it better, never required.</div>
+  <div class="card gold" style="margin-top:18px;font-size:21px"><b>Our edge:</b> Tamil first, near-miss reasons, and a printed visit checklist. Our limit: 25 sourced schemes against thousands, so we are a first stop. It is honest about what it does not do. And because the keyless path is the base, adding a key (next slides) only makes it better, never required.</div>
   <div class="foot"><span>Kural Vazhi · Pitch deck (draft)</span><span>7</span></div>
 </section>
 
@@ -176,7 +176,7 @@
     <tr><th style="width:19%">Dependency</th><th style="width:15%">Role</th><th style="width:10%">Cost to us</th><th style="width:27%">Availability risk</th><th>Fallback</th></tr>
     <tr><td><b>Browser speech recognition</b> (Chrome's Web Speech API)</td><td>Speech to text</td><td>None</td><td>Works best in Chrome and on Android; not in Brave or Firefox. Needs internet. The vendor can change it.</td><td>Typed box and large answer buttons keep the whole flow usable; Wispr Flow dictation can fill the typed box.</td></tr>
     <tr><td><b>Device voices</b> (browser speech synthesis)</td><td>Reads questions aloud</td><td>None</td><td>Quality depends on installed voices; a missing Tamil voice would be read wrongly.</td><td>Stays silent for a language with no voice, shows every line as large text, explains how to install the voice.</td></tr>
-    <tr><td><b>Scheme data</b> (our static file)</td><td>Rules, documents, where to apply</td><td>Our time</td><td>Rules change; 19 of 4,500+ schemes covered.</td><td>Source link and date per scheme; "confirm at the office" on every sheet; roadmap: official feeds with reviewers.</td></tr>
+    <tr><td><b>Scheme data</b> (our static file)</td><td>Rules, documents, where to apply</td><td>Our time</td><td>Rules change; 25 of 4,500+ schemes covered.</td><td>Source link and date per scheme; "confirm at the office" on every sheet; roadmap: official feeds with reviewers.</td></tr>
     <tr><td><b>Hosting</b> (Vercel static hosting)</td><td>Public live link</td><td>Free tier</td><td>Downtime or account limits.</td><td>The same build runs anywhere with <code>docker compose up</code>.</td></tr>
     <tr><td><b>Open-source libraries</b> (React, Vite)</td><td>The app itself</td><td>None</td><td>None at runtime; no remote calls.</td><td>Bundled; works offline after first load (speech itself needs internet).</td></tr>
   </table>
@@ -192,7 +192,7 @@
     <tr><td><b>1. Stronger Tamil and Hindi speech recognition</b> (e.g. Sarvam speech-to-text, a Whisper-class model, BHASHINI)</td><td>Better accuracy on accents, noise, mixed-language speech and one-word answers like "yes"; works in any browser, not only Chrome.</td><td>Removes our biggest accuracy risk: the browser recognizer.</td></tr>
     <tr><td><b>2. AI understanding of free-form answers</b> (a language model)</td><td>Any profession, long mixed sentences, regional phrasing and corrections ("no, I meant 55") become structured fields. <b>Eligibility stays rule-based</b>, so the model cannot invent a scheme.</td><td>People talk the way they talk; the app adapts, not the person.</td></tr>
     <tr><td><b>3. Natural voices</b> (e.g. Sarvam Bulbul)</td><td>Natural Tamil and Hindi speech on any phone, with no voice data to install.</td><td>The browser voice is the weakest part today.</td></tr>
-    <tr><td><b>4. Bigger, fresher scheme data</b></td><td>Official feeds and state schemes beyond Tamil Nadu, reviewed by officials.</td><td>Far more than 19 of 4,500+ schemes.</td></tr>
+    <tr><td><b>4. Bigger, fresher scheme data</b></td><td>Official feeds and state schemes beyond Tamil Nadu, reviewed by officials.</td><td>Far more than 25 of 4,500+ schemes.</td></tr>
   </table>
   <div class="card gold" style="margin-top:12px;font-size:16.5px;padding:10px 16px"><b>How it is wired:</b> the browser calls a small server function that holds the key (never placed in browser code). With no key it answers "key not set" and the app continues on the built-in path. Settings are listed with placeholders in <code>.env.example</code>. Judges run the keyless path.</div>
   <div class="foot"><span>Kural Vazhi · Pitch deck (draft)</span><span>9</span></div>
@@ -264,7 +264,7 @@
   <table class="dense" style="font-size:16.5px">
     <tr><th style="width:27%">Risk</th><th style="width:36%">Why it matters</th><th>Mitigation</th></tr>
     <tr><td><b>Wrong or stale scheme information</b></td><td>A wrong checklist wastes someone's day.</td><td>Source link and verification date on every scheme; "confirm at the office" on every sheet; interest rates and unverified claims left out on purpose; official data feeds in the roadmap.</td></tr>
-    <tr><td><b>Small data coverage</b></td><td>19 schemes of 4,500+; income is only low, medium or high.</td><td>Published list of what is and is not covered (docs/SCHEMES.md); expand with reviewers; exact income limits per scheme.</td></tr>
+    <tr><td><b>Small data coverage</b></td><td>25 schemes of 4,500+; income is only low, medium or high.</td><td>Published list of what is and is not covered (docs/SCHEMES.md); expand with reviewers; exact income limits per scheme.</td></tr>
     <tr><td><b>Recognizer accuracy and browser support</b></td><td>Chrome-dependent; accents and noise vary.</td><td>Typed and button fallback; multiple guesses; optional stronger recognition with a key.</td></tr>
     <tr><td><b>Voice quality on the device</b></td><td>Browser voices can be robotic or missing in Tamil and Hindi.</td><td>Silent-and-text fallback; guidance to install voice data; optional natural voices with a key.</td></tr>
     <tr><td><b>Tamil and Hindi wording</b></td><td>Written by us; regional variants will have gaps.</td><td>Native-speaker review; every miss found in a pilot becomes a test.</td></tr>
@@ -290,6 +290,20 @@
 
 <!-- 14 NEXT AND ASK -->
 <section class="slide"><div class="bar"></div>
+  <h2>One India, one app: the roadmap</h2>
+  <p class="sub">Today we cover central schemes and Tamil Nadu. The same design scales to every state and language.</p>
+  <table>
+    <tr><th style="width:20%">Stage</th><th style="width:40%">What changes</th><th>Why it matters</th></tr>
+    <tr><td><b>Today</b></td><td>25 sourced schemes: central for every state, plus Tamil Nadu. Tamil, Hindi, English; typed fallback.</td><td>Works with no keys and no server.</td></tr>
+    <tr><td><b>Next: more states</b></td><td>State question picks that state's schemes, like Tamil Nadu does now. Add Telugu, Kannada, Malayalam, Bengali and more.</td><td>Same app, same conversation, local schemes and local language.</td></tr>
+    <tr><td><b>Then: official state data</b></td><td>Connect to state scheme databases so each sheet lists the exact documents, the number of copies and the office, as that state requires.</td><td>The pre-filled sheet becomes the exact checklist the counter clerk expects: one trip.</td></tr>
+    <tr><td><b>Then: sign-in</b></td><td>Optional mobile number and OTP, as the Haryana Jan-Sahayak app does, to keep a person's details across visits. Still no Aadhaar or bank data in our app.</td><td>Convenience for repeat users; opt-in, so the keyless path stays.</td></tr>
+  </table>
+  <div class="card gold" style="margin-top:18px;font-size:21px"><b>Honest dependency:</b> state data needs permission and a data-sharing agreement. Until then we use only published, sourced rules and say so on every sheet.</div>
+  <div class="foot"><span>Kural Vazhi · Pitch deck (draft)</span><span>14</span></div>
+</section>
+
+<section class="slide"><div class="bar"></div>
   <h2>Where it goes next, and what we need</h2>
   <p class="sub">The product works. The next gains come from real users and official data.</p>
   <div class="cols c2">
@@ -314,7 +328,7 @@
     </div>
   </div>
   <div class="card gold" style="margin-top:20px;font-size:21px"><b>Try it now:</b> https://kural-vazhi.vercel.app (open in Chrome, tap தமிழ், and speak) &nbsp;·&nbsp; <b>Code:</b> https://github.com/jonathan-1218/kural-vazhi &nbsp;·&nbsp; <b>Run it:</b> <code>docker compose up --build</code> &nbsp;·&nbsp; <b>Demo video:</b> [YouTube link to be added]</div>
-  <div class="foot"><span>Kural Vazhi · Pitch deck (draft)</span><span>14</span></div>
+  <div class="foot"><span>Kural Vazhi · Pitch deck (draft)</span><span>15</span></div>
 </section>
 
 <!-- 15 SOURCES -->
@@ -338,7 +352,7 @@
     <li>OpenAI transcription pricing and whisper-1 retirement (26 Feb 2027): developers.openai.com/api/docs/pricing, as summarised by cekura.ai and cartesia.ai (verified against OpenAI's page on 28 Oct 2026)</li>
     <li>Full per-scheme source list, weak spots and what is not covered: docs/SCHEMES.md in the repository</li>
   </ul>
-  <div class="foot"><span>Kural Vazhi · Pitch deck (draft)</span><span>15</span></div>
+  <div class="foot"><span>Kural Vazhi · Pitch deck (draft)</span><span>16</span></div>
 </section>
 
 </body>

@@ -14,6 +14,8 @@ import type { L3, Profile, Scheme } from "./types";
  */
 
 const VERIFIED = "2026-11-27";
+/** Taken from the Apache-2.0 Yojana Sahayak data set, which its author web-checked on this date. */
+const VERIFIED_YS = "2026-11-23";
 const MYSCHEME = "https://www.myscheme.gov.in/schemes/";
 
 // ------------------------------------------------------------------ shared documents
@@ -269,6 +271,75 @@ const BASE: Array<Omit<Scheme, "apply" | "why">> = [
     docs: [{ en: "Family ration card", ta: "குடும்ப அட்டை", hi: "परिवार राशन कार्ड" }, D.income, D.aadhaar],
     eligible: (p) => p.state === "TN" && low(p),
   },
+
+  // ------------------------------------------------ added 29 Nov from the Apache-2.0 Yojana Sahayak data set
+  // (web-checked 2026-11-23 by its author against official portals), rewritten here in our own words.
+  {
+    id: "pm-svanidhi", priority: 7.4, source: "https://pmsvanidhi.mohua.gov.in", verified: VERIFIED_YS,
+    name: { en: "PM SVANidhi (street vendor loans)", ta: "பி.எம். ஸ்வநிதி (தெருவோர வியாபாரிகளுக்குக் கடன்)", hi: "पीएम स्वनिधि (रेहड़ी-पटरी वालों के लिए लोन)" },
+    benefit: {
+      en: "Loans of 15,000, then 25,000, then 50,000 rupees, each after you repay the last one, with an interest subsidy and cashback for digital payments. Needs a vending certificate or a recommendation letter from the municipality.",
+      ta: "15,000, பிறகு 25,000, பிறகு 50,000 ரூபாய் கடன், முந்தையதைத் திருப்பிச் செலுத்திய பின். வட்டி மானியமும் டிஜிட்டல் பணம் செலுத்தினால் கேஷ்பேக்கும் உண்டு. நகராட்சியின் வியாபாரச் சான்று அல்லது பரிந்துரைக் கடிதம் தேவை.",
+      hi: "15,000, फिर 25,000, फिर 50,000 रुपये का लोन, पिछला चुकाने के बाद। ब्याज में छूट और डिजिटल भुगतान पर कैशबैक। नगर पालिका का वेंडिंग प्रमाणपत्र या सिफ़ारिश पत्र चाहिए।",
+    },
+    docs: [D.aadhaar, { en: "Vending certificate or recommendation letter from the municipality", ta: "நகராட்சியின் வியாபாரச் சான்று அல்லது பரிந்துரைக் கடிதம்", hi: "नगर पालिका का वेंडिंग प्रमाणपत्र या सिफ़ारिश पत्र" }, D.mobile],
+    eligible: (p) => p.jobId === "vendor" && (p.age ?? 18) >= 18,
+  },
+  {
+    id: "pm-vishwakarma", priority: 7.5, source: "https://pmvishwakarma.gov.in", verified: VERIFIED_YS,
+    name: { en: "PM Vishwakarma (artisans and craftspeople)", ta: "பி.எம். விஸ்வகர்மா (கைவினைஞர்களுக்கு)", hi: "पीएम विश्वकर्मा (कारीगरों के लिए)" },
+    benefit: {
+      en: "For self-employed craftspeople in 18 listed trades, such as carpenter, mason, tailor, weaver or potter. Skill training with a daily stipend, a toolkit voucher of up to 15,000 rupees, and low-interest loans. Check that your trade is on the list.",
+      ta: "பட்டியலிடப்பட்ட 18 தொழில்களில் (தச்சர், மேஸ்திரி, தையல், நெசவு, குயவர் போன்றவை) சுயதொழில் செய்வோருக்கு. தினசரி உதவித்தொகையுடன் திறன் பயிற்சி, 15,000 ரூபாய் வரை கருவிப் பெட்டி வவுச்சர், குறைந்த வட்டிக் கடன். உங்கள் தொழில் பட்டியலில் உள்ளதா எனப் பாருங்கள்.",
+      hi: "18 सूचीबद्ध कामों (बढ़ई, राजमिस्त्री, दर्ज़ी, बुनकर, कुम्हार आदि) में स्वरोज़गार करने वाले कारीगरों के लिए। रोज़ाना भत्ते के साथ प्रशिक्षण, 15,000 रुपये तक का टूलकिट वाउचर और कम ब्याज पर लोन। देखें कि आपका काम सूची में है।",
+    },
+    docs: [D.aadhaar, D.mobile, D.bank],
+    eligible: (p) => ["tailor", "weaver", "construction"].includes(p.jobId ?? "") && (p.age ?? 18) >= 18,
+  },
+  {
+    id: "pm-mudra", priority: 11, source: "https://www.mudra.org.in", verified: VERIFIED_YS,
+    name: { en: "Mudra loan (small business)", ta: "முத்ரா கடன் (சிறு தொழில்)", hi: "मुद्रा लोन (छोटा व्यापार)" },
+    benefit: {
+      en: "A loan without collateral to start or grow a small business. Shishu up to 50,000 rupees, Kishore up to 5 lakh, Tarun up to 10 lakh. The bank sets the interest rate, so ask the bank.",
+      ta: "சிறு தொழிலைத் தொடங்க அல்லது வளர்க்க அடமானம் இல்லாத கடன். சிசு 50,000 ரூபாய் வரை, கிஷோர் 5 லட்சம் வரை, தருண் 10 லட்சம் வரை. வட்டி விகிதத்தை வங்கி நிர்ணயிக்கும், வங்கியில் கேளுங்கள்.",
+      hi: "छोटा व्यापार शुरू करने या बढ़ाने के लिए बिना गिरवी का लोन। शिशु 50,000 रुपये तक, किशोर 5 लाख तक, तरुण 10 लाख तक। ब्याज दर बैंक तय करता है, बैंक से पूछें।",
+    },
+    docs: [D.aadhaar, { en: "PAN card", ta: "பான் அட்டை", hi: "पैन कार्ड" }, D.address, D.photo, { en: "Business plan or proof of the business", ta: "தொழில் திட்டம் அல்லது தொழிலுக்கான சான்று", hi: "व्यापार की योजना या व्यापार का प्रमाण" }],
+    eligible: (p) => ["shop", "vendor", "tailor", "weaver"].includes(p.jobId ?? "") && (p.age ?? 18) >= 18,
+  },
+  {
+    id: "pmkvy", priority: 11.2, source: "https://www.skillindiadigital.gov.in", verified: VERIFIED_YS,
+    name: { en: "PMKVY (free skill training)", ta: "பி.எம்.கே.வி.ஒய் (இலவசத் திறன் பயிற்சி)", hi: "पीएमकेवीवाई (मुफ़्त कौशल प्रशिक्षण)" },
+    benefit: {
+      en: "Free job-skill training at approved centres, a government certificate and help finding a job. For ages 15 to 59, including people who left school or are out of work. Some courses have their own age or education rules.",
+      ta: "அங்கீகரிக்கப்பட்ட மையங்களில் இலவச வேலைத் திறன் பயிற்சி, அரசுச் சான்றிதழ் மற்றும் வேலை பெற உதவி. 15 முதல் 59 வயதினருக்கு; பள்ளியை விட்டவர்கள், வேலையில்லாதவர்கள் உட்பட. சில படிப்புகளுக்குத் தனி வயது அல்லது கல்வி விதிகள் உண்டு.",
+      hi: "मान्यता प्राप्त केंद्रों पर मुफ़्त कौशल प्रशिक्षण, सरकारी प्रमाणपत्र और नौकरी पाने में मदद। 15 से 59 साल के लोगों के लिए, पढ़ाई छोड़ चुके या बेरोज़गार भी। कुछ कोर्स के अपने उम्र या पढ़ाई के नियम हैं।",
+    },
+    docs: [D.aadhaar, { en: "Education certificates", ta: "கல்விச் சான்றிதழ்கள்", hi: "शिक्षा के प्रमाणपत्र" }, D.mobile],
+    eligible: (p) => ["unemployed", "student"].includes(p.jobId ?? "") && (p.age ?? 20) >= 15 && (p.age ?? 20) <= 59,
+  },
+  {
+    id: "pmay-g", priority: 11.5, source: "https://pmayg.nic.in", verified: VERIFIED_YS,
+    name: { en: "PM Awas Yojana, Gramin (rural housing)", ta: "பி.எம். ஆவாஸ் யோஜனா - கிராமம் (கிராம வீடு)", hi: "पीएम आवास योजना - ग्रामीण" },
+    benefit: {
+      en: "Help of about 1.2 lakh rupees to build a house, for rural families with no house or a kutcha one. Names come from a government survey, not an open form. Ask your Gram Panchayat to check your name.",
+      ta: "வீடு இல்லாத அல்லது கச்சா வீட்டில் வாழும் கிராமக் குடும்பங்களுக்கு வீடு கட்ட சுமார் 1.2 லட்சம் ரூபாய் உதவி. பெயர்கள் அரசுக் கணக்கெடுப்பிலிருந்து வரும், திறந்த விண்ணப்பம் இல்லை. உங்கள் ஊராட்சியில் பெயரைச் சரிபாருங்கள்.",
+      hi: "बिना घर या कच्चे घर वाले ग्रामीण परिवारों को घर बनाने के लिए लगभग 1.2 लाख रुपये की मदद। नाम सरकारी सर्वे से आते हैं, खुला फ़ॉर्म नहीं है। अपनी ग्राम पंचायत में नाम जँचवाएँ।",
+    },
+    docs: [D.aadhaar, D.bank, { en: "Job card (if you have one)", ta: "வேலை அட்டை (இருந்தால்)", hi: "जॉब कार्ड (अगर है)" }],
+    eligible: (p) => low(p) && (p.occupation === "farmer" || p.occupation === "worker"),
+  },
+  {
+    id: "nfsa-ration", priority: 12, source: "https://nfsa.gov.in", verified: VERIFIED_YS,
+    name: { en: "Free ration (ration card)", ta: "இலவச ரேஷன் (குடும்ப அட்டை)", hi: "मुफ़्त राशन (राशन कार्ड)" },
+    benefit: {
+      en: "Free grain every month for households your state lists as priority or Antyodaya: 5 kg per person, or 35 kg per family. Helpline 1967. You can take ration at any ration shop in India.",
+      ta: "உங்கள் மாநிலம் முன்னுரிமை அல்லது அந்தியோதயா எனப் பட்டியலிட்ட குடும்பங்களுக்கு மாதந்தோறும் இலவச தானியம்: ஒருவருக்கு 5 கிலோ, அல்லது குடும்பத்துக்கு 35 கிலோ. உதவி எண் 1967. இந்தியாவில் எந்த ரேஷன் கடையிலும் வாங்கலாம்.",
+      hi: "आपके राज्य की प्राथमिकता या अंत्योदय सूची के परिवारों को हर महीने मुफ़्त अनाज: प्रति व्यक्ति 5 किलो, या परिवार को 35 किलो। हेल्पलाइन 1967। देश की किसी भी राशन दुकान से ले सकते हैं।",
+    },
+    docs: [D.aadhaar, D.address, D.income, D.photo],
+    eligible: (p) => low(p),
+  },
 ];
 
 // ------------------------------------------------------------------ where to apply
@@ -292,6 +363,12 @@ const APPLY: Record<string, L3> = {
   pmjdy: L("At any bank branch.", "ஏதேனும் வங்கிக் கிளையில்.", "किसी भी बैंक शाखा में।"),
   posa: L("At your nearest post office.", "அருகிலுள்ள அஞ்சலகத்தில்.", "अपने नज़दीकी डाकघर में।"),
   "pudhumai-penn": L("Through her college or the Tamil Nadu Social Welfare Department. Ask the college office.", "அவரது கல்லூரி அல்லது தமிழ்நாடு சமூக நலத் துறை வழியாக. கல்லூரி அலுவலகத்தில் கேளுங்கள்.", "उसके कॉलेज या तमिलनाडु समाज कल्याण विभाग के ज़रिए। कॉलेज कार्यालय में पूछें।"),
+  "pm-svanidhi": L("On the PM SVANidhi portal, at a Common Service Centre, or at a bank.", "பி.எம். ஸ்வநிதி இணையதளம், பொது சேவை மையம் அல்லது வங்கியில்.", "पीएम स्वनिधि पोर्टल पर, कॉमन सर्विस सेंटर पर या बैंक में।"),
+  "pm-vishwakarma": L("Register at a Common Service Centre with Aadhaar, mobile number and bank details. The Gram Panchayat or municipality then verifies.", "ஆதார், மொபைல் எண், வங்கி விவரங்களுடன் பொது சேவை மையத்தில் பதிவு செய்யுங்கள். பிறகு ஊராட்சி அல்லது நகராட்சி சரிபார்க்கும்.", "आधार, मोबाइल नंबर और बैंक विवरण के साथ कॉमन सर्विस सेंटर पर पंजीकरण कराएँ। फिर पंचायत या नगर निकाय जाँच करता है।"),
+  "pm-mudra": L("At any bank, or online on the Jan Samarth portal.", "ஏதேனும் வங்கியில், அல்லது ஜன் சமர்த் இணையதளத்தில்.", "किसी भी बैंक में, या जन समर्थ पोर्टल पर।"),
+  pmkvy: L("Register on the Skill India Digital portal, or visit a nearby training centre.", "ஸ்கில் இந்தியா டிஜிட்டல் இணையதளத்தில் பதிவு செய்யுங்கள், அல்லது அருகிலுள்ள பயிற்சி மையத்துக்குச் செல்லுங்கள்.", "स्किल इंडिया डिजिटल पोर्टल पर पंजीकरण करें, या नज़दीकी प्रशिक्षण केंद्र जाएँ।"),
+  "pmay-g": L("There is no open form. Ask your Gram Panchayat or block office to survey you or check the list.", "திறந்த விண்ணப்பம் இல்லை. உங்கள் ஊராட்சி அல்லது வட்டார அலுவலகத்தில் கணக்கெடுப்பு அல்லது பட்டியலைச் சரிபாருங்கள்.", "खुला फ़ॉर्म नहीं है। अपनी ग्राम पंचायत या ब्लॉक कार्यालय में सर्वे कराएँ या सूची जँचवाएँ।"),
+  "nfsa-ration": L("At your state food and civil supplies office or its online portal, or the block or municipal office. Helpline 1967.", "உங்கள் மாநில உணவு வழங்கல் அலுவலகம் அல்லது இணையதளம், அல்லது வட்டார / நகராட்சி அலுவலகத்தில். உதவி எண் 1967.", "अपने राज्य के खाद्य एवं आपूर्ति कार्यालय या पोर्टल पर, या ब्लॉक / नगर निकाय कार्यालय में। हेल्पलाइन 1967।"),
   cmchis: L("At your Village Administrative Officer (VAO) office or a Common Service Centre, with the family ration card.", "கிராம நிர்வாக அலுவலர் (VAO) அலுவலகம் அல்லது பொது சேவை மையத்தில், குடும்ப அட்டையுடன்.", "ग्राम प्रशासनिक अधिकारी (VAO) कार्यालय या कॉमन सर्विस सेंटर पर, परिवार राशन कार्ड के साथ।"),
 };
 
@@ -309,6 +386,8 @@ const WHY: Record<string, (p: Profile) => L3 | undefined> = {
   nmmss: (p) => (p.studentChild ? (hi_(p) ? L("Family income must be up to 3.5 lakh rupees a year.", "குடும்ப ஆண்டு வருமானம் 3.5 லட்சம் வரை இருக்க வேண்டும்.", "परिवार की सालाना आमदनी 3.5 लाख रुपये तक होनी चाहिए।") : p.childClass !== undefined && (p.childClass < 8 || p.childClass > 12) ? L("Only for students in classes 9 to 12.", "9 முதல் 12 ஆம் வகுப்பு மாணவர்களுக்கு மட்டும்.", "सिर्फ़ कक्षा 9 से 12 के बच्चों के लिए।") : undefined) : undefined),
   ssy: (p) => (p.girlChild && p.childClass !== undefined && p.childClass > 4 ? L("Only for girls under 10 years old.", "10 வயதுக்குக் குறைவான பெண் குழந்தைகளுக்கு மட்டும்.", "सिर्फ़ 10 साल से छोटी बेटियों के लिए।") : undefined),
   scss: (p) => (p.age !== undefined && p.age >= 55 && p.age < 60 ? L("Starts at age 60.", "60 வயதிலிருந்து தொடங்குகிறது.", "60 साल की उम्र से शुरू होता है।") : undefined),
+  pmkvy: (p) => (["unemployed", "student"].includes(p.jobId ?? "") && p.age !== undefined && p.age > 59 ? L("Only for ages 15 to 59.", "15 முதல் 59 வயதினருக்கு மட்டும்.", "सिर्फ़ 15 से 59 साल के लोगों के लिए।") : undefined),
+  "pm-mudra": (p) => (["shop", "vendor", "tailor", "weaver"].includes(p.jobId ?? "") && p.age !== undefined && p.age < 18 ? L("You must be 18 or older.", "18 வயது அல்லது அதற்கு மேல் இருக்க வேண்டும்.", "18 साल या उससे ज़्यादा उम्र होनी चाहिए।") : undefined),
   pmuy: (p) => (p.widow && !low(p) ? L("Only for poor households.", "ஏழைக் குடும்பங்களுக்கு மட்டும்.", "सिर्फ़ गरीब परिवारों के लिए।") : undefined),
 };
 

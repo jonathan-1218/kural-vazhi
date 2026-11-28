@@ -32,6 +32,7 @@ const en: UiText = {
     ["Sample information", "Scheme details here are examples for demonstration. They are not official advice."],
   ],
   termsDoc: [
+    ["One India, one app", "Today: schemes of the Government of India for every state, plus Tamil Nadu. Next: more states and languages, and official state data so each sheet lists the exact documents and copies the office asks for."],
     ["Using this app", "This is a prototype built for a hackathon. Use it to learn about schemes and to prepare a form."],
     ["Not a government service", "It does not submit applications. The printed sheet is only a help sheet. Submit at your local office or Common Service Centre."],
     ["Check the facts", "Scheme rules and benefits change. We cannot promise the information is complete or current. Always confirm at your local office."],
@@ -57,6 +58,7 @@ const ta: UiText = {
     ["மாதிரி தகவல்", "இங்குள்ள திட்ட விவரங்கள் செய்முறைக்கான மாதிரிகள். இவை அதிகாரப்பூர்வ ஆலோசனை அல்ல."],
   ],
   termsDoc: [
+    ["ஒரே இந்தியா, ஒரே செயலி", "இன்று: எல்லா மாநிலங்களுக்குமான இந்திய அரசுத் திட்டங்கள், கூடவே தமிழ்நாடு. அடுத்து: மேலும் மாநிலங்கள், மொழிகள், மேலும் அலுவலகம் கேட்கும் ஆவணங்களையும் நகல்களையும் துல்லியமாகக் காட்ட அதிகாரப்பூர்வ மாநிலத் தரவு."],
     ["இந்த செயலியைப் பயன்படுத்துதல்", "இது ஒரு ஹேக்கத்தானுக்காக உருவாக்கிய முன்மாதிரி. திட்டங்களை அறியவும் படிவத்தைத் தயாரிக்கவும் பயன்படுத்துங்கள்."],
     ["அரசு சேவை அல்ல", "இது விண்ணப்பங்களை அனுப்பாது. அச்சிடும் தாள் உதவிக்கு மட்டுமே. உங்கள் அருகிலுள்ள அலுவலகம் அல்லது பொது சேவை மையத்தில் சமர்ப்பிக்கவும்."],
     ["உண்மையைச் சரிபாருங்கள்", "திட்ட விதிகளும் பலன்களும் மாறலாம். தகவல் முழுமையானது அல்லது புதியது என்று உறுதி கூற முடியாது. அருகிலுள்ள அலுவலகத்தில் உறுதிசெய்யுங்கள்."],
@@ -82,6 +84,7 @@ const hi: UiText = {
     ["नमूना जानकारी", "यहाँ दी योजनाओं की जानकारी प्रदर्शन के लिए उदाहरण है। यह आधिकारिक सलाह नहीं है।"],
   ],
   termsDoc: [
+    ["एक भारत, एक ऐप", "आज: हर राज्य के लिए भारत सरकार की योजनाएँ, और साथ में तमिलनाडु। आगे: और राज्य और भाषाएँ, और आधिकारिक राज्य डेटा, ताकि हर शीट में दफ़्तर के माँगे सटीक दस्तावेज़ और प्रतियाँ दिखें।"],
     ["ऐप का उपयोग", "यह एक हैकाथॉन के लिए बना प्रोटोटाइप है। इसका उपयोग योजनाएँ जानने और फ़ॉर्म तैयार करने के लिए करें।"],
     ["सरकारी सेवा नहीं", "यह आवेदन जमा नहीं करता। छपा हुआ पन्ना सिर्फ़ मदद के लिए है। अपने नज़दीकी दफ़्तर या कॉमन सर्विस सेंटर में जमा करें।"],
     ["तथ्य जाँच लें", "योजनाओं के नियम और लाभ बदलते रहते हैं। हम जानकारी के पूरी या ताज़ा होने की गारंटी नहीं दे सकते। नज़दीकी दफ़्तर में पक्का कर लें।"],

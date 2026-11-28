@@ -158,7 +158,7 @@ test("scheme data: every entry is complete, sourced and free of interest rates",
   for (const s of SCHEMES) {
     assert.ok(!ids.has(s.id), "duplicate id " + s.id);
     ids.add(s.id);
-    assert.match(s.source, /^https:\/\/(www\.)?(myscheme\.gov\.in|nsiindia\.gov\.in|indiapost\.gov\.in|pib\.gov\.in|tnsocialwelfare\.tn\.gov\.in|cmchistn\.com)/, s.id + " needs an official source");
+    assert.match(s.source, /^https:\/\/(www\.)?(myscheme\.gov\.in|nsiindia\.gov\.in|indiapost\.gov\.in|pib\.gov\.in|tnsocialwelfare\.tn\.gov\.in|cmchistn\.com|pmsvanidhi\.mohua\.gov\.in|pmvishwakarma\.gov\.in|mudra\.org\.in|skillindiadigital\.gov\.in|pmayg\.nic\.in|nfsa\.gov\.in)/, s.id + " needs an official source");
     assert.match(s.verified, /^\d{4}-\d{2}-\d{2}$/, s.id);
     for (const l of ["en", "ta", "hi"] as const) {
       assert.ok(s.name[l].trim() && s.benefit[l].trim(), `${s.id} missing ${l} text`);

@@ -37,3 +37,8 @@ It does **not** submit anything to any government system. It asks questions, sho
 - **Kisan Credit Card and Ujjwala:** eligibility verified; the document lists are typical ones, not an official checklist. "Where to apply" lines for pensions, Ujjwala and PM-JAY are the usual channels, not quoted from one official page.
 - **Income:** the app only knows low / medium / high. Real schemes use exact limits or BPL lists, so "low" is a stand-in.
 - **Not covered:** Tamil Nadu's Magalir Urimai Thogai (the app does not ask gender or head-of-family, and the current amount could not be confirmed), MGNREGA, housing, other states' schemes, and scholarships other than NMMSS.
+
+## Added 29 Nov 2026 (6 schemes)
+
+PM SVANidhi, PM Vishwakarma, Mudra, PMKVY, PM Awas Gramin and Free ration (NFSA). Facts come from the curated, Apache-2.0 licensed Yojana Sahayak data set (github.com/Subh24ai/yojana-sahayak-assistant), whose author web-checked them on 2026-11-23 against official portals. We rewrote the text in our own words and added Tamil. Official sources: pmsvanidhi.mohua.gov.in, pmvishwakarma.gov.in, mudra.org.in, skillindiadigital.gov.in, pmayg.nic.in, nfsa.gov.in. We did not re-check them against the official pages ourselves.
+Weak spots: PM Awas Gramin and Free ration match on low income only (we do not ask about housing or ration card), so the text says to confirm. Vishwakarma matches tailor, weaver and construction trades; the person must check their trade is on the 18-trade list.
