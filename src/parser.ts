@@ -141,6 +141,13 @@ const HINDI_NUMBERS: Array<[number, string]> = [
 ];
 for (const [n, words] of HINDI_NUMBERS) for (const w of words.split(" ")) FULL[w] = n;
 
+// Roman-letter Tamil teens.
+const TANGLISH_TEENS: Array<[number, string]> = [
+  [11, "pathinonnu pathinondru pathinoru"], [12, "pannendu pannirandu panniredu"], [13, "pathimoonu pathimoonru"], [14, "pathinaalu pathinangu"],
+  [15, "pathinanju pathinainthu"], [16, "pathinaaru pathinaru"], [17, "pathinezhu pathinelu"], [18, "pathinettu pathinett"], [19, "paththombathu pathombathu pathonbathu"],
+];
+for (const [n, words] of TANGLISH_TEENS) for (const w of words.split(" ")) FULL[w] = n;
+
 // English teens, half and hundred.
 const ENGLISH_NUMBERS: Array<[number, string]> = [
   [11, "eleven"], [12, "twelve"], [13, "thirteen"], [14, "fourteen"], [15, "fifteen"], [16, "sixteen"], [17, "seventeen"],
@@ -149,33 +156,33 @@ const ENGLISH_NUMBERS: Array<[number, string]> = [
 for (const [n, words] of ENGLISH_NUMBERS) for (const w of words.split(" ")) FULL[w] = n;
 
 reg(UNITS, 0, "ஜீரோ ஜிரோ ஸீரோ ஓ ज़ीरो जीरो ज़ीरो zero oh sifar பூஜ்ஜியம் பூஜ்யம் சைபர் ஜீரோ शून्य ज़ीरो जीरो");
-reg(UNITS, 1, "one ek ஒன் வன் वन ஒன்று ஒண்ணு ஒன்னு ஒரு एक");
-reg(UNITS, 2, "two do டூ து टू இரண்டு ரெண்டு दो");
-reg(UNITS, 3, "three teen த்ரீ திரீ थ्री மூன்று மூணு तीन");
-reg(UNITS, 4, "four char ஃபோர் போர் फोर நான்கு நாலு चार");
-reg(UNITS, 5, "five paanch ஃபைவ் பைவ் फाइव panch ஐந்து அஞ்சு पाँच पांच");
-reg(UNITS, 6, "six chhe சிக்ஸ் सिक्स chah ஆறு छह छः");
-reg(UNITS, 7, "seven saat செவன் सेवन ஏழு सात");
-reg(UNITS, 8, "eight aath எய்ட் ஏட் एट எட்டு आठ");
-reg(UNITS, 9, "nine nau நைன் नाइन ஒன்பது ஒம்பது ஒம்போது நவ नौ");
-reg(UNITS, 10, "ten das டென் टेन பத்து दस");
+reg(UNITS, 1, "one onnu onru ondru ஒண்ணு ek ஒன் வன் वन ஒன்று ஒண்ணு ஒன்னு ஒரு एक");
+reg(UNITS, 2, "two rendu irandu ரண்டு ரெண்டு do டூ து टू இரண்டு ரெண்டு दो");
+reg(UNITS, 3, "three moonu moonru mooni munru மூனு teen த்ரீ திரீ थ्री மூன்று மூணு तीन");
+reg(UNITS, 4, "four naalu nalu naangu nangu நாளு char ஃபோர் போர் फोर நான்கு நாலு चार");
+reg(UNITS, 5, "five anju ainthu aindhu anji அஞ்சி paanch ஃபைவ் பைவ் फाइव panch ஐந்து அஞ்சு पाँच पांच");
+reg(UNITS, 6, "six aaru aru ஆறு six chhe சிக்ஸ் सिक्स chah ஆறு छह छः");
+reg(UNITS, 7, "seven ezhu elu ezhoo ஏளு seven saat செவன் सेवन ஏழு सात");
+reg(UNITS, 8, "eight ettu ett எட்டூ aath எய்ட் ஏட் एट எட்டு आठ");
+reg(UNITS, 9, "nine onbathu onbadhu ombathu ombodhu omboodhu ஒம்பது nau நைன் नाइन ஒன்பது ஒம்பது ஒம்போது நவ नौ");
+reg(UNITS, 10, "ten pathu pattu paththu das டென் टेन பத்து दस");
 
-reg(TENS, 20, "twenty bees இருபது बीस");
-reg(TENS, 30, "thirty tees முப்பது तीस");
-reg(TENS, 40, "forty chalis நாற்பது நாப்பது चालीस");
-reg(TENS, 50, "fifty pachas ஐம்பது அம்பது पचास");
-reg(TENS, 60, "sixty saath அறுபது அறுவது साठ");
-reg(TENS, 70, "seventy sattar எழுபது सत्तर");
-reg(TENS, 80, "eighty assi எண்பது अस्सी");
-reg(TENS, 90, "ninety nabbe தொண்ணூறு नब्बे");
+reg(TENS, 20, "twenty irubathu irupathu iruvathu இருவது இருவத்து bees இருபது बीस");
+reg(TENS, 30, "thirty muppathu muppadhu முப்பது tees முப்பது तीस");
+reg(TENS, 40, "forty naarpathu narpathu naapathu naappathu நாப்பது chalis நாற்பது நாப்பது चालीस");
+reg(TENS, 50, "fifty aimbathu ambathu ambadhu pachas ஐம்பது அம்பது पचास");
+reg(TENS, 60, "sixty arubathu arupathu aruvathu saath அறுபது அறுவது साठ");
+reg(TENS, 70, "seventy ezhubathu ezhupathu ezhuvathu sattar எழுபது सत्तर");
+reg(TENS, 80, "eighty enbathu enbadhu assi எண்பது अस्सी");
+reg(TENS, 90, "ninety thonnooru thonnuthu thonnoothu nabbe தொண்ணூறு नब्बे");
 
-reg(TENS_PREFIX, 20, "இருபத்தி இருபத்து");
-reg(TENS_PREFIX, 30, "முப்பத்தி முப்பத்து");
-reg(TENS_PREFIX, 40, "நாற்பத்தி நாப்பத்தி");
-reg(TENS_PREFIX, 50, "ஐம்பத்தி அம்பத்தி");
-reg(TENS_PREFIX, 60, "அறுபத்தி");
-reg(TENS_PREFIX, 70, "எழுபத்தி");
-reg(TENS_PREFIX, 80, "எண்பத்தி");
+reg(TENS_PREFIX, 20, "இருபத்தி இருபத்து இருவத்தி இருவத்து irubathi irupathi iruvathi");
+reg(TENS_PREFIX, 30, "முப்பத்தி முப்பத்து muppathi muppathu");
+reg(TENS_PREFIX, 40, "நாற்பத்தி நாப்பத்தி naarpathi narpathi naapathi");
+reg(TENS_PREFIX, 50, "ஐம்பத்தி அம்பத்தி aimbathi ambathi");
+reg(TENS_PREFIX, 60, "அறுபத்தி arubathi arupathi");
+reg(TENS_PREFIX, 70, "எழுபத்தி ezhubathi ezhupathi");
+reg(TENS_PREFIX, 80, "எண்பத்தி enbathi");
 reg(TENS_PREFIX, 90, "தொண்ணூற்றி");
 
 const HALF_BEFORE = ["साढ़े", "साढे", "sadhe", "saadhe"];
@@ -199,6 +206,8 @@ export function numberFromTokens(toks: string[]): number | undefined {
     const next = toks[i + 1];
     const nu = next !== undefined ? look(UNITS, next) : undefined;
     const nextUnit = nu !== undefined && nu > 0 && nu < 10 ? nu : 0;
+    const exactUnit = UNITS[t];
+    if (exactUnit !== undefined && exactUnit < 10 && TENS[t] === undefined) return exactUnit + halfAfter(toks, i);
     const tens = look(TENS, t);
     if (tens !== undefined) return tens + nextUnit;
     const prefix = look(TENS_PREFIX, t);
@@ -410,7 +419,7 @@ export function parseOccupationAnswer(text: string): Profile | undefined {
 // ------------------------------------------------------------ yes/no, commands
 
 const YES_START = [
-  "ஆம", "ஆமா", "அம்ம", "அமா", "ஆமாம", "சரி", "ஹா", "யெஸ்", "யேஸ்", "ஓகே", "ஒகே", "கரெக்ட", "यस", "येस", "ओके", "ओकै", "seri", "sari", "aam", "amam",
+  "aama", "aamam", "aamaam", "ama", "ஆம", "ஆமா", "அம்ம", "அமா", "ஆமாம", "சரி", "ஹா", "யெஸ்", "யேஸ்", "ஓகே", "ஒகே", "கரெக்ட", "यस", "येस", "ओके", "ओकै", "seri", "sari", "aam", "amam",
   "haan", "hanji", "haa", "हाँ", "हां", "हा", "सही", "ठीक", "बिल्कुल", "बिलकुल", "जी",
   "sahi", "theek", "thik", "bilkul", "bilkool",
 ];
