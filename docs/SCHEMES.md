@@ -30,7 +30,7 @@ Every scheme below was checked on **2026-11-27** against the official page linke
 | 11.5 | PM Awas Yojana Gramin (rural housing) | All India | https://pmayg.nic.in |
 | 12 | Free ration (NFSA) | All India | https://nfsa.gov.in |
 
-The first column is the display priority in `src/schemes.ts`, not a count. The table holds 25 schemes: 17 central and 2 Tamil Nadu ones checked by us on 2026-11-27, and 6 central ones adapted from the Yojana Sahayak data set (rows 7.4 to 12 below Tamil Nadu), which we have not re-checked ourselves.
+The first column is the display priority in `src/schemes.ts`, not a count. The table holds 25 schemes: 17 central and 2 Tamil Nadu ones checked by us on 2026-11-27, and 6 central ones adapted from the Yojana Sahayak data set (the last six rows of the table), which we have not re-checked ourselves.
 
 Rules live in `src/schemes.ts` (one `eligible` function per scheme, an optional `why` function that explains near misses, and a "where to apply" line). The `basis` list says which facts each rule looks at (used for "why you match"). They are covered by `tests/parser.test.ts` and `tests/ux.test.ts`.
 
