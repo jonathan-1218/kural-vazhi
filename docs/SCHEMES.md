@@ -2,7 +2,7 @@
 
 Every scheme below was checked on **2026-11-27** against the official page linked here, then written in our own words. Interest rates are deliberately left out (they change every quarter; the app says "ask at the post office"). Tamil and Hindi text still needs a native-speaker review. Always confirm at the local office.
 
-| # | Scheme | State | Official source |
+| Priority | Scheme | State | Official source |
 |---|---|---|---|
 | 1 | PM-KISAN | All India | https://www.myscheme.gov.in/schemes/pm-kisan |
 | 2 | PM Fasal Bima Yojana (crop insurance) | All India | https://www.myscheme.gov.in/schemes/pmfby |
@@ -23,8 +23,16 @@ Every scheme below was checked on **2026-11-27** against the official page linke
 | 17 | Post Office Savings Account | All India | https://www.myscheme.gov.in/schemes/posa |
 | 7.5 | Pudhumai Penn (Tamil Nadu) | TN | https://tnsocialwelfare.tn.gov.in/en/specilisationswoman-welfare/pudhumai-penn |
 | 10.5 | Chief Minister's Health Insurance (Tamil Nadu) | TN | https://www.cmchistn.com/eligibility |
+| 7.4 | PM SVANidhi (street vendor loan) | All India | https://pmsvanidhi.mohua.gov.in |
+| 7.5 | PM Vishwakarma (traditional trades) | All India | https://pmvishwakarma.gov.in |
+| 11 | Mudra loans | All India | https://www.mudra.org.in |
+| 11.2 | PMKVY (skill training) | All India | https://www.skillindiadigital.gov.in |
+| 11.5 | PM Awas Yojana Gramin (rural housing) | All India | https://pmayg.nic.in |
+| 12 | Free ration (NFSA) | All India | https://nfsa.gov.in |
 
-Rules live in `src/schemes.ts` (one `eligible` function per scheme, an optional `why` function that explains near misses, and a "where to apply" line). They are covered by `tests/parser.test.ts`.
+The first column is the display priority in `src/schemes.ts`, not a count. The table holds 25 schemes: 17 central and 2 Tamil Nadu ones checked by us on 2026-11-27, and 6 central ones adapted from the Yojana Sahayak data set (rows 7.4 to 12 below Tamil Nadu), which we have not re-checked ourselves.
+
+Rules live in `src/schemes.ts` (one `eligible` function per scheme, an optional `why` function that explains near misses, and a "where to apply" line). The `basis` list says which facts each rule looks at (used for "why you match"). They are covered by `tests/parser.test.ts` and `tests/ux.test.ts`.
 
 ## What the app does with a scheme
 It does **not** submit anything to any government system. It asks questions, shows matching schemes, explains near misses ("Almost eligible"), and prepares a printable help sheet with the person's details, the documents to bring and where to apply. The person takes it to the office, Common Service Centre or post office.
@@ -38,7 +46,7 @@ It does **not** submit anything to any government system. It asks questions, sho
 - **Income:** the app only knows low / medium / high. Real schemes use exact limits or BPL lists, so "low" is a stand-in.
 - **Not covered:** Tamil Nadu's Magalir Urimai Thogai (the app does not ask gender or head-of-family, and the current amount could not be confirmed), MGNREGA, housing, other states' schemes, and scholarships other than NMMSS.
 
-## Added 29 Nov 2026 (6 schemes)
+## Adapted from Yojana Sahayak (6 schemes, added 29 Nov 2026)
 
 PM SVANidhi, PM Vishwakarma, Mudra, PMKVY, PM Awas Gramin and Free ration (NFSA). Facts come from the curated, Apache-2.0 licensed Yojana Sahayak data set (github.com/Subh24ai/yojana-sahayak-assistant), whose author web-checked them on 2026-11-23 against official portals. We rewrote the text in our own words and added Tamil. Official sources: pmsvanidhi.mohua.gov.in, pmvishwakarma.gov.in, mudra.org.in, skillindiadigital.gov.in, pmayg.nic.in, nfsa.gov.in. We did not re-check them against the official pages ourselves.
 Weak spots: PM Awas Gramin and Free ration match on low income only (we do not ask about housing or ration card), so the text says to confirm. Vishwakarma matches tailor, weaver and construction trades; the person must check their trade is on the 18-trade list.
