@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+const src = (f: string) => readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
 import { parseSkip } from "../src/parser";
 import { interviewSteps, nextSlot } from "../src/slots";
 import { whyMatch } from "../src/matcher";
@@ -41,4 +43,14 @@ test("why-you-match uses only facts the person gave", () => {
 
 test("every scheme names the facts its rule checks", () => assert.ok(SCHEMES.every((s) => s.basis.length > 0)));
 
+
+test("static a11y/PWA guards: reduced-motion scroll and splash, live 'I heard', dark placeholder, SW timeout, dialog opener", () => {
+  assert.match(src("src/App.tsx"), /prefers-reduced-motion: reduce/);
+  assert.match(src("index.html"), /reduced-motion:reduce\)\{[^}]*animation:none/);
+  assert.match(src("src/components.tsx"), /className="heard" role="status"/);
+  assert.match(src("src/styles.css"), /::placeholder\{color:var\(--text-2\)/);
+  assert.match(src("public/sw.js"), /3000/);
+  assert.doesNotMatch(src("public/sw.js"), /kural-vazhi-v4/);
+  assert.match(src("src/components.tsx"), /opener = useRef/);
+});
 console.log(`${passed} ux tests passed`);

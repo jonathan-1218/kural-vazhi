@@ -32,7 +32,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:4px solid var(-
 .dock{flex:1;display:flex;flex-direction:column;gap:var(--s3);padding:var(--s5) var(--s4) var(--s4)}
 
 .top{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);min-height:76px}
-.brand{display:flex;align-items:center;gap:10px;min-width:0;white-space:nowrap;font-family:'Noto Sans Tamil',var(--font);font-weight:600;font-size:22px;line-height:1.4;letter-spacing:0;color:var(--fg)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0;white-space:nowrap;overflow:hidden;font-family:'Noto Sans Tamil',var(--font);font-weight:600;font-size:22px;line-height:1.4;letter-spacing:0;color:var(--fg)}
 @media (min-width:768px){.brand{font-size:26px}}
 .logo{flex:none;color:var(--fg)}
 .logo .b{fill:var(--hero)}
@@ -71,7 +71,9 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:4px solid var(-
 .wave i:nth-child(2n){animation-delay:.15s}.wave i:nth-child(3n){animation-delay:.3s}.wave i:nth-child(5n){animation-delay:.45s}
 .stage.row{flex-direction:row;align-items:center;text-align:left;gap:var(--s4)}
 .stage.row .grow{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:var(--s2)}
-.stage.row .caption{font-size:var(--t-cap-sm)}
+.stage.row .caption{font-size:var(--t-cap-sm);overflow-wrap:anywhere}
+[data-text="xl"] .stage.row{flex-direction:column;align-items:center;text-align:center}
+[data-text="xl"] .stage.row .grow{align-items:center}
 
 /* ---------- answer controls ---------- */
 .buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s3)}
@@ -120,9 +122,9 @@ button.big.sel{background:var(--sel)}
 .field .st{margin-left:auto;display:flex;flex-direction:column;align-items:center;font-size:var(--t-body);font-weight:600;color:var(--green)}
 .field.cur{background:var(--hint-bg)}
 .field.cur .st{color:var(--accent-d)}
-.digits{display:flex;gap:4px;align-items:center;flex-wrap:nowrap}
-.digits span{display:inline-block;width:24px;text-align:center;font-family:var(--display);font-size:var(--t-digit);font-weight:600;border-bottom:4px solid var(--text);line-height:1.4}
-.digits span.gap{width:12px;border:0}
+.digits{display:flex;gap:4px;align-items:center;flex-wrap:nowrap;min-width:0}
+.digits span{display:inline-block;flex:1 1 0;min-width:0;max-width:24px;width:24px;text-align:center;font-family:var(--display);font-size:var(--t-digit);font-weight:600;border-bottom:4px solid var(--text);line-height:1.4}
+.digits span.gap{flex:0 0 12px;max-width:12px;border:0}
 .digits span.blank{color:transparent;border-bottom-color:var(--line)}
 
 /* ---------- done: printable sheet (always white paper, also in dark mode) ---------- */
@@ -139,7 +141,7 @@ button.big.sel{background:var(--sel)}
 
 /* ---------- always-available tools ---------- */
 .tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s2);margin-top:auto;padding-top:var(--s3)}
-.tools button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:var(--tap);padding:var(--s1) var(--s2);border-radius:var(--r);border:2px solid var(--line);background:var(--fill);color:var(--text-2);font-size:var(--t-body);font-weight:600;line-height:1.4;text-align:center;min-width:0}
+.tools button{overflow-wrap:anywhere;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:var(--tap);padding:var(--s1) var(--s2);border-radius:var(--r);border:2px solid var(--line);background:var(--fill);color:var(--text-2);font-size:var(--t-body);font-weight:600;line-height:1.4;text-align:center;min-width:0}
 .typebox{display:flex;gap:var(--s2)}
 .typebox input{flex:1;min-width:0;min-height:var(--tap);padding:0 var(--s4);border-radius:var(--r);border:var(--bw) solid var(--edge);background:var(--card);color:var(--text);font-size:var(--t-label)}
 .typebox button{min-height:var(--tap);padding:0 var(--s4);border-radius:var(--r);border:var(--bw) solid var(--edge);background:var(--accent);color:var(--accent-fg);font-family:var(--display);font-weight:600;font-size:var(--t-label);display:flex;align-items:center;gap:var(--s2);box-shadow:0 3px 0 var(--drop)}
@@ -198,7 +200,7 @@ button.big.danger{background:transparent;border-color:var(--red);color:var(--red
 .points .pi{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--accent);color:var(--accent-fg);border:2px solid var(--edge)}
 .doc h2{margin:var(--s2) 0 0;font-family:var(--display);font-size:var(--t-cap-sm);font-weight:600}
 .sec{padding:var(--s3) 0;border-top:2px solid var(--line)}
-.sec h3{margin:0 0 var(--s1);font-family:var(--display);font-size:var(--t-btn);font-weight:600;line-height:1.4}
+.sec h2{margin:0 0 var(--s1);font-family:var(--display);font-size:var(--t-btn);font-weight:600;line-height:1.4}
 .sec p{margin:0;font-size:var(--t-label);line-height:1.6}
 .app.dialogged{position:relative;overflow:hidden}
 .scrim{position:absolute;inset:0;background:rgba(10,14,20,.62);display:grid;place-items:center;padding:var(--s4);z-index:5}
@@ -327,3 +329,7 @@ button.big>span,.chip>span{display:block;padding-top:.08em}
   .digits span{transition:color .2s}
 }
 @media print{*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.typebox input::placeholder{color:var(--text-2);opacity:1}
+.row:focus-visible{outline-offset:-4px}
+.field>:not(.st){min-width:0}.field .st{flex:none}

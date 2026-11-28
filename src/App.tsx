@@ -100,7 +100,7 @@ export default function App() {
   useEffect(() => {
     if (k.phase !== "done" || view !== "home") return;
     const sheet = document.querySelector(".sheet");
-    sheet?.scrollIntoView({ behavior: "smooth", block: "start" });
+    sheet?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
     sheet?.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true }); // screen readers start at the new content
   }, [k.phase, view]);
 
@@ -245,7 +245,7 @@ export default function App() {
       </Hero>
 
       <Dock>
-        {k.notice && <Notice icon="info" text={k.notice} role="alert" action={k.noticeRetry ? S.tryAgain : undefined} onAction={k.noticeRetry ? k.retryVoice : undefined} />}
+        {k.notice && <Notice icon="info" text={k.notice} action={k.noticeRetry ? S.tryAgain : undefined} onAction={k.noticeRetry ? k.retryVoice : undefined} />}
         {!online && <Notice calm icon="wifioff" text={T.offline} />}
         {started && k.phase === "followup" && <p className="steps" role="status">{S.stepOf(steps.n, steps.total)}</p>}
         {current && !current.core && <Notice calm text={S.beta} />}

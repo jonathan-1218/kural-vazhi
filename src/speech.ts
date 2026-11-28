@@ -195,8 +195,11 @@ export async function speak(text: string, lang: string): Promise<void> {
     await sleep(Math.min(text.length * 40, 2500));
     return;
   }
+  const t0 = Date.now();
+  const deadline = t0 + 4000; // a SILENT engine (no onstart) never blocks typing longer than this
+  let alive = false; // the engine has started speaking at least once
   for (const part of chunks(text)) {
-    if (myFlag !== cancelFlag) return;
+    if (myFlag !== cancelFlag || (!alive && Date.now() > deadline)) return;
     await new Promise<void>((resolve) => {
       const u = new SpeechSynthesisUtterance(part);
       u.lang = lang;
@@ -204,6 +207,9 @@ export async function speak(text: string, lang: string): Promise<void> {
       u.pitch = 1;
       if (voice) u.voice = voice;
       let ended = false;
+      let started = false;
+      const cs = Date.now();
+      u.onstart = () => { started = true; alive = true; };
       let timer = 0;
       const end = () => {
         if (ended) return;
@@ -213,12 +219,16 @@ export async function speak(text: string, lang: string): Promise<void> {
       };
       u.onend = end;
       u.onerror = end;
-      window.speechSynthesis.speak(u);
+      try { window.speechSynthesis.speak(u); } catch { end(); return; }
       // Safety net if the engine never fires onend. Cancel so it cannot keep talking over the mic.
-      timer = window.setTimeout(() => {
-        if (!ended && myFlag === cancelFlag) window.speechSynthesis.cancel();
+      // A silent engine (never fires onstart) is given up on at the overall deadline; a speaking one gets the full time.
+      const giveUp = () => {
+        if (ended) return;
+        if (started && Date.now() < cs + Math.max(4000, part.length * 200)) { timer = window.setTimeout(giveUp, 1000); return; }
+        if (myFlag === cancelFlag) window.speechSynthesis.cancel();
         end();
-      }, Math.max(4000, part.length * 200));
+      };
+      timer = window.setTimeout(giveUp, Math.max(500, deadline - Date.now()));
     });
   }
 }

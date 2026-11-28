@@ -73,7 +73,7 @@ export const Stage = ({ caption, phase, interim, heard, row, onMic, micLabel, st
       <p className="interim">{interim ? `“${interim}”` : ""}</p>
     </>
   );
-  const heardLine = !live && heard ? <p className="heard">{heard}</p> : null;
+  const heardLine = !live && heard ? <p className="heard" role="status">{heard}</p> : null;
   if (row) {
     return (
       <section className="stage row">
@@ -248,15 +248,15 @@ export const Segmented = ({ options, value, onChange }: { options: Array<{ id: s
 export const Points = ({ items }: { items: Array<{ icon: string; text: string }> }) => (
   <ul className="points">{items.map((p, i) => <li key={i}><span className="pi"><Icon name={p.icon} size={24} sw={2.6} /></span><span>{p.text}</span></li>)}</ul>
 );
-export const DocSection = ({ title, children }: { title: string; children?: React.ReactNode }) => <div className="sec"><h3>{title}</h3><p>{children}</p></div>;
+export const DocSection = ({ title, children }: { title: string; children?: React.ReactNode }) => <div className="sec"><h2>{title}</h2><p>{children}</p></div>;
 
 /** Delete-my-data dialog. Traps Tab inside the dialog, closes on Escape, and returns focus to the opener. */
 export function DeleteDialog({ title, body, yes, no, onYes, onNo }: {
   title: string; body: string; yes: string; no: string; onYes: () => void; onNo: () => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const opener = useRef(document.activeElement as HTMLElement | null); // captured at render, before autoFocus moves focus
   useEffect(() => {
-    const opener = document.activeElement as HTMLElement | null;
     const key = (e: KeyboardEvent) => {
       if (e.key === "Escape") { e.preventDefault(); onNo(); return; }
       if (e.key !== "Tab") return;
@@ -267,7 +267,7 @@ export function DeleteDialog({ title, body, yes, no, onYes, onNo }: {
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     };
     document.addEventListener("keydown", key);
-    return () => { document.removeEventListener("keydown", key); opener?.focus?.(); };
+    return () => { document.removeEventListener("keydown", key); opener.current?.focus?.(); };
   }, [onNo]);
   return (
     <div className="scrim"><div className="dialog" role="alertdialog" aria-modal="true" aria-labelledby="kv-del-title" ref={ref}>

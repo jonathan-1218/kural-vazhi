@@ -418,6 +418,43 @@ await run("demo mode plays the whole conversation by itself, in English and Tami
   }
 });
 
+await run("demo replays after Start over; XL Tamil never overflows at 320 px (results and form)", async () => {
+  const page = await newPage(() => { delete window.SpeechRecognition; delete window.webkitSpeechRecognition; localStorage.setItem("kv-prefs", JSON.stringify({ size: "xl" })); }, BASE + "?lang=ta&demo=1");
+  await page.setViewportSize({ width: 320, height: 740 });
+  let worst = -999;
+  for (let i = 0; i < 300 && !(await page.$(".paper")); i++) {
+    worst = Math.max(worst, await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth));
+    await page.waitForTimeout(500);
+  }
+  assert.ok(worst <= 0, `page scrolls sideways by ${worst}px`);
+  await page.click(".sheet .no-print button:last-child"); // Start over
+  await page.click(".demo-link");
+  await page.waitForFunction(() => document.querySelector(".typebox input")?.value.length > 0, null, { timeout: 30000 });
+  await page.context().close();
+});
+
+await run("silent TTS (never fires onend) does not block typing for more than ~8 s", async () => {
+  const silent = () => Object.defineProperty(window, "speechSynthesis", { configurable: true, value: { speak() {}, cancel() {}, getVoices: () => [], addEventListener() {} } });
+  const ctx = await browser.newContext({ viewport: { width: 360, height: 740 } });
+  const page = await ctx.newPage();
+  await page.addInitScript(silent);
+  await page.addInitScript(noRecognition);
+  await page.goto(BASE + "?lang=en");
+  await page.click("button.mic");
+  const t = Date.now();
+  await page.waitForSelector('.typebox[data-waiting="true"]', { timeout: 20000 });
+  assert.ok(Date.now() - t < 11000, `typing blocked for ${Date.now() - t} ms`);
+  await ctx.close();
+});
+
+await run("legal page has no skipped heading level (h1 then h2)", async () => {
+  const page = await newPage(noRecognition, BASE + "?lang=en");
+  await page.click(".top-actions .iconbtn:last-child");
+  await page.click(".list >> text=Legal"); await page.click("text=Privacy policy");
+  assert.equal(await page.locator("h3").count(), 0, "legal sections should be h2");
+  await page.context().close();
+});
+
 await browser.close();
 stop();
 if (failed) process.exit(1);
