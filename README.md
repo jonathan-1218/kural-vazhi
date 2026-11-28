@@ -13,6 +13,10 @@ Live: https://kural-vazhi.vercel.app · Repo: https://github.com/jonathan-1218/k
 
 Speech uses only the browser's built-in Web Speech API (recognition and synthesis). There are no API keys, no paid services and no environment variables. `docker compose up --build` works with no `.env` file.
 
+## Future: API-key upgrade (placeholders only)
+
+Better Tamil/Hindi speech, real voices and an optional LLM for free-form answers can be added later. `.env.example` has empty placeholders and `src/providers.ts` reports `"browser"` while they are blank; nothing is implemented or called. Browser keys are public, so real keys belong behind a small server proxy with a spending cap and a per-user rate limit. See `docs/ARCHITECTURE.md`.
+
 ## Quick start
 
 ```
