@@ -109,7 +109,7 @@ async function send(page, text) {
   await waitReady(page);
   await page.fill(".typebox input", text);
   await page.click(".typebox button[type=submit]");
-  await page.waitForSelector('.typebox[data-waiting="false"]');
+  await page.waitForFunction(() => !document.querySelector(".typebox") || document.querySelector('.typebox[data-waiting="false"]')); // the box is gone once the sheet is done
 }
 
 const browser = await chromium.launch();
@@ -452,6 +452,21 @@ await run("legal page has no skipped heading level (h1 then h2)", async () => {
   await page.click(".top-actions .iconbtn:last-child");
   await page.click(".list >> text=Legal"); await page.click("text=Privacy policy");
   assert.equal(await page.locator("h3").count(), 0, "legal sections should be h2");
+  await page.context().close();
+});
+
+await run("a tap on a scheme card while the app is still speaking is not dropped; finished sheet has one Start over and no dead controls", async () => {
+  const page = await newPage(noRecognition, BASE + "?lang=en");
+  await page.click("button.mic");
+  for (const t of ["Ravi Kumar", "yes", "55", "yes", "I am a farmer, I have 2 acres, income is low", "Tamil Nadu"]) await send(page, t);
+  await page.waitForSelector(".scheme");
+  assert.equal(await page.locator('.typebox[data-waiting="true"]').count(), 0, "test needs the app to be speaking");
+  await page.click(".scheme >> nth=0"); // tap during speech
+  await page.waitForSelector(".field", { timeout: 15000 }); // the form step started
+  for (const t of ["Madurai", "yes", "9876543210", "yes"]) await send(page, t);
+  await page.waitForSelector(".paper", { timeout: 60000 });
+  assert.equal(await page.locator(".typebox").count(), 0, "no type box on the finished sheet");
+  assert.equal(await page.locator("button:has-text('Start over')").count(), 1, "Start over appears once");
   await page.context().close();
 });
 
