@@ -148,17 +148,17 @@ const ENGLISH_NUMBERS: Array<[number, string]> = [
 ];
 for (const [n, words] of ENGLISH_NUMBERS) for (const w of words.split(" ")) FULL[w] = n;
 
-reg(UNITS, 0, "zero oh sifar பூஜ்ஜியம் பூஜ்யம் சைபர் ஜீரோ शून्य ज़ीरो जीरो");
-reg(UNITS, 1, "one ek ஒன்று ஒண்ணு ஒன்னு ஒரு एक");
-reg(UNITS, 2, "two do இரண்டு ரெண்டு दो");
-reg(UNITS, 3, "three teen மூன்று மூணு तीन");
-reg(UNITS, 4, "four char நான்கு நாலு चार");
-reg(UNITS, 5, "five paanch panch ஐந்து அஞ்சு पाँच पांच");
-reg(UNITS, 6, "six chhe chah ஆறு छह छः");
-reg(UNITS, 7, "seven saat ஏழு सात");
-reg(UNITS, 8, "eight aath எட்டு आठ");
-reg(UNITS, 9, "nine nau ஒன்பது ஒம்பது ஒம்போது நவ नौ");
-reg(UNITS, 10, "ten das பத்து दस");
+reg(UNITS, 0, "ஜீரோ ஜிரோ ஸீரோ ஓ ज़ीरो जीरो ज़ीरो zero oh sifar பூஜ்ஜியம் பூஜ்யம் சைபர் ஜீரோ शून्य ज़ीरो जीरो");
+reg(UNITS, 1, "one ek ஒன் வன் वन ஒன்று ஒண்ணு ஒன்னு ஒரு एक");
+reg(UNITS, 2, "two do டூ து टू இரண்டு ரெண்டு दो");
+reg(UNITS, 3, "three teen த்ரீ திரீ थ्री மூன்று மூணு तीन");
+reg(UNITS, 4, "four char ஃபோர் போர் फोर நான்கு நாலு चार");
+reg(UNITS, 5, "five paanch ஃபைவ் பைவ் फाइव panch ஐந்து அஞ்சு पाँच पांच");
+reg(UNITS, 6, "six chhe சிக்ஸ் सिक्स chah ஆறு छह छः");
+reg(UNITS, 7, "seven saat செவன் सेवन ஏழு सात");
+reg(UNITS, 8, "eight aath எய்ட் ஏட் एट எட்டு आठ");
+reg(UNITS, 9, "nine nau நைன் नाइन ஒன்பது ஒம்பது ஒம்போது நவ नौ");
+reg(UNITS, 10, "ten das டென் टेन பத்து दस");
 
 reg(TENS, 20, "twenty bees இருபது बीस");
 reg(TENS, 30, "thirty tees முப்பது तीस");
@@ -410,13 +410,13 @@ export function parseOccupationAnswer(text: string): Profile | undefined {
 // ------------------------------------------------------------ yes/no, commands
 
 const YES_START = [
-  "ஆம", "சரி", "ஹா", "seri", "sari", "aam", "amam",
+  "ஆம", "ஆமா", "அம்ம", "அமா", "ஆமாம", "சரி", "ஹா", "யெஸ்", "யேஸ்", "ஓகே", "ஒகே", "கரெக்ட", "यस", "येस", "ओके", "ओकै", "seri", "sari", "aam", "amam",
   "haan", "hanji", "haa", "हाँ", "हां", "हा", "सही", "ठीक", "बिल्कुल", "बिलकुल", "जी",
   "sahi", "theek", "thik", "bilkul", "bilkool",
 ];
 const YES_EXACT = ["yes", "yeah", "yep", "yup", "ok", "okay", "correct", "right", "sure", "ha", "han", "ji", "hmm", "haa"];
 const NO_START = [
-  "இல்ல", "வேண்டாம", "தவறு", "தப்பு", "சரியில்ல", "illa", "vendam", "venda", "incorrect",
+  "நோ", "नो", "இல்ல", "இல்லை", "வேண்டாம", "தவறு", "தப்பு", "சரியில்ல", "illa", "vendam", "venda", "incorrect",
   "nahi", "nahin", "नहीं", "नही", "नहि", "galat", "गलत", "wrong", "mat",
 ];
 const NO_EXACT = ["no", "nope", "na", "naa", "nai", "not", "isnt", "incorrect", "ना", "नइ"];
