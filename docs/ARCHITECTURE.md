@@ -59,8 +59,12 @@ Run `npm test`.
 
 ## Fonts
 
-Inter, Noto Sans Tamil and Noto Sans Devanagari (weights 400 and 600) come from `@fontsource` packages imported in `src/main.tsx`, so they are bundled and work offline. `main.tsx` keeps the loading screen up until fonts are ready (at least 700 ms, at most 2.5 s). The CSS font stack in `src/styles.css` falls back to system fonts.
+Inter, Noto Sans Tamil and Noto Sans Devanagari (weights 400 and 600) come from `@fontsource` packages, declared woff2-only in `src/fonts.css` (imported by `src/main.tsx`), so they are bundled and work offline. `main.tsx` keeps the loading screen up until fonts are ready (at least 700 ms, at most 2.5 s). The CSS font stack in `src/styles.css` falls back to system fonts.
 
 ## Service worker
 
-`public/sw.js` (cache `kural-vazhi-v4`): on install it caches the shell, then reads `index.html` to find the built JS and CSS, and reads the CSS to find the `.woff2` fonts, so an offline first reload is not blank. Fetches are network-first with a cache fallback. Bump the cache name when changing this logic. Check it with `node tests/pwa.mjs`.
+`public/sw.js` (cache `kural-vazhi-v5`): on install it caches the shell, then reads `index.html` to find the built JS and CSS, and reads the CSS to find the `.woff2` fonts, so an offline first reload is not blank. Fetches are network-first; a request that takes over 3 s falls back to the cache, so a stalled connection still opens the app. Bump the cache name when changing this logic. Check it with `node tests/pwa.mjs`.
+
+## Upgrade path: API keys (placeholders only, not implemented)
+
+`.env.example` lists empty `VITE_*` placeholders for better speech-to-text (BHASHINI, Sarvam, Google, Azure, AI4Bharat), text-to-speech voices and an optional LLM. `src/providers.ts` exposes `activeSpeechProvider()`, which returns `"browser"` when none is set (always, today). Nothing calls the network. When a provider is implemented, `speech.ts` and the slot parser would branch on it and keep the browser path as the fallback. Browser (`VITE_*`) keys are public, so a real key belongs behind a small server proxy that adds the key, caps spend and rate-limits per user; the app would only know the proxy URL.
