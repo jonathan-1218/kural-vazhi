@@ -211,10 +211,10 @@ const en: Strings = {
   btnWidow: "Widow",
   btnStudentParent: "Parent of a student",
   btnOther: "Other",
-  noSpeechApi: "This browser has no built-in speech recognition. Use Chrome on Android or desktop, or type below. The app still speaks answers aloud.",
+  noSpeechApi: "This browser has no built-in speech recognition. For voice, open this page in Chrome or Edge. Or type below, or try Demo mode. The app still speaks answers aloud.",
   micBlocked: "Microphone access is blocked. Allow the microphone in your browser, or type below.",
   langUnsupported: "This browser cannot recognise that language by voice. Please tap the options or type.",
-  networkIssue: "Speech recognition needs an internet connection in this browser. Tap the options or type.",
+  networkIssue: "Voice is blocked or offline in this browser (Brave and Firefox often block it). For voice, open this page in Chrome or Edge. You can also tap the options, type, or use Demo mode.",
   noVoice: "No voice for this language was found, so replies are shown as text. Use Chrome, and install this language's voice in your device settings.",
 };
 
@@ -302,10 +302,10 @@ const ta: Strings = {
   btnWidow: "கணவரை இழந்தவர்",
   btnStudentParent: "மாணவரின் பெற்றோர்",
   btnOther: "மற்றவை",
-  noSpeechApi: "இந்த உலாவியில் குரல் அறிதல் இல்லை. ஆண்ட்ராய்டு அல்லது கணினியில் Chrome பயன்படுத்துங்கள், அல்லது கீழே தட்டச்சு செய்யுங்கள்.",
+  noSpeechApi: "இந்த உலாவியில் குரல் அறிதல் இல்லை. குரலுக்கு இந்தப் பக்கத்தை Chrome அல்லது Edge-இல் திறங்கள். அல்லது கீழே தட்டச்சு செய்யுங்கள், அல்லது டெமோ முறையைப் பாருங்கள். பதில்கள் இன்னும் குரலில் வரும்.",
   micBlocked: "மைக்ரோஃபோன் அனுமதி தடுக்கப்பட்டுள்ளது. உலாவியில் அனுமதியுங்கள் அல்லது தட்டச்சு செய்யுங்கள்.",
   langUnsupported: "இந்த உலாவி அந்த மொழியைக் குரலில் அறியாது. பொத்தான்களைத் தொடுங்கள் அல்லது தட்டச்சு செய்யுங்கள்.",
-  networkIssue: "இந்த உலாவியில் குரல் அறிதலுக்கு இணையம் தேவை. பொத்தான்களைத் தொடுங்கள் அல்லது தட்டச்சு செய்யுங்கள்.",
+  networkIssue: "இந்த உலாவியில் குரல் தடுக்கப்பட்டுள்ளது அல்லது இணையம் இல்லை (Brave, Firefox பெரும்பாலும் தடுக்கும்). குரலுக்கு இந்தப் பக்கத்தை Chrome அல்லது Edge-இல் திறங்கள். பொத்தான்களைத் தட்டலாம், தட்டச்சு செய்யலாம், அல்லது டெமோ முறையைப் பயன்படுத்தலாம்.",
   noVoice: "இந்த மொழிக்கான குரல் கிடைக்கவில்லை, பதில்கள் எழுத்தில் காட்டப்படும். Chrome பயன்படுத்தி, போன் அமைப்புகளில் இந்த மொழியின் குரலை நிறுவவும்.",
 };
 
@@ -393,10 +393,10 @@ const hi: Strings = {
   btnWidow: "विधवा",
   btnStudentParent: "विद्यार्थी के अभिभावक",
   btnOther: "अन्य",
-  noSpeechApi: "इस ब्राउज़र में आवाज़ पहचान नहीं है। Android या कंप्यूटर पर Chrome इस्तेमाल करें, या नीचे लिखें।",
+  noSpeechApi: "इस ब्राउज़र में आवाज़ पहचान नहीं है। आवाज़ के लिए यह पेज Chrome या Edge में खोलें। या नीचे लिखें, या डेमो मोड देखें। जवाब फिर भी बोलकर सुनाए जाएँगे।",
   micBlocked: "माइक्रोफ़ोन की अनुमति बंद है। ब्राउज़र में अनुमति दें, या नीचे लिखें।",
   langUnsupported: "यह ब्राउज़र उस भाषा को आवाज़ से नहीं पहचानता। विकल्प दबाइए या लिखिए।",
-  networkIssue: "इस ब्राउज़र में आवाज़ पहचान के लिए इंटरनेट चाहिए। विकल्प दबाइए या लिखिए।",
+  networkIssue: "इस ब्राउज़र में आवाज़ बंद है या इंटरनेट नहीं है (Brave और Firefox अक्सर इसे रोकते हैं)। आवाज़ के लिए यह पेज Chrome या Edge में खोलें। आप विकल्प दबा सकते हैं, लिख सकते हैं, या डेमो मोड देख सकते हैं।",
   noVoice: "इस भाषा की आवाज़ नहीं मिली, जवाब लिखित में दिखेंगे। Chrome इस्तेमाल करें और फ़ोन की सेटिंग में इस भाषा की आवाज़ इंस्टॉल करें।",
 };
 

@@ -15,7 +15,7 @@ Sources were read on 29 Nov 2026. Claims about other products come from their ow
 
 - Asks name, age, work, then land, income and state only if missing, by voice, one question at a time.
 - Tamil, Hindi, English and Hinglish, including Roman-letter Tamil ("onnu, rendu, moonu"), spelling slips, Tamil fused numbers (அம்பத்தஞ்சு) and numbers written in the other script.
-- Matches 19 sourced schemes (17 central, 2 Tamil Nadu) and, uniquely, **explains near misses** ("you are not eligible for X because the age limit is 18 to 40").
+- Matches 25 sourced schemes (23 central, 2 Tamil Nadu) and, uniquely, **explains near misses** ("you are not eligible for X because the age limit is 18 to 40").
 - Prints a **pre-filled help sheet**: documents to bring and where to apply, so the first trip to the office is the only trip.
 - Never asks for Aadhaar, bank details or OTP. Never submits anything.
 - Runs with **no key and no server**: Chrome's built-in speech, rules in the browser, installable offline PWA, one `docker compose up`.
@@ -31,6 +31,6 @@ Sources were read on 29 Nov 2026. Claims about other products come from their ow
 
 ## Honest weaknesses
 
-- 19 schemes versus 4500+ on myScheme. We are a first stop, not a database.
+- 25 schemes versus 4500+ on myScheme. We are a first stop, not a database.
 - Chrome's Tamil speech recognition is inconsistent; our parser compensates but cannot fix a bad transcript.
 - No official data feed yet; eligibility rules are hand-checked against sources and dated.
