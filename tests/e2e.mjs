@@ -306,6 +306,23 @@ await run("work: Tamil and Hindi words for the same jobs", async () => {
   }
 });
 
+await run("no horizontal overflow at 320 to 1280 px, English and Tamil, on the welcome, conversation and settings screens", async () => {
+  for (const lang of ["en", "ta"]) {
+    for (const width of [320, 360, 390, 768, 1280]) {
+      const page = await newPage(noRecognition, BASE + `?lang=${lang}`);
+      await page.setViewportSize({ width, height: 740 });
+      const wide = () => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      assert.ok((await wide()) <= 0, `welcome overflows at ${width}px (${lang})`);
+      await page.click("button.mic");
+      await waitReady(page);
+      assert.ok((await wide()) <= 0, `conversation overflows at ${width}px (${lang})`);
+      await page.click(".iconbtn");
+      assert.ok((await wide()) <= 0, `settings overflows at ${width}px (${lang})`);
+      await page.context().close();
+    }
+  }
+});
+
 await run("demo mode plays the whole conversation by itself, in English and Tamil", async () => {
   for (const lang of ["en", "ta"]) {
     const page = await newPage(noRecognition, BASE + `?lang=${lang}&demo=1`);

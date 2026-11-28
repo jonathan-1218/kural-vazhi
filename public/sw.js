@@ -1,6 +1,6 @@
 // Minimal offline cache so the app shell opens without a network connection.
 // Speech recognition itself may still need a network in some browsers.
-const CACHE = "kural-vazhi-v3";
+const CACHE = "kural-vazhi-v4";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", (event) => {
