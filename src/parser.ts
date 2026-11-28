@@ -395,8 +395,12 @@ export function parseAge(text: string): number | undefined {
   const year = toks.map((t) => (/^(19|20)\d\d$/.test(t) ? parseInt(t, 10) : 0)).find((y) => y > 0);
   const thisYear = new Date().getFullYear();
   if (year && year <= thisYear - 1 && thisYear - year <= 110) return thisYear - year;
+  if (/(^|[\s(])[-−–]\s*\d/.test(text)) return undefined; // "-5" is not an age
+  // Tanglish "naalu patthu" = four tens = 40 (the unit word alone would read as 4)
+  const ti = toks.findIndex((t, i) => /^(patthu|pathu|padhu|பத்து)$/i.test(toks[i + 1] ?? "") && UNITS[t] !== undefined && UNITS[t] >= 2 && UNITS[t] < 10);
+  if (ti >= 0) return UNITS[toks[ti]] * 10;
   const n = findAge(toks) ?? numberFromTokens(toks);
-  return n !== undefined && n >= 1 && n <= 110 ? Math.round(n) : undefined;
+  return n !== undefined && Number.isInteger(n) && n >= 1 && n <= 110 ? n : undefined; // "12.5": ask again, do not round
 }
 
 export function parseLand(text: string): number | undefined {
@@ -564,9 +568,12 @@ const DISTRICT_FILLER = /\s*(மாவட்டம்|மாவட்டத்�
 const DISTRICT_PREFIX = /^(i live in|i am from|i'm from|i stay in|we live in|from|my district is|my district|district is|district|it is|it's|its|என் மாவட்டம்|மாவட்டம்|என் ஊர்|எங்க ஊர்|நான்|मेरा ज़िला|मेरा जिला|ज़िला|जिला|मैं|मेरा गाँव|मेरा गांव)\s+/i;
 const DISTRICT_SUFFIX = /\s*(में रहता हूँ|में रहती हूँ|में रहता हूं|में रहती हूं|से हूँ|से हूं|में|है|हूँ|हूं|இருக்கிறேன்|இருக்கேன்|இருக்கோம்|என் ஊர்)\s*$/i;
 
+// "I don't know", "skip", "no" and the like are answers, not names (small list: only the clear cases)
+const NOT_A_NAME = /^(i\s*(do not|don't|dont)\s*know|dont\s*know|don't\s*know|no\s*idea|skip(\s*it)?|none|nothing|nobody|no|nope|test|hello|hi|தெரியாது|தெரியல|தெரியலை|पता नहीं|नहीं पता|छोड़ो|छोड़ दो|nahi malum|theriyadhu)$/i;
+
 export function cleanName(text: string): string | undefined {
   const t = text.trim().replace(NAME_FILLER, "").replace(NAME_SUFFIX, "").replace(/[.!?।]+$/, "").trim();
-  if (!t || /\d/.test(t)) return undefined;
+  if (!t || /\d/.test(t) || !/[\p{L}]/u.test(t) || NOT_A_NAME.test(t) || [...t.replace(/\s/g, "")].length < 2) return undefined;
   return t.length > 60 ? t.slice(0, 60) : t;
 }
 

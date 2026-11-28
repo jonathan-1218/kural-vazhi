@@ -324,4 +324,13 @@ test("choosing a scheme by saying its name", () => {
   assert.equal(pick("hello there"), undefined);
 });
 
+test("QA edge cases: non-names rejected, odd ages rejected, Tanglish forty", () => {
+  for (const t of ["I don't know", "skip", "x", "😀😀", "no idea"]) assert.equal(parseNameAnswer(t)?.name, undefined, t);
+  assert.equal(parseNameAnswer("Ravi Kumar")?.name, "Ravi Kumar");
+  assert.equal(parseAge("-5"), undefined);
+  assert.equal(parseAge("12.5"), undefined);
+  assert.equal(parseAge("naan naalu patthu"), 40);
+  assert.equal(parseAge("45"), 45);
+});
+
 console.log(`\n${passed} tests passed`);

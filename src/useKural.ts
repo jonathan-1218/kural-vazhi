@@ -80,6 +80,7 @@ export function useKural() {
   const selectedRef = useRef<Scheme | undefined>();
   const tokenRef = useRef(0);
   const injectRef = useRef<((t: string) => void) | null>(null);
+  const pendingTap = useRef<string | null>(null); // a tap made while the app was still speaking: it cuts the speech short and runs next
   const listenerRef = useRef(new Listener());
   const resultsSpokenRef = useRef(false);
   const formIntroRef = useRef(false);
@@ -143,6 +144,7 @@ export function useKural() {
 
   async function say(tok: number, text: string) {
     check(tok);
+    if (pendingTap.current) return; // the person already tapped: do not read this out
     setCaption(text);
     pushLog("app", text);
     setSpeaking(true);
@@ -151,10 +153,10 @@ export function useKural() {
     // Leave time to read the text, especially when no voice is installed.
     const minimum = Math.min(text.length * 35, 3000);
     const elapsed = Date.now() - started;
-    if (elapsed < minimum) await sleep(minimum - elapsed);
+    if (elapsed < minimum && !pendingTap.current) await sleep(minimum - elapsed);
     if (tok !== tokenRef.current) throw new Cancelled(); // a newer flow owns the UI state now
     setSpeaking(false);
-    await sleep(250); // let the speaker tail die out before the mic opens (avoids hearing ourselves)
+    if (!pendingTap.current) await sleep(250); // let the speaker tail die out before the mic opens (avoids hearing ourselves)
     check(tok);
   }
 
@@ -176,6 +178,7 @@ export function useKural() {
         listenerRef.current.abort();
         done({ text, alts: [], confidence: 1, source: "ui" });
       };
+      if (pendingTap.current) { const t = pendingTap.current; pendingTap.current = null; injectRef.current(t); return; }
       if (!auto || textModeRef.current || !speechSupported) {
         setListening(false);
         return; // wait for a tap or typed text
@@ -297,7 +300,7 @@ export function useKural() {
         const altCmd = inp.alts.map(parseCommand).find(Boolean); // e.g. "what?" heard as an alternative
         if (altCmd === "repeat") { needPrompt = true; continue; }
         failures++;
-        if (failures >= 2) await say(tok, S().gentle2);
+        if (failures >= 2) { await say(tok, S().gentle2); needPrompt = true; }
         else { await say(tok, S().gentle1); needPrompt = true; }
         await sleep(600);
         continue;
@@ -305,7 +308,7 @@ export function useKural() {
       if (used === inp.text && inp.source === "voice" && inp.confidence < 0.25) { // we read back and confirm anyway, so be generous
         failures++;
         const noisy = true; // a very poor guess is almost always background noise
-        if (failures >= 2) await say(tok, S().gentle2);
+        if (failures >= 2) { await say(tok, S().gentle2); needPrompt = true; }
         else { await say(tok, noisy ? S().noise : S().gentle1); needPrompt = true; } // hear the question again, once
         await sleep(600);
         continue;
@@ -586,6 +589,7 @@ export function useKural() {
 
   function cancelAll() {
     tokenRef.current++;
+    pendingTap.current = null;
     cancelSpeech();
     listenerRef.current.abort();
     injectRef.current?.("");
@@ -704,6 +708,15 @@ export function useKural() {
     return true;
   };
 
+  /** A tap on a card or a tool button: acts at once, cutting speech short if the app is still talking. */
+  const tap = (text: string): boolean => {
+    if (!startedRef.current) return false;
+    if (injectRef.current) { injectRef.current(text); return true; }
+    pendingTap.current = text;
+    cancelSpeech();
+    return true;
+  };
+
   const changeLanguage = (code: LangCode) => {
     langRef.current = code;
     setLangState(code);
@@ -736,7 +749,7 @@ export function useKural() {
     const s = schemes.find((x) => x.id === id);
     if (!s || !startedRef.current) return;
     const idx = schemes.findIndex((x) => x.id === id);
-    if (injectRef.current && idx < 5) injectRef.current(String(idx + 1));
+    if (idx < 5) tap(String(idx + 1));
   };
 
   // Warn once if no voice is installed for the chosen language.
@@ -760,7 +773,7 @@ export function useKural() {
     buttonsOnly, notice, noticeRetry, log, textMode, hasSaved, waiting, demoAnswers, heard, nearMiss,
     startIn, startDemo,
     ui: ui(), S: S(),
-    start, resume, retryVoice, startOver, clearData, micTap, inject, changeLanguage, editSlot, selectScheme,
+    start, resume, retryVoice, startOver, clearData, micTap, inject, tap, changeLanguage, editSlot, selectScheme,
     occupationLabel: (p: Profile) => occupationLabel(ui(), p),
     incomeLabel: (i: Profile["income"]) => incomeLabel(ui(), i),
   };

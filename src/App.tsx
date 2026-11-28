@@ -343,13 +343,13 @@ export default function App() {
           </section>
         )}
 
-        {started && (
+        {started && k.phase !== "done" && (
           <>
             <TypeBox
               value={typed} onChange={setTyped} onSend={submit} placeholder={S.typePlaceholder} ariaLabel={S.typeInstead}
               send={S.send} waiting={k.waiting}
             />
-            <Tools onRepeat={() => k.inject("repeat")} onBack={() => k.inject("back")} onStart={k.startOver} repeat={S.repeat} back={S.back} start={S.startOver} />
+            <Tools onRepeat={() => k.tap("repeat")} onBack={() => k.tap("back")} onStart={k.startOver} repeat={S.repeat} back={S.back} start={S.startOver} />
           </>
         )}
       </Dock>

@@ -333,3 +333,4 @@ button.big>span,.chip>span{display:block;padding-top:.08em}
 .typebox input::placeholder{color:var(--text-2);opacity:1}
 .row:focus-visible{outline-offset:-4px}
 .field>:not(.st){min-width:0}.field .st{flex:none}
+.chip{overflow-wrap:anywhere;min-width:0;max-width:100%}
