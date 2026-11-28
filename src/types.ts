@@ -20,6 +20,8 @@ export interface Profile {
   childClass?: number;
   girlChild?: boolean;
   state?: "TN" | "other";
+  /** Optional questions the person chose to skip, so they are not asked again. */
+  skipped?: Slot[];
 }
 
 export type Slot = "name" | "occupation" | "age" | "land" | "income" | "state";
@@ -29,6 +31,9 @@ export interface L3 {
   ta: string;
   hi: string;
 }
+
+/** Why a scheme matched, as the facts its own rule looks at. Text is only shown for facts the person actually gave. */
+export type Basis = "farmer" | "worker" | "job" | "low" | "notHigh" | "widow" | "student" | "girl" | "tn" | "open" | ["age", number, number?];
 
 export interface Scheme {
   id: string;
@@ -43,6 +48,8 @@ export interface Scheme {
   apply: L3;
   /** Set for state schemes; shown only when the person's state matches. */
   state?: "TN";
+  /** The facts eligible() checks, used for the one-line "why you match". */
+  basis: Basis[];
   eligible: (p: Profile) => boolean;
   /** Why the person does NOT qualify, when it is close (age, income, class). Undefined when the scheme is simply not relevant. */
   why?: (p: Profile) => L3 | undefined;

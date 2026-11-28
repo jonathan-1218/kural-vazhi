@@ -1,4 +1,4 @@
-import type { L3, Profile, Scheme } from "./types";
+import type { Basis, L3, Profile, Scheme } from "./types";
 
 /**
  * Scheme pool. Every entry was checked on 2026-11-27 against the official page named in `source`
@@ -51,7 +51,7 @@ function ageOk(p: Profile, min: number, max = 200): boolean {
   return true;
 }
 
-const BASE: Array<Omit<Scheme, "apply" | "why">> = [
+const BASE: Array<Omit<Scheme, "apply" | "why" | "basis">> = [
   // ----------------------------------------------------------------------- farmers
   {
     id: "pm-kisan", priority: 1, source: MYSCHEME + "pm-kisan", verified: VERIFIED,
@@ -391,4 +391,16 @@ const WHY: Record<string, (p: Profile) => L3 | undefined> = {
   pmuy: (p) => (p.widow && !low(p) ? L("Only for poor households.", "ஏழைக் குடும்பங்களுக்கு மட்டும்.", "सिर्फ़ गरीब परिवारों के लिए।") : undefined),
 };
 
-export const SCHEMES: Scheme[] = BASE.map((s) => ({ ...s, apply: APPLY[s.id], why: WHY[s.id] }));
+// ------------------------------------------- what each rule above looks at (for "why you match")
+const BASIS: Record<string, Basis[]> = {
+  "pm-kisan": ["farmer", "notHigh"], pmfby: ["farmer"], kcc: ["farmer"],
+  ignwps: ["widow", "low", ["age", 40, 79]], ignoaps: [["age", 60], "low"], "vay-vandana": [["age", 70]],
+  nmmss: ["student", "notHigh"], ssy: ["girl"], pmuy: ["widow", "low"], "pm-jay": ["low"],
+  "pm-sym": ["worker", "notHigh", ["age", 18, 40]], apy: ["notHigh", ["age", 18, 40]],
+  pmsby: [["age", 18, 70]], pmjjby: [["age", 18, 50]], scss: [["age", 60]], pmjdy: ["open"], posa: ["open"],
+  "pudhumai-penn": ["tn", "girl", "student"], cmchis: ["tn", "low"],
+  "pm-svanidhi": ["job"], "pm-vishwakarma": ["job"], "pm-mudra": ["job"], pmkvy: ["job"],
+  "pmay-g": ["low", "farmer", "worker"], "nfsa-ration": ["low"],
+};
+
+export const SCHEMES: Scheme[] = BASE.map((s) => ({ ...s, apply: APPLY[s.id], why: WHY[s.id], basis: BASIS[s.id] ?? [] }));

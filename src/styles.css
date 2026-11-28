@@ -249,6 +249,9 @@ button.big>span,.chip>span{display:block;padding-top:.08em}
 [data-text="xl"]{--t-body:22px;--t-label:24px;--t-btn:26px;--t-cap-sm:30px;--t-cap:34px;--t-xl:40px}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .langbtn .ic{flex:none}
+.brand h1{margin:0;font:inherit;letter-spacing:inherit}
+.steps{margin:0;text-align:center;font-weight:600;color:var(--text-2)}
+.scheme .why{display:block;margin-top:2px;font-size:var(--t-cap-xs,15px);line-height:1.5;color:var(--accent-d)}
 .top-actions{display:flex;align-items:center;gap:var(--s2)}
 .resume{display:grid;grid-template-columns:1fr;gap:var(--s2)}
 /* tablets and desktops: same design, a wider column */

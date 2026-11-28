@@ -451,6 +451,14 @@ export function parseCommand(text: string): Command | undefined {
   return undefined;
 }
 
+/** "skip", "I don't know", "pass". Only short replies count, so a long sentence is never read as a skip. */
+export function parseSkip(text: string): boolean {
+  const toks = tokenize(text);
+  if (toks.length === 0 || toks.length > 4) return false;
+  return anyToken(toks, ["skip", "தவிர்", "छोड़", "छोड", "chhod", "chod"], ["pass", "next"], false)
+    || /\b(?:don t|dont|do not) know\b|\bno idea\b|\bnot sure\b|தெரியாது|தெரியல|theriyadhu|theriyala|पता नहीं|पता नही/.test(normalize(text));
+}
+
 // ----------------------------------------------------------- language names
 
 const LANG_NAMES: Array<[LangCode, string[]]> = [

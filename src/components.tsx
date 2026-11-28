@@ -32,6 +32,8 @@ const P: Record<string, React.ReactNode> = {
   doc: <path d="M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5" />,
   user: <><circle cx="12" cy="8" r="4" /><path d="M4 21c1-4 4-6 8-6s7 2 8 6" /></>,
   text: <path d="M4 19l5-14 5 14M6 14h6M16 19l3-8 3 8M17 17h4" />,
+  share: <path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6" />,
+  help: <><circle cx="12" cy="12" r="9" /><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17v.5" /></>,
   speed: <path d="M4 18a8 8 0 1 1 16 0M12 18l4-6" />,
 };
 
@@ -105,13 +107,14 @@ export const Logo = () => (
   </svg>
 );
 
-export const Top = ({ name, onSettings, settingsLabel, langLabel, onLang }: {
-  name: string; onSettings: () => void; settingsLabel: string; langLabel?: string; onLang?: () => void;
+export const Top = ({ name, onSettings, settingsLabel, onHelp, helpLabel, langLabel, onLang }: {
+  name: string; onSettings: () => void; settingsLabel: string; onHelp: () => void; helpLabel: string; langLabel?: string; onLang?: () => void;
 }) => (
   <header className="top no-print">
-    <div className="brand"><Logo /><span>{name}</span></div>
+    <div className="brand"><Logo /><h1>{name}</h1></div>
     <div className="top-actions">
       {langLabel && <button className="langbtn" onClick={onLang ?? onSettings} aria-label={langLabel}><Icon name="globe" size={24} /><span>{langLabel}</span></button>}
+      <button className="iconbtn" onClick={onHelp} aria-label={helpLabel}><Icon name="help" size={28} /></button>
       <button className="iconbtn" onClick={onSettings} aria-label={settingsLabel}><Icon name="sliders" size={28} /></button>
     </div>
   </header>
@@ -150,10 +153,10 @@ export const Chips = ({ items, onEdit }: { items: Array<{ id: string; label: str
       <span>{c.label} · <b>{c.value}</b></span><span className="pen"><Icon name="pencil" size={22} /></span></button>))}</div>
 );
 
-export const Schemes = ({ items, selected, onPick }: { items: Array<{ id: string; name: string; benefit: string }>; selected?: string; onPick: (id: string) => void }) => (
+export const Schemes = ({ items, selected, onPick }: { items: Array<{ id: string; name: string; benefit: string; why?: string }>; selected?: string; onPick: (id: string) => void }) => (
   <ul className="schemes">{items.map((x, i) => (
     <li key={x.id}><button className={`scheme ${selected === x.id ? "sel" : ""}`} onClick={() => onPick(x.id)} aria-pressed={selected === x.id}>
-      <span className="rank">{i + 1}</span><span className="txt"><span className="name">{x.name}</span><span className="benefit">{x.benefit}</span></span>
+      <span className="rank">{i + 1}</span><span className="txt"><span className="name">{x.name}</span><span className="benefit">{x.benefit}</span>{x.why && <span className="why">{x.why}</span>}</span>
       <span className="tick"><Icon name="check" size={22} sw={3} /></span></button></li>))}</ul>
 );
 export const SampleHint = ({ text }: { text: string }) => <p className="hint"><Icon name="info" size={26} /><span>{text}</span></p>;
@@ -164,19 +167,20 @@ export const Digits = ({ value = "", length = 10 }: { value?: string; length?: n
       <span className={value[i] ? "" : "blank"}>{value[i] ?? "0"}</span></React.Fragment>))}</div>
 );
 
-export const Sheet = ({ title, rows, scheme, docsTitle, docs, applyLabel, apply, foot, printLabel, startLabel, onPrint, onStart }: {
+export const Sheet = ({ title, rows, scheme, docsTitle, docs, applyLabel, apply, foot, printLabel, startLabel, onPrint, onStart, shareLabel, onShare }: {
   title: string; rows: Array<[string, string]>; scheme: { label: string; name: string }; docsTitle: string; docs: string[]; applyLabel: string; apply: string; foot: string;
-  printLabel: string; startLabel: string; onPrint?: () => void; onStart: () => void;
+  printLabel: string; startLabel: string; onPrint?: () => void; onStart: () => void; shareLabel?: string; onShare?: () => void;
 }) => (
   <section className="sheet">
     <article className="paper">
-      <h2>{title}</h2>
+      <h2 tabIndex={-1}>{title}</h2>
       <dl><dt>{scheme.label}</dt><dd>{scheme.name}</dd>{rows.map((r) => (<React.Fragment key={r[0]}><dt>{r[0]}</dt><dd>{r[1]}</dd></React.Fragment>))}</dl>
       <h3>{docsTitle}</h3><ul>{docs.map((d) => <li key={d}>{d}</li>)}</ul>
       <h3>{applyLabel}</h3><p className="apply">{apply}</p><p className="foot">{foot}</p>
     </article>
     <div className="buttons one no-print">
       <button className="big go" onClick={onPrint ?? (() => window.print())}><Icon name="printer" size={34} /><span>{printLabel}</span></button>
+      {onShare && <button className="big ghost" onClick={onShare}><Icon name="share" size={30} /><span>{shareLabel}</span></button>}
       <button className="big ghost" onClick={onStart}><Icon name="restart" size={30} /><span>{startLabel}</span></button>
     </div>
   </section>

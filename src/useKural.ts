@@ -5,8 +5,9 @@ import type { Strings } from "./lang";
 import { explainMisses, matchSchemes } from "./matcher";
 import {
   cleanDistrict, cleanName, detectLanguage, detectSpokenLanguage, parseAge, parseChoice, parseCommand, parseJob, parseNameAnswer,
-  matchByName, parseDigits, parseIncome, parseMobile, parseLand, parseState, parseYesNo,
+  matchByName, parseDigits, parseIncome, parseMobile, parseLand, parseSkip, parseState, parseYesNo,
 } from "./parser";
+import { nextSlot } from "./slots";
 import { Listener, cancelSpeech, hasVoice, meter, meterEnabled, speak, speechSupported } from "./speech";
 import type { Button, FormValues, L3, LangCode, Msg, Phase, Profile, Scheme, Slot, UiLang } from "./types";
 
@@ -20,6 +21,9 @@ const NOISY_LEVEL = 0.05;
 /** How long to keep listening in silence before saying "take your time". */
 const SILENCE_PATIENCE_MS = 15000;
 const STORE_KEY = "kural-vazhi-v1";
+const SKIP = "skip" as const;
+/** Optional questions accept "skip" / "I don't know" before anything else is tried. */
+const skippable = <T,>(parse: (text: string) => T | undefined) => (text: string): T | typeof SKIP | undefined => (parseSkip(text) ? SKIP : parse(text));
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 interface Input {
@@ -45,17 +49,6 @@ function initialLang(): LangCode {
   return "en";
 }
 
-/** What to ask next. Anything the person already said (in any order) is skipped. */
-function nextSlot(p: Profile): Slot | undefined {
-  if (!p.name) return "name";
-  if (p.age === undefined) return "age";
-  if (!p.occupation) return "occupation";
-  if (p.occupation === "farmer" && p.landAcres === undefined) return "land";
-  if (p.income === undefined) return "income";
-  if (p.state === undefined) return "state";
-  return undefined;
-}
-
 // ------------------------------------------------------------------------- hook
 
 export function useKural() {
@@ -72,6 +65,7 @@ export function useKural() {
   const [buttons, setButtons] = useState<Button[]>([]);
   const [buttonsOnly, setButtonsOnly] = useState(false);
   const [notice, setNotice] = useState("");
+  const [noticeRetry, setNoticeRetry] = useState(false); // the notice is about voice: offer a Try again button
   const [log, setLog] = useState<Msg[]>([]);
   const [textMode, setTextModeState] = useState(!speechSupported);
   const [hasSaved, setHasSaved] = useState(false);
@@ -127,6 +121,10 @@ export function useKural() {
   const setTextMode = (v: boolean) => {
     textModeRef.current = v;
     setTextModeState(v);
+  };
+  const showNotice = (text: string, retry = false) => {
+    setNotice(text);
+    setNoticeRetry(retry && text !== "");
   };
   const pushLog = (who: Msg["who"], text: string) => setLog((l) => [...l.slice(-30), { who, text }]);
 
@@ -200,7 +198,7 @@ export function useKural() {
     langRef.current = spoken;
     setLangState(spoken);
     persist();
-    setNotice("");
+    showNotice("");
   }
 
   /**
@@ -234,19 +232,19 @@ export function useKural() {
 
       if (inp.error) {
         if (inp.error === "not-allowed" || inp.error === "service-not-allowed") {
-          setNotice(S().micBlocked);
+          showNotice(S().micBlocked, true);
           setTextMode(true);
           continue;
         }
         if (inp.error === "language-not-supported") {
-          setNotice(S().langUnsupported);
+          showNotice(S().langUnsupported);
           setTextMode(true);
           continue;
         }
         if (inp.error === "network") {
           networkErrors.current++;
           if (networkErrors.current >= 2) {
-            setNotice(S().networkIssue);
+            showNotice(S().networkIssue, true);
             setTextMode(true);
           }
           continue;
@@ -344,6 +342,13 @@ export function useKural() {
     if (Object.keys(keep).length > 0) mergeProfile(keep);
   }
 
+  const skipButton = (): Button => ({ label: S().skip, send: "skip", kind: "option" });
+  /** Remember the skip (so the question is not asked again and the step count moves on); matching simply has no answer to use. */
+  function skipSlot(slot: Slot) {
+    historyRef.current.push({ kind: "slot", slot });
+    mergeProfile({ skipped: [...(profileRef.current.skipped ?? []), slot] });
+  }
+
   async function askSlot(tok: number, slot: Slot) {
     setPhase("followup");
     if (slot === "name") {
@@ -387,7 +392,8 @@ export function useKural() {
       mergeProfile({ age });
     } else if (slot === "land") {
       const buttons: Button[] = ["1", "2", "3", "5", "10"].map((n) => ({ label: n, send: n, kind: "option" as const }));
-      const land = await ask(tok, () => S().askLand, { parse: parseLand, buttons });
+      const land = await ask(tok, () => S().askLand, { parse: skippable(parseLand), buttons: [...buttons, skipButton()] });
+      if (land === SKIP) return skipSlot(slot);
       const ok = await confirm(tok, () => S().confirmLand(land));
       if (!ok) return;
       historyRef.current.push({ kind: "slot", slot });
@@ -397,7 +403,8 @@ export function useKural() {
         { label: S().stateTN, send: "tamil nadu", kind: "option" },
         { label: S().stateOther, send: "other", kind: "option" },
       ];
-      const state = await ask(tok, () => S().askState, { parse: parseState, buttons });
+      const state = await ask(tok, () => S().askState, { parse: skippable(parseState), buttons: [...buttons, skipButton()] });
+      if (state === SKIP) return skipSlot(slot);
       historyRef.current.push({ kind: "slot", slot });
       mergeProfile({ state });
     } else {
@@ -406,7 +413,8 @@ export function useKural() {
         { label: S().incMedium, send: "medium", kind: "option" },
         { label: S().incHigh, send: "high", kind: "option" },
       ];
-      const income = await ask(tok, () => S().askIncome, { parse: parseIncome, buttons });
+      const income = await ask(tok, () => S().askIncome, { parse: skippable(parseIncome), buttons: [...buttons, skipButton()] });
+      if (income === SKIP) return skipSlot(slot);
       historyRef.current.push({ kind: "slot", slot });
       mergeProfile({ income });
     }
@@ -520,6 +528,7 @@ export function useKural() {
       return;
     }
     const p = { ...profileRef.current };
+    if (p.skipped) p.skipped = p.skipped.filter((s) => s !== item.slot);
     if (item.slot === "name") delete p.name;
     else if (item.slot === "age") delete p.age;
     else if (item.slot === "land") delete p.landAcres;
@@ -602,13 +611,14 @@ export function useKural() {
     setNearMiss([]);
     setButtons([]);
     setLog([]);
-    setNotice("");
+    showNotice("");
   };
 
   /** Called from the big mic button when nothing has started. Must run inside a tap so audio is allowed. */
   const start = () => {
     resetState();
     setTextMode(!speechSupported);
+    if (!speechSupported) showNotice(S().noSpeechApi);
     if (meterEnabled) void meter.start();
     launch(true);
   };
@@ -674,8 +684,16 @@ export function useKural() {
     if (phase === "done") return startOver();
     if (textModeRef.current && speechSupported) {
       setTextMode(false); // user wants to try voice again
-      setNotice("");
+      showNotice("");
     }
+  };
+
+  /** "Try again" on a voice notice: forget the notice and the errors so far, and open the mic again. */
+  const retryVoice = () => {
+    showNotice("");
+    networkErrors.current = 0;
+    setTextMode(false);
+    injectRef.current?.("__retry__");
   };
 
   /** A button press or typed text, treated as if the user said it. */
@@ -689,7 +707,7 @@ export function useKural() {
     langRef.current = code;
     setLangState(code);
     persist();
-    setNotice("");
+    showNotice("");
     if (startedRef.current && phase !== "welcome") {
       launch(false);
     }
@@ -724,7 +742,8 @@ export function useKural() {
   useEffect(() => {
     const info = langInfo(lang);
     const t = window.setTimeout(() => {
-      if (info.code !== "en" && info.code !== "hinglish" && !hasVoice(info.speech)) setNotice(STRINGS[info.ui].noVoice);
+      if (!speechSupported) showNotice(STRINGS[info.ui].noSpeechApi);
+      else if (info.code !== "en" && info.code !== "hinglish" && !hasVoice(info.speech)) showNotice(STRINGS[info.ui].noVoice);
     }, 600);
     return () => window.clearTimeout(t);
   }, [lang]);
@@ -737,10 +756,10 @@ export function useKural() {
 
   return {
     lang, phase, caption, interim, listening, speaking, profile, schemes, selected, form, buttons,
-    buttonsOnly, notice, log, textMode, hasSaved, waiting, demoAnswers, heard, nearMiss,
+    buttonsOnly, notice, noticeRetry, log, textMode, hasSaved, waiting, demoAnswers, heard, nearMiss,
     startIn, startDemo,
     ui: ui(), S: S(),
-    start, resume, startOver, clearData, micTap, inject, changeLanguage, editSlot, selectScheme,
+    start, resume, retryVoice, startOver, clearData, micTap, inject, changeLanguage, editSlot, selectScheme,
     occupationLabel: (p: Profile) => occupationLabel(ui(), p),
     incomeLabel: (i: Profile["income"]) => incomeLabel(ui(), i),
   };
