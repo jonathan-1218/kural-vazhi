@@ -1,42 +1,100 @@
-# Kural Vazhi (குரல் வழி) — speak, find your government scheme, get a filled form
+# Kural Vazhi (குரல் வழி)
 
-Voice-first prototype for the Scaler x Wispr Flow **Build for Bharat** hackathon.
-Theme: **Public infrastructure and civic services.**
+Kural Vazhi is a voice-first helper for people in India who want to know which government schemes they may qualify for. You speak (or type) in Tamil, Hindi, Hinglish or English; it asks a few short questions, shows the schemes you appear to match and why, and prepares a printable sheet with your details, the documents to bring and where to apply. It was built for the Scaler x Wispr Flow Build for Bharat hackathon (theme: public infrastructure and civic services).
 
-**Core flow (end to end):** it greets you and asks your name, then your age, then your work (it reads out the options and accepts any other work you name, in Tamil, Hindi or English) → asks only what is still missing, and skips anything you already said → shows matching schemes → you pick one → it fills the application form by voice with read-back confirmation → print / save as PDF.
+Live: https://kural-vazhi.vercel.app · Repo: https://github.com/jonathan-1218/kural-vazhi
 
-## Competition rule: no secret keys
-This prototype uses **only the browser's built-in speech recognition (`SpeechRecognition` / `webkitSpeechRecognition`) and speech synthesis (`window.speechSynthesis`)** — the Web Speech API. There are **no API keys, no backend, no paid services**. Clone, `npm install`, `npm run dev`, done.
+## What it does, and never does
 
-## Run
+- It does: ask your name, age and work, then only what is still missing; match 25 schemes; explain near misses ("Almost eligible"); fill a help sheet with read-back confirmation; let you print it, save it as PDF or share it.
+- It never: submits an application to any government system, asks for or stores Aadhaar, or sends your answers to a server of ours. There is no backend. It is a first stop, not an official service: confirm everything at the local office.
+
+## No keys needed
+
+Speech uses only the browser's built-in Web Speech API (recognition and synthesis). There are no API keys, no paid services and no environment variables. `docker compose up --build` works with no `.env` file.
+
+## Future: API-key upgrade (placeholders only)
+
+Better Tamil/Hindi speech, real voices and an optional LLM for free-form answers can be added later. `.env.example` has empty placeholders and `src/providers.ts` reports `"browser"` while they are blank; nothing is implemented or called. Browser keys are public, so real keys belong behind a small server proxy with a spending cap and a per-user rate limit. See `docs/ARCHITECTURE.md`.
+
+## Quick start
+
 ```
-npm install
-npm run dev        # open the shown URL in Chrome (Android or desktop)
-npm test           # parser + matcher tests
-npm run e2e        # Playwright end-to-end (typed flow EN, Tamil parse, no-speech retry cap)
-npm run shots      # 360x740 screenshots to docs/screenshots/
-npm run build      # static site in dist/
+docker compose up --build        # then open http://localhost:8080
 ```
-First e2e run needs `npx playwright install chromium`.
 
-**Demo mode:** open `?demo=1` (or tap "Demo mode" on the welcome screen). No mic needed: the whole conversation (name, age, work, state, scheme, district, mobile) is typed and answered for you, ending with the printable form. Combine with `?lang=ta|hi|en`.
-**Optional mic meter:** `?meter=1` opens getUserMedia for a noise estimate. Off by default because on Android it can compete with SpeechRecognition; by default noise handling uses the recognizer's confidence.
+or, without Docker (Node 22 recommended):
 
-Docs: `docs/DEMO_SCRIPT.md`, `docs/PITCH_OUTLINE.md`, `docs/SCHEMES.md`, and the draft pitch deck in `docs/deck/` (`node docs/deck/build.mjs` rebuilds the PDF from `deck.html`).
-Microphone needs HTTPS or `localhost`.
+```
+npm ci
+npm run dev                      # open the URL Vite prints
+```
 
-**One command (Docker):** `docker compose up --build`, then open http://localhost:8080. No keys or setup needed.
+The microphone needs HTTPS or `localhost`. Add `?demo=1` to the URL (or tap "Demo mode") to run the whole conversation without a microphone; combine with `?lang=ta|hi|en`.
 
-## What is real / what is sample
-- Real: voice loop, up to 5 recognizer guesses parsed per answer (the best one for the question wins), spelling-tolerant matching for Tamil, Hindi and Roman text (e.g. ந/ன/ண, ழ/ள/ல, long/short vowels, kisaan/kisan), multilingual rule-based parser (one sentence fills several details), read-back confirmation, noise / misheard / silence handling (retries capped: after 2 misses it waits for a tap), "say back / repeat / stop", tap-to-correct chips, "Almost eligible" explanations, a "Where to apply" line on the printed sheet (the app never submits anything for you), button and typed fallback, print-to-PDF form, on-device storage (nothing leaves the device; Aadhaar is never asked or stored).
-- Data: 25 schemes (23 central plus 2 Tamil Nadu ones, chosen by a state question) (farmers, pensions, health, children, insurance, Jan Dhan and post office savings), each checked against an official page with a source link and date, listed in `docs/SCHEMES.md`. Interest rates and state-specific schemes are left out on purpose. Tamil and Hindi wording still needs native-speaker review. It is a prototype, not official advice: always confirm at the local office.
-- Wispr Flow: not integrated via API. It can be used to dictate into the typed-fallback box.
+## Supported browsers
 
-## Honest limits
-- Chrome (Android/desktop) works best. Safari/iOS speech recognition is limited; the typed/button fallback keeps the flow usable.
-- Recognition and voices depend on the browser/OS. Tamil/Hindi voices must be installed on the device; the app warns if missing. Chrome may send audio to Google for recognition (browser behaviour, not this app).
-- Interrupting is by tapping the mic, not true voice barge-in.
-- Languages beyond Tamil, Hindi, Hinglish, English are beta (English prompts).
+| Browser | Voice | Notes |
+|---|---|---|
+| Chrome, Edge (desktop and Android) | Full | Best experience. Chrome may send audio to Google for recognition (browser behaviour). |
+| Safari (macOS, iOS) | Limited | Speech recognition is partial; typed answers and buttons keep the flow usable. |
+| Brave, Firefox | Typed and Demo mode | Speech recognition is often blocked or missing; the app falls back to typing and buttons. |
 
-## Structure
-`src/parser.ts` language parser · `src/matcher.ts` + `src/schemes.ts` matching · `src/useKural.ts` dialogue controller · `src/speech.ts` Web Speech wrapper · `src/lang.ts` prompts · `tests/` unit tests.
+Tamil and Hindi spoken replies need a Tamil or Hindi voice installed on the device. If none is found the app shows a notice and stays silent in that language rather than mispronouncing it.
+
+## Features
+
+- Languages: Tamil, Hindi, Hinglish and English are fully written (prompts, on-screen text, spoken replies). Telugu, Kannada, Malayalam, Bengali, Marathi, Gujarati, Punjabi, Assamese and Urdu are listed as beta: speech recognition uses that language but prompts are English.
+- Conversation: name, age, then work (options are read out; any other work is accepted), then land (farmers), income and state. One sentence can fill several details. Optional questions can be skipped ("skip", "I don't know").
+- 25 schemes: 23 central and 2 Tamil Nadu (chosen by a state question), each with a source link. See [docs/SCHEMES.md](docs/SCHEMES.md).
+- Near misses: "Almost eligible" explains why a scheme does not apply yet (age, income, class). Each match shows a one-line "why you match".
+- Mishear handling: up to 5 recognizer guesses are parsed, spelling-tolerant matching for Tamil, Hindi and Roman text, capped retries, tap-to-correct chips, "repeat" and "stop".
+- Help page, settings (theme: auto, light, dark; text size), Back button history, step progress.
+- Sheet: details, documents to bring, "Where to apply"; print or save as PDF, and share where the browser supports it.
+- Offline PWA: installable, the app shell and fonts are cached by a service worker (speech recognition may still need a network).
+- Privacy: answers stay on the device (localStorage); no analytics, no server. Aadhaar is never asked for.
+
+## Tests
+
+```
+npm test             # parser, corpus and UX unit tests (tsx)
+npm run e2e          # builds, then Playwright end-to-end (first run: npx playwright install chromium)
+node tests/pwa.mjs   # manifest, service worker and offline reload (needs a prior npm run build)
+```
+
+Details in [docs/TESTING.md](docs/TESTING.md).
+
+## Project layout
+
+```
+src/speech.ts     Web Speech wrapper (Listener, speak, voices)
+src/useKural.ts   dialogue controller (phases, retries, demo mode)
+src/parser.ts     multilingual rule-based parser
+src/matcher.ts    matching, near misses, "why you match"
+src/schemes.ts    scheme data and eligibility rules
+src/slots.ts      which question comes next
+src/jobs.ts       known professions and their words
+src/lang.ts       languages and spoken prompts
+src/uitext.ts     on-screen text in ta, hi, en
+src/App.tsx, components.tsx, styles.css   UI
+public/           service worker, manifest, icon
+tests/            unit, corpus, e2e and PWA tests
+docs/             documentation, pitch deck, research
+```
+
+## Documentation
+
+[Architecture](docs/ARCHITECTURE.md) · [Testing](docs/TESTING.md) · [Roadmap](docs/ROADMAP.md) · [Schemes and sources](docs/SCHEMES.md) · [Contributing](CONTRIBUTING.md) · [Demo script](docs/DEMO_SCRIPT.md) · [Pitch outline](docs/PITCH_OUTLINE.md) · [Competitors](docs/COMPETITORS.md)
+
+## Limits
+
+- It is a prototype, not official advice. Income is only low, medium or high, whereas real schemes use exact limits or BPL lists.
+- Tamil and Hindi wording still needs native-speaker review.
+- 6 of the 25 schemes were adapted from a third-party data set and not re-checked by us against official pages (see SCHEMES.md).
+- Only Tamil Nadu has state schemes. Other states see the central ones.
+- Interrupting is by tapping the mic, not voice barge-in.
+- Wispr Flow is not integrated through an API; it can be used to dictate into the typed box.
+
+## Licence
+
+MIT, see [LICENSE](LICENSE). Six schemes were adapted from the Apache-2.0 Yojana Sahayak data set.

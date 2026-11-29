@@ -8,15 +8,14 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "tsx tests/parser.test.ts && tsx tests/corpus.test.ts",
+    "test": "tsx tests/parser.test.ts && tsx tests/corpus.test.ts && tsx tests/ux.test.ts",
     "e2e": "npm run build && node tests/e2e.mjs",
     "shots": "npm run build && node tests/screenshots.mjs"
   },
   "dependencies": {
-    "@fontsource/baloo-2": "^5.3.0",
-    "@fontsource/baloo-thambi-2": "^5.3.0",
-    "@fontsource/mukta": "^5.3.0",
-    "@fontsource/mukta-malar": "^5.3.0",
+    "@fontsource/inter": "5.3.0",
+    "@fontsource/noto-sans-devanagari": "5.3.0",
+    "@fontsource/noto-sans-tamil": "5.3.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },

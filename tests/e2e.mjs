@@ -93,6 +93,15 @@ const interimOnly = () => {
   };
 };
 
+const blockedRecognition = () => {
+  // The browser reports that the microphone permission is denied.
+  window.__starts = 0;
+  window.SpeechRecognition = class {
+    start() { window.__starts++; setTimeout(() => { this.onstart && this.onstart(); this.onerror && this.onerror({ error: "not-allowed" }); this.onend && this.onend(); }, 30); }
+    stop() {} abort() {}
+  };
+};
+
 const waitReady = async (page) => {
   await page.waitForSelector('.typebox[data-waiting="true"]', { timeout: 120000 });
 };
@@ -100,7 +109,7 @@ async function send(page, text) {
   await waitReady(page);
   await page.fill(".typebox input", text);
   await page.click(".typebox button[type=submit]");
-  await page.waitForSelector('.typebox[data-waiting="false"]');
+  await page.waitForFunction(() => !document.querySelector(".typebox") || document.querySelector('.typebox[data-waiting="false"]')); // the box is gone once the sheet is done
 }
 
 const browser = await chromium.launch();
@@ -128,6 +137,8 @@ await run("English typed flow fills the printable form", async () => {
   await send(page, "yes");
   await send(page, "I am a farmer, I have 2 acres, my daughter studies in class 10, income is low"); // then work, with extra facts
   await send(page, "Tamil Nadu"); // state
+  await waitReady(page);
+  assert.match(await page.textContent(".scheme .why"), /^Because: farmer/, "each match says why, from the profile");
   await send(page, "1"); // first scheme
   await send(page, "Madurai"); // the name is already known, so the form only asks district and mobile
   await send(page, "yes");
@@ -142,6 +153,8 @@ await run("English typed flow fills the printable form", async () => {
   assert.match(rows["Occupation"] ?? "", /farmer/i);
   assert.match(rows["Family income"] ?? "", /low/i);
   assert.match(await page.textContent(".paper h2"), /\S/);
+  assert.equal(await page.locator("h1").count(), 1, "one h1 on the page");
+  await page.waitForFunction(() => document.activeElement?.matches(".paper h2"), null, { timeout: 5000 }); // focus moves to the finished sheet
   await page.context().close();
 });
 
@@ -306,6 +319,96 @@ await run("work: Tamil and Hindi words for the same jobs", async () => {
   }
 });
 
+await run("Back and Forward move one page at a time, and a conversation in progress survives them", async () => {
+  const page = await newPage(noRecognition, BASE + "?lang=en");
+  await page.click("button.mic");
+  await send(page, "Ravi");
+  await page.click('button[aria-label="Settings"]');
+  await page.click('.row:has-text("Legal")');
+  await page.click('.row:has-text("Privacy policy")');
+  const title = () => page.textContent("h1");
+  assert.equal(await title(), "Privacy policy");
+  await page.goBack(); assert.equal(await title(), "Legal");
+  await page.goBack(); assert.equal(await title(), "Settings");
+  await page.goForward(); assert.equal(await title(), "Legal");
+  await page.goBack(); await page.goBack();
+  await page.waitForSelector("button.mic");
+  assert.equal(new URL(page.url()).pathname, "/", "Back never leaves the app");
+  await send(page, "yes"); // the dialogue carried on where it was
+  await page.waitForFunction(() => /Ravi/.test(document.querySelector(".chips")?.textContent || ""), null, { timeout: 30000 });
+  await page.click('button[aria-label="Help: what can I say?"]'); // the Help page opens from the header
+  assert.equal(await title(), "Help");
+  await page.click('button[aria-label="Back"]');
+  await page.waitForSelector("button.mic");
+  await page.context().close();
+});
+
+await run("trust card shows once; offline notice follows the connection", async () => {
+  const page = await newPage(noRecognition, BASE + "?lang=en");
+  assert.match(await page.textContent(".notice"), /never ask for Aadhaar, bank details or OTP/);
+  await page.click('.notice button:has-text("OK, got it")');
+  assert.equal(await page.locator(".notice").count(), 0);
+  await page.reload();
+  assert.equal(await page.locator(".notice").count(), 0, "dismissed card stays dismissed");
+  await page.context().setOffline(true);
+  await page.waitForSelector('.notice:has-text("You are offline")');
+  await page.context().setOffline(false);
+  await page.waitForFunction(() => !document.querySelector(".notice"));
+  await page.context().close();
+});
+
+await run("mic blocked: guided message with Try again; unsupported browser: Chrome or Edge, typing still works", async () => {
+  const blocked = await newPage(blockedRecognition, BASE + "?lang=en");
+  await blocked.click("button.mic");
+  await blocked.waitForSelector('.notice:has-text("lock icon")', { timeout: 60000 });
+  await blocked.click('.notice button:has-text("Try again")');
+  await blocked.waitForFunction(() => window.__starts >= 2, null, { timeout: 15000 });
+  await blocked.context().close();
+  const plain = await newPage(noRecognition, BASE + "?lang=en");
+  await plain.waitForSelector('.notice:has-text("use Chrome or Edge")');
+  assert.match(await plain.textContent(".notice"), /Demo mode and typing still work/);
+  assert.equal(await plain.locator('.notice button:has-text("Try again")').count(), 0, "nothing to retry in an unsupported browser");
+  await plain.context().close();
+});
+
+await run("optional questions can be skipped, by button or by voice, and matching still works", async () => {
+  const page = await newPage(noRecognition, BASE + "?lang=en");
+  await toWork(page);
+  await send(page, "I am a farmer");
+  const asked = (re) => page.waitForFunction((src) => new RegExp(src, "i").test(document.querySelector(".caption")?.textContent || ""), re.source);
+  await asked(/acres/);
+  await waitReady(page);
+  assert.match(await page.textContent(".steps"), /Step 4 of 6/);
+  await page.click('.buttons button:has-text("Skip")');
+  await asked(/income/);
+  await send(page, "I don't know");
+  await asked(/state/);
+  await waitReady(page);
+  await page.click('.buttons button:has-text("Skip")');
+  await page.waitForSelector(".scheme", { timeout: 60000 });
+  const chips = await page.$$eval(".chip", (c) => c.map((x) => x.textContent).join(" "));
+  assert.doesNotMatch(chips, /Land|income|State/i, "skipped answers are not shown as facts");
+  assert.match(await page.textContent(".schemes"), /PM-KISAN/, "farmer schemes still match");
+  await page.context().close();
+});
+
+await run("no horizontal overflow at 320 to 1280 px, English and Tamil, on the welcome, conversation and settings screens", async () => {
+  for (const lang of ["en", "ta"]) {
+    for (const width of [320, 360, 390, 768, 1280]) {
+      const page = await newPage(noRecognition, BASE + `?lang=${lang}`);
+      await page.setViewportSize({ width, height: 740 });
+      const wide = () => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      assert.ok((await wide()) <= 0, `welcome overflows at ${width}px (${lang})`);
+      await page.click("button.mic");
+      await waitReady(page);
+      assert.ok((await wide()) <= 0, `conversation overflows at ${width}px (${lang})`);
+      await page.click(".top-actions .iconbtn:last-child");
+      assert.ok((await wide()) <= 0, `settings overflows at ${width}px (${lang})`);
+      await page.context().close();
+    }
+  }
+});
+
 await run("demo mode plays the whole conversation by itself, in English and Tamil", async () => {
   for (const lang of ["en", "ta"]) {
     const page = await newPage(noRecognition, BASE + `?lang=${lang}&demo=1`);
@@ -313,6 +416,58 @@ await run("demo mode plays the whole conversation by itself, in English and Tami
     assert.match(await page.textContent(".paper"), /9876543210/);
     await page.context().close();
   }
+});
+
+await run("demo replays after Start over; XL Tamil never overflows at 320 px (results and form)", async () => {
+  const page = await newPage(() => { delete window.SpeechRecognition; delete window.webkitSpeechRecognition; localStorage.setItem("kv-prefs", JSON.stringify({ size: "xl" })); }, BASE + "?lang=ta&demo=1");
+  await page.setViewportSize({ width: 320, height: 740 });
+  let worst = -999;
+  for (let i = 0; i < 300 && !(await page.$(".paper")); i++) {
+    worst = Math.max(worst, await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth));
+    await page.waitForTimeout(500);
+  }
+  assert.ok(worst <= 0, `page scrolls sideways by ${worst}px`);
+  await page.click(".sheet .no-print button:last-child"); // Start over
+  await page.click(".demo-link");
+  await page.waitForFunction(() => document.querySelector(".typebox input")?.value.length > 0, null, { timeout: 30000 });
+  await page.context().close();
+});
+
+await run("silent TTS (never fires onend) does not block typing for more than ~8 s", async () => {
+  const silent = () => Object.defineProperty(window, "speechSynthesis", { configurable: true, value: { speak() {}, cancel() {}, getVoices: () => [], addEventListener() {} } });
+  const ctx = await browser.newContext({ viewport: { width: 360, height: 740 } });
+  const page = await ctx.newPage();
+  await page.addInitScript(silent);
+  await page.addInitScript(noRecognition);
+  await page.goto(BASE + "?lang=en");
+  await page.click("button.mic");
+  const t = Date.now();
+  await page.waitForSelector('.typebox[data-waiting="true"]', { timeout: 20000 });
+  assert.ok(Date.now() - t < 11000, `typing blocked for ${Date.now() - t} ms`);
+  await ctx.close();
+});
+
+await run("legal page has no skipped heading level (h1 then h2)", async () => {
+  const page = await newPage(noRecognition, BASE + "?lang=en");
+  await page.click(".top-actions .iconbtn:last-child");
+  await page.click(".list >> text=Legal"); await page.click("text=Privacy policy");
+  assert.equal(await page.locator("h3").count(), 0, "legal sections should be h2");
+  await page.context().close();
+});
+
+await run("a tap on a scheme card while the app is still speaking is not dropped; finished sheet has one Start over and no dead controls", async () => {
+  const page = await newPage(noRecognition, BASE + "?lang=en");
+  await page.click("button.mic");
+  for (const t of ["Ravi Kumar", "yes", "55", "yes", "I am a farmer, I have 2 acres, income is low", "Tamil Nadu"]) await send(page, t);
+  await page.waitForSelector(".scheme");
+  assert.equal(await page.locator('.typebox[data-waiting="true"]').count(), 0, "test needs the app to be speaking");
+  await page.click(".scheme >> nth=0"); // tap during speech
+  await page.waitForSelector(".field", { timeout: 15000 }); // the form step started
+  for (const t of ["Madurai", "yes", "9876543210", "yes"]) await send(page, t);
+  await page.waitForSelector(".paper", { timeout: 60000 });
+  assert.equal(await page.locator(".typebox").count(), 0, "no type box on the finished sheet");
+  assert.equal(await page.locator("button:has-text('Start over')").count(), 1, "Start over appears once");
+  await page.context().close();
 });
 
 await browser.close();

@@ -10,6 +10,9 @@ export interface UiText {
   legal: string; privacy: string; terms: string; profile: string; profileEmpty: string;
   deleteData: string; deleteTitle: string; deleteBody: string; deleteYes: string; deleteNo: string;
   savedOnPhone: string; settingsLabel: string; back: string;
+  trust: string; trustOk: string; offline: string; share: string;
+  help: string; helpLabel: string; helpHow: string; helpSayTitle: string; helpSay: string[];
+  helpCmdTitle: string; helpCmd: string[]; helpType: string;
   privacyDoc: Array<[string, string]>;
   termsDoc: Array<[string, string]>;
 }
@@ -24,6 +27,15 @@ const en: UiText = {
   deleteBody: "This removes everything saved on this phone. It cannot be undone.",
   deleteYes: "Delete", deleteNo: "Keep my data",
   savedOnPhone: "Saved only on this phone", settingsLabel: "Settings", back: "Back",
+  trust: "I ask only your name, age, work and a few simple facts. I never ask for Aadhaar, bank details or OTP. Your answers stay on this phone.",
+  trustOk: "OK, got it", offline: "You are offline. Voice needs a network, but typing still works.", share: "Share",
+  help: "Help", helpLabel: "Help: what can I say?",
+  helpHow: "Tap the big microphone and speak. I ask a few simple questions, then show schemes you may qualify for and a help sheet you can print.",
+  helpSayTitle: "You can say things like",
+  helpSay: ["My name is Ravi.", "I am 55 years old.", "I am a farmer and I have two acres.", "Our family income is low.", "My home is in Tamil Nadu."],
+  helpCmdTitle: "Words that always work",
+  helpCmd: ["“Repeat”: hear the question again", "“Back”: change your last answer", "“Skip” or “I don't know”: skip the land, income or state question", "“Stop”: stop the conversation"],
+  helpType: "No microphone? Type in the box or tap the buttons. Demo mode on the first screen shows a full example.",
   privacyDoc: [
     ["What stays on your phone", "Your answers (work, age, land, income, name, district and mobile number) are saved only in this browser on this phone. There is no account and no server of ours. You can delete everything in Settings."],
     ["What we never ask", "We never ask for Aadhaar, bank account numbers, OTPs or passwords."],
@@ -50,6 +62,15 @@ const ta: UiText = {
   deleteBody: "இந்த போனில் சேமித்த அனைத்தும் அழிக்கப்படும். மீட்க முடியாது.",
   deleteYes: "அழி", deleteNo: "வைத்துக்கொள்",
   savedOnPhone: "இந்த போனில் மட்டும் சேமிக்கப்படுகிறது", settingsLabel: "அமைப்புகள்", back: "பின்",
+  trust: "நான் உங்கள் பெயர், வயது, தொழில் மற்றும் சில எளிய தகவல்களை மட்டுமே கேட்கிறேன். ஆதார், வங்கி விவரம், OTP எதையும் கேட்க மாட்டேன். உங்கள் பதில்கள் இந்த போனிலேயே இருக்கும்.",
+  trustOk: "சரி, புரிந்தது", offline: "இணையம் இல்லை. குரலுக்கு இணையம் தேவை, ஆனால் தட்டச்சு செய்யலாம்.", share: "பகிர்",
+  help: "உதவி", helpLabel: "உதவி: என்ன சொல்லலாம்?",
+  helpHow: "பெரிய மைக்கைத் தொட்டுப் பேசுங்கள். சில எளிய கேள்விகள் கேட்பேன், பிறகு நீங்கள் பெறக்கூடிய திட்டங்களையும் அச்சிடக்கூடிய உதவித் தாளையும் காட்டுவேன்.",
+  helpSayTitle: "இப்படிச் சொல்லலாம்",
+  helpSay: ["என் பெயர் ரவி.", "எனக்கு 55 வயது.", "நான் விவசாயி, எனக்கு இரண்டு ஏக்கர் நிலம் உள்ளது.", "எங்கள் குடும்ப வருமானம் குறைவு.", "என் வீடு தமிழ்நாட்டில் உள்ளது."],
+  helpCmdTitle: "எப்போதும் வேலை செய்யும் சொற்கள்",
+  helpCmd: ["“மீண்டும்”: கேள்வியை மறுபடி கேட்க", "“back”: கடைசிப் பதிலை மாற்ற", "“தவிர்”: நிலம், வருமானம், மாநிலம் கேள்வியைத் தவிர்க்க", "“நிறுத்து”: உரையாடலை நிறுத்த"],
+  helpType: "மைக் இல்லையா? பெட்டியில் தட்டச்சு செய்யுங்கள், அல்லது பொத்தான்களைத் தொடுங்கள். முதல் திரையில் உள்ள டெமோ முறை முழு எடுத்துக்காட்டைக் காட்டும்.",
   privacyDoc: [
     ["உங்கள் போனில் இருப்பவை", "உங்கள் பதில்கள் (தொழில், வயது, நிலம், வருமானம், பெயர், மாவட்டம், மொபைல் எண்) இந்த போனின் உலாவியில் மட்டுமே சேமிக்கப்படும். கணக்கு இல்லை, எங்கள் சர்வரும் இல்லை. அமைப்புகளில் அனைத்தையும் அழிக்கலாம்."],
     ["நாங்கள் கேட்காதவை", "ஆதார், வங்கிக் கணக்கு எண், OTP, கடவுச்சொல் எதையும் நாங்கள் கேட்பதில்லை."],
@@ -76,6 +97,15 @@ const hi: UiText = {
   deleteBody: "इस फ़ोन में सहेजा सब कुछ मिट जाएगा। इसे वापस नहीं लाया जा सकता।",
   deleteYes: "मिटाएँ", deleteNo: "रहने दें",
   savedOnPhone: "सिर्फ़ इस फ़ोन में सहेजा गया", settingsLabel: "सेटिंग", back: "पीछे",
+  trust: "मैं सिर्फ़ आपका नाम, उम्र, काम और कुछ आसान बातें पूछता हूँ। आधार, बैंक की जानकारी या OTP मैं कभी नहीं पूछता। आपके जवाब इसी फ़ोन में रहते हैं।",
+  trustOk: "ठीक है", offline: "आप ऑफ़लाइन हैं। आवाज़ के लिए इंटरनेट चाहिए, पर लिखकर जवाब दे सकते हैं।", share: "साझा करें",
+  help: "मदद", helpLabel: "मदद: क्या बोलें?",
+  helpHow: "बड़े माइक को दबाकर बोलें। मैं कुछ आसान सवाल पूछूँगा, फिर वे योजनाएँ दिखाऊँगा जिनके आप पात्र हो सकते हैं, और एक मदद-पन्ना जिसे आप छाप सकते हैं।",
+  helpSayTitle: "आप ऐसे बोल सकते हैं",
+  helpSay: ["मेरा नाम रवि है।", "मेरी उम्र 55 साल है।", "मैं किसान हूँ, मेरे पास दो एकड़ ज़मीन है।", "हमारे परिवार की आमदनी कम है।", "मेरा घर तमिलनाडु में है।"],
+  helpCmdTitle: "ये शब्द हमेशा काम करते हैं",
+  helpCmd: ["“दोबारा”: सवाल फिर सुनने के लिए", "“पीछे”: पिछला जवाब बदलने के लिए", "“छोड़ो” या “पता नहीं”: ज़मीन, आमदनी या राज्य का सवाल छोड़ने के लिए", "“रुको”: बातचीत रोकने के लिए"],
+  helpType: "माइक नहीं है? डिब्बे में लिखें या बटन दबाएँ। पहली स्क्रीन का डेमो मोड पूरा उदाहरण दिखाता है।",
   privacyDoc: [
     ["आपके फ़ोन में क्या रहता है", "आपके जवाब (काम, उम्र, ज़मीन, आमदनी, नाम, ज़िला और मोबाइल नंबर) सिर्फ़ इस फ़ोन के ब्राउज़र में सहेजे जाते हैं। कोई खाता नहीं है और हमारा कोई सर्वर नहीं है। सेटिंग में जाकर सब कुछ मिटा सकते हैं।"],
     ["हम क्या नहीं माँगते", "हम आधार, बैंक खाता नंबर, OTP या पासवर्ड कभी नहीं माँगते।"],
