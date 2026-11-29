@@ -125,6 +125,11 @@ export interface Strings {
   langUnsupported: string;
   networkIssue: string;
   noVoice: string;
+  tryAgain: string;
+  // optional questions, progress, match reasons
+  skip: string;
+  because: string;
+  stepOf: (n: number, total: string) => string;
 }
 
 const en: Strings = {
@@ -144,7 +149,7 @@ const en: Strings = {
   resultsNone: "Sorry, I could not find a matching scheme. Please ask at your nearest office.",
   resultsIntro: (n) => (n === 1 ? "You may qualify for 1 scheme." : `You may qualify for ${n} schemes.`),
   schemeSpoken: (i, name, benefit) => `Number ${i}: ${name}. ${benefit}`,
-  askWhichForm: "Which one should we fill a form for? Say 1, 2 or 3.",
+  askWhichForm: "Which one should we fill a form for? Say its number, or tap a card.",
   formIntro: "I have already filled in what you told me. I will only ask for the rest.",
   docsLine: (list) => `Documents to bring: ${list}.`,
   askName: "What is your name?",
@@ -211,11 +216,15 @@ const en: Strings = {
   btnWidow: "Widow",
   btnStudentParent: "Parent of a student",
   btnOther: "Other",
-  noSpeechApi: "This browser has no built-in speech recognition. For voice, open this page in Chrome or Edge. Or type below, or try Demo mode. The app still speaks answers aloud.",
-  micBlocked: "Microphone access is blocked. Allow the microphone in your browser, or type below.",
+  noSpeechApi: "For voice, use Chrome or Edge. Demo mode and typing still work in this browser, and answers are still read aloud.",
+  micBlocked: "The microphone is blocked. Tap the lock icon next to the web address, allow the microphone, then tap Try again. You can also type below.",
   langUnsupported: "This browser cannot recognise that language by voice. Please tap the options or type.",
   networkIssue: "Voice is blocked or offline in this browser (Brave and Firefox often block it). For voice, open this page in Chrome or Edge. You can also tap the options, type, or use Demo mode.",
   noVoice: "No voice for this language was found, so replies are shown as text. Use Chrome, and install this language's voice in your device settings.",
+  tryAgain: "Try again",
+  skip: "Skip",
+  because: "Because",
+  stepOf: (n, t) => `Step ${n} of ${t}`,
 };
 
 const ta: Strings = {
@@ -236,7 +245,7 @@ const ta: Strings = {
   resultsNone: "மன்னிக்கவும், பொருத்தமான திட்டம் எதுவும் கிடைக்கவில்லை. அருகிலுள்ள அலுவலகத்தில் கேளுங்கள்.",
   resultsIntro: (n) => (n === 1 ? "உங்களுக்கு 1 திட்டம் உள்ளது." : `உங்களுக்கு ${n} திட்டங்கள் உள்ளன.`),
   schemeSpoken: (i, name, benefit) => `${i}. ${name}. ${benefit}`,
-  askWhichForm: "எந்தத் திட்டத்திற்குப் படிவம் நிரப்பலாம்? 1, 2 அல்லது 3 என்று சொல்லுங்கள்.",
+  askWhichForm: "எந்தத் திட்டத்திற்குப் படிவம் நிரப்பலாம்? அதன் எண்ணைச் சொல்லுங்கள், அல்லது அட்டையைத் தொடுங்கள்.",
   formIntro: "நீங்கள் சொன்ன விவரங்களை நான் ஏற்கெனவே நிரப்பிவிட்டேன். மீதியை மட்டும் கேட்கிறேன்.",
   docsLine: (list) => `கொண்டு செல்ல வேண்டிய ஆவணங்கள்: ${list}.`,
   askName: "உங்கள் பெயர் என்ன?",
@@ -269,6 +278,7 @@ const ta: Strings = {
   yes: "ஆம்",
   no: "இல்லை",
   chooseLanguage: "உங்கள் மொழியைத் தேர்ந்தெடுங்கள்",
+  beta: "சோதனை",
   sampleNote: "இது மாதிரித் தரவு. இறுதி உறுதிப்படுத்தலுக்கு உங்கள் அருகிலுள்ள அலுவலகத்தை அணுகுங்கள்.",
   yourDetails: "உங்கள் விவரங்கள்",
   tapToCorrect: "திருத்த ஒரு விவரத்தைத் தொடுங்கள்",
@@ -302,11 +312,15 @@ const ta: Strings = {
   btnWidow: "கணவரை இழந்தவர்",
   btnStudentParent: "மாணவரின் பெற்றோர்",
   btnOther: "மற்றவை",
-  noSpeechApi: "இந்த உலாவியில் குரல் அறிதல் இல்லை. குரலுக்கு இந்தப் பக்கத்தை Chrome அல்லது Edge-இல் திறங்கள். அல்லது கீழே தட்டச்சு செய்யுங்கள், அல்லது டெமோ முறையைப் பாருங்கள். பதில்கள் இன்னும் குரலில் வரும்.",
-  micBlocked: "மைக்ரோஃபோன் அனுமதி தடுக்கப்பட்டுள்ளது. உலாவியில் அனுமதியுங்கள் அல்லது தட்டச்சு செய்யுங்கள்.",
+  noSpeechApi: "குரலுக்கு Chrome அல்லது Edge பயன்படுத்துங்கள். இந்த உலாவியில் டெமோ முறையும் தட்டச்சும் வேலை செய்யும். பதில்கள் தொடர்ந்து குரலிலும் வரும்.",
+  micBlocked: "மைக்ரோஃபோன் தடுக்கப்பட்டுள்ளது. முகவரிப் பட்டிக்கு அருகிலுள்ள பூட்டு படத்தைத் தொட்டு, மைக்ரோஃபோனை அனுமதித்து, “மீண்டும் முயல்க” என்பதைத் தொடுங்கள். கீழே தட்டச்சும் செய்யலாம்.",
   langUnsupported: "இந்த உலாவி அந்த மொழியைக் குரலில் அறியாது. பொத்தான்களைத் தொடுங்கள் அல்லது தட்டச்சு செய்யுங்கள்.",
   networkIssue: "இந்த உலாவியில் குரல் தடுக்கப்பட்டுள்ளது அல்லது இணையம் இல்லை (Brave, Firefox பெரும்பாலும் தடுக்கும்). குரலுக்கு இந்தப் பக்கத்தை Chrome அல்லது Edge-இல் திறங்கள். பொத்தான்களைத் தட்டலாம், தட்டச்சு செய்யலாம், அல்லது டெமோ முறையைப் பயன்படுத்தலாம்.",
   noVoice: "இந்த மொழிக்கான குரல் கிடைக்கவில்லை, பதில்கள் எழுத்தில் காட்டப்படும். Chrome பயன்படுத்தி, போன் அமைப்புகளில் இந்த மொழியின் குரலை நிறுவவும்.",
+  tryAgain: "மீண்டும் முயல்க",
+  skip: "தவிர்",
+  because: "காரணம்",
+  stepOf: (n, t) => `படி ${n} / ${t}`,
 };
 
 const hi: Strings = {
@@ -327,7 +341,7 @@ const hi: Strings = {
   resultsNone: "माफ़ कीजिए, कोई उपयुक्त योजना नहीं मिली। कृपया नज़दीकी कार्यालय में पूछें।",
   resultsIntro: (n) => (n === 1 ? "आपके लिए 1 योजना है।" : `आपके लिए ${n} योजनाएँ हैं।`),
   schemeSpoken: (i, name, benefit) => `${i}. ${name}। ${benefit}`,
-  askWhichForm: "किस योजना का फ़ॉर्म भरें? 1, 2 या 3 बोलिए।",
+  askWhichForm: "किस योजना का फ़ॉर्म भरें? उसका नंबर बोलिए, या कार्ड दबाइए।",
   formIntro: "आपने जो बताया, वह मैंने पहले ही भर दिया है। बाकी मैं पूछूँगा।",
   docsLine: (list) => `साथ ले जाने वाले कागज़ात: ${list}।`,
   askName: "आपका नाम क्या है?",
@@ -360,6 +374,7 @@ const hi: Strings = {
   yes: "हाँ",
   no: "नहीं",
   chooseLanguage: "अपनी भाषा चुनें",
+  beta: "बीटा",
   sampleNote: "यह नमूना डेटा है। अंतिम पुष्टि के लिए अपने नज़दीकी कार्यालय में संपर्क करें।",
   yourDetails: "आपकी जानकारी",
   tapToCorrect: "सुधारने के लिए किसी जानकारी को दबाइए",
@@ -393,11 +408,15 @@ const hi: Strings = {
   btnWidow: "विधवा",
   btnStudentParent: "विद्यार्थी के अभिभावक",
   btnOther: "अन्य",
-  noSpeechApi: "इस ब्राउज़र में आवाज़ पहचान नहीं है। आवाज़ के लिए यह पेज Chrome या Edge में खोलें। या नीचे लिखें, या डेमो मोड देखें। जवाब फिर भी बोलकर सुनाए जाएँगे।",
-  micBlocked: "माइक्रोफ़ोन की अनुमति बंद है। ब्राउज़र में अनुमति दें, या नीचे लिखें।",
+  noSpeechApi: "आवाज़ के लिए Chrome या Edge इस्तेमाल करें। इस ब्राउज़र में डेमो मोड और लिखकर जवाब देना अब भी चलेंगे, और जवाब बोलकर भी सुनाए जाएँगे।",
+  micBlocked: "माइक्रोफ़ोन बंद है। वेब पते के पास ताले के निशान को दबाएँ, माइक्रोफ़ोन की अनुमति दें, फिर “फिर कोशिश करें” दबाएँ। आप नीचे लिख भी सकते हैं।",
   langUnsupported: "यह ब्राउज़र उस भाषा को आवाज़ से नहीं पहचानता। विकल्प दबाइए या लिखिए।",
   networkIssue: "इस ब्राउज़र में आवाज़ बंद है या इंटरनेट नहीं है (Brave और Firefox अक्सर इसे रोकते हैं)। आवाज़ के लिए यह पेज Chrome या Edge में खोलें। आप विकल्प दबा सकते हैं, लिख सकते हैं, या डेमो मोड देख सकते हैं।",
   noVoice: "इस भाषा की आवाज़ नहीं मिली, जवाब लिखित में दिखेंगे। Chrome इस्तेमाल करें और फ़ोन की सेटिंग में इस भाषा की आवाज़ इंस्टॉल करें।",
+  tryAgain: "फिर कोशिश करें",
+  skip: "छोड़ें",
+  because: "कारण",
+  stepOf: (n, t) => `चरण ${n} / ${t}`,
 };
 
 export const STRINGS: Record<UiLang, Strings> = { en, ta, hi };

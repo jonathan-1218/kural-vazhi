@@ -3,26 +3,39 @@ import { LANGS } from "./lang";
 import { useKural } from "./useKural";
 import { setSpeechRate } from "./speech";
 import { UI_TEXT } from "./uitext";
+import { interviewSteps } from "./slots";
+import { whyMatch } from "./matcher";
 import type { LangCode, Slot } from "./types";
 import {
   App as Shell, Chips, DeleteDialog, DemoLink, Dock, DocSection, Digits, Group, Hero, Icon, Notice, Options, Page, PageBar,
-  Row, SampleHint, Schemes, Segmented, Sheet, Stage, Tools, Top, TypeBox, YesNo, useTheme,
+  Points, Row, SampleHint, Schemes, Segmented, Sheet, Stage, Tools, Top, TypeBox, YesNo, useTheme,
 } from "./components";
 import type { MicPhase } from "./components";
 
-type View = "home" | "settings" | "profile" | "legal" | "privacy" | "terms";
-const PARENT: Record<View, View> = { home: "home", settings: "home", profile: "settings", legal: "settings", privacy: "legal", terms: "legal" };
+type View = "home" | "settings" | "profile" | "legal" | "privacy" | "terms" | "help";
 const SPEEDS = { slow: 0.75, normal: 0.9, fast: 1.05 } as const;
 type Speed = keyof typeof SPEEDS;
 type Size = "normal" | "large" | "xl";
 const DEMO_LABEL = { ta: "டெமோ முறை (மைக் இல்லை)", hi: "डेमो मोड (बिना माइक)", en: "Demo mode (no mic)" } as const;
 const PREFS_KEY = "kv-prefs";
+const TRUST_KEY = "kv-trust";
 
 function loadPrefs(): { speed: Speed; size: Size } {
   try {
     const p = JSON.parse(localStorage.getItem(PREFS_KEY) || "{}");
     return { speed: p.speed in SPEEDS ? p.speed : "normal", size: ["normal", "large", "xl"].includes(p.size) ? p.size : "normal" };
   } catch { return { speed: "normal", size: "normal" }; }
+}
+
+function useOnline() {
+  const [online, setOnline] = useState(navigator.onLine);
+  useEffect(() => {
+    const up = () => setOnline(true), down = () => setOnline(false);
+    window.addEventListener("online", up);
+    window.addEventListener("offline", down);
+    return () => { window.removeEventListener("online", up); window.removeEventListener("offline", down); };
+  }, []);
+  return online;
 }
 
 export default function App() {
@@ -35,6 +48,20 @@ export default function App() {
   const [prefs, setPrefs] = useState(loadPrefs);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const closeDelete = useCallback(() => setConfirmDelete(false), []);
+  const online = useOnline();
+  const [trusted, setTrusted] = useState(() => { try { return localStorage.getItem(TRUST_KEY) === "1"; } catch { return false; } });
+  const acceptTrust = () => { setTrusted(true); try { localStorage.setItem(TRUST_KEY, "1"); } catch { /* storage may be unavailable */ } };
+
+  // Browser and hardware Back: every page opens as a history entry (depth in state.d), so Back closes one page at a time.
+  const go = (v: View) => { window.history.pushState({ kv: v, d: (window.history.state?.d ?? 0) + 1 }, ""); setView(v); };
+  const goBack = () => (window.history.state?.d ? window.history.back() : setView("home"));
+  const goHome = () => { const d = window.history.state?.d ?? 0; if (d) window.history.go(-d); else setView("home"); };
+  useEffect(() => {
+    if (window.history.state?.kv) window.history.replaceState(null, ""); // after a reload we are on the home view again
+    const pop = (e: PopStateEvent) => setView(e.state?.kv ?? "home");
+    window.addEventListener("popstate", pop);
+    return () => window.removeEventListener("popstate", pop);
+  }, []);
 
   const started = k.phase !== "welcome";
   const p = k.profile;
@@ -71,7 +98,10 @@ export default function App() {
 
   // On a phone the finished form sits below the fold: bring it into view.
   useEffect(() => {
-    if (k.phase === "done" && view === "home") document.querySelector(".sheet")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (k.phase !== "done" || view !== "home") return;
+    const sheet = document.querySelector(".sheet");
+    sheet?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    sheet?.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true }); // screen readers start at the new content
   }, [k.phase, view]);
 
   const submit = (text: string) => {
@@ -99,17 +129,16 @@ export default function App() {
     <DeleteDialog
       title={T.deleteTitle} body={T.deleteBody} yes={T.deleteYes} no={T.deleteNo}
       onNo={closeDelete}
-      onYes={() => { k.clearData(); setConfirmDelete(false); setView("home"); }}
+      onYes={() => { k.clearData(); setConfirmDelete(false); goHome(); }}
     />
   );
 
   // ================================================================ other pages
   if (view !== "home") {
-    const back = () => setView(PARENT[view]);
-    const title = { settings: T.settings, profile: T.profile, legal: T.legal, privacy: T.privacy, terms: T.terms }[view];
+    const title = { settings: T.settings, profile: T.profile, legal: T.legal, privacy: T.privacy, terms: T.terms, help: T.help }[view];
     return (
       <Shell className={`paged ${confirmDelete ? "dialogged" : ""}`}>
-        <PageBar title={title} onBack={back} backLabel={T.back} />
+        <PageBar title={title} onBack={goBack} backLabel={T.back} />
         <Page>
           {view === "settings" && (
             <>
@@ -135,9 +164,12 @@ export default function App() {
                   { id: "normal", label: T.sizeNormal }, { id: "large", label: T.sizeLarge }, { id: "xl", label: T.sizeXL },
                 ]} /></div>
               </Group>
+              <Group title={T.help}>
+                <Row icon="help" title={T.helpLabel} onClick={() => go("help")} />
+              </Group>
               <Group title={T.profile}>
-                <Row icon="user" title={T.profile} sub={T.savedOnPhone} onClick={() => setView("profile")} />
-                <Row icon="shield" title={T.legal} onClick={() => setView("legal")} />
+                <Row icon="user" title={T.profile} sub={T.savedOnPhone} onClick={() => go("profile")} />
+                <Row icon="shield" title={T.legal} onClick={() => go("legal")} />
                 <Row icon="trash" title={T.deleteData} onClick={askDelete} />
               </Group>
             </>
@@ -148,7 +180,7 @@ export default function App() {
               {chips.length > 0 ? (
                 <>
                   <p className="hint"><Icon name="pencil" size={26} /><span>{S.tapToCorrect}</span></p>
-                  <Chips items={chips} onEdit={(id) => { k.editSlot(id as Slot); setView("home"); }} />
+                  <Chips items={chips} onEdit={(id) => { k.editSlot(id as Slot); goHome(); }} />
                 </>
               ) : <p className="center">{T.profileEmpty}</p>}
               <button className="big danger" onClick={askDelete}><Icon name="trash" size={26} /><span>{T.deleteData}</span></button>
@@ -156,9 +188,17 @@ export default function App() {
           )}
           {view === "legal" && (
             <Group title={T.legal}>
-              <Row icon="shield" title={T.privacy} onClick={() => setView("privacy")} />
-              <Row icon="doc" title={T.terms} onClick={() => setView("terms")} />
+              <Row icon="shield" title={T.privacy} onClick={() => go("privacy")} />
+              <Row icon="doc" title={T.terms} onClick={() => go("terms")} />
             </Group>
+          )}
+          {view === "help" && (
+            <>
+              <p className="hint"><Icon name="mic" size={26} /><span>{T.helpHow}</span></p>
+              <section className="group"><h2>{T.helpSayTitle}</h2><Points items={T.helpSay.map((text) => ({ icon: "wave", text }))} /></section>
+              <section className="group"><h2>{T.helpCmdTitle}</h2><Points items={T.helpCmd.map((text, i) => ({ icon: ["repeat", "back", "arrow", "x"][i], text }))} /></section>
+              <p className="hint"><Icon name="keyboard" size={26} /><span>{T.helpType}</span></p>
+            </>
           )}
           {(view === "privacy" || view === "terms") && (
             <div className="doc">
@@ -182,7 +222,15 @@ export default function App() {
   const formDone = formKeys.filter((x) => k.form[x]).length;
   const coreLangs = LANGS.filter((l) => l.core);
   const trialLangs = LANGS.filter((l) => !l.core).slice(0, 3);
-  const top = <Top name="குரல் வழி" settingsLabel={T.settingsLabel} onSettings={() => setView("settings")} />;
+  const top = <Top name="குரல் வழி" settingsLabel={T.settingsLabel} onSettings={() => go("settings")} helpLabel={T.helpLabel} onHelp={() => go("help")} />;
+  const steps = interviewSteps(p);
+  const canShare = typeof navigator.share === "function"; // hidden where the browser cannot share
+  const share = () => {
+    const sc = k.selected;
+    if (!sc) return;
+    const text = [sc.name[ui], "", `${S.docsTitle}:`, ...sc.docs.map((d) => `- ${d[ui]}`), "", `${S.applyAt}: ${sc.apply[ui]}`, "", S.sampleNote].join("\n");
+    navigator.share({ title: sc.name[ui], text }).catch(() => { /* cancelled */ });
+  };
 
   return (
     <Shell className={confirmDelete ? "dialogged" : ""}>
@@ -197,11 +245,14 @@ export default function App() {
       </Hero>
 
       <Dock>
-        {k.notice && <Notice icon="info" text={k.notice} role="alert" />}
+        {k.notice && <Notice icon="info" text={k.notice} action={k.noticeRetry ? S.tryAgain : undefined} onAction={k.noticeRetry ? k.retryVoice : undefined} />}
+        {!online && <Notice calm icon="wifioff" text={T.offline} />}
+        {started && k.phase === "followup" && <p className="steps" role="status">{S.stepOf(steps.n, steps.total)}</p>}
         {current && !current.core && <Notice calm text={S.beta} />}
 
         {!started && (
           <>
+            {!trusted && <Notice calm icon="lock" text={T.trust} action={T.trustOk} onAction={acceptTrust} />}
             <p className="lang-note">{S.chooseLanguage}</p>
             <section className="langs" aria-label={S.chooseLanguage}>
               {coreLangs.map((l) => (
@@ -250,7 +301,7 @@ export default function App() {
           <section className="group">
             <h2>{S.schemesTitle}</h2>
             <Schemes
-              items={k.schemes.map((s) => ({ id: s.id, name: s.name[ui], benefit: s.benefit[ui] }))}
+              items={k.schemes.map((s) => ({ id: s.id, name: s.name[ui], benefit: s.benefit[ui], why: whyMatch(s, p, ui, S.because) }))}
               selected={k.selected?.id}
               onPick={(id) => { if (k.phase === "results") k.selectScheme(id); }}
             />
@@ -265,10 +316,11 @@ export default function App() {
             rows={[
               [S.fName, k.form.name ?? ""], [S.fAge, p.age !== undefined ? String(p.age) : ""], [S.fOccupation, k.occupationLabel(p)],
               ...(p.landAcres !== undefined ? ([[S.fLand, `${p.landAcres} ${S.acres}`]] as Array<[string, string]>) : []),
-              [S.fIncome, k.incomeLabel(p.income)], ...(p.state ? ([[S.fState, p.state === "TN" ? S.stateTN : S.stateOther]] as Array<[string, string]>) : []), [S.fDistrict, k.form.district ?? ""], [S.fMobile, k.form.mobile ?? ""],
+              ...(p.income ? ([[S.fIncome, k.incomeLabel(p.income)]] as Array<[string, string]>) : []), ...(p.state ? ([[S.fState, p.state === "TN" ? S.stateTN : S.stateOther]] as Array<[string, string]>) : []), [S.fDistrict, k.form.district ?? ""], [S.fMobile, k.form.mobile ?? ""],
             ]}
             docsTitle={S.docsTitle} docs={k.selected.docs.map((d) => d[ui])} applyLabel={S.applyAt} apply={k.selected.apply[ui]} foot={S.sampleNote}
             printLabel={S.printPdf} startLabel={S.startOver} onStart={k.startOver}
+            shareLabel={T.share} onShare={canShare ? share : undefined}
           />
         )}
 
@@ -291,13 +343,13 @@ export default function App() {
           </section>
         )}
 
-        {started && (
+        {started && k.phase !== "done" && (
           <>
             <TypeBox
               value={typed} onChange={setTyped} onSend={submit} placeholder={S.typePlaceholder} ariaLabel={S.typeInstead}
               send={S.send} waiting={k.waiting}
             />
-            <Tools onRepeat={() => k.inject("repeat")} onBack={() => k.inject("back")} onStart={k.startOver} repeat={S.repeat} back={S.back} start={S.startOver} />
+            <Tools onRepeat={() => k.tap("repeat")} onBack={() => k.tap("back")} onStart={k.startOver} repeat={S.repeat} back={S.back} start={S.startOver} />
           </>
         )}
       </Dock>

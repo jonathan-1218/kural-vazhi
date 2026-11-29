@@ -17,7 +17,7 @@ await ctx.setOffline(true);
 await page.reload();
 await page.waitForSelector("button.mic", { timeout: 10000 });
 const fonts = await page.evaluate(async () => (await (await caches.open((await caches.keys())[0])).keys()).filter((r) => r.url.endsWith(".woff2")).length);
-assert.ok(fonts >= 8, `fonts should be precached for offline use, found ${fonts}`);
+assert.ok(fonts >= 6, `fonts should be precached for offline use, found ${fonts}`);
 const rendered = await page.evaluate(async () => { await document.fonts.ready; return [...document.fonts].filter((f) => f.status === "loaded").length; });
 assert.ok(rendered >= 1, "a bundled font should load offline");
 console.log("pwa ok: manifest valid, SW active, app loads offline");
