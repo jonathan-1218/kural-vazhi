@@ -123,16 +123,16 @@
   <h2>What is built and working today</h2>
   <p class="sub">A working prototype, not a mock-up. Everything below is in the public repository.</p>
   <div class="cols c3">
-    <div class="card"><div class="big">19</div><b>schemes</b>, each checked against an official page (myScheme, India Post and NSI, PIB, Tamil Nadu departments), with source link and date. Includes three post office savings products.</div>
+    <div class="card"><div class="big">25</div><b>schemes</b> (23 central, 2 Tamil Nadu), each checked against an official page with source link and date; six added from the open-source Yojana Sahayak data set.</div>
     <div class="card"><div class="big">3</div><b>languages</b>: Tamil, Hindi, English, with everyday and regional words, spelling variants and spoken numbers (அம்பத்தஞ்சு = 55, पचपन = 55).</div>
     <div class="card"><div class="big">0</div><b>API keys or servers needed.</b> Speech uses only the browser's built-in Web Speech API. The app starts with one command.</div>
   </div>
   <ul style="margin-top:16px;font-size:19.5px">
-    <li><b>Tested:</b> 30 unit tests, a corpus of 130+ realistic utterances in three languages, and 14 end-to-end browser tests including a full automatic conversation in English and Tamil.</li>
+    <li><b>Interview-first:</b> it asks your name, what you are looking for (pension, farming, health, house, loan and more), then age and work, and shows only real schemes that serve that need. Every match gets one combined, printable <b>one-trip document list</b>.</li>
+    <li><b>Tested:</b> 39 unit tests, a corpus of 130+ realistic utterances in three languages, and 24 end-to-end browser scenarios including a full automatic conversation in English and Tamil.</li>
     <li><b>Reliable by design:</b> up to 5 recognizer guesses are parsed per answer, silence is tolerated, the mic never opens while the app speaks, and every retry loop is capped.</li>
-    <li><b>Easy to run:</b> <code>docker compose up --build</code> from the public repo, or open the live link. MIT licence.</li>
-    <li><b>Built for low-literacy users:</b> large captions, 56 px touch targets, Tamil and Devanagari fonts bundled for offline use, light and dark themes, text-size and voice-speed settings.</li>
-  </ul>
+    <li><b>Easy to run, easy to read:</b> <code>docker compose up --build</code> or the live link; large captions, big touch targets, bundled Tamil and Devanagari fonts, text-size and voice-speed settings.</li>
+    </ul>
   <div class="foot"><span>Kural Vazhi · Pitch deck (draft)</span><span>5</span></div>
 </section>
 
@@ -164,7 +164,7 @@
     <tr><td>Yojana Sahayak (open source, GitHub)</td><td>Offline Hindi/English voice assistant, 25 schemes; needs Python and local models.</td><td>Adds Tamil, near-miss reasons and a printed checklist.</td></tr>
     <tr><td>Namma Arasu (Tamil Nadu e-Governance, WhatsApp)</td><td>AI chatbot for state services such as certificates and bills.</td><td>A chat for services, not a voice-first scheme finder that says what you miss and why.</td></tr>
   </table>
-  <div class="card gold" style="margin-top:18px;font-size:21px"><b>Our edge:</b> Tamil first, near-miss reasons, and a printed visit checklist. Our limit: 25 sourced schemes against thousands, so we are a first stop. It is honest about what it does not do. And because the keyless path is the base, adding a key (next slides) only makes it better, never required.</div>
+  <div class="card gold" style="margin-top:18px;font-size:21px"><b>Our edge:</b> it interviews you, asks what you are looking for, is Tamil first, and turns every match into one combined, printable one-trip document list. Our limit: 25 sourced schemes against thousands, so we are a first stop. It is honest about what it does not do. And because the keyless path is the base, adding a key (next slides) only makes it better, never required.</div>
   <div class="foot"><span>Kural Vazhi · Pitch deck (draft)</span><span>7</span></div>
 </section>
 
@@ -186,15 +186,18 @@
 <!-- 9 API UPGRADE -->
 <section class="slide"><div class="bar"></div>
   <h2>How it improves with an API key</h2>
-  <p class="sub">Optional upgrades. With no key the app shows "key not set" and uses the built-in path, exactly as the hackathon rules allow.</p>
-  <table class="dense" style="font-size:16.5px">
+  <p class="sub">Optional. 1 to 4 are the planned provider swaps; 5 to 7 are new features that need a key or a mobile number. None is built yet.</p>
+  <table class="dense" style="font-size:13.5px">
     <tr><th style="width:24%">Upgrade</th><th style="width:44%">What gets better</th><th>Why it matters for our users</th></tr>
     <tr><td><b>1. Stronger Tamil and Hindi speech recognition</b> (e.g. Sarvam speech-to-text, a Whisper-class model, BHASHINI)</td><td>Better accuracy on accents, noise, mixed-language speech and one-word answers like "yes"; works in any browser, not only Chrome.</td><td>Removes our biggest accuracy risk: the browser recognizer.</td></tr>
     <tr><td><b>2. AI understanding of free-form answers</b> (a language model)</td><td>Any profession, long mixed sentences, regional phrasing and corrections ("no, I meant 55") become structured fields. <b>Eligibility stays rule-based</b>, so the model cannot invent a scheme.</td><td>People talk the way they talk; the app adapts, not the person.</td></tr>
     <tr><td><b>3. Natural voices</b> (e.g. Sarvam Bulbul)</td><td>Natural Tamil and Hindi speech on any phone, with no voice data to install.</td><td>The browser voice is the weakest part today.</td></tr>
     <tr><td><b>4. Bigger, fresher scheme data</b></td><td>Official feeds and state schemes beyond Tamil Nadu, reviewed by officials.</td><td>Far more than 25 of 4,500+ schemes.</td></tr>
+    <tr><td><b>5. Document photo check</b> (vision / OCR model)</td><td>Photograph the papers you have; the app ticks them off the one-trip list and says exactly what is missing.</td><td>The first trip stops failing for one missing paper. Planned, not built.</td></tr>
+    <tr><td><b>6. Reminder and nearest office</b> (SMS or WhatsApp, maps)</td><td>Sends the one-trip plan to your phone, and shows the nearest CSC or panchayat office. Opt-in; needs a mobile number.</td><td>The plan travels with the person. Planned, not built.</td></tr>
+    <tr><td><b>7. Any language, any state</b> (pan-India speech models and state data)</td><td>The same interview in more languages, with each state's own document list and number of copies.</td><td>One India, one app. Planned, not built.</td></tr>
   </table>
-  <div class="card gold" style="margin-top:12px;font-size:16.5px;padding:10px 16px"><b>How it is wired:</b> the browser calls a small server function that holds the key (never placed in browser code). With no key it answers "key not set" and the app continues on the built-in path. Settings are listed with placeholders in <code>.env.example</code>. Judges run the keyless path.</div>
+  <div class="card gold" style="margin-top:8px;font-size:14.5px;padding:8px 14px"><b>Wiring:</b> a small server function holds the key, never browser code; with no key the app uses the built-in path. Placeholders are in <code>.env.example</code>. Judges run the keyless path.</div>
   <div class="foot"><span>Kural Vazhi · Pitch deck (draft)</span><span>9</span></div>
 </section>
 

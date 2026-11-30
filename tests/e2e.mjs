@@ -290,6 +290,7 @@ await run("what are you looking for: shown as options after the name, results fo
   assert.ok(names.length > 0 && names.length <= 5, "some results: " + names.join(" | "));
   assert.ok(names.every((n) => !/PM-KISAN|பி\.?எம்.*கிசான்/i.test(n)), "a farm scheme is not shown to someone who asked for a pension");
   assert.match(await page.textContent(".caption"), /[\u0B80-\u0BFF]/, "'yen peyar' switched the conversation to Tamil");
+  if (names.length > 1) assert.ok(await page.locator(".trip li").count() > 0, "the one-trip document list is shown");
   await page.context().close();
 });
 
