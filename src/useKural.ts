@@ -7,6 +7,7 @@ import {
   cleanDistrict, cleanName, detectLanguage, detectSpokenLanguage, parseAge, parseChoice, parseCommand, parseJob, parseNameAnswer,
   matchByName, parseDigits, parseIncome, parseMobile, parseLand, parseSkip, parseState, parseYesNo,
 } from "./parser";
+import { NEEDS, needById, parseNeed } from "./needs";
 import { nextSlot } from "./slots";
 import { Listener, cancelSpeech, hasVoice, meter, meterEnabled, speak, speechSupported } from "./speech";
 import type { Button, FormValues, L3, LangCode, Msg, Phase, Profile, Scheme, Slot, UiLang } from "./types";
@@ -366,6 +367,11 @@ export function useKural() {
         return;
       }
       if (r.facts) harvest(r.facts);
+      if (r.name && r.switchTo && langRef.current !== r.switchTo) { // "yen peyar X": they speak Tamil, so carry on in Tamil
+        langRef.current = r.switchTo;
+        setLangState(r.switchTo);
+        persist();
+      }
       if (r.name) {
         const name = r.name;
         const ok = await confirm(tok, () => S().readBack(S().fName, name));
@@ -374,6 +380,11 @@ export function useKural() {
         mergeProfile({ name });
         await say(tok, S().nice(name));
       }
+    } else if (slot === "need") {
+      const buttons: Button[] = NEEDS.map((n) => ({ label: n.label[ui()], send: n.id, kind: "option" as const }));
+      const need = await ask(tok, () => S().askNeed, { parse: parseNeed, buttons });
+      historyRef.current.push({ kind: "slot", slot });
+      mergeProfile({ need });
     } else if (slot === "occupation") {
       let r = await ask(tok, () => S().askJob, { parse: parseJob, buttons: jobButtons() });
       if (r.generic) {
@@ -433,7 +444,9 @@ export function useKural() {
 
   async function resultsStep(tok: number): Promise<Scheme | undefined> {
     setPhase("results");
-    const list = matchSchemes(profileRef.current);
+    let list = matchSchemes(profileRef.current);
+    const needNote = list.length === 0 && profileRef.current.need && profileRef.current.need !== "any" ? needById(profileRef.current.need) : undefined;
+    if (needNote) list = matchSchemes(profileRef.current, 5, true); // nothing for that need: show what else they qualify for
     setSchemes(list);
     setNearMiss(explainMisses(profileRef.current).map((m) => ({ id: m.scheme.id, name: m.scheme.name, reason: m.reason })));
     if (!resultsSpokenRef.current) {
@@ -443,6 +456,7 @@ export function useKural() {
         setPhase("done");
         return undefined;
       }
+      if (needNote) await say(tok, S().needFallback(needNote.label[ui()]));
       await say(tok, S().resultsIntro(list.length));
       for (let i = 0; i < Math.min(3, list.length); i++) {
         await say(tok, S().schemeSpoken(i + 1, list[i].name[ui()], list[i].benefit[ui()]));

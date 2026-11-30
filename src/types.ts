@@ -7,6 +7,8 @@ export type UiLang = "ta" | "hi" | "en";
 
 export interface Profile {
   name?: string;
+  /** What they are looking for (see needs.ts). */
+  need?: string;
   /** A known profession (see jobs.ts), or free text for anything else. Never rejected. */
   jobId?: string;
   jobText?: string;
@@ -24,7 +26,7 @@ export interface Profile {
   skipped?: Slot[];
 }
 
-export type Slot = "name" | "occupation" | "age" | "land" | "income" | "state";
+export type Slot = "name" | "need" | "occupation" | "age" | "land" | "income" | "state";
 
 export interface L3 {
   en: string;
