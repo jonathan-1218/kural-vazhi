@@ -31,11 +31,13 @@
   h3{font-size:23px;font-weight:600;margin:0 0 6px;color:var(--navy)}
   .bar{position:absolute;left:0;right:0;top:0;height:8px;background:linear-gradient(90deg,var(--teal) 0 78%,var(--gold) 78% 100%)}
   .foot{position:absolute;left:64px;right:64px;bottom:16px;display:flex;justify-content:space-between;font-size:14px;color:var(--ink2);border-top:1px solid var(--line);padding-top:8px}
+  .foot:before{content:"";position:absolute;left:0;top:7px;width:22px;height:22px;border-radius:6px;background:url("../../public/logo-192.png") center/cover no-repeat}
+  .foot span:first-child{padding-left:32px}
   ul{margin:8px 0 0;padding-left:26px}li{margin:5px 0}
   b,strong{font-weight:600}
   .cols{display:grid;gap:28px}.c2{grid-template-columns:1fr 1fr}.c3{grid-template-columns:1fr 1fr 1fr}.c21{grid-template-columns:1.55fr 1fr}.c12{grid-template-columns:1fr 1.5fr}
   .card{border:1px solid var(--line);border-radius:10px;padding:16px 20px;background:#fff;box-shadow:0 1px 4px rgba(20,33,61,.10)}
-  .card.gold{background:var(--sand);border-color:var(--line);border-left:5px solid var(--gold);font-family:"KVH",Georgia,serif;font-style:italic;font-weight:400}
+  .card.gold{background:var(--sand);border-color:#E2D9C4;font-family:"KVH",Georgia,serif;font-style:italic;font-weight:400}
   .card.gold b,.card.gold code{font-style:normal;font-weight:600;font-family:"KV",system-ui,sans-serif}
   .quote{font-family:"KVH",Georgia,serif;font-style:italic}
   .big{font-family:"KVH",Georgia,serif;font-weight:600;font-size:54px;line-height:1.1;color:var(--gold)}
@@ -46,16 +48,16 @@
   th{background:var(--teal);color:#fff;font-weight:600;border-color:var(--teal);letter-spacing:.2px}
   td{border-color:#E4DDCC}
   tr:nth-child(even) td{background:#FBF8F1}
-  td:first-child{background:var(--sand)!important;font-weight:600;border-left:4px solid var(--gold)}
+  td:first-child{font-weight:600;color:var(--ink)}
   .shot{border:1px solid var(--line);box-shadow:0 2px 8px rgba(20,33,61,.15);border-radius:14px;overflow:hidden;background:#fff}
   .shot img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
   .no{color:var(--red);font-weight:600}.yes{color:var(--green);font-weight:600}
   .title{background:linear-gradient(135deg,#071C2A 0%,#0B2A3C 45%,#145A73 100%);color:#fff;padding:0}
   .title:after{display:none}
   .title .rings{position:absolute;right:-120px;top:-60px}
-  .cv-top{position:absolute;left:72px;top:46px;font-size:15px;letter-spacing:2.4px;color:#9CC7D6;font-weight:600}
-  .cv-top:before{content:"";display:inline-block;width:46px;height:3px;background:var(--gold);vertical-align:middle;margin-right:14px}
-  .cv-main{position:absolute;left:72px;top:100px;right:72px}
+  .cv-logo{position:absolute;left:72px;top:36px;width:64px;height:64px;border-radius:16px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+  .cv-top{position:absolute;left:152px;top:56px;font-size:15px;letter-spacing:2.4px;color:#9CC7D6;font-weight:600}
+  .cv-main{position:absolute;left:72px;top:118px;right:72px}
   .cv-ta{font-family:"KVH",Georgia,serif;font-weight:700;font-size:150px;line-height:1.12;color:#fff;letter-spacing:-1px}
   .cv-ta em{font-style:normal;color:var(--gold)}
   .cv-en{font-family:"KVH",Georgia,serif;font-weight:600;font-size:30px;letter-spacing:12px;color:#CFE3EA;margin:14px 0 22px 6px}
@@ -72,6 +74,7 @@
 <!-- 1 TITLE -->
 <section class="slide title" style="padding:0">
   <svg class="rings" viewBox="0 0 600 600" width="600" height="600"><g fill="none" stroke="#7FB5C7" stroke-opacity=".22" stroke-width="2"><circle cx="300" cy="300" r="120"/><circle cx="300" cy="300" r="190"/><circle cx="300" cy="300" r="260"/><circle cx="300" cy="300" r="330"/></g></svg>
+  <img class="cv-logo" src="../../public/logo-192.png" alt=""/>
   <div class="cv-top">BUILD FOR BHARAT · ROUND 2 &nbsp;|&nbsp; PUBLIC INFRASTRUCTURE AND CIVIC SERVICES</div>
   <div class="cv-main">
     <div class="cv-ta"><span>குரல்</span> <em>வழி</em></div>

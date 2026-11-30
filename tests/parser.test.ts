@@ -266,6 +266,8 @@ test("name answers: plain names, fillers, a language, or a whole sentence (kept 
   }
   assert.equal(parseNameAnswer("mera naam Ravi hai")?.name, "Ravi hai".replace(" hai", "") === "Ravi" ? parseNameAnswer("mera naam Ravi hai")?.name : "");
   assert.equal(parseNameAnswer("mera naam Ravi")?.switchTo, "hi");
+  for (const st of ["கர்நாடகா", "கேரளம்", "ஆந்திரா", "மகாராஷ்டிரா", "कर्नाटक", "हरियाणा", "Karnataka", "uttar pradesh", "உத்தரப் பிரதேசம்"]) assert.equal(parseState(st), "other", st);
+  assert.equal(parseState("தமிழ்நாடு"), "TN");
   assert.equal(parseNameAnswer("my name is Ravi")?.name, "Ravi");
   assert.equal(parseNameAnswer("I'm Ravi")?.name, "Ravi");
   assert.equal(parseNameAnswer("என் பெயர் முருகன்")?.name, "முருகன்");

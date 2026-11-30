@@ -98,14 +98,8 @@ export const Stage = ({ caption, phase, interim, heard, row, onMic, micLabel, st
   );
 };
 
-// Logo: voice waveform (3 bars) + kolam dot. Bars take the hero colour via .logo .b
-export const Logo = () => (
-  <svg className="logo" width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">
-    <rect x="2" y="2" width="40" height="40" rx="12" fill="currentColor" />
-    <g className="b"><rect x="9" y="19" width="5" height="10" rx="2.5" /><rect x="17" y="11" width="5" height="26" rx="2.5" />
-      <rect x="25" y="16" width="5" height="16" rx="2.5" /><circle cx="35.5" cy="12" r="3" /></g>
-  </svg>
-);
+// Logo: the app icon (a page with ticks, a voice waveform and a path), the same file as the PWA icon.
+export const Logo = () => <img className="logo" src="./logo-192.png" width="44" height="44" alt="" aria-hidden="true" />;
 
 export const Top = ({ name, onSettings, settingsLabel, onHelp, helpLabel, langLabel, onLang }: {
   name: string; onSettings: () => void; settingsLabel: string; onHelp: () => void; helpLabel: string; langLabel?: string; onLang?: () => void;
