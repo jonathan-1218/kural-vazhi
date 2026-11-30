@@ -21,7 +21,7 @@ for (let i = 0; i < slides.length; i++) {
   // a slide overflows when its content runs past the slide box
   const over = await slides[i].evaluate((el) => {
     const box = el.getBoundingClientRect();
-    return [...el.querySelectorAll("*")].some((c) => c.getBoundingClientRect().bottom > box.bottom - 44 && !c.closest(".foot") && getComputedStyle(c).position !== "absolute");
+    return [...el.querySelectorAll("*")].some((c) => c.getBoundingClientRect().bottom > box.bottom - 44 && !c.closest(".foot, .cv-foot") && getComputedStyle(c).position !== "absolute");
   });
   if (over) { overflow++; console.log(`slide ${i + 1}: content runs past the bottom`); }
   await slides[i].screenshot({ path: join(here, "preview", `slide-${String(i + 1).padStart(2, "0")}.png`) });

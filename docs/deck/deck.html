@@ -10,51 +10,77 @@
   @font-face{font-family:"KV";font-weight:600;src:url("../../node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2") format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20A0-20CF,U+2122,U+2190-21FF}
   @font-face{font-family:"KV";font-weight:600;src:url("../../node_modules/@fontsource/noto-sans-tamil/files/noto-sans-tamil-tamil-600-normal.woff2") format("woff2");unicode-range:U+0B80-0BFF,U+200C-200D}
   @font-face{font-family:"KV";font-weight:600;src:url("../../node_modules/@fontsource/noto-sans-devanagari/files/noto-sans-devanagari-devanagari-600-normal.woff2") format("woff2");unicode-range:U+0900-097F,U+A8E0-A8FF}
-  :root{--ink:#14213D;--ink2:#475569;--gold:#C8902E;--gold-l:#F1F5F9;--line:#D5DCE6;--green:#1F6B47;--red:#B3382B;--navy:#14213D}
+  @font-face{font-family:"KVH";font-weight:600;font-style:normal;src:url("../../node_modules/@fontsource/source-serif-4/files/source-serif-4-latin-600-normal.woff2") format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20A0-20CF,U+2122,U+2190-21FF}
+  @font-face{font-family:"KVH";font-weight:600;font-style:normal;src:url("../../node_modules/@fontsource/noto-serif-tamil/files/noto-serif-tamil-tamil-600-normal.woff2") format("woff2");unicode-range:U+0B80-0BFF,U+200C-200D}
+  @font-face{font-family:"KVH";font-weight:600;font-style:normal;src:url("../../node_modules/@fontsource/noto-serif-devanagari/files/noto-serif-devanagari-devanagari-600-normal.woff2") format("woff2");unicode-range:U+0900-097F,U+A8E0-A8FF}
+  @font-face{font-family:"KVH";font-weight:700;font-style:normal;src:url("../../node_modules/@fontsource/noto-serif-tamil/files/noto-serif-tamil-tamil-700-normal.woff2") format("woff2");unicode-range:U+0B80-0BFF,U+200C-200D}
+  @font-face{font-family:"KVH";font-weight:400;font-style:italic;src:url("../../node_modules/@fontsource/source-serif-4/files/source-serif-4-latin-400-italic.woff2") format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20A0-20CF,U+2122,U+2190-21FF}
+  @font-face{font-family:"KVH";font-weight:400;font-style:normal;src:url("../../node_modules/@fontsource/source-serif-4/files/source-serif-4-latin-400-normal.woff2") format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20A0-20CF,U+2122,U+2190-21FF}
+  @font-face{font-family:"KVH";font-weight:400;font-style:normal;src:url("../../node_modules/@fontsource/noto-serif-tamil/files/noto-serif-tamil-tamil-400-normal.woff2") format("woff2");unicode-range:U+0B80-0BFF,U+200C-200D}
+  @font-face{font-family:"KVH";font-weight:400;font-style:normal;src:url("../../node_modules/@fontsource/noto-serif-devanagari/files/noto-serif-devanagari-devanagari-400-normal.woff2") format("woff2");unicode-range:U+0900-097F,U+A8E0-A8FF}
+  :root{--ink:#0B2A3C;--ink2:#4A5B68;--gold:#D98E1F;--gold-l:#F6F1E6;--line:#DED6C6;--green:#1F6B47;--red:#B3382B;--navy:#0B2A3C;--teal:#17607A;--sand:#F3EEE2}
   *{box-sizing:border-box}
   @page{size:1280px 720px;margin:0}
   html,body{margin:0;background:#fff;color:var(--ink);font-family:"KV",system-ui,sans-serif;font-synthesis:none;font-size:19px;line-height:1.4}
   .dense th,.dense td{padding:5px 9px;line-height:1.3}
-  .slide{width:1280px;height:720px;position:relative;overflow:hidden;page-break-after:always;break-after:page;padding:50px 64px 56px;background:#fff}
+  .slide{width:1280px;height:720px;position:relative;overflow:hidden;page-break-after:always;break-after:page;padding:50px 64px 56px;background:#FFFEFB}
   .slide:last-child{page-break-after:auto;break-after:auto}
-  h1,h2,h3{font-family:"KV",system-ui,sans-serif;margin:0;line-height:1.25}
+  h1,h2,h3{font-family:"KVH",Georgia,serif;margin:0;line-height:1.25}
   h2{font-size:36px;font-weight:600;margin-bottom:6px;color:var(--navy);letter-spacing:-.2px}
   h2+.sub{font-size:20px;color:var(--ink2);margin:0 0 20px;padding-bottom:14px;border-bottom:1px solid var(--line)}
   h3{font-size:23px;font-weight:600;margin:0 0 6px;color:var(--navy)}
-  .bar{position:absolute;left:0;right:0;top:0;height:8px;background:linear-gradient(90deg,var(--navy) 0 78%,var(--gold) 78% 100%)}
+  .bar{position:absolute;left:0;right:0;top:0;height:8px;background:linear-gradient(90deg,var(--teal) 0 78%,var(--gold) 78% 100%)}
   .foot{position:absolute;left:64px;right:64px;bottom:16px;display:flex;justify-content:space-between;font-size:14px;color:var(--ink2);border-top:1px solid var(--line);padding-top:8px}
   ul{margin:8px 0 0;padding-left:26px}li{margin:5px 0}
   b,strong{font-weight:600}
   .cols{display:grid;gap:28px}.c2{grid-template-columns:1fr 1fr}.c3{grid-template-columns:1fr 1fr 1fr}.c21{grid-template-columns:1.55fr 1fr}.c12{grid-template-columns:1fr 1.5fr}
   .card{border:1px solid var(--line);border-radius:10px;padding:16px 20px;background:#fff;box-shadow:0 1px 4px rgba(20,33,61,.10)}
-  .card.gold{background:#F6F8FB;border-color:var(--line);border-left:5px solid var(--gold)}
-  .big{font-family:"KV",system-ui,sans-serif;font-weight:600;font-size:54px;line-height:1.1;color:var(--gold)}
+  .card.gold{background:var(--sand);border-color:var(--line);border-left:5px solid var(--gold);font-family:"KVH",Georgia,serif;font-style:italic;font-weight:400}
+  .card.gold b,.card.gold code{font-style:normal;font-weight:600;font-family:"KV",system-ui,sans-serif}
+  .quote{font-family:"KVH",Georgia,serif;font-style:italic}
+  .big{font-family:"KVH",Georgia,serif;font-weight:600;font-size:54px;line-height:1.1;color:var(--gold)}
   .small{font-size:17px;color:var(--ink2)}
-  .tag{display:inline-block;background:var(--navy);color:#fff;font-weight:600;font-size:16px;padding:2px 12px;border-radius:999px;margin-bottom:8px}
+  .tag{display:inline-block;background:var(--teal);color:#fff;font-weight:600;font-size:16px;padding:2px 12px;border-radius:999px;margin-bottom:8px}
   table{border-collapse:collapse;width:100%;font-size:18px}
   th,td{border:1px solid var(--line);padding:5px 10px;text-align:left;vertical-align:top}
-  th{background:var(--navy);color:#fff;font-weight:600;border-color:var(--navy)}
-  tr:nth-child(even) td{background:#F8FAFC}
+  th{background:var(--teal);color:#fff;font-weight:600;border-color:var(--teal);letter-spacing:.2px}
+  td{border-color:#E4DDCC}
+  tr:nth-child(even) td{background:#FBF8F1}
+  td:first-child{background:var(--sand)!important;font-weight:600;border-left:4px solid var(--gold)}
   .shot{border:1px solid var(--line);box-shadow:0 2px 8px rgba(20,33,61,.15);border-radius:14px;overflow:hidden;background:#fff}
   .shot img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
   .no{color:var(--red);font-weight:600}.yes{color:var(--green);font-weight:600}
-  .title{background:var(--navy);color:#fff}
-  .title:after{content:"";position:absolute;left:64px;top:0;width:120px;height:8px;background:var(--gold)}
-  .title .bar{display:none}
-  .title h1{font-size:92px;font-weight:600;line-height:1.1}
-  .title .lead{font-size:32px;font-weight:600;max-width:960px;margin-top:18px;line-height:1.35;color:#E2E8F0}
-  .title p,.title b{color:#fff}.title h1{color:#fff}
+  .title{background:linear-gradient(135deg,#071C2A 0%,#0B2A3C 45%,#145A73 100%);color:#fff;padding:0}
+  .title:after{display:none}
+  .title .rings{position:absolute;right:-120px;top:-60px}
+  .cv-top{position:absolute;left:72px;top:46px;font-size:15px;letter-spacing:2.4px;color:#9CC7D6;font-weight:600}
+  .cv-top:before{content:"";display:inline-block;width:46px;height:3px;background:var(--gold);vertical-align:middle;margin-right:14px}
+  .cv-main{position:absolute;left:72px;top:100px;right:72px}
+  .cv-ta{font-family:"KVH",Georgia,serif;font-weight:700;font-size:150px;line-height:1.12;color:#fff;letter-spacing:-1px}
+  .cv-ta em{font-style:normal;color:var(--gold)}
+  .cv-en{font-family:"KVH",Georgia,serif;font-weight:600;font-size:30px;letter-spacing:12px;color:#CFE3EA;margin:14px 0 22px 6px}
+  .wave{display:block;margin:0 0 24px -2px;height:72px;width:auto}
+  .title .lead{font-family:"KVH",Georgia,serif;font-style:italic;font-weight:400;font-size:30px;max-width:900px;line-height:1.4;color:#EAF3F6;margin:0}
+  .cv-sub{font-size:19px;color:#9CC7D6;margin:14px 0 0}
+  .cv-foot{position:absolute;left:72px;right:72px;bottom:40px;display:flex;justify-content:space-between;font-size:17px;color:#CFE3EA;border-top:1px solid rgba(255,255,255,.22);padding-top:14px}
+  .cv-foot b{color:#fff}
   .src{font-size:15px;color:var(--ink2)}
 </style>
 </head>
 <body>
 
 <!-- 1 TITLE -->
-<section class="slide title" style="padding-top:70px">
-  <h1>குரல் வழி<br/>Kural Vazhi</h1>
-  <p class="lead">Speak in your language. Find the government schemes you may qualify for. Know exactly what to carry.</p>
-  <p style="margin-top:34px;font-size:24px"><b>A voice-first first-stop buddy for civic services</b><br/>Scaler × Wispr Flow · Build for Bharat · Round 2 · Theme: Public infrastructure and civic services</p>
-  <p style="position:absolute;left:64px;bottom:48px;font-size:22px;line-height:1.5"><b>Jonathan Jeshua S</b> (solo)<br/>Live app: https://kural-vazhi.vercel.app &nbsp;·&nbsp; Code: https://github.com/jonathan-1218/kural-vazhi</p>
+<section class="slide title" style="padding:0">
+  <svg class="rings" viewBox="0 0 600 600" width="600" height="600"><g fill="none" stroke="#7FB5C7" stroke-opacity=".22" stroke-width="2"><circle cx="300" cy="300" r="120"/><circle cx="300" cy="300" r="190"/><circle cx="300" cy="300" r="260"/><circle cx="300" cy="300" r="330"/></g></svg>
+  <div class="cv-top">BUILD FOR BHARAT · ROUND 2 &nbsp;|&nbsp; PUBLIC INFRASTRUCTURE AND CIVIC SERVICES</div>
+  <div class="cv-main">
+    <div class="cv-ta"><span>குரல்</span> <em>வழி</em></div>
+    <div class="cv-en">KURAL VAZHI</div>
+    <svg class="wave" viewBox="0 0 748 100" width="748" height="100"><rect x="0" y="40.0" width="9" height="20" rx="4.5" fill="#7FB5C7" opacity="0.55"/><rect x="17" y="38.5" width="9" height="23" rx="4.5" fill="#7FB5C7" opacity="0.55"/><rect x="34" y="33.5" width="9" height="33" rx="4.5" fill="#7FB5C7" opacity="0.55"/><rect x="51" y="26.0" width="9" height="48" rx="4.5" fill="#7FB5C7" opacity="0.55"/><rect x="68" y="26.5" width="9" height="47" rx="4.5" fill="#7FB5C7" opacity="0.55"/><rect x="85" y="26.0" width="9" height="48" rx="4.5" fill="#7FB5C7" opacity="0.55"/><rect x="102" y="25.5" width="9" height="49" rx="4.5" fill="#7FB5C7" opacity="0.55"/><rect x="119" y="33.5" width="9" height="33" rx="4.5" fill="#7FB5C7" opacity="0.55"/><rect x="136" y="41.0" width="9" height="18" rx="4.5" fill="#7FB5C7" opacity="0.55"/><rect x="153" y="33.5" width="9" height="33" rx="4.5" fill="#7FB5C7" opacity="0.55"/><rect x="170" y="27.5" width="9" height="45" rx="4.5" fill="#7FB5C7" opacity="0.55"/><rect x="187" y="20.0" width="9" height="60" rx="4.5" fill="#7FB5C7" opacity="0.55"/><rect x="204" y="12.5" width="9" height="75" rx="4.5" fill="#7FB5C7" opacity="0.55"/><rect x="221" y="15.0" width="9" height="70" rx="4.5" fill="#7FB5C7" opacity="0.55"/><rect x="238" y="18.5" width="9" height="63" rx="4.5" fill="#D98E1F" opacity="1"/><rect x="255" y="23.0" width="9" height="54" rx="4.5" fill="#D98E1F" opacity="1"/><rect x="272" y="36.5" width="9" height="27" rx="4.5" fill="#D98E1F" opacity="1"/><rect x="289" y="37.5" width="9" height="25" rx="4.5" fill="#D98E1F" opacity="1"/><rect x="306" y="22.5" width="9" height="55" rx="4.5" fill="#D98E1F" opacity="1"/><rect x="323" y="15.5" width="9" height="69" rx="4.5" fill="#D98E1F" opacity="1"/><rect x="340" y="9.5" width="9" height="81" rx="4.5" fill="#D98E1F" opacity="1"/><rect x="357" y="5.5" width="9" height="89" rx="4.5" fill="#D98E1F" opacity="1"/><rect x="374" y="12.5" width="9" height="75" rx="4.5" fill="#D98E1F" opacity="1"/><rect x="391" y="21.0" width="9" height="58" rx="4.5" fill="#D98E1F" opacity="1"/><rect x="408" y="30.0" width="9" height="40" rx="4.5" fill="#D98E1F" opacity="1"/><rect x="425" y="40.5" width="9" height="19" rx="4.5" fill="#D98E1F" opacity="1"/><rect x="442" y="28.5" width="9" height="43" rx="4.5" fill="#D98E1F" opacity="1"/><rect x="459" y="15.5" width="9" height="69" rx="4.5" fill="#D98E1F" opacity="1"/><rect x="476" y="13.0" width="9" height="74" rx="4.5" fill="#D98E1F" opacity="1"/><rect x="493" y="12.0" width="9" height="76" rx="4.5" fill="#D98E1F" opacity="1"/><rect x="510" y="12.5" width="9" height="75" rx="4.5" fill="#D98E1F" opacity="1"/><rect x="527" y="22.5" width="9" height="55" rx="4.5" fill="#7FB5C7" opacity="0.55"/><rect x="544" y="32.0" width="9" height="36" rx="4.5" fill="#7FB5C7" opacity="0.55"/><rect x="561" y="39.5" width="9" height="21" rx="4.5" fill="#7FB5C7" opacity="0.55"/><rect x="578" y="34.5" width="9" height="31" rx="4.5" fill="#7FB5C7" opacity="0.55"/><rect x="595" y="27.0" width="9" height="46" rx="4.5" fill="#7FB5C7" opacity="0.55"/><rect x="612" y="20.0" width="9" height="60" rx="4.5" fill="#7FB5C7" opacity="0.55"/><rect x="629" y="22.0" width="9" height="56" rx="4.5" fill="#7FB5C7" opacity="0.55"/><rect x="646" y="24.5" width="9" height="51" rx="4.5" fill="#7FB5C7" opacity="0.55"/><rect x="663" y="26.0" width="9" height="48" rx="4.5" fill="#7FB5C7" opacity="0.55"/><rect x="680" y="35.0" width="9" height="30" rx="4.5" fill="#7FB5C7" opacity="0.55"/><rect x="697" y="41.5" width="9" height="17" rx="4.5" fill="#7FB5C7" opacity="0.55"/><rect x="714" y="36.5" width="9" height="27" rx="4.5" fill="#7FB5C7" opacity="0.55"/><rect x="731" y="35.5" width="9" height="29" rx="4.5" fill="#7FB5C7" opacity="0.55"/></svg>
+    <p class="lead">Speak in your language. Find the government schemes you may qualify for. Know exactly what to carry.</p>
+    <p class="cv-sub">A voice-first first-stop buddy for civic services, in Tamil, Hindi and English</p>
+  </div>
+  <div class="cv-foot"><div><b>Jonathan Jeshua S</b> (solo) &nbsp;·&nbsp; Scaler × Wispr Flow</div><div>Live app: kural-vazhi.vercel.app &nbsp;·&nbsp; Code: github.com/jonathan-1218/kural-vazhi</div></div>
 </section>
 
 <!-- 2 PROBLEM -->
