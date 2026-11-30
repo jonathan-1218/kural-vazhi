@@ -60,6 +60,8 @@ test("what they are looking for: spoken in three languages, and results only sho
   const say: Array<[string, string]> = [["I want a pension", "pension"], ["crop insurance please", "farm"], ["ஓய்வூதியம்", "pension"], ["மருத்துவம்", "health"], ["इलाज", "health"], ["scholarship", "education"], ["bank account", "money"], ["not sure", "any"], ["पता नहीं", "any"], ["veedu", "housing"], ["ration", "food"]];
   for (const [t, id] of say) assert.equal(parseNeed(t), id, t);
   assert.equal(parseNeed("blah"), undefined);
+  assert.equal(parseNeed("number three"), "health");
+  assert.equal(parseNeed("5"), "education");
   const farmer = { name: "A", age: 50, occupation: "farmer" as const, landAcres: 2, income: "low" as const, state: "other" as const };
   const farm = matchSchemes({ ...farmer, need: "farm" }).map((s) => s.id);
   assert.ok(farm.includes("pm-kisan") && farm.every((id) => ["pm-kisan", "pmfby", "kcc"].includes(id)), farm.join());
