@@ -67,3 +67,13 @@ export function parseNeed(text: string): NeedId | undefined {
   for (const n of NEEDS) if (n.words.some((w) => w.length >= 4 && t.includes(w))) return n.id;
   return undefined;
 }
+
+/** The spoken question: every option read out first, then "or tell me in your own words". */
+export function needSpoken(ui: "en" | "ta" | "hi"): string {
+  const list = NEEDS.map((n) => n.label[ui]).join(". ");
+  return {
+    en: `What are you looking for? The options are: ${list}. Say one of these, or tell me in your own words.`,
+    ta: `நீங்கள் எதைத் தேடுகிறீர்கள்? விருப்பங்கள்: ${list}. இவற்றில் ஒன்றைச் சொல்லுங்கள், அல்லது உங்கள் சொந்த வார்த்தைகளில் சொல்லுங்கள்.`,
+    hi: `आप क्या ढूँढ रहे हैं? विकल्प ये हैं: ${list}। इनमें से एक बोलिए, या अपने शब्दों में बताइए।`,
+  }[ui];
+}

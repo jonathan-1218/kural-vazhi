@@ -7,7 +7,7 @@ import {
   cleanDistrict, cleanName, detectLanguage, detectSpokenLanguage, parseAge, parseChoice, parseCommand, parseJob, parseNameAnswer,
   matchByName, parseDigits, parseIncome, parseMobile, parseLand, parseSkip, parseState, parseYesNo,
 } from "./parser";
-import { NEEDS, needById, parseNeed } from "./needs";
+import { NEEDS, needById, needSpoken, parseNeed } from "./needs";
 import { nextSlot } from "./slots";
 import { Listener, cancelSpeech, hasVoice, meter, meterEnabled, speak, speechSupported } from "./speech";
 import type { Button, FormValues, L3, LangCode, Msg, Phase, Profile, Scheme, Slot, UiLang } from "./types";
@@ -143,14 +143,14 @@ export function useKural() {
 
   // ------------------------------------------------------------- say / listen
 
-  async function say(tok: number, text: string) {
+  async function say(tok: number, text: string, spoken?: string) {
     check(tok);
     if (pendingTap.current) return; // the person already tapped: do not read this out
     setCaption(text);
     pushLog("app", text);
     setSpeaking(true);
     const started = Date.now();
-    await speak(text, speechLang());
+    await speak(spoken ?? text, speechLang());
     // Leave time to read the text, especially when no voice is installed.
     const minimum = Math.min(text.length * 35, 3000);
     const elapsed = Date.now() - started;
@@ -161,7 +161,7 @@ export function useKural() {
     check(tok);
   }
 
-  function getInput(tok: number, auto: boolean): Promise<Input> {
+  function getInput(tok: number, auto: boolean, recLang?: LangCode): Promise<Input> {
     check(tok);
     return new Promise<Input>((resolve) => {
       let settled = false;
@@ -188,7 +188,7 @@ export function useKural() {
       cancelSpeech(); // hard guarantee: no TTS audio while the mic is open
       meter.resetStats();
       setListening(true);
-      listenerRef.current.start(speechLang(), setInterim).then((r) =>
+      listenerRef.current.start(recLang ? langInfo(recLang).speech : speechLang(), setInterim).then((r) =>
         done({ text: r.text, alts: r.alts ?? [], confidence: r.confidence, source: "voice", error: r.error }),
       );
     });
@@ -212,13 +212,19 @@ export function useKural() {
   async function ask<T>(
     tok: number,
     getPrompt: () => string,
-    opts: { parse: (text: string) => T | undefined; buttons?: Button[]; score?: (value: T) => number },
+    opts: { parse: (text: string) => T | undefined; buttons?: Button[]; score?: (value: T) => number; spoken?: () => string; lenient?: (text: string) => T | undefined },
   ): Promise<T> {
     let failures = 0;
+    // The recogniser listens in one language at a time. Hear nothing usable? Try the next language
+    // (Tamil, Hindi, English) and, when that one works, carry on in it.
+    let probe = 0;
+    let blanks = 0;
+    const canProbe = () => langInfo(langRef.current).core;
+    const probeOrder = (): LangCode[] => { const cur = langRef.current; return [cur, ...(["ta", "hi", "en"] as LangCode[]).filter((c) => c !== cur && !(cur === "hinglish" && c === "en"))]; };
     let needPrompt = true;
     let askedAt = Date.now();
     for (;;) {
-      if (needPrompt) { await say(tok, getPrompt()); askedAt = Date.now(); }
+      if (needPrompt) { await say(tok, getPrompt(), opts.spoken?.()); askedAt = Date.now(); }
       needPrompt = false;
       setButtons(opts.buttons ?? []);
 
@@ -226,7 +232,9 @@ export function useKural() {
       const auto = failures < 2;
       setButtonsOnly(!auto);
       const listenedFrom = Date.now();
-      const inp = await getInput(tok, auto);
+      const order = probeOrder();
+      const recLang = probe > 0 && canProbe() ? order[probe % order.length] : undefined;
+      const inp = await getInput(tok, auto, recLang);
       check(tok);
 
       if (inp.text === "__retry__") {
@@ -264,6 +272,7 @@ export function useKural() {
           continue;
         }
         failures++; // includes "aborted" from the engine itself, so it cannot hot-loop
+        probe++;
         if (inp.error === "aborted") { await sleep(500); continue; }
         const noisy = meter.averageLevel() > NOISY_LEVEL;
         // Silence is not a mistake: no apology, just patience. Never re-ask the question for silence.
@@ -274,6 +283,8 @@ export function useKural() {
       }
 
       if (inp.source === "ui" && inp.text === "") continue;
+      // Only punctuation or nothing came back: usually the wrong recognition language. Try the next one, quietly.
+      if (inp.source === "voice" && !/[\p{L}\p{N}]/u.test(inp.text) && canProbe() && blanks < 3) { blanks++; probe++; continue; }
       pushLog("user", inp.text);
       if (inp.source === "voice") setHeard(inp.text);
 
@@ -297,10 +308,14 @@ export function useKural() {
         const sc = opts.score ? opts.score(v) : 1;
         if (sc > best) { best = sc; value = v; used = candidate; }
       }
+      if (value === undefined && opts.lenient && (inp.source === "ui" || probe >= 2)) { // a custom answer, in their own words
+        for (const candidate of [inp.text, ...inp.alts]) { value = opts.lenient(candidate); if (value !== undefined) { used = candidate; break; } }
+      }
       if (value === undefined) {
         const altCmd = inp.alts.map(parseCommand).find(Boolean); // e.g. "what?" heard as an alternative
         if (altCmd === "repeat") { needPrompt = true; continue; }
         failures++;
+        probe++;
         if (failures >= 2) { await say(tok, S().gentle2); needPrompt = true; }
         else { await say(tok, S().gentle1); needPrompt = true; }
         await sleep(600);
@@ -308,6 +323,7 @@ export function useKural() {
       }
       if (used === inp.text && inp.source === "voice" && inp.confidence < 0.25) { // we read back and confirm anyway, so be generous
         failures++;
+        probe++;
         const noisy = true; // a very poor guess is almost always background noise
         if (failures >= 2) { await say(tok, S().gentle2); needPrompt = true; }
         else { await say(tok, noisy ? S().noise : S().gentle1); needPrompt = true; } // hear the question again, once
@@ -315,6 +331,12 @@ export function useKural() {
         continue;
       }
       if (used !== inp.text) { setHeard(used); pushLog("user", used); adoptSpokenLanguage(used); }
+      if (inp.source === "voice" && recLang && recLang !== langRef.current) { // it worked in another language: carry on in it
+        langRef.current = recLang;
+        setLangState(recLang);
+        persist();
+        showNotice("");
+      }
       setButtons([]);
       setButtonsOnly(false);
       return value;
@@ -382,7 +404,10 @@ export function useKural() {
       }
     } else if (slot === "need") {
       const buttons: Button[] = NEEDS.map((n) => ({ label: n.label[ui()], send: n.id, kind: "option" as const }));
-      const need = await ask(tok, () => S().askNeed, { parse: parseNeed, buttons });
+      const need = await ask(tok, () => S().askNeed, {
+        parse: parseNeed, buttons, spoken: () => needSpoken(ui()),
+        lenient: (t) => (/\p{L}{2,}/u.test(t) ? "any" : undefined), // their own words: show everything they qualify for
+      });
       historyRef.current.push({ kind: "slot", slot });
       mergeProfile({ need });
     } else if (slot === "occupation") {

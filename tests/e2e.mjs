@@ -294,6 +294,40 @@ await run("what are you looking for: shown as options after the name, results fo
   await page.context().close();
 });
 
+await run("language probing: English recogniser hears only '.', so the next language is tried and the app carries on in Tamil; the options are read out", async () => {
+  const page = await newPage(() => {
+    window.__langs = [];
+    window.__spoken = [];
+    let tamilCalls = 0;
+    window.SpeechRecognition = class {
+      start() {
+        window.__langs.push(this.lang);
+        setTimeout(() => {
+          this.onstart && this.onstart();
+          const text = this.lang.startsWith("ta") ? (tamilCalls++ === 0 ? "என் பெயர் ஜொனாதன்" : "ஆமா") : ".";
+          const res = Object.assign([{ transcript: text, confidence: 0.9 }], { isFinal: true });
+          this.onresult && this.onresult({ resultIndex: 0, results: [res] });
+          this.onend && this.onend();
+        }, 80);
+      }
+      stop() {} abort() {}
+    };
+    const w = window;
+    w.__speaking = false;
+    w.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
+    const voices = [{ lang: "ta-IN", name: "Tamil", localService: true }, { lang: "hi-IN", name: "Hindi", localService: true }, { lang: "en-IN", name: "English", localService: true }];
+    Object.defineProperty(w, "speechSynthesis", { configurable: true, value: {
+      speak(u) { w.__spoken.push(u.text); w.__speaking = true; setTimeout(() => { w.__speaking = false; u.onend && u.onend(); }, 100); },
+      cancel() { w.__speaking = false; }, getVoices() { return voices; }, addEventListener() {} } });
+  }, BASE + "?lang=en");
+  await page.click("button.mic");
+  await page.waitForFunction(() => window.__langs.some((l) => l.startsWith("ta")), null, { timeout: 60000 });
+  await page.waitForFunction(() => (() => { const t = window.__spoken.join(" "); return /விருப்பங்கள்/.test(t) && /ஓய்வூதியம்/.test(t) && /வீடு/.test(t) && /சொந்த வார்த்தைகளில்/.test(t); })(), null, { timeout: 90000 }); // every option is read out
+  const langs = await page.evaluate(() => window.__langs);
+  assert.ok(langs[0].startsWith("en") && langs.some((l) => l.startsWith("ta")), "tried English, then Tamil: " + langs.join());
+  await page.context().close();
+});
+
 await run("work: 'teacher' is recognised without any retry, and the options are read out", async () => {
   const page = await newPage(noRecognition, BASE + "?lang=en");
   await toWork(page);
