@@ -47,7 +47,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:4px solid var(-
 
 /* ---------- stage: caption + mic + status (inside .hero) ---------- */
 .stage{display:flex;flex-direction:column;align-items:center;gap:var(--s2);text-align:center}
-.caption{margin:0;font-family:var(--display);font-size:var(--t-cap);font-weight:600;line-height:1.45;color:var(--fg)}
+.caption{margin:0;font-family:var(--display);font-size:var(--t-cap);font-weight:600;line-height:1.45;color:var(--fg);overflow-wrap:anywhere;min-width:0}
 .caption.sm{font-size:var(--t-cap-sm);font-weight:600}
 .caption.xl{font-size:var(--t-xl)}
 .interim{margin:0;min-height:48px;font-family:var(--display);font-size:var(--t-cap-sm);font-weight:600;line-height:1.5;color:var(--fg)}
@@ -79,6 +79,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:4px solid var(-
 .buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s3)}
 .buttons.one{grid-template-columns:1fr}
 .buttons.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.buttons>*{min-width:0;overflow-wrap:anywhere}
 button.big{min-height:72px;padding:var(--s3);border-radius:var(--r);border:var(--bw) solid var(--edge);background:var(--card);color:var(--text);box-shadow:0 4px 0 var(--drop);font-family:var(--display);font-size:var(--t-btn);font-weight:600;line-height:1.4;display:flex;align-items:center;justify-content:center;gap:var(--s2);text-align:center;min-width:0}
 button.big:active{transform:translateY(3px);box-shadow:0 1px 0 var(--drop)}
 button.big.yes{min-height:104px;background:var(--green-l);border-color:var(--green);color:var(--green);font-size:30px}
