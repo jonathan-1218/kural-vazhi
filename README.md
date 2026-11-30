@@ -99,4 +99,4 @@ docs/             documentation, pitch deck, research
 
 ## Licence
 
-MIT, see [LICENSE](LICENSE). Six schemes were adapted from the Apache-2.0 Yojana Sahayak data set.
+Copyright © 2026 Jonathan Jeshua S. All rights reserved. The source is published for hackathon review; no licence to reuse it is granted. Six schemes were adapted from the Apache-2.0 Yojana Sahayak data set; that attribution stays (see [docs/SCHEMES.md](docs/SCHEMES.md)).
