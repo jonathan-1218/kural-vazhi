@@ -20,3 +20,10 @@ This is direction, not a promise. Unless a line says "built", it is not built.
 - A first-stop buddy: it never submits applications for the person.
 - The keyless version must always work.
 - Every scheme carries an official source and a check date.
+
+## With an API key or a mobile number (planned, not built)
+
+- **Document photo check:** a vision or OCR model reads photos of the papers a person has, ticks them off the one-trip list and says what is missing.
+- **Reminder and nearest office:** send the one-trip plan by SMS or WhatsApp (opt-in, needs a mobile number) and show the nearest CSC or panchayat office on a map.
+- **Any language, any state:** pan-India speech models plus each state's own document list and number of copies.
+- Provider swaps for speech recognition, free-form understanding and natural voices are listed in `.env.example`.

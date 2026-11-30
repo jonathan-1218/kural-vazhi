@@ -5,6 +5,7 @@ import { parseSkip } from "../src/parser";
 import { interviewSteps, nextSlot } from "../src/slots";
 import { matchSchemes, whyMatch } from "../src/matcher";
 import { NEEDS, parseNeed } from "../src/needs";
+import { tripPlan } from "../src/plan";
 import { SCHEMES } from "../src/schemes";
 
 let passed = 0;
@@ -65,5 +66,13 @@ test("what they are looking for: spoken in three languages, and results only sho
   assert.ok(matchSchemes({ ...farmer, need: "any" }).length >= farm.length);
   assert.equal(matchSchemes({ ...farmer, need: "housing" }, 5).every((s) => s.id === "pmay-g"), true);
   for (const n of NEEDS) for (const id of n.schemes) assert.ok(SCHEMES.some((s) => s.id === id), `${n.id}: unknown scheme ${id}`);
+});
+test("one-trip plan: shared documents are listed once, most shared first", () => {
+  const plan = tripPlan([scheme("pm-kisan"), scheme("pmfby"), scheme("kcc")], "en");
+  const docs = plan.map((r) => r.doc);
+  assert.equal(new Set(docs).size, docs.length, "no duplicates");
+  assert.ok(plan[0].count >= 2 && plan.every((r, i) => i === 0 || plan[i - 1].count >= r.count));
+  const total = [scheme("pm-kisan"), scheme("pmfby"), scheme("kcc")].reduce((n, s) => n + s.docs.length, 0);
+  assert.ok(plan.length < total, "combining saves paper");
 });
 console.log(`${passed} ux tests passed`);

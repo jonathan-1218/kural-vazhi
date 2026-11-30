@@ -5,6 +5,7 @@ import { setSpeechRate } from "./speech";
 import { UI_TEXT } from "./uitext";
 import { interviewSteps } from "./slots";
 import { whyMatch } from "./matcher";
+import { TRIP, tripPlan } from "./plan";
 import type { LangCode, Slot } from "./types";
 import {
   App as Shell, Chips, DeleteDialog, DemoLink, Dock, DocSection, Digits, Group, Hero, Icon, Notice, Options, Page, PageBar,
@@ -306,6 +307,16 @@ export default function App() {
               onPick={(id) => { if (k.phase === "results") k.selectScheme(id); }}
             />
             <SampleHint text={S.sampleNote} />
+          </section>
+        )}
+
+        {k.schemes.length > 1 && k.phase !== "done" && (
+          <section className="group trip">
+            <h2>{TRIP.title(k.schemes.length)[ui]}</h2>
+            <ul className="points">
+              {tripPlan(k.schemes, ui).map((d) => <li key={d.doc}>{d.doc}{d.count > 1 && <span className="count"> · {TRIP.forN(d.count)[ui]}</span>}</li>)}
+            </ul>
+            <p className="hint"><Icon name="info" size={26} /><span>{TRIP.shield[ui]}</span></p>
           </section>
         )}
 
