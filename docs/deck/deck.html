@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<title>Kural Vazhi · Pitch deck (draft)</title>
+<title>Kural Vazhi · Pitch deck</title>
 <style>
   @font-face{font-family:"KV";font-weight:400;src:url("../../node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2") format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20A0-20CF,U+2122,U+2190-21FF}
   @font-face{font-family:"KV";font-weight:400;src:url("../../node_modules/@fontsource/noto-sans-tamil/files/noto-sans-tamil-tamil-400-normal.woff2") format("woff2");unicode-range:U+0B80-0BFF,U+200C-200D}
@@ -10,36 +10,40 @@
   @font-face{font-family:"KV";font-weight:600;src:url("../../node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2") format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20A0-20CF,U+2122,U+2190-21FF}
   @font-face{font-family:"KV";font-weight:600;src:url("../../node_modules/@fontsource/noto-sans-tamil/files/noto-sans-tamil-tamil-600-normal.woff2") format("woff2");unicode-range:U+0B80-0BFF,U+200C-200D}
   @font-face{font-family:"KV";font-weight:600;src:url("../../node_modules/@fontsource/noto-sans-devanagari/files/noto-sans-devanagari-devanagari-600-normal.woff2") format("woff2");unicode-range:U+0900-097F,U+A8E0-A8FF}
-  :root{--ink:#1E2733;--ink2:#445064;--gold:#E0B050;--gold-l:#F8EFD6;--line:#CBD2DB;--green:#276B49;--red:#B2402F}
+  :root{--ink:#14213D;--ink2:#475569;--gold:#C8902E;--gold-l:#F1F5F9;--line:#D5DCE6;--green:#1F6B47;--red:#B3382B;--navy:#14213D}
   *{box-sizing:border-box}
   @page{size:1280px 720px;margin:0}
   html,body{margin:0;background:#fff;color:var(--ink);font-family:"KV",system-ui,sans-serif;font-synthesis:none;font-size:19px;line-height:1.4}
   .dense th,.dense td{padding:5px 9px;line-height:1.3}
-  .slide{width:1280px;height:720px;position:relative;overflow:hidden;page-break-after:always;break-after:page;padding:48px 64px 56px;background:#fff}
+  .slide{width:1280px;height:720px;position:relative;overflow:hidden;page-break-after:always;break-after:page;padding:50px 64px 56px;background:#fff}
   .slide:last-child{page-break-after:auto;break-after:auto}
   h1,h2,h3{font-family:"KV",system-ui,sans-serif;margin:0;line-height:1.25}
-  h2{font-size:40px;font-weight:600;margin-bottom:6px}
-  h2+.sub{font-size:21px;color:var(--ink2);margin:0 0 20px}
-  h3{font-size:25px;font-weight:600;margin:0 0 6px}
-  .bar{position:absolute;left:0;top:0;bottom:0;width:14px;background:var(--gold)}
-  .foot{position:absolute;left:64px;right:64px;bottom:18px;display:flex;justify-content:space-between;font-size:15px;color:var(--ink2)}
+  h2{font-size:36px;font-weight:600;margin-bottom:6px;color:var(--navy);letter-spacing:-.2px}
+  h2+.sub{font-size:20px;color:var(--ink2);margin:0 0 20px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+  h3{font-size:23px;font-weight:600;margin:0 0 6px;color:var(--navy)}
+  .bar{position:absolute;left:0;right:0;top:0;height:8px;background:linear-gradient(90deg,var(--navy) 0 78%,var(--gold) 78% 100%)}
+  .foot{position:absolute;left:64px;right:64px;bottom:16px;display:flex;justify-content:space-between;font-size:14px;color:var(--ink2);border-top:1px solid var(--line);padding-top:8px}
   ul{margin:8px 0 0;padding-left:26px}li{margin:5px 0}
   b,strong{font-weight:600}
   .cols{display:grid;gap:28px}.c2{grid-template-columns:1fr 1fr}.c3{grid-template-columns:1fr 1fr 1fr}.c21{grid-template-columns:1.55fr 1fr}.c12{grid-template-columns:1fr 1.5fr}
-  .card{border:3px solid var(--ink);border-radius:16px;padding:16px 20px;background:#fff;box-shadow:0 5px 0 rgba(30,39,51,.18)}
-  .card.gold{background:var(--gold-l);border-color:#C79A3A}
-  .big{font-family:"KV",system-ui,sans-serif;font-weight:600;font-size:54px;line-height:1.1;color:var(--ink)}
+  .card{border:1px solid var(--line);border-radius:10px;padding:16px 20px;background:#fff;box-shadow:0 1px 4px rgba(20,33,61,.10)}
+  .card.gold{background:#F6F8FB;border-color:var(--line);border-left:5px solid var(--gold)}
+  .big{font-family:"KV",system-ui,sans-serif;font-weight:600;font-size:54px;line-height:1.1;color:var(--gold)}
   .small{font-size:17px;color:var(--ink2)}
-  .tag{display:inline-block;background:var(--gold);color:var(--ink);font-weight:600;font-size:16px;padding:2px 12px;border-radius:999px;margin-bottom:8px}
+  .tag{display:inline-block;background:var(--navy);color:#fff;font-weight:600;font-size:16px;padding:2px 12px;border-radius:999px;margin-bottom:8px}
   table{border-collapse:collapse;width:100%;font-size:18px}
-  th,td{border:2px solid var(--line);padding:5px 10px;text-align:left;vertical-align:top}
-  th{background:var(--gold-l);font-weight:600}
-  .shot{border:3px solid var(--ink);border-radius:18px;overflow:hidden;background:#fff}
+  th,td{border:1px solid var(--line);padding:5px 10px;text-align:left;vertical-align:top}
+  th{background:var(--navy);color:#fff;font-weight:600;border-color:var(--navy)}
+  tr:nth-child(even) td{background:#F8FAFC}
+  .shot{border:1px solid var(--line);box-shadow:0 2px 8px rgba(20,33,61,.15);border-radius:14px;overflow:hidden;background:#fff}
   .shot img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
   .no{color:var(--red);font-weight:600}.yes{color:var(--green);font-weight:600}
-  .title{background:var(--gold)}
-  .title h1{font-size:96px;font-weight:600;line-height:1.1}
-  .title .lead{font-size:34px;font-weight:600;max-width:960px;margin-top:18px;line-height:1.35}
+  .title{background:var(--navy);color:#fff}
+  .title:after{content:"";position:absolute;left:64px;top:0;width:120px;height:8px;background:var(--gold)}
+  .title .bar{display:none}
+  .title h1{font-size:92px;font-weight:600;line-height:1.1}
+  .title .lead{font-size:32px;font-weight:600;max-width:960px;margin-top:18px;line-height:1.35;color:#E2E8F0}
+  .title p,.title b{color:#fff}.title h1{color:#fff}
   .src{font-size:15px;color:var(--ink2)}
 </style>
 </head>
@@ -65,7 +69,7 @@
     <li><b>Voice help is thin in regional languages.</b> The official myScheme Voice Bot, per its launch post, answers questions in English and Hindi.</li>
   </ul>
   <div class="card gold" style="position:absolute;left:64px;right:64px;bottom:62px;font-size:21px"><b>Who has the problem:</b> first-time smartphone users, low-literacy adults, farmers, older people, widows, parents of school children, and the helpers who serve them (CSC and panchayat staff).</div>
-  <div class="foot"><span>Kural Vazhi · Pitch deck (draft)</span><span>2</span></div>
+  <div class="foot"><span>Kural Vazhi · Scaler × Wispr Flow · Build for Bharat Round 2</span><span>2</span></div>
 </section>
 
 <!-- 3 SOLUTION -->
@@ -76,11 +80,11 @@
     <div>
       <h3>What it does</h3>
       <ul>
-        <li><b>Speaks and listens in Tamil, Hindi and English</b>, including mixed speech and everyday or regional words. Tap buttons or type if you prefer.</li>
-        <li><b>Asks your name, age and work.</b> It reads the work options aloud and accepts anything else you say ("potter", "வாத்தியார்", "शिक्षक").</li>
-        <li><b>Confirms every answer</b> and waits up to 15 seconds in silence before it says anything.</li>
-        <li><b>Matches 25 sourced schemes</b> and explains near misses ("Almost eligible: only for ages 18 to 50").</li>
-        <li><b>Prepares a printable sheet:</b> your details, documents to bring, and where to apply.</li>
+        <li><b>Speaks and listens in Tamil, Hindi and English</b>, confirms every answer, waits patiently in silence. Tap buttons or type if you prefer.</li>
+        <li><b>Asks your name, then what you are looking for</b> (pension, farming, health, a house, a loan and more; all options read aloud, or say it in your own words), then age and work. It reads the work options aloud and accepts anything else you say ("potter", "வாத்தியார்", "शिक्षक").</li>
+                <li><b>Matches 25 sourced schemes</b> and explains near misses ("Almost eligible: only for ages 18 to 50").</li>
+        <li><b>Prepares a printable sheet</b> and a combined <b>one-trip list</b>: the documents for every match, each listed once, so you visit the office once.</li>
+        <li><b>Follows your language:</b> if it hears nothing usable it tries Tamil, Hindi and English recognisers, then carries on in the one that works.</li>
       </ul>
     </div>
     <div>
@@ -93,7 +97,7 @@
       <div class="card gold" style="margin-top:16px"><b>Value in one line:</b> it replaces the research and the repeat trips, not the officer. It turns "what can I get, and what do I carry?" into a two-minute conversation.</div>
     </div>
   </div>
-  <div class="foot"><span>Kural Vazhi · Pitch deck (draft)</span><span>3</span></div>
+  <div class="foot"><span>Kural Vazhi · Scaler × Wispr Flow · Build for Bharat Round 2</span><span>3</span></div>
 </section>
 
 <!-- 4 HOW IT WORKS -->
@@ -103,10 +107,11 @@
   <div class="cols" style="grid-template-columns:1fr 230px 230px;align-items:start;gap:26px">
     <ol style="margin:0;padding-left:26px;font-size:19.5px;line-height:1.36">
       <li>Greets you and asks your <b>name</b>; reads it back.</li>
+      <li>Asks <b>what you are looking for</b>; reads every option aloud.</li>
       <li>Asks your <b>age</b>; confirms.</li>
       <li>Asks your <b>work</b>: reads the options (farmer, daily worker, shop, teacher, homemaker, student, retired) and accepts any other.</li>
       <li>Asks land, income and state <b>only if still missing</b>.</li>
-      <li>Shows the <b>top 5 schemes</b> and "Almost eligible".</li>
+      <li>Shows up to 5 schemes <b>for your need</b>, the one-trip document list and "Almost eligible".</li>
       <li>You pick by saying <b>"one"</b> or <b>"PM Kisan"</b>.</li>
       <li>Asks district and mobile number; reads digits back.</li>
       <li>Shows the <b>printable sheet</b>: documents to bring and where to apply.</li>
@@ -115,7 +120,7 @@
     <div class="shot" style="height:410px"><img src="../screenshots/en-3-results.png" alt="Scheme results"/></div>
   </div>
   <p class="small" style="position:absolute;left:64px;bottom:40px;right:64px">Screens: Tamil listening state, and scheme results with "Almost eligible". Installable PWA; the app works offline after the first load. A two-panel layout is used on desktop.</p>
-  <div class="foot"><span>Kural Vazhi · Pitch deck (draft)</span><span>4</span></div>
+  <div class="foot"><span>Kural Vazhi · Scaler × Wispr Flow · Build for Bharat Round 2</span><span>4</span></div>
 </section>
 
 <!-- 5 BUILT TODAY -->
@@ -129,11 +134,11 @@
   </div>
   <ul style="margin-top:16px;font-size:19.5px">
     <li><b>Interview-first:</b> it asks your name, what you are looking for (pension, farming, health, house, loan and more), then age and work, and shows only real schemes that serve that need. Every match gets one combined, printable <b>one-trip document list</b>.</li>
-    <li><b>Tested:</b> 39 unit tests, a corpus of 130+ realistic utterances in three languages, and 24 end-to-end browser scenarios including a full automatic conversation in English and Tamil.</li>
+    <li><b>Tested:</b> 39 unit tests, a corpus of 130+ realistic utterances in three languages, and 25 end-to-end browser scenarios including a full automatic conversation in English and Tamil.</li>
     <li><b>Reliable by design:</b> up to 5 recognizer guesses are parsed per answer, silence is tolerated, the mic never opens while the app speaks, and every retry loop is capped.</li>
     <li><b>Easy to run, easy to read:</b> <code>docker compose up --build</code> or the live link; large captions, big touch targets, bundled Tamil and Devanagari fonts, text-size and voice-speed settings.</li>
     </ul>
-  <div class="foot"><span>Kural Vazhi · Pitch deck (draft)</span><span>5</span></div>
+  <div class="foot"><span>Kural Vazhi · Scaler × Wispr Flow · Build for Bharat Round 2</span><span>5</span></div>
 </section>
 
 <!-- 6 USERS AND MARKET -->
@@ -150,7 +155,7 @@
     <tr style="background:var(--gold-l)"><td><b>Our illustrative estimate:</b> rural internet users who cannot comfortably read</td><td><b>about 11 crore</b></td><td>488 million × (100% − 77.4%) = 110 million. An upper bound: it assumes literacy and internet use are unrelated, which overstates it. To be measured in the pilot.</td></tr>
   </table>
   <p class="small" style="margin-top:12px"><b>Two kinds of user:</b> (1) citizens who use the buddy directly, (2) CSC and panchayat helpers who use it to serve more people faster. The helper channel gives a path to scale without each citizen needing to discover the app.</p>
-  <div class="foot"><span>Kural Vazhi · Pitch deck (draft)</span><span>6</span></div>
+  <div class="foot"><span>Kural Vazhi · Scaler × Wispr Flow · Build for Bharat Round 2</span><span>6</span></div>
 </section>
 
 <!-- 7 COMPETITION -->
@@ -165,7 +170,7 @@
     <tr><td>Namma Arasu (Tamil Nadu e-Governance, WhatsApp)</td><td>AI chatbot for state services such as certificates and bills.</td><td>A chat for services, not a voice-first scheme finder that says what you miss and why.</td></tr>
   </table>
   <div class="card gold" style="margin-top:18px;font-size:21px"><b>Our edge:</b> it interviews you, asks what you are looking for, is Tamil first, and turns every match into one combined, printable one-trip document list. Our limit: 25 sourced schemes against thousands, so we are a first stop. It is honest about what it does not do. And because the keyless path is the base, adding a key (next slides) only makes it better, never required.</div>
-  <div class="foot"><span>Kural Vazhi · Pitch deck (draft)</span><span>7</span></div>
+  <div class="foot"><span>Kural Vazhi · Scaler × Wispr Flow · Build for Bharat Round 2</span><span>7</span></div>
 </section>
 
 <!-- 8 DEPENDENCIES -->
@@ -180,7 +185,7 @@
     <tr><td><b>Hosting</b> (Vercel static hosting)</td><td>Public live link</td><td>Free tier</td><td>Downtime or account limits.</td><td>The same build runs anywhere with <code>docker compose up</code>.</td></tr>
     <tr><td><b>Open-source libraries</b> (React, Vite)</td><td>The app itself</td><td>None</td><td>None at runtime; no remote calls.</td><td>Bundled; works offline after first load (speech itself needs internet).</td></tr>
   </table>
-  <div class="foot"><span>Kural Vazhi · Pitch deck (draft)</span><span>8</span></div>
+  <div class="foot"><span>Kural Vazhi · Scaler × Wispr Flow · Build for Bharat Round 2</span><span>8</span></div>
 </section>
 
 <!-- 9 API UPGRADE -->
@@ -198,7 +203,7 @@
     <tr><td><b>7. Any language, any state</b> (pan-India speech models and state data)</td><td>The same interview in more languages, with each state's own document list and number of copies.</td><td>One India, one app. Planned, not built.</td></tr>
   </table>
   <div class="card gold" style="margin-top:8px;font-size:14.5px;padding:8px 14px"><b>Wiring:</b> a small server function holds the key, never browser code; with no key the app uses the built-in path. Placeholders are in <code>.env.example</code>. Judges run the keyless path.</div>
-  <div class="foot"><span>Kural Vazhi · Pitch deck (draft)</span><span>9</span></div>
+  <div class="foot"><span>Kural Vazhi · Scaler × Wispr Flow · Build for Bharat Round 2</span><span>9</span></div>
 </section>
 
 <!-- 10 COST AND SAFETY OF KEYS -->
@@ -229,7 +234,7 @@
       </ul>
     </div>
   </div>
-  <div class="foot"><span>Kural Vazhi · Pitch deck (draft)</span><span>10</span></div>
+  <div class="foot"><span>Kural Vazhi · Scaler × Wispr Flow · Build for Bharat Round 2</span><span>10</span></div>
 </section>
 
 <!-- 11 ACCURACY -->
@@ -256,8 +261,8 @@
       </ul>
     </div>
   </div>
-  <div class="card gold" style="margin-top:14px;font-size:20px"><b>Evidence:</b> a permanent test corpus of 130+ realistic utterances in English, Tamil and Hindi (ages, land, income, yes/no, phone numbers, scheme choice, districts, school classes) passes, alongside 14 end-to-end browser tests. <b>Honest status:</b> real-phone accuracy across accents is still being measured; the optional upgrades on slides 9 and 10 target exactly this.</div>
-  <div class="foot"><span>Kural Vazhi · Pitch deck (draft)</span><span>11</span></div>
+  <div class="card gold" style="margin-top:14px;font-size:20px"><b>Evidence:</b> a permanent test corpus of 130+ realistic utterances in English, Tamil and Hindi (ages, land, income, yes/no, phone numbers, scheme choice, districts, school classes) passes, alongside 25 end-to-end browser scenarios. <b>Honest status:</b> real-phone accuracy across accents is still being measured; the optional upgrades on slides 9 and 10 target exactly this.</div>
+  <div class="foot"><span>Kural Vazhi · Scaler × Wispr Flow · Build for Bharat Round 2</span><span>11</span></div>
 </section>
 
 <!-- 12 LIMITS AND RISKS -->
@@ -273,7 +278,7 @@
     <tr><td><b>Tamil and Hindi wording</b></td><td>Written by us; regional variants will have gaps.</td><td>Native-speaker review; every miss found in a pilot becomes a test.</td></tr>
     <tr><td><b>Trust and privacy</b></td><td>Users share personal details.</td><td>Details stay on the device; Aadhaar, bank numbers and OTPs are never asked; one-tap delete; plain-language privacy page.</td></tr>
   </table>
-  <div class="foot"><span>Kural Vazhi · Pitch deck (draft)</span><span>12</span></div>
+  <div class="foot"><span>Kural Vazhi · Scaler × Wispr Flow · Build for Bharat Round 2</span><span>12</span></div>
 </section>
 
 <!-- 13 GO TO MARKET -->
@@ -288,7 +293,7 @@
   <h3 style="margin-top:12px">How people find it</h3>
   <ul style="font-size:18px;margin-top:2px"><li>Through helpers: CSC and panchayat staff open it for a visitor; QR-code posters at help desks and post offices.</li><li>Share by link and WhatsApp; install as an app on the home screen; works for any browser-capable phone.</li></ul>
   <p class="small" style="margin-top:4px;font-size:16px"><b>Sustainability (hypothesis, not yet validated):</b> free for citizens; paid helper and department editions, or sponsorship by agencies that want more completed applications. The keyless base keeps running costs near zero.</p>
-  <div class="foot"><span>Kural Vazhi · Pitch deck (draft)</span><span>13</span></div>
+  <div class="foot"><span>Kural Vazhi · Scaler × Wispr Flow · Build for Bharat Round 2</span><span>13</span></div>
 </section>
 
 <!-- 14 NEXT AND ASK -->
@@ -303,7 +308,7 @@
     <tr><td><b>Then: sign-in</b></td><td>Optional mobile number and OTP, as the Haryana Jan-Sahayak app does, to keep a person's details across visits. Still no Aadhaar or bank data in our app.</td><td>Convenience for repeat users; opt-in, so the keyless path stays.</td></tr>
   </table>
   <div class="card gold" style="margin-top:18px;font-size:21px"><b>Honest dependency:</b> state data needs permission and a data-sharing agreement. Until then we use only published, sourced rules and say so on every sheet.</div>
-  <div class="foot"><span>Kural Vazhi · Pitch deck (draft)</span><span>14</span></div>
+  <div class="foot"><span>Kural Vazhi · Scaler × Wispr Flow · Build for Bharat Round 2</span><span>14</span></div>
 </section>
 
 <section class="slide"><div class="bar"></div>
@@ -331,7 +336,7 @@
     </div>
   </div>
   <div class="card gold" style="margin-top:20px;font-size:21px"><b>Try it now:</b> https://kural-vazhi.vercel.app (open in Chrome, tap தமிழ், and speak) &nbsp;·&nbsp; <b>Code:</b> https://github.com/jonathan-1218/kural-vazhi &nbsp;·&nbsp; <b>Run it:</b> <code>docker compose up --build</code> &nbsp;·&nbsp; <b>Demo video:</b> [YouTube link to be added]</div>
-  <div class="foot"><span>Kural Vazhi · Pitch deck (draft)</span><span>15</span></div>
+  <div class="foot"><span>Kural Vazhi · Scaler × Wispr Flow · Build for Bharat Round 2</span><span>15</span></div>
 </section>
 
 <!-- 15 SOURCES -->
@@ -355,7 +360,7 @@
     <li>OpenAI transcription pricing and whisper-1 retirement (26 Feb 2027): developers.openai.com/api/docs/pricing, as summarised by cekura.ai and cartesia.ai (verified against OpenAI's page on 28 Oct 2026)</li>
     <li>Full per-scheme source list, weak spots and what is not covered: docs/SCHEMES.md in the repository</li>
   </ul>
-  <div class="foot"><span>Kural Vazhi · Pitch deck (draft)</span><span>16</span></div>
+  <div class="foot"><span>Kural Vazhi · Scaler × Wispr Flow · Build for Bharat Round 2</span><span>16</span></div>
 </section>
 
 </body>
