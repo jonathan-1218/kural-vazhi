@@ -3,7 +3,8 @@ import { readFileSync } from "node:fs";
 const src = (f: string) => readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
 import { parseSkip } from "../src/parser";
 import { interviewSteps, nextSlot } from "../src/slots";
-import { whyMatch } from "../src/matcher";
+import { matchSchemes, whyMatch } from "../src/matcher";
+import { NEEDS, parseNeed } from "../src/needs";
 import { SCHEMES } from "../src/schemes";
 
 let passed = 0;
@@ -16,18 +17,18 @@ test("skip is understood in three languages, and never inside a long sentence", 
 });
 
 test("a skipped question is not asked again, and the interview moves on", () => {
-  const p = { name: "A", age: 40, occupation: "farmer" as const };
+  const p = { name: "A", need: "any", age: 40, occupation: "farmer" as const };
   assert.equal(nextSlot(p), "land");
   assert.equal(nextSlot({ ...p, skipped: ["land"] }), "income");
   assert.equal(nextSlot({ ...p, skipped: ["land", "income", "state"] }), undefined);
 });
 
 test("step count comes from what is still needed", () => {
-  assert.deepEqual(interviewSteps({}), { n: 1, total: "5–6" }); // work unknown: land may or may not be asked
-  assert.deepEqual(interviewSteps({ name: "A", age: 30, occupation: "worker" }), { n: 4, total: "5" });
-  assert.deepEqual(interviewSteps({ name: "A", age: 30, occupation: "farmer" }), { n: 4, total: "6" });
-  assert.deepEqual(interviewSteps({ name: "A", age: 30, occupation: "farmer", skipped: ["land"] }), { n: 5, total: "6" });
-  assert.deepEqual(interviewSteps({ name: "A", age: 30, occupation: "worker", income: "low", state: "TN" }), { n: 5, total: "5" });
+  assert.deepEqual(interviewSteps({}), { n: 1, total: "6–7" }); // work unknown: land may or may not be asked
+  assert.deepEqual(interviewSteps({ name: "A", need: "any", age: 30, occupation: "worker" }), { n: 5, total: "6" });
+  assert.deepEqual(interviewSteps({ name: "A", need: "any", age: 30, occupation: "farmer" }), { n: 5, total: "7" });
+  assert.deepEqual(interviewSteps({ name: "A", need: "any", age: 30, occupation: "farmer", skipped: ["land"] }), { n: 6, total: "7" });
+  assert.deepEqual(interviewSteps({ name: "A", need: "any", age: 30, occupation: "worker", income: "low", state: "TN" }), { n: 6, total: "6" });
 });
 
 test("why-you-match uses only facts the person gave", () => {
@@ -52,5 +53,17 @@ test("static a11y/PWA guards: reduced-motion scroll and splash, live 'I heard', 
   assert.match(src("public/sw.js"), /3000/);
   assert.doesNotMatch(src("public/sw.js"), /kural-vazhi-v4/);
   assert.match(src("src/components.tsx"), /opener = useRef/);
+});
+
+test("what they are looking for: spoken in three languages, and results only show schemes that serve it", () => {
+  const say: Array<[string, string]> = [["I want a pension", "pension"], ["crop insurance please", "farm"], ["ஓய்வூதியம்", "pension"], ["மருத்துவம்", "health"], ["इलाज", "health"], ["scholarship", "education"], ["bank account", "money"], ["not sure", "any"], ["पता नहीं", "any"], ["veedu", "housing"], ["ration", "food"]];
+  for (const [t, id] of say) assert.equal(parseNeed(t), id, t);
+  assert.equal(parseNeed("blah"), undefined);
+  const farmer = { name: "A", age: 50, occupation: "farmer" as const, landAcres: 2, income: "low" as const, state: "other" as const };
+  const farm = matchSchemes({ ...farmer, need: "farm" }).map((s) => s.id);
+  assert.ok(farm.includes("pm-kisan") && farm.every((id) => ["pm-kisan", "pmfby", "kcc"].includes(id)), farm.join());
+  assert.ok(matchSchemes({ ...farmer, need: "any" }).length >= farm.length);
+  assert.equal(matchSchemes({ ...farmer, need: "housing" }, 5).every((s) => s.id === "pmay-g"), true);
+  for (const n of NEEDS) for (const id of n.schemes) assert.ok(SCHEMES.some((s) => s.id === id), `${n.id}: unknown scheme ${id}`);
 });
 console.log(`${passed} ux tests passed`);

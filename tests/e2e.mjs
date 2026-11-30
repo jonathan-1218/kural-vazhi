@@ -133,6 +133,7 @@ await run("English typed flow fills the printable form", async () => {
   await page.click("button.mic");
   await send(page, "Ravi Kumar"); // name first
   await send(page, "yes");
+  await send(page, "not sure"); // what are you looking for (the buttons offer the same)
   await send(page, "55"); // then age
   await send(page, "yes");
   await send(page, "I am a farmer, I have 2 acres, my daughter studies in class 10, income is low"); // then work, with extra facts
@@ -163,6 +164,7 @@ await run("Tamil: name, age, then the whole situation in one sentence parses", a
   await page.click("button.mic");
   await send(page, "முருகன்");
   await send(page, "ஆமா");
+  await send(page, "தெரியல"); // what are you looking for: not sure
   await send(page, "அம்பத்தஞ்சு");
   await send(page, "ஆமா");
   await send(page, "எனக்கு 2 ஏக்கர் நிலம் இருக்கு, பொண்ணு 10th படிக்கிறா, வருமானம் கம்மி");
@@ -267,9 +269,29 @@ const toWork = async (page) => { // name and age first, so the next question is 
   await page.click("button.mic");
   await send(page, "Asha");
   await send(page, "yes");
+  await send(page, "not sure");
   await send(page, "34");
   await send(page, "yes");
 };
+
+await run("what are you looking for: shown as options after the name, results follow the choice, and 'yen peyar' gives the name in Tamil", async () => {
+  const page = await newPage(noRecognition, BASE + "?lang=en");
+  await page.click("button.mic");
+  await send(page, "Empire Jonathan"); // Tamil "yen peyar Jonathan" as an English recogniser writes it
+  await waitReady(page);
+  assert.match(await page.textContent(".caption"), /Jonathan/, "the name is read back");
+  assert.match(await page.textContent(".caption"), /சரியா|correct/);
+  await send(page, "yes");
+  await page.waitForFunction(() => document.querySelectorAll(".buttons button").length >= 10, null, { timeout: 30000 }); // the options
+  await send(page, "pension");
+  for (const t of ["70", "yes", "I am retired", "low", "Tamil Nadu"]) { await page.waitForTimeout(300); await send(page, t); }
+  await page.waitForSelector(".scheme", { timeout: 60000 });
+  const names = await page.$$eval(".scheme", (els) => els.map((e) => e.textContent));
+  assert.ok(names.length > 0 && names.length <= 5, "some results: " + names.join(" | "));
+  assert.ok(names.every((n) => !/PM-KISAN|பி\.?எம்.*கிசான்/i.test(n)), "a farm scheme is not shown to someone who asked for a pension");
+  assert.match(await page.textContent(".caption"), /[\u0B80-\u0BFF]/, "'yen peyar' switched the conversation to Tamil");
+  await page.context().close();
+});
 
 await run("work: 'teacher' is recognised without any retry, and the options are read out", async () => {
   const page = await newPage(noRecognition, BASE + "?lang=en");
@@ -309,10 +331,10 @@ await run("work: saying 'other' asks what it is, then accepts it", async () => {
 });
 
 await run("work: Tamil and Hindi words for the same jobs", async () => {
-  for (const [lang, name, yes, age, job, want] of [["ta", "முருகன்", "ஆமா", "40", "ஆசிரியர்", "ஆசிரியர்"], ["hi", "राम", "हाँ", "40", "शिक्षक", "शिक्षक"]]) {
+  for (const [lang, name, yes, age, job, want, any] of [["ta", "முருகன்", "ஆமா", "40", "ஆசிரியர்", "ஆசிரியர்", "எல்லாம்"], ["hi", "राम", "हाँ", "40", "शिक्षक", "शिक्षक", "सब"]]) {
     const page = await newPage(noRecognition, BASE + `?lang=${lang}`);
     await page.click("button.mic");
-    await send(page, name); await send(page, yes); await send(page, age); await send(page, yes);
+    await send(page, name); await send(page, yes); await send(page, any); await send(page, age); await send(page, yes);
     await send(page, job);
     await page.waitForFunction((word) => (document.querySelector(".chips")?.textContent || "").includes(word), want, { timeout: 30000 });
     await page.context().close();
@@ -378,7 +400,7 @@ await run("optional questions can be skipped, by button or by voice, and matchin
   const asked = (re) => page.waitForFunction((src) => new RegExp(src, "i").test(document.querySelector(".caption")?.textContent || ""), re.source);
   await asked(/acres/);
   await waitReady(page);
-  assert.match(await page.textContent(".steps"), /Step 4 of 6/);
+  assert.match(await page.textContent(".steps"), /Step 5 of 7/);
   await page.click('.buttons button:has-text("Skip")');
   await asked(/income/);
   await send(page, "I don't know");
@@ -458,7 +480,7 @@ await run("legal page has no skipped heading level (h1 then h2)", async () => {
 await run("a tap on a scheme card while the app is still speaking is not dropped; finished sheet has one Start over and no dead controls", async () => {
   const page = await newPage(noRecognition, BASE + "?lang=en");
   await page.click("button.mic");
-  for (const t of ["Ravi Kumar", "yes", "55", "yes", "I am a farmer, I have 2 acres, income is low", "Tamil Nadu"]) await send(page, t);
+  for (const t of ["Ravi Kumar", "yes", "not sure", "55", "yes", "I am a farmer, I have 2 acres, income is low", "Tamil Nadu"]) await send(page, t);
   await page.waitForSelector(".scheme");
   assert.equal(await page.locator('.typebox[data-waiting="true"]').count(), 0, "test needs the app to be speaking");
   await page.click(".scheme >> nth=0"); // tap during speech

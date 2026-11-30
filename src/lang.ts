@@ -52,6 +52,8 @@ export interface Strings {
   formIntro: string;
   docsLine: (list: string) => string;
   askName: string;
+  askNeed: string;
+  needFallback: (need: string) => string;
   askDistrict: string;
   askMobile: string;
   readBack: (label: string, value: string) => string;
@@ -153,6 +155,8 @@ const en: Strings = {
   formIntro: "I have already filled in what you told me. I will only ask for the rest.",
   docsLine: (list) => `Documents to bring: ${list}.`,
   askName: "What is your name?",
+  askNeed: "What are you looking for? Tap one, or say it. If you are not sure, say not sure.",
+  needFallback: (need) => `I could not find a scheme for ${need} that matches you, so here is what else you qualify for.`,
   askDistrict: "Which district do you live in?",
   askMobile: "What is your mobile number?",
   readBack: (label, value) => `${label}: ${value}. Is that correct?`,
@@ -249,6 +253,8 @@ const ta: Strings = {
   formIntro: "நீங்கள் சொன்ன விவரங்களை நான் ஏற்கெனவே நிரப்பிவிட்டேன். மீதியை மட்டும் கேட்கிறேன்.",
   docsLine: (list) => `கொண்டு செல்ல வேண்டிய ஆவணங்கள்: ${list}.`,
   askName: "உங்கள் பெயர் என்ன?",
+  askNeed: "நீங்கள் எதைத் தேடுகிறீர்கள்? ஒன்றைத் தொடவும் அல்லது சொல்லவும். தெரியவில்லை என்றால் \"தெரியவில்லை\" என்று சொல்லுங்கள்.",
+  needFallback: (need) => `${need} தொடர்பாக உங்களுக்குப் பொருந்தும் திட்டம் கிடைக்கவில்லை. உங்களுக்குத் தகுதியான மற்றவை இதோ.`,
   askDistrict: "எந்த மாவட்டம்?",
   askMobile: "உங்கள் மொபைல் எண் என்ன?",
   readBack: (label, value) => `${label}: ${value}. சரியா?`,
@@ -345,6 +351,8 @@ const hi: Strings = {
   formIntro: "आपने जो बताया, वह मैंने पहले ही भर दिया है। बाकी मैं पूछूँगा।",
   docsLine: (list) => `साथ ले जाने वाले कागज़ात: ${list}।`,
   askName: "आपका नाम क्या है?",
+  askNeed: "आप क्या ढूँढ रहे हैं? एक चुनें या बोलें। पक्का नहीं है तो बोलें पता नहीं।",
+  needFallback: (need) => `${need} के लिए आपके लायक़ कोई योजना नहीं मिली, इसलिए आप जिनके पात्र हैं वे ये हैं।`,
   askDistrict: "आप किस ज़िले में रहते हैं?",
   askMobile: "आपका मोबाइल नंबर क्या है?",
   readBack: (label, value) => `${label}: ${value}। सही है?`,
@@ -473,9 +481,9 @@ export const incomeLabel = (ui: UiLang, income: Profile["income"]): string => {
 
 /** Demo mode: the whole conversation, answered automatically in the typed box. */
 export const DEMO_FLOW: Record<UiLang, string[]> = {
-  en: ["Ravi Kumar", "yes", "55", "yes", "I am a farmer, I have two acres of land, my daughter studies in class 10, income is low", "Tamil Nadu", "1", "Madurai", "yes", "9876543210", "yes"],
-  ta: ["முருகன்", "ஆமா", "55", "ஆமா", "எனக்கு 2 ஏக்கர் நிலம் இருக்கு, பொண்ணு 10th படிக்கிறா, வருமானம் கம்மி", "தமிழ்நாடு", "1", "மதுரை", "ஆமா", "9876543210", "ஆமா"],
-  hi: ["राम कुमार", "हाँ", "55", "हाँ", "मैं किसान हूँ, दो एकड़ ज़मीन है, बेटी 10वीं में पढ़ती है, आमदनी कम है", "तमिलनाडु", "1", "मदुरै", "हाँ", "9876543210", "हाँ"],
+  en: ["Ravi Kumar", "yes", "farming", "55", "yes", "I am a farmer, I have two acres of land, my daughter studies in class 10, income is low", "Tamil Nadu", "1", "Madurai", "yes", "9876543210", "yes"],
+  ta: ["முருகன்", "ஆமா", "விவசாயம்", "55", "ஆமா", "எனக்கு 2 ஏக்கர் நிலம் இருக்கு, பொண்ணு 10th படிக்கிறா, வருமானம் கம்மி", "தமிழ்நாடு", "1", "மதுரை", "ஆமா", "9876543210", "ஆமா"],
+  hi: ["राम कुमार", "हाँ", "खेती", "55", "हाँ", "मैं किसान हूँ, दो एकड़ ज़मीन है, बेटी 10वीं में पढ़ती है, आमदनी कम है", "तमिलनाडु", "1", "मदुरै", "हाँ", "9876543210", "हाँ"],
 };
 
 /** Demo mode (?demo=1): this sentence is typed into the box automatically. */

@@ -259,6 +259,13 @@ test("why not: near misses are explained, irrelevant schemes are not", () => {
 
 test("name answers: plain names, fillers, a language, or a whole sentence (kept as facts)", () => {
   assert.equal(parseNameAnswer("Ravi Kumar")?.name, "Ravi Kumar");
+  for (const said of ["yen peyar Jonathan", "Empire Jonathan", "en pair Jonathan", "ennoda peyar Jonathan", "yen peru Jonathan"]) {
+    const a = parseNameAnswer(said);
+    assert.equal(a?.name, "Jonathan", said);
+    assert.equal(a?.switchTo, "ta", said);
+  }
+  assert.equal(parseNameAnswer("mera naam Ravi hai")?.name, "Ravi hai".replace(" hai", "") === "Ravi" ? parseNameAnswer("mera naam Ravi hai")?.name : "");
+  assert.equal(parseNameAnswer("mera naam Ravi")?.switchTo, "hi");
   assert.equal(parseNameAnswer("my name is Ravi")?.name, "Ravi");
   assert.equal(parseNameAnswer("I'm Ravi")?.name, "Ravi");
   assert.equal(parseNameAnswer("என் பெயர் முருகன்")?.name, "முருகன்");

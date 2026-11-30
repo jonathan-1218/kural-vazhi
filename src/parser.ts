@@ -562,8 +562,11 @@ export function parseDigits(text: string): string {
 
 // -------------------------------------------------------------- free text
 
-const NAME_FILLER = /^(என்\s*பெயர்|என் பெயர்|நான்|பெயர்|my name is|my name's|name is|call me|i am|i'm|it's|this is|मेरा नाम|मेरा नाम है|मैं|नाम)\s+/i;
-const NAME_SUFFIX = /\s+(என்பது|ஆகும்|என்று பெயர்|है|हूँ|हूं|हैं)\s*$/i;
+// Roman-letter ways of saying "my name is" that an English-mode recogniser writes down: "yen peyar", "en pair", "empire", "mera naam"
+const TA_NAME_ROMAN = /^(e+n+o+d+a\s+(?:peyar|pair|per|peru|name)|y?e+n+\s+(?:peyar|pair|pear|per|peru|payar|name|pe+yar)|y?empire|y?e+n+per+u?|ennoda\s+(?:peyar|pair|per))\s+(?:is\s+|:\s*)?/i;
+const HI_NAME_ROMAN = /^(mera|meraa|mere)\s+(naam|nam|name)\s+(?:hai\s+)?/i;
+const NAME_FILLER = /^(என்\s*பெயர்|என்னோட\s*பெயர்|என்\s*பேர்|என்னோட\s*பேர்|என் பெயர்|நான்|பெயர்|my name is|my name's|name is|call me|i am|i'm|it's|this is|मेरा नाम|मेरा नाम है|मैं|नाम)\s+/i;
+const NAME_SUFFIX = /\s+(hai|hoon|என்பது|ஆகும்|என்று பெயர்|है|हूँ|हूं|हैं)\s*$/i;
 const DISTRICT_FILLER = /\s*(மாவட்டம்|மாவட்டத்தில்|district|ज़िला|जिला|ज़िले|जिले)\s*$/i;
 const DISTRICT_PREFIX = /^(i live in|i am from|i'm from|i stay in|we live in|from|my district is|my district|district is|district|it is|it's|its|என் மாவட்டம்|மாவட்டம்|என் ஊர்|எங்க ஊர்|நான்|मेरा ज़िला|मेरा जिला|ज़िला|जिला|मैं|मेरा गाँव|मेरा गांव)\s+/i;
 const DISTRICT_SUFFIX = /\s*(में रहता हूँ|में रहती हूँ|में रहता हूं|में रहती हूं|से हूँ|से हूं|में|है|हूँ|हूं|இருக்கிறேன்|இருக்கேன்|இருக்கோம்|என் ஊர்)\s*$/i;
@@ -588,7 +591,7 @@ export function cleanDistrict(text: string): string | undefined {
 
 // ------------------------------------------------------- the first questions: name, work
 
-export interface NameAnswer { lang?: LangCode; name?: string; facts?: Profile }
+export interface NameAnswer { lang?: LangCode; name?: string; facts?: Profile; /** the way the name was introduced shows the language, e.g. "yen peyar Jonathan" */ switchTo?: LangCode }
 
 /**
  * The answer to "what is your name?". Usually a name. But people also say a language ("in Tamil"),
@@ -598,6 +601,13 @@ export interface NameAnswer { lang?: LangCode; name?: string; facts?: Profile }
 export function parseNameAnswer(text: string): NameAnswer | undefined {
   const lang = detectLanguage(text);
   if (lang) return { lang };
+  const roman = text.trim().match(TA_NAME_ROMAN) ?? undefined;
+  const romanHi = roman ? undefined : text.trim().match(HI_NAME_ROMAN) ?? undefined;
+  if (roman || romanHi) {
+    const rest = text.trim().slice((roman ?? romanHi)![0].length);
+    const name = cleanName(rest);
+    if (name) return { name, switchTo: roman ? "ta" : "hi" };
+  }
   const toks = tokenize(text);
   if (toks.length === 0) return undefined;
   const facts = parseProfile(text);

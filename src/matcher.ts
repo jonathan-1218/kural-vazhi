@@ -1,10 +1,12 @@
 import { SCHEMES } from "./schemes";
+import { servesNeed, type NeedId } from "./needs";
 import { jobById } from "./jobs";
 import type { Basis, L3, Profile, Scheme, UiLang } from "./types";
 
 /** Rule-based matching. Pure function, no network, no keys. Most specific schemes first; the list is capped so it stays easy to hear and tap. */
-export function matchSchemes(profile: Profile, limit = 5): Scheme[] {
-  return SCHEMES.filter((s) => s.eligible(profile)).sort((a, b) => a.priority - b.priority).slice(0, limit);
+export function matchSchemes(profile: Profile, limit = 5, ignoreNeed = false): Scheme[] {
+  const need = ignoreNeed ? undefined : (profile.need as NeedId | undefined);
+  return SCHEMES.filter((s) => s.eligible(profile) && servesNeed(s.id, need)).sort((a, b) => a.priority - b.priority).slice(0, limit);
 }
 
 /** Schemes the person does not qualify for but is close to, with the reason. Never lists a scheme that is simply not relevant. */
@@ -12,7 +14,7 @@ export function explainMisses(profile: Profile, limit = 3): Array<{ scheme: Sche
   const out: Array<{ scheme: Scheme; reason: L3 }> = [];
   for (const scheme of [...SCHEMES].sort((a, b) => a.priority - b.priority)) {
     if (scheme.state && scheme.state !== profile.state) continue;
-    if (scheme.eligible(profile)) continue;
+    if (scheme.eligible(profile) || !servesNeed(scheme.id, profile.need as NeedId | undefined)) continue;
     const reason = scheme.why?.(profile);
     if (reason) out.push({ scheme, reason });
   }
