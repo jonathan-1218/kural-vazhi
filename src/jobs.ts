@@ -68,3 +68,12 @@ export const JOB_OPTIONS: Array<{ id: string; send: string }> = [
   { id: "student", send: "student" },
   { id: "retired", send: "retired" },
 ];
+
+/** The work question as a numbered list, read one option at a time. */
+export function jobSpoken(ui: "en" | "ta" | "hi", other: string): string {
+  const word = { en: "Option", ta: "விருப்பம்", hi: "विकल्प" }[ui];
+  const items = [...JOB_OPTIONS.map((o) => jobById(o.id)?.label[ui] ?? o.send), other];
+  const head = { en: "What work do you do? Here are your options.", ta: "நீங்கள் என்ன வேலை செய்கிறீர்கள்? இதோ விருப்பங்கள்.", hi: "आप क्या काम करते हैं? ये विकल्प हैं।" }[ui];
+  const tail = { en: "Say the number or the name, or tell me what you do.", ta: "எண்ணையோ பெயரையோ சொல்லுங்கள், அல்லது உங்கள் வேலையைச் சொல்லுங்கள்.", hi: "नंबर या नाम बोलिए, या अपना काम बताइए।" }[ui];
+  return `${head} ${items.map((t, i) => `${word} ${i + 1}: ${t}.`).join(" ")} ${tail}`;
+}

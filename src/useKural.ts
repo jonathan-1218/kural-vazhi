@@ -7,6 +7,7 @@ import {
   cleanDistrict, cleanName, detectLanguage, detectSpokenLanguage, parseAge, parseChoice, parseCommand, parseJob, parseNameAnswer,
   matchByName, parseDigits, parseIncome, parseMobile, parseLand, parseSkip, parseState, parseYesNo,
 } from "./parser";
+import { jobSpoken } from "./jobs";
 import { NEEDS, needById, needSpoken, parseNeed } from "./needs";
 import { nextSlot } from "./slots";
 import { Listener, cancelSpeech, hasVoice, meter, meterEnabled, speak, speechSupported } from "./speech";
@@ -412,7 +413,8 @@ export function useKural() {
       historyRef.current.push({ kind: "slot", slot });
       mergeProfile({ need });
     } else if (slot === "occupation") {
-      let r = await ask(tok, () => S().askJob, { parse: parseJob, buttons: jobButtons() });
+      const numberedJob = (t: string) => { const n = parseChoice(t, JOB_OPTIONS.length + 1); return n ? parseJob(n > JOB_OPTIONS.length ? "other" : JOB_OPTIONS[n - 1].send) : undefined; };
+      let r = await ask(tok, () => S().askJob, { parse: (t) => parseJob(t) ?? numberedJob(t), buttons: jobButtons(), spoken: () => jobSpoken(ui(), S().btnOther) });
       if (r.generic) {
         // only "other" was said: ask what it is, and take whatever they say
         r = await ask(tok, () => S().askJobOther, { parse: (t) => { const a = parseJob(t); return a && !a.generic ? a : undefined; } });

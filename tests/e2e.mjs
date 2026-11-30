@@ -422,7 +422,7 @@ await run("mic blocked: guided message with Try again; unsupported browser: Chro
   await blocked.waitForFunction(() => window.__starts >= 2, null, { timeout: 15000 });
   await blocked.context().close();
   const plain = await newPage(noRecognition, BASE + "?lang=en");
-  await plain.waitForSelector('.notice:has-text("use Chrome or Edge")');
+  await plain.waitForSelector('.notice:has-text("Chrome on an Android phone")');
   assert.match(await plain.textContent(".notice"), /Demo mode and typing still work/);
   assert.equal(await plain.locator('.notice button:has-text("Try again")').count(), 0, "nothing to retry in an unsupported browser");
   await plain.context().close();

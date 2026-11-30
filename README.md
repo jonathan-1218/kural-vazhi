@@ -6,6 +6,8 @@ Kural Vazhi is a voice-first helper for people in India who want to know which g
 
 Live: https://kural-vazhi.vercel.app · Repo: https://github.com/jonathan-1218/kural-vazhi
 
+> **For evaluators:** please open the live link in **Chrome on an Android phone** for the best voice experience (Tamil, Hindi and English). Chrome or Edge on a laptop also works; other browsers fall back to typing and buttons.
+
 ## What it does, and never does
 
 - It does: ask your name, age and work, then only what is still missing; match 25 schemes; explain near misses ("Almost eligible"); fill a help sheet with read-back confirmation; let you print it, save it as PDF or share it.
