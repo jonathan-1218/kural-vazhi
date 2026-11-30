@@ -3,11 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#E0B050" />
+    <meta name="theme-color" content="#F5A524" />
     <meta name="description" content="Kural Vazhi: speak to find government schemes and fill forms, in your own language." />
     <link rel="manifest" href="./manifest.webmanifest" />
-    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-    <link rel="apple-touch-icon" href="./icon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <title>Kural Vazhi · குரல் வழி</title>
     <script>
       // Apply the saved theme before the first paint so the splash and the app never flash the wrong colours.
@@ -16,12 +16,11 @@
     <style>
       /* Loading screen. Inline on purpose: it must paint before any script or stylesheet has loaded. */
       html,body{margin:0}
-      #splash{--sp-bg:#E0B050;--sp-fg:#1E2733;position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:var(--sp-bg);color:var(--sp-fg);font-family:'Inter','Noto Sans Tamil','Noto Sans Devanagari',system-ui,'Nirmala UI','Latha',sans-serif;font-synthesis:none;text-align:center;padding:24px;pointer-events:none;transition:opacity .4s ease,transform .4s ease}
+      #splash{--sp-bg:#F5A524;--sp-fg:#1E2733;position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:var(--sp-bg);color:var(--sp-fg);font-family:'Inter','Noto Sans Tamil','Noto Sans Devanagari',system-ui,'Nirmala UI','Latha',sans-serif;font-synthesis:none;text-align:center;padding:24px;pointer-events:none;transition:opacity .4s ease,transform .4s ease}
       #splash.out{opacity:0;transform:scale(1.03)}
-      @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #splash{--sp-bg:#7A5C1A;--sp-fg:#FFFFFF}}
-      :root[data-theme="dark"] #splash{--sp-bg:#7A5C1A;--sp-fg:#FFFFFF}
-      #splash .sp-logo{display:block;color:var(--sp-fg);animation:sp-pop .7s cubic-bezier(.2,1.4,.4,1) both}
-      #splash .sp-logo .b{fill:var(--sp-bg)}
+      @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #splash{--sp-bg:#A8680C;--sp-fg:#FFFFFF}}
+      :root[data-theme="dark"] #splash{--sp-bg:#A8680C;--sp-fg:#FFFFFF}
+      #splash .sp-logo{display:block;border-radius:26px;box-shadow:0 8px 24px rgba(0,0,0,.28);animation:sp-pop .7s cubic-bezier(.2,1.4,.4,1) both}
       #splash .sp-name{margin:4px 0 0;font-size:40px;font-weight:600;line-height:1.4;animation:sp-rise .6s .15s ease both}
       #splash .sp-sub{margin:-8px 0 0;font-size:20px;font-weight:600;opacity:.8;line-height:1.4;animation:sp-rise .6s .25s ease both}
       #splash .sp-wave{display:flex;align-items:center;justify-content:center;gap:7px;height:52px;margin-top:12px}
@@ -38,10 +37,7 @@
   </head>
   <body>
     <div id="splash" role="status" aria-live="polite">
-      <svg class="sp-logo" width="104" height="104" viewBox="0 0 44 44" aria-hidden="true">
-        <rect x="2" y="2" width="40" height="40" rx="12" fill="currentColor" />
-        <g class="b"><rect x="9" y="19" width="5" height="10" rx="2.5" /><rect x="17" y="11" width="5" height="26" rx="2.5" /><rect x="25" y="16" width="5" height="16" rx="2.5" /><circle cx="35.5" cy="12" r="3" /></g>
-      </svg>
+      <img class="sp-logo" src="./logo-192.png" width="104" height="104" alt="" aria-hidden="true" />
       <p class="sp-name">குரல் வழி</p>
       <p class="sp-sub">Kural Vazhi</p>
       <div class="sp-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>

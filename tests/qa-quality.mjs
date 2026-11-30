@@ -357,7 +357,7 @@ section("perf", async () => {
   const zlib = await import("node:zlib");
   const DIST = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../dist");
   const sizes = [];
-  for (const f of fs.readdirSync(path.join(DIST, "assets")).concat(["index.html", "sw.js", "manifest.webmanifest", "icon.svg"].map((x) => "../" + x))) {
+  for (const f of fs.readdirSync(path.join(DIST, "assets")).concat(["index.html", "sw.js", "manifest.webmanifest", "icon-192.png"].map((x) => "../" + x))) {
     const b = fs.readFileSync(path.join(DIST, "assets", f)); sizes.push({ f: f.replace("../", ""), raw: b.length, gzip: zlib.gzipSync(b, { level: 9 }).length, br: zlib.brotliCompressSync(b).length });
   }
   const R = { bundle: sizes };
@@ -447,7 +447,7 @@ section("pwa", async () => {
   const R = {};
   // manifest + icon facts
   const man = JSON.parse(fs.readFileSync(path.join(REPO, "dist/manifest.webmanifest"), "utf8"));
-  R.manifest = man; R.iconSvg = fs.readFileSync(path.join(REPO, "dist/icon.svg"), "utf8");
+  R.manifest = man;
   const browser = await chromium.launch();
   { // installability through CDP
     const ctx = await browser.newContext(); const page = await ctx.newPage(); const cdp = await ctx.newCDPSession(page);

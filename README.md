@@ -1,3 +1,5 @@
+<p align="center"><img src="public/icon-192.png" width="96" alt="Kural Vazhi logo" /></p>
+
 # Kural Vazhi (குரல் வழி)
 
 Kural Vazhi is a voice-first helper for people in India who want to know which government schemes they may qualify for. You speak (or type) in Tamil, Hindi, Hinglish or English; it asks a few short questions, shows the schemes you appear to match and why, and prepares a printable sheet with your details, the documents to bring and where to apply. It was built for the Scaler x Wispr Flow Build for Bharat hackathon (theme: public infrastructure and civic services).
