@@ -13,7 +13,7 @@
     "shots": "npm run build && node tests/screenshots.mjs",
     "validate:schemes": "tsx scripts/validate-schemes.ts",
     "eval": "tsx scripts/eval.ts",
-    "check": "npm test && npm run eval && npm run validate:schemes && npm run build && node tests/e2e.mjs && node tests/pwa.mjs",
+    "check": "npm test && npm run eval && npm run validate:schemes && npm run build && node tests/artifact.mjs && node tests/e2e.mjs && node tests/pwa.mjs",
     "android:apk": "npm run build && npx cap sync android && cd android && ./gradlew assembleDebug"
   },
   "dependencies": {
