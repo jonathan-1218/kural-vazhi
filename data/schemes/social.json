@@ -1,0 +1,374 @@
+[
+ {
+  "id": "tn-adi-dravidar-entrepreneur",
+  "category": "social",
+  "level": "state",
+  "state": "TN",
+  "name": {
+   "en": "Annal Ambedkar Business Champions Scheme (Tamil Nadu)",
+   "ta": "அண்ணல் அம்பேத்கர் தொழில் முன்னோடிகள் திட்டம்",
+   "hi": "अन्नल अंबेडकर व्यवसाय चैंपियन योजना (तमिलनाडु)"
+  },
+  "benefit": {
+   "en": "35% capital subsidy up to 1.5 crore rupees and 6% interest subvention for SC/ST entrepreneurs.",
+   "ta": "எஸ்சி/எஸ்டி தொழில்முனைவோருக்கு 35% மூலதன மானியம் 1.5 கோடி வரை, 6% வட்டி மானியம்.",
+   "hi": "SC/ST उद्यमियों को 35% पूँजी सब्सिडी 1.5 करोड़ तक और 6% ब्याज छूट।"
+  },
+  "eligibility": {
+   "community": [
+    "SC",
+    "ST"
+   ],
+   "minAge": 18
+  },
+  "documents": [
+   "community",
+   "aadhaar",
+   "projectReport",
+   "photo"
+  ],
+  "howToApply": "portal",
+  "officialPortal": "https://www.msmeonline.tn.gov.in",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/aabcs",
+  "lastVerified": "2026-12-06",
+  "confidence": "medium",
+  "needsVerification": false,
+  "notes": ""
+ },
+ {
+  "id": "tn-adtw-free-education",
+  "category": "social",
+  "level": "state",
+  "state": "TN",
+  "name": {
+   "en": "Free education up to Class 12 for Adi Dravidar and tribal students (Tamil Nadu)",
+   "ta": "ஆதிதிராவிடர், பழங்குடி மாணவர்களுக்கு 12ஆம் வகுப்பு வரை இலவசக் கல்வி",
+   "hi": "आदि द्रविड़ व आदिवासी छात्रों को 12वीं तक मुफ़्त शिक्षा (तमिलनाडु)"
+  },
+  "benefit": {
+   "en": "No tuition or special fees up to Class 12.",
+   "ta": "12ஆம் வகுப்பு வரை கல்விக் கட்டணமும் சிறப்புக் கட்டணமும் இல்லை.",
+   "hi": "12वीं तक कोई ट्यूशन या विशेष फ़ीस नहीं।"
+  },
+  "eligibility": {
+   "community": [
+    "SC",
+    "ST"
+   ],
+   "student": true
+  },
+  "documents": [
+   "community",
+   "bonafide"
+  ],
+  "howToApply": "school",
+  "officialPortal": "https://www.tn.gov.in/department/2",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/adtwsfe",
+  "lastVerified": "2026-12-06",
+  "confidence": "high",
+  "needsVerification": false,
+  "notes": ""
+ },
+ {
+  "id": "tn-adtw-exam-fee",
+  "category": "social",
+  "level": "state",
+  "state": "TN",
+  "name": {
+   "en": "Exam fee for Class 10 and 12 for Adi Dravidar and tribal students (Tamil Nadu)",
+   "ta": "ஆதிதிராவிடர், பழங்குடி மாணவர்களுக்கு 10, 12ஆம் வகுப்புத் தேர்வுக் கட்டணம்",
+   "hi": "आदि द्रविड़ व आदिवासी छात्रों का 10वीं-12वीं परीक्षा शुल्क (तमिलनाडु)"
+  },
+  "benefit": {
+   "en": "The government pays your Class 10 and Class 12 public exam fee.",
+   "ta": "10, 12ஆம் வகுப்பு பொதுத் தேர்வுக் கட்டணத்தை அரசு செலுத்தும்.",
+   "hi": "10वीं और 12वीं बोर्ड परीक्षा की फ़ीस सरकार भरती है।"
+  },
+  "eligibility": {
+   "community": [
+    "SC",
+    "ST"
+   ],
+   "student": true
+  },
+  "documents": [
+   "community",
+   "bonafide"
+  ],
+  "howToApply": "school",
+  "officialPortal": "https://www.tn.gov.in/department/2",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/adtwspe",
+  "lastVerified": "2026-12-06",
+  "confidence": "high",
+  "needsVerification": false,
+  "notes": ""
+ },
+ {
+  "id": "tn-adtw-funeral",
+  "category": "social",
+  "level": "state",
+  "state": "TN",
+  "name": {
+   "en": "Funeral expenses for Adi Dravidar and tribal families (Tamil Nadu)",
+   "ta": "ஆதிதிராவிடர், பழங்குடிக் குடும்பங்களுக்கு இறுதிச் சடங்கு உதவி",
+   "hi": "आदि द्रविड़ व आदिवासी परिवारों को अंतिम संस्कार सहायता (तमिलनाडु)"
+  },
+  "benefit": {
+   "en": "500 rupees for funeral rites when a family member dies.",
+   "ta": "குடும்ப உறுப்பினர் இறந்தால் இறுதிச் சடங்குக்கு 500 ரூபாய்.",
+   "hi": "परिवार में मृत्यु पर अंतिम संस्कार के लिए 500 रुपये।"
+  },
+  "eligibility": {
+   "community": [
+    "SC",
+    "ST"
+   ],
+   "maxIncome": 24000
+  },
+  "documents": [
+   "deathCert",
+   "community",
+   "income"
+  ],
+  "howToApply": "dswo",
+  "officialPortal": "https://www.tn.gov.in/department/2",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/affr",
+  "lastVerified": "2026-12-06",
+  "confidence": "high",
+  "needsVerification": false,
+  "notes": ""
+ },
+ {
+  "id": "tn-adtw-professional-books",
+  "category": "social",
+  "level": "state",
+  "state": "TN",
+  "name": {
+   "en": "Free textbooks for professional courses, Adi Dravidar and tribal students (Tamil Nadu)",
+   "ta": "ஆதிதிராவிடர், பழங்குடி மாணவர்களுக்குத் தொழில்முறைப் படிப்புக்கு இலவசப் பாடநூல்",
+   "hi": "आदि द्रविड़ व आदिवासी छात्रों को प्रोफ़ेशनल कोर्स की मुफ़्त किताबें (तमिलनाडु)"
+  },
+  "benefit": {
+   "en": "Free textbooks for students in engineering, medicine and other professional courses.",
+   "ta": "பொறியியல், மருத்துவம் போன்ற தொழில்முறைப் படிப்பு மாணவர்களுக்கு இலவசப் பாடநூல்கள்.",
+   "hi": "इंजीनियरिंग, मेडिकल आदि प्रोफ़ेशनल कोर्स के छात्रों को मुफ़्त किताबें।"
+  },
+  "eligibility": {
+   "community": [
+    "SC",
+    "ST"
+   ],
+   "student": true
+  },
+  "documents": [
+   "community",
+   "bonafide"
+  ],
+  "howToApply": "college",
+  "officialPortal": "https://www.tn.gov.in/department/2",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/bbsi",
+  "lastVerified": "2026-12-06",
+  "confidence": "high",
+  "needsVerification": false,
+  "notes": ""
+ },
+ {
+  "id": "tn-tribal-interest-free-loan",
+  "category": "social",
+  "level": "state",
+  "state": "TN",
+  "name": {
+   "en": "Interest-free loan for tribal members through cooperative societies (Tamil Nadu)",
+   "ta": "பழங்குடியினருக்குக் கூட்டுறவுச் சங்கம் மூலம் வட்டியில்லாக் கடன்",
+   "hi": "आदिवासियों को सहकारी समिति से ब्याज-मुक्त ऋण (तमिलनाडु)"
+  },
+  "benefit": {
+   "en": "An interest-free loan of up to 60,000 rupees.",
+   "ta": "60,000 ரூபாய் வரை வட்டியில்லாக் கடன்.",
+   "hi": "60,000 रुपये तक ब्याज-मुक्त ऋण।"
+  },
+  "eligibility": {
+   "community": [
+    "ST"
+   ]
+  },
+  "documents": [
+   "community",
+   "aadhaar",
+   "ration",
+   "bank"
+  ],
+  "howToApply": {
+   "en": "Apply at your Large-sized Multipurpose Cooperative Society (LAMPS).",
+   "ta": "உங்கள் பெரிய பல்நோக்குக் கூட்டுறவுச் சங்கத்தில் (LAMPS) விண்ணப்பியுங்கள்.",
+   "hi": "अपनी बड़ी बहुउद्देशीय सहकारी समिति (LAMPS) में आवेदन करें।"
+  },
+  "officialPortal": "https://www.tn.gov.in",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/lsmpcltt",
+  "lastVerified": "2026-12-06",
+  "confidence": "medium",
+  "needsVerification": false,
+  "notes": ""
+ },
+ {
+  "id": "tn-bc-free-sewing-machine",
+  "category": "social",
+  "level": "state",
+  "state": "TN",
+  "name": {
+   "en": "Free sewing machine for BC, MBC and DNC women (Tamil Nadu)",
+   "ta": "பிற்படுத்தப்பட்ட பெண்களுக்கு இலவசத் தையல் இயந்திரம்",
+   "hi": "पिछड़े वर्ग की महिलाओं को मुफ़्त सिलाई मशीन (तमिलनाडु)"
+  },
+  "benefit": {
+   "en": "A free sewing machine to earn from tailoring.",
+   "ta": "தையல் தொழிலில் வருமானம் ஈட்ட இலவசத் தையல் இயந்திரம்.",
+   "hi": "सिलाई से कमाने के लिए मुफ़्त सिलाई मशीन।"
+  },
+  "eligibility": {
+   "community": [
+    "BC",
+    "MBC",
+    "DNC"
+   ],
+   "minAge": 20,
+   "maxAge": 45,
+   "maxIncome": 60000
+  },
+  "documents": [
+   "community",
+   "income",
+   "age",
+   {
+    "en": "Tailoring course certificate",
+    "ta": "தையல் பயிற்சிச் சான்றிதழ்",
+    "hi": "सिलाई प्रशिक्षण प्रमाणपत्र"
+   }
+  ],
+  "howToApply": "dswo",
+  "officialPortal": "https://bcmbcmw.tn.gov.in",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/dsmfc",
+  "lastVerified": "2026-12-06",
+  "confidence": "high",
+  "needsVerification": false,
+  "notes": "Income limit 40,000 in villages, 60,000 in towns."
+ },
+ {
+  "id": "tn-bc-free-iron-box",
+  "category": "social",
+  "level": "state",
+  "state": "TN",
+  "name": {
+   "en": "Free iron box for washermen (BC, MBC, DNC, Tamil Nadu)",
+   "ta": "சலவைத் தொழிலாளர்களுக்கு இலவச இஸ்திரிப் பெட்டி",
+   "hi": "धोबियों को मुफ़्त इस्त्री (तमिलनाडु)"
+  },
+  "benefit": {
+   "en": "A free iron box for people who earn by washing and ironing clothes.",
+   "ta": "துணி துவைத்து இஸ்திரி செய்து வருமானம் ஈட்டுபவர்களுக்கு இலவச இஸ்திரிப் பெட்டி.",
+   "hi": "कपड़े धोकर-इस्त्री कर कमाने वालों को मुफ़्त इस्त्री।"
+  },
+  "eligibility": {
+   "community": [
+    "BC",
+    "MBC",
+    "DNC"
+   ]
+  },
+  "documents": [
+   "community",
+   "income",
+   "aadhaar"
+  ],
+  "howToApply": "dswo",
+  "officialPortal": "https://bcmbcmw.tn.gov.in",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/dibafc",
+  "lastVerified": "2026-12-06",
+  "confidence": "high",
+  "needsVerification": false,
+  "notes": ""
+ },
+ {
+  "id": "tn-rural-girls-incentive",
+  "category": "social",
+  "level": "state",
+  "state": "TN",
+  "name": {
+   "en": "Incentive for rural MBC and DNC girls in Classes 3 to 6 (Tamil Nadu)",
+   "ta": "கிராமப்புற மிகப் பிற்படுத்தப்பட்ட மாணவிகளுக்கு ஊக்கத்தொகை (3–6ஆம் வகுப்பு)",
+   "hi": "ग्रामीण अति पिछड़े वर्ग की छात्राओं को प्रोत्साहन (कक्षा 3–6)"
+  },
+  "benefit": {
+   "en": "500 to 1,000 rupees a year to keep girls in school.",
+   "ta": "மாணவிகள் பள்ளிப் படிப்பைத் தொடர ஆண்டுக்கு 500 முதல் 1,000 ரூபாய்.",
+   "hi": "लड़कियों की पढ़ाई जारी रखने के लिए साल में 500 से 1,000 रुपये।"
+  },
+  "eligibility": {
+   "community": [
+    "MBC",
+    "DNC"
+   ],
+   "gender": "female",
+   "student": true
+  },
+  "conditions": [
+   {
+    "en": "Studying in Classes 3 to 6 in a village school outside Chennai",
+    "ta": "சென்னைக்கு வெளியே கிராமப் பள்ளியில் 3 முதல் 6ஆம் வகுப்பு படிக்க வேண்டும்",
+    "hi": "चेन्नई के बाहर गाँव के स्कूल में कक्षा 3 से 6 में पढ़ती हो"
+   }
+  ],
+  "documents": [
+   "community",
+   "bonafide"
+  ],
+  "howToApply": "school",
+  "officialPortal": "https://bcmbcmw.tn.gov.in",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/rgis",
+  "lastVerified": "2026-12-06",
+  "confidence": "high",
+  "needsVerification": false,
+  "notes": ""
+ },
+ {
+  "id": "tn-inter-caste-marriage",
+  "category": "social",
+  "level": "state",
+  "state": "TN",
+  "name": {
+   "en": "Dr. Muthulakshmi Reddy inter-caste marriage assistance (Tamil Nadu)",
+   "ta": "டாக்டர் முத்துலட்சுமி ரெட்டி கலப்புத் திருமண உதவி",
+   "hi": "डॉ. मुथुलक्ष्मी रेड्डी अंतरजातीय विवाह सहायता (तमिलनाडु)"
+  },
+  "benefit": {
+   "en": "25,000 rupees and gold for the thali for couples in an inter-caste marriage.",
+   "ta": "கலப்புத் திருமணத் தம்பதிகளுக்கு 25,000 ரூபாய், தாலிக்குத் தங்கம்.",
+   "hi": "अंतरजातीय विवाह करने वाले जोड़ों को 25,000 रुपये और मंगलसूत्र के लिए सोना।"
+  },
+  "eligibility": {},
+  "conditions": [
+   {
+    "en": "One of you is SC/ST, or the couple are from different communities as the scheme defines",
+    "ta": "உங்களில் ஒருவர் எஸ்சி/எஸ்டி, அல்லது திட்டம் வரையறுக்கும் வெவ்வேறு சமூகத்தவர்",
+    "hi": "आप में से एक SC/ST हो, या योजना के अनुसार अलग-अलग समुदाय से हों"
+   }
+  ],
+  "documents": [
+   "community",
+   "aadhaar",
+   {
+    "en": "Marriage certificate",
+    "ta": "திருமணச் சான்றிதழ்",
+    "hi": "विवाह प्रमाणपत्र"
+   },
+   "age"
+  ],
+  "howToApply": "dswo_tn",
+  "officialPortal": "https://www.tnsocialwelfare.tn.gov.in",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/dmrnicmasi",
+  "lastVerified": "2026-12-06",
+  "confidence": "medium",
+  "needsVerification": false,
+  "notes": ""
+ }
+]

@@ -1,0 +1,311 @@
+[
+ {
+  "id": "tn-pcard-inland-fisheries",
+  "category": "fisheries",
+  "level": "state",
+  "state": "TN",
+  "name": {
+   "en": "Inland fisheries loan from PCARD bank (Tamil Nadu)",
+   "ta": "உள்நாட்டு மீன்வளர்ப்புக் கடன் (கூட்டுறவு வேளாண் வங்கி)",
+   "hi": "अंतर्देशीय मत्स्य ऋण, PCARD बैंक (तमिलनाडु)"
+  },
+  "benefit": {
+   "en": "A loan of up to 3.3 lakh rupees per hectare for fish farming in ponds.",
+   "ta": "குளத்தில் மீன் வளர்க்க ஹெக்டேருக்கு 3.3 லட்சம் ரூபாய் வரை கடன்.",
+   "hi": "तालाब में मछली पालन के लिए प्रति हेक्टेयर 3.3 लाख रुपये तक ऋण।"
+  },
+  "eligibility": {
+   "minAge": 18
+  },
+  "documents": [
+   "landOrLease",
+   "aadhaar",
+   "bank",
+   "photo"
+  ],
+  "howToApply": "pcard_tn",
+  "officialPortal": "https://www.tn.gov.in",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/pcardbif",
+  "lastVerified": "2026-12-06",
+  "confidence": "high",
+  "needsVerification": false,
+  "notes": ""
+ },
+ {
+  "id": "tn-pcard-fishing-boat",
+  "category": "fisheries",
+  "level": "state",
+  "state": "TN",
+  "name": {
+   "en": "Catamaran and fishing boat loan from PCARD bank (Tamil Nadu)",
+   "ta": "கட்டுமரம், மீன்பிடிப் படகுக் கடன் (கூட்டுறவு வேளாண் வங்கி)",
+   "hi": "कट्टूमरम व मछली नाव ऋण, PCARD बैंक (तमिलनाडु)"
+  },
+  "benefit": {
+   "en": "A loan of 15,000 to 60,000 rupees to buy a catamaran or fishing boat.",
+   "ta": "கட்டுமரம் அல்லது மீன்பிடிப் படகு வாங்க 15,000 முதல் 60,000 ரூபாய் கடன்.",
+   "hi": "कट्टूमरम या मछली पकड़ने की नाव ख़रीदने के लिए 15,000 से 60,000 रुपये ऋण।"
+  },
+  "eligibility": {
+   "occupations": [
+    "fisher"
+   ]
+  },
+  "documents": [
+   "fisherId",
+   "aadhaar",
+   "bank",
+   "photo"
+  ],
+  "howToApply": "pcard_tn",
+  "officialPortal": "https://www.tn.gov.in",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/pcardbfb",
+  "lastVerified": "2026-12-06",
+  "confidence": "high",
+  "needsVerification": false,
+  "notes": ""
+ },
+ {
+  "id": "tn-pcard-animal-husbandry",
+  "category": "fisheries",
+  "level": "state",
+  "state": "TN",
+  "name": {
+   "en": "Buffalo and goat loan from PCARD bank (Tamil Nadu)",
+   "ta": "எருமை, ஆடு வாங்கக் கடன் (கூட்டுறவு வேளாண் வங்கி)",
+   "hi": "भैंस व बकरी ऋण, PCARD बैंक (तमिलनाडु)"
+  },
+  "benefit": {
+   "en": "A loan of 20,000 rupees for a buffalo or 24,500 rupees for goats.",
+   "ta": "எருமைக்கு 20,000 ரூபாய் அல்லது ஆடுகளுக்கு 24,500 ரூபாய் கடன்.",
+   "hi": "भैंस के लिए 20,000 या बकरियों के लिए 24,500 रुपये ऋण।"
+  },
+  "eligibility": {
+   "minAge": 18
+  },
+  "documents": [
+   "aadhaar",
+   "bank",
+   "photo",
+   "quotation"
+  ],
+  "howToApply": "pcard_tn",
+  "officialPortal": "https://www.tn.gov.in",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/pcardah",
+  "lastVerified": "2026-12-06",
+  "confidence": "high",
+  "needsVerification": false,
+  "notes": ""
+ },
+ {
+  "id": "tn-pcard-poultry",
+  "category": "fisheries",
+  "level": "state",
+  "state": "TN",
+  "name": {
+   "en": "Poultry loan from PCARD bank (Tamil Nadu)",
+   "ta": "கோழிப் பண்ணைக் கடன் (கூட்டுறவு வேளாண் வங்கி)",
+   "hi": "मुर्गी पालन ऋण, PCARD बैंक (तमिलनाडु)"
+  },
+  "benefit": {
+   "en": "A loan of 14,800 rupees to start a small poultry unit.",
+   "ta": "சிறு கோழிப் பண்ணை தொடங்க 14,800 ரூபாய் கடன்.",
+   "hi": "छोटी मुर्गी इकाई शुरू करने के लिए 14,800 रुपये ऋण।"
+  },
+  "eligibility": {
+   "minAge": 18
+  },
+  "documents": [
+   "aadhaar",
+   "bank",
+   "photo",
+   "quotation"
+  ],
+  "howToApply": "pcard_tn",
+  "officialPortal": "https://www.tn.gov.in",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/pcardfpd",
+  "lastVerified": "2026-12-06",
+  "confidence": "high",
+  "needsVerification": false,
+  "notes": ""
+ },
+ {
+  "id": "tn-pcard-sericulture",
+  "category": "fisheries",
+  "level": "state",
+  "state": "TN",
+  "name": {
+   "en": "Sericulture (silk) loan from PCARD bank (Tamil Nadu)",
+   "ta": "பட்டுப்புழு வளர்ப்புக் கடன் (கூட்டுறவு வேளாண் வங்கி)",
+   "hi": "रेशम पालन ऋण, PCARD बैंक (तमिलनाडु)"
+  },
+  "benefit": {
+   "en": "A loan for mulberry planting and silkworm rearing.",
+   "ta": "மல்பெரி நடவு, பட்டுப்புழு வளர்ப்புக்குக் கடன்.",
+   "hi": "शहतूत लगाने और रेशम कीट पालन के लिए ऋण।"
+  },
+  "eligibility": {
+   "landOwner": true
+  },
+  "documents": [
+   "land",
+   "aadhaar",
+   "bank",
+   "photo"
+  ],
+  "howToApply": "pcard_tn",
+  "officialPortal": "https://www.tn.gov.in",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/pcardsia",
+  "lastVerified": "2026-12-06",
+  "confidence": "medium",
+  "needsVerification": false,
+  "notes": "Loan amount depends on the unit cost fixed by the bank."
+ },
+ {
+  "id": "tn-animal-husbandry-scst",
+  "category": "fisheries",
+  "level": "state",
+  "state": "TN",
+  "name": {
+   "en": "Animal husbandry subsidy for SC/ST farmers (Tamil Nadu)",
+   "ta": "எஸ்சி/எஸ்டி விவசாயிகளுக்குக் கால்நடை வளர்ப்பு மானியம்",
+   "hi": "SC/ST किसानों को पशुपालन सब्सिडी (तमिलनाडु)"
+  },
+  "benefit": {
+   "en": "50% to 75% subsidy on animal husbandry units.",
+   "ta": "கால்நடை வளர்ப்பு அலகுகளுக்கு 50% முதல் 75% மானியம்.",
+   "hi": "पशुपालन इकाइयों पर 50% से 75% सब्सिडी।"
+  },
+  "eligibility": {
+   "community": [
+    "SC",
+    "ST"
+   ],
+   "occupations": [
+    "farmer"
+   ]
+  },
+  "documents": [
+   "community",
+   "aadhaar",
+   "bank",
+   "land"
+  ],
+  "howToApply": {
+   "en": "Apply at your nearest veterinary dispensary or the Assistant Director of Animal Husbandry.",
+   "ta": "அருகிலுள்ள கால்நடை மருந்தகம் அல்லது கால்நடைப் பராமரிப்பு உதவி இயக்குநரிடம் விண்ணப்பியுங்கள்.",
+   "hi": "पास के पशु चिकित्सालय या पशुपालन सहायक निदेशक के पास आवेदन करें।"
+  },
+  "officialPortal": "https://www.tn.gov.in/department/3",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/ahtn",
+  "lastVerified": "2026-12-06",
+  "confidence": "medium",
+  "needsVerification": false,
+  "notes": ""
+ },
+ {
+  "id": "tn-fishermen-housing",
+  "category": "fisheries",
+  "level": "state",
+  "state": "TN",
+  "name": {
+   "en": "Housing for fishermen (National Scheme of Welfare of Fishermen, Tamil Nadu)",
+   "ta": "மீனவர்களுக்கு வீடு (மீனவர் நலத் தேசியத் திட்டம்)",
+   "hi": "मछुआरों के लिए आवास (मछुआरा कल्याण राष्ट्रीय योजना)"
+  },
+  "benefit": {
+   "en": "Help of up to 75,000 rupees to build a house.",
+   "ta": "வீடு கட்ட 75,000 ரூபாய் வரை உதவி.",
+   "hi": "घर बनाने के लिए 75,000 रुपये तक मदद।"
+  },
+  "eligibility": {
+   "occupations": [
+    "fisher"
+   ],
+   "bpl": true,
+   "maxAge": 60
+  },
+  "documents": [
+   "fisherId",
+   "bpl",
+   "aadhaar",
+   "land"
+  ],
+  "howToApply": "fisheries_tn",
+  "officialPortal": "https://www.fisheries.tn.gov.in",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/nswf",
+  "lastVerified": "2026-12-06",
+  "confidence": "medium",
+  "needsVerification": false,
+  "notes": ""
+ },
+ {
+  "id": "pmmsy",
+  "category": "fisheries",
+  "level": "central",
+  "state": null,
+  "name": {
+   "en": "PM Matsya Sampada Yojana",
+   "ta": "பிரதமர் மத்ஸ்ய சம்பதா யோஜனா (மீன்வளத் திட்டம்)",
+   "hi": "प्रधानमंत्री मत्स्य संपदा योजना"
+  },
+  "benefit": {
+   "en": "40% subsidy on fisheries projects (60% for women and SC/ST): ponds, boats, cold storage, vehicles and more.",
+   "ta": "மீன்வளத் திட்டங்களுக்கு 40% மானியம் (பெண்கள், எஸ்சி/எஸ்டிக்கு 60%): குளம், படகு, குளிர்பதனம், வாகனம் போன்றவை.",
+   "hi": "मत्स्य परियोजनाओं पर 40% सब्सिडी (महिला और SC/ST को 60%): तालाब, नाव, कोल्ड स्टोरेज, गाड़ी आदि।"
+  },
+  "eligibility": {
+   "minAge": 18
+  },
+  "documents": [
+   "aadhaar",
+   "projectReport",
+   "bank",
+   "landOrLease"
+  ],
+  "howToApply": "fisheries_tn",
+  "officialPortal": "https://pmmsy.dof.gov.in",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/pmmsy",
+  "lastVerified": "2026-12-06",
+  "confidence": "medium",
+  "needsVerification": true,
+  "notes": "Subsidy percentages are from the national guidelines; confirm with the district fisheries office."
+ },
+ {
+  "id": "day-nrlm",
+  "category": "fisheries",
+  "level": "central",
+  "state": null,
+  "name": {
+   "en": "DAY-NRLM (women's self-help groups)",
+   "ta": "தீனதயாள் அந்த்யோதயா – தேசிய ஊரக வாழ்வாதார இயக்கம் (மகளிர் சுய உதவிக் குழு)",
+   "hi": "दीनदयाल अंत्योदय – राष्ट्रीय ग्रामीण आजीविका मिशन"
+  },
+  "benefit": {
+   "en": "Join a women's self-help group to get a revolving fund, low-interest bank loans and livelihood training.",
+   "ta": "மகளிர் சுய உதவிக் குழுவில் சேர்ந்தால் சுழல் நிதி, குறைந்த வட்டிக் கடன், வாழ்வாதாரப் பயிற்சி.",
+   "hi": "महिला स्वयं सहायता समूह से जुड़कर रिवॉल्विंग फ़ंड, कम ब्याज ऋण और आजीविका प्रशिक्षण।"
+  },
+  "eligibility": {
+   "gender": "female"
+  },
+  "conditions": [
+   {
+    "en": "You live in a village and are from a poor household",
+    "ta": "நீங்கள் கிராமத்தில் வசிக்கும் ஏழைக் குடும்பத்தவராக இருக்க வேண்டும்",
+    "hi": "आप गाँव के गरीब परिवार से हों"
+   }
+  ],
+  "documents": [
+   "aadhaar",
+   "bank"
+  ],
+  "howToApply": "block_office",
+  "officialPortal": "https://aajeevika.gov.in",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/day-nrlm",
+  "lastVerified": "2026-12-06",
+  "confidence": "high",
+  "needsVerification": false,
+  "notes": ""
+ }
+]

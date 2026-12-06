@@ -1,0 +1,261 @@
+[
+ {
+  "id": "pmay-g",
+  "category": "housing",
+  "level": "central",
+  "state": null,
+  "name": {
+   "en": "PM Awas Yojana – Gramin (village housing)",
+   "ta": "பிரதமர் வீட்டுவசதித் திட்டம் – கிராமப்புறம்",
+   "hi": "प्रधानमंत्री आवास योजना – ग्रामीण"
+  },
+  "benefit": {
+   "en": "1.2 lakh rupees to build a pucca house (1.3 lakh in hill areas), plus 12,000 for a toilet.",
+   "ta": "கான்கிரீட் வீடு கட்ட 1.2 லட்சம் ரூபாய் (மலைப் பகுதியில் 1.3 லட்சம்), கழிவறைக்கு 12,000 கூடுதல்.",
+   "hi": "पक्का घर बनाने के लिए 1.2 लाख रुपये (पहाड़ी इलाक़े में 1.3 लाख), और शौचालय के लिए 12,000।"
+  },
+  "eligibility": {},
+  "conditions": [
+   {
+    "en": "You live in a village and have no pucca house",
+    "ta": "நீங்கள் கிராமத்தில் வசிக்க வேண்டும், கான்கிரீட் வீடு இருக்கக் கூடாது",
+    "hi": "आप गाँव में रहते हों और पक्का घर न हो"
+   }
+  ],
+  "documents": [
+   "aadhaar",
+   "bank",
+   "jobCard",
+   "land"
+  ],
+  "howToApply": "panchayat",
+  "officialPortal": "https://pmayg.nic.in",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/pmay-g",
+  "lastVerified": "2026-12-06",
+  "confidence": "high",
+  "needsVerification": false,
+  "notes": ""
+ },
+ {
+  "id": "pmay-u",
+  "category": "housing",
+  "level": "central",
+  "state": null,
+  "name": {
+   "en": "PM Awas Yojana – Urban (town housing)",
+   "ta": "பிரதமர் வீட்டுவசதித் திட்டம் – நகர்ப்புறம்",
+   "hi": "प्रधानमंत्री आवास योजना – शहरी"
+  },
+  "benefit": {
+   "en": "Central help to build or buy a house in a town, for families with no pucca house anywhere in India.",
+   "ta": "இந்தியாவில் எங்கும் கான்கிரீட் வீடு இல்லாத குடும்பங்களுக்கு நகரில் வீடு கட்ட அல்லது வாங்க மத்திய உதவி.",
+   "hi": "जिन परिवारों का भारत में कहीं पक्का घर नहीं, उन्हें शहर में घर बनाने या ख़रीदने में केंद्र की मदद।"
+  },
+  "eligibility": {
+   "maxIncome": 600000
+  },
+  "documents": [
+   "aadhaar",
+   "income",
+   "bank",
+   "address"
+  ],
+  "howToApply": "portal",
+  "officialPortal": "https://pmay-urban.gov.in",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/pmay-u",
+  "lastVerified": "2026-12-06",
+  "confidence": "medium",
+  "needsVerification": false,
+  "notes": "Income bands on source: EWS up to 3 lakh, LIG up to 6 lakh, MIG up to 9 lakh (interest subsidy only). maxIncome here is the LIG limit."
+ },
+ {
+  "id": "tn-free-house-adi-dravidar",
+  "category": "housing",
+  "level": "state",
+  "state": "TN",
+  "name": {
+   "en": "Free houses for Adi Dravidar and tribal families (Tamil Nadu)",
+   "ta": "ஆதிதிராவிடர், பழங்குடியினருக்கு இலவச வீடு (தமிழ்நாடு)",
+   "hi": "आदि द्रविड़ और आदिवासी परिवारों को मुफ़्त घर (तमिलनाडु)"
+  },
+  "benefit": {
+   "en": "A free house built on the house site given to you by the government.",
+   "ta": "அரசு வழங்கிய வீட்டுமனையில் இலவசமாக வீடு கட்டித் தரப்படும்.",
+   "hi": "सरकार से मिली ज़मीन (पट्टा) पर मुफ़्त घर बनाकर दिया जाता है।"
+  },
+  "eligibility": {
+   "community": [
+    "SC",
+    "ST"
+   ]
+  },
+  "conditions": [
+   {
+    "en": "You hold a free house-site patta from the government",
+    "ta": "அரசு இலவச வீட்டுமனைப் பட்டா உங்களிடம் இருக்க வேண்டும்",
+    "hi": "आपके पास सरकार का मुफ़्त आवास-भूखंड पट्टा हो"
+   }
+  ],
+  "documents": [
+   "community",
+   "land",
+   "aadhaar",
+   "ration"
+  ],
+  "howToApply": "dswo",
+  "officialPortal": "https://www.tn.gov.in/department/2",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/cofhft",
+  "lastVerified": "2026-12-06",
+  "confidence": "high",
+  "needsVerification": false,
+  "notes": ""
+ },
+ {
+  "id": "tn-free-house-site-bc",
+  "category": "housing",
+  "level": "state",
+  "state": "TN",
+  "name": {
+   "en": "Free house sites for BC, MBC and DNC families (Tamil Nadu)",
+   "ta": "பிற்படுத்தப்பட்டோருக்கு இலவச வீட்டுமனை (தமிழ்நாடு)",
+   "hi": "पिछड़े वर्गों को मुफ़्त आवास भूखंड (तमिलनाडु)"
+  },
+  "benefit": {
+   "en": "A free house site (patta) for families who own no house or land.",
+   "ta": "வீடு அல்லது மனை இல்லாத குடும்பங்களுக்கு இலவச வீட்டுமனைப் பட்டா.",
+   "hi": "जिनके पास घर या ज़मीन नहीं, उन्हें मुफ़्त आवास भूखंड (पट्टा)।"
+  },
+  "eligibility": {
+   "community": [
+    "BC",
+    "MBC",
+    "DNC"
+   ],
+   "maxIncome": 60000
+  },
+  "conditions": [
+   {
+    "en": "You own no house or house site",
+    "ta": "உங்களுக்கு வீடோ மனையோ இருக்கக் கூடாது",
+    "hi": "आपके पास न घर हो न भूखंड"
+   }
+  ],
+  "documents": [
+   "community",
+   "income",
+   "residence",
+   "aadhaar"
+  ],
+  "howToApply": "dswo",
+  "officialPortal": "https://bcmbcmw.tn.gov.in",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/iofhs",
+  "lastVerified": "2026-12-06",
+  "confidence": "high",
+  "needsVerification": false,
+  "notes": "Income limit 40,000 in villages, 60,000 in towns."
+ },
+ {
+  "id": "pm-surya-ghar",
+  "category": "housing",
+  "level": "central",
+  "state": null,
+  "name": {
+   "en": "PM Surya Ghar (free electricity from rooftop solar)",
+   "ta": "பிரதமர் சூர்ய கர் (கூரை சூரிய மின்சாரம்)",
+   "hi": "प्रधानमंत्री सूर्य घर मुफ़्त बिजली योजना"
+  },
+  "benefit": {
+   "en": "30,000 to 78,000 rupees subsidy to put solar panels on your own house roof.",
+   "ta": "உங்கள் வீட்டுக் கூரையில் சோலார் பேனல் பொருத்த 30,000 முதல் 78,000 ரூபாய் மானியம்.",
+   "hi": "अपने घर की छत पर सोलर पैनल लगाने के लिए 30,000 से 78,000 रुपये सब्सिडी।"
+  },
+  "eligibility": {},
+  "conditions": [
+   {
+    "en": "You own a house with a roof and an electricity connection in your name",
+    "ta": "உங்கள் பெயரில் கூரையுள்ள வீடும் மின் இணைப்பும் இருக்க வேண்டும்",
+    "hi": "आपके नाम पर छत वाला घर और बिजली कनेक्शन हो"
+   }
+  ],
+  "documents": [
+   "aadhaar",
+   "bank",
+   "address"
+  ],
+  "howToApply": "portal",
+  "officialPortal": "https://pmsuryaghar.gov.in",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/pmsgmb",
+  "lastVerified": "2026-12-06",
+  "confidence": "high",
+  "needsVerification": false,
+  "notes": ""
+ },
+ {
+  "id": "tn-cm-solar-rooftop",
+  "category": "housing",
+  "level": "state",
+  "state": "TN",
+  "name": {
+   "en": "Chief Minister's solar rooftop capital incentive (Tamil Nadu)",
+   "ta": "முதலமைச்சர் கூரை சூரிய மின் ஊக்கத்தொகை (தமிழ்நாடு)",
+   "hi": "मुख्यमंत्री सोलर रूफ़टॉप प्रोत्साहन (तमिलनाडु)"
+  },
+  "benefit": {
+   "en": "20,000 rupees per kilowatt for rooftop solar on your house.",
+   "ta": "வீட்டுக் கூரை சோலாருக்கு ஒரு கிலோவாட்டுக்கு 20,000 ரூபாய்.",
+   "hi": "घर की छत पर सोलर के लिए हर किलोवाट 20,000 रुपये।"
+  },
+  "eligibility": {},
+  "documents": [
+   "aadhaar",
+   "bank",
+   "address"
+  ],
+  "howToApply": {
+   "en": "Apply through the Tamil Nadu Energy Development Agency (TEDA).",
+   "ta": "தமிழ்நாடு எரிசக்தி மேம்பாட்டு முகமை (TEDA) மூலம் விண்ணப்பியுங்கள்.",
+   "hi": "तमिलनाडु ऊर्जा विकास एजेंसी (TEDA) से आवेदन करें।"
+  },
+  "officialPortal": "https://teda.in",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/cmsrcis",
+  "lastVerified": "2026-12-06",
+  "confidence": "medium",
+  "needsVerification": true,
+  "notes": "Check whether this year's allotment is still open before applying."
+ },
+ {
+  "id": "tn-coop-housing-loan",
+  "category": "housing",
+  "level": "state",
+  "state": "TN",
+  "name": {
+   "en": "Housing loan from District Central Cooperative Bank (Tamil Nadu)",
+   "ta": "மாவட்ட மத்திய கூட்டுறவு வங்கி வீட்டுக் கடன் (தமிழ்நாடு)",
+   "hi": "ज़िला केंद्रीय सहकारी बैंक आवास ऋण (तमिलनाडु)"
+  },
+  "benefit": {
+   "en": "A loan of up to 10 lakh rupees to build, buy or repair a house.",
+   "ta": "வீடு கட்ட, வாங்க அல்லது பழுது பார்க்க 10 லட்சம் ரூபாய் வரை கடன்.",
+   "hi": "घर बनाने, ख़रीदने या मरम्मत के लिए 10 लाख रुपये तक ऋण।"
+  },
+  "eligibility": {},
+  "documents": [
+   "aadhaar",
+   "income",
+   "land",
+   "bank",
+   "photo"
+  ],
+  "howToApply": {
+   "en": "Apply at your District Central Cooperative Bank branch.",
+   "ta": "உங்கள் மாவட்ட மத்திய கூட்டுறவு வங்கிக் கிளையில் விண்ணப்பியுங்கள்.",
+   "hi": "अपनी ज़िला केंद्रीय सहकारी बैंक शाखा में आवेदन करें।"
+  },
+  "officialPortal": "https://www.tn.gov.in",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/dccbfhl",
+  "lastVerified": "2026-12-06",
+  "confidence": "high",
+  "needsVerification": false,
+  "notes": ""
+ }
+]

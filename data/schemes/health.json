@@ -1,0 +1,185 @@
+[
+ {
+  "id": "cmchis",
+  "category": "health",
+  "level": "state",
+  "state": "TN",
+  "name": {
+   "en": "Chief Minister's Comprehensive Health Insurance Scheme",
+   "ta": "முதலமைச்சரின் விரிவான மருத்துவக் காப்பீட்டுத் திட்டம்",
+   "hi": "मुख्यमंत्री व्यापक स्वास्थ्य बीमा योजना (तमिलनाडु)"
+  },
+  "benefit": {
+   "en": "Free, cashless treatment for listed illnesses and surgeries in empanelled government and private hospitals.",
+   "ta": "பட்டியலிடப்பட்ட அரசு மற்றும் தனியார் மருத்துவமனைகளில் குறிப்பிட்ட நோய்கள், அறுவை சிகிச்சைகளுக்கு இலவச, பணமில்லா சிகிச்சை.",
+   "hi": "सूचीबद्ध सरकारी और निजी अस्पतालों में तय बीमारियों और ऑपरेशन का मुफ़्त, कैशलेस इलाज।"
+  },
+  "eligibility": {
+   "maxIncome": 120000
+  },
+  "documents": [
+   "ration",
+   "income",
+   "aadhaar",
+   "photo"
+  ],
+  "howToApply": "csc_tn",
+  "officialPortal": "https://www.cmchistn.com",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/cmchis",
+  "lastVerified": "2026-12-06",
+  "confidence": "medium",
+  "needsVerification": true,
+  "notes": "Source page gives the family income limit as 1.2 lakh in eligibility but 72,000 in exclusions. Confirm the current limit at the office."
+ },
+ {
+  "id": "jsy",
+  "category": "health",
+  "level": "central",
+  "state": null,
+  "name": {
+   "en": "Janani Suraksha Yojana",
+   "ta": "ஜனனி சுரக்ஷா யோஜனா (பாதுகாப்பான பிரசவ உதவி)",
+   "hi": "जननी सुरक्षा योजना"
+  },
+  "benefit": {
+   "en": "Cash help for giving birth in a government or accredited hospital: in Tamil Nadu 700 rupees in villages and 600 in towns.",
+   "ta": "அரசு அல்லது அங்கீகரிக்கப்பட்ட மருத்துவமனையில் பிரசவத்துக்குப் பண உதவி: தமிழ்நாட்டில் கிராமத்தில் 700, நகரத்தில் 600 ரூபாய்.",
+   "hi": "सरकारी या मान्य अस्पताल में प्रसव पर नकद मदद: तमिलनाडु में गाँव में 700 और शहर में 600 रुपये।"
+  },
+  "eligibility": {
+   "gender": "female",
+   "pregnant": true,
+   "bpl": true
+  },
+  "documents": [
+   "aadhaar",
+   "bank",
+   "bpl",
+   "medical"
+  ],
+  "howToApply": "anganwadi",
+  "officialPortal": "https://nhm.gov.in",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/jsy1",
+  "lastVerified": "2026-12-06",
+  "confidence": "high",
+  "needsVerification": false,
+  "notes": "Tamil Nadu is a high-performing state: 700 rural / 600 urban. Low-performing states pay 1,400 / 1,000."
+ },
+ {
+  "id": "jssk",
+  "category": "health",
+  "level": "central",
+  "state": null,
+  "name": {
+   "en": "Janani Shishu Suraksha Karyakram",
+   "ta": "ஜனனி சிசு சுரக்ஷா கார்யக்ரம் (தாய்-சேய் இலவச சிகிச்சை)",
+   "hi": "जननी शिशु सुरक्षा कार्यक्रम"
+  },
+  "benefit": {
+   "en": "Free delivery, including caesarean, with free medicines, tests, food and transport at government hospitals; sick newborns are also treated free.",
+   "ta": "அரசு மருத்துவமனையில் சிசேரியன் உட்பட இலவசப் பிரசவம், இலவச மருந்து, பரிசோதனை, உணவு, வாகனம்; நோயுற்ற பச்சிளம் குழந்தைக்கும் இலவச சிகிச்சை.",
+   "hi": "सरकारी अस्पताल में सिज़ेरियन सहित मुफ़्त प्रसव, मुफ़्त दवा, जाँच, खाना और गाड़ी; बीमार नवजात का भी मुफ़्त इलाज।"
+  },
+  "eligibility": {
+   "gender": "female",
+   "pregnant": true
+  },
+  "documents": [
+   "aadhaar"
+  ],
+  "howToApply": {
+   "en": "Go to any government hospital or health centre for the delivery; nothing to apply for.",
+   "ta": "பிரசவத்துக்கு எந்த அரசு மருத்துவமனை அல்லது சுகாதார நிலையத்துக்கும் செல்லுங்கள்; தனி விண்ணப்பம் தேவையில்லை.",
+   "hi": "प्रसव के लिए किसी भी सरकारी अस्पताल या स्वास्थ्य केंद्र जाएँ; अलग आवेदन नहीं करना।"
+  },
+  "officialPortal": "https://nhm.gov.in",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/jssk",
+  "lastVerified": "2026-12-06",
+  "confidence": "medium",
+  "needsVerification": false,
+  "notes": ""
+ },
+ {
+  "id": "nikshay-poshan",
+  "category": "health",
+  "level": "central",
+  "state": null,
+  "name": {
+   "en": "Ni-kshay Poshan Yojana (TB patients)",
+   "ta": "நிக்ஷய் போஷண் யோஜனா (காசநோயாளிகள்)",
+   "hi": "नि-क्षय पोषण योजना (टीबी मरीज़)"
+  },
+  "benefit": {
+   "en": "1,000 rupees a month for food during TB treatment, paid to the bank account.",
+   "ta": "காசநோய் சிகிச்சைக் காலத்தில் உணவுக்காக மாதம் 1,000 ரூபாய், வங்கிக் கணக்கில்.",
+   "hi": "टीबी इलाज के दौरान पोषण के लिए हर महीने 1,000 रुपये, बैंक खाते में।"
+  },
+  "eligibility": {},
+  "conditions": [
+   {
+    "en": "You are being treated for TB and registered on Ni-kshay",
+    "ta": "நீங்கள் காசநோய்க்கு சிகிச்சை பெற்று நிக்ஷயில் பதிவு செய்திருக்க வேண்டும்",
+    "hi": "आपका टीबी का इलाज चल रहा हो और नि-क्षय पर पंजीकरण हो"
+   }
+  ],
+  "documents": [
+   "bank",
+   "aadhaar",
+   "medical"
+  ],
+  "howToApply": {
+   "en": "Your TB treatment centre registers you on Ni-kshay; give them your bank details.",
+   "ta": "உங்கள் காசநோய் சிகிச்சை மையம் நிக்ஷயில் பதிவு செய்யும்; வங்கி விவரங்களைக் கொடுங்கள்.",
+   "hi": "आपका टीबी इलाज केंद्र नि-क्षय पर पंजीकरण करेगा; उन्हें बैंक विवरण दें।"
+  },
+  "officialPortal": "https://nikshay.in",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/nikshay",
+  "lastVerified": "2026-12-06",
+  "confidence": "high",
+  "needsVerification": false,
+  "notes": ""
+ },
+ {
+  "id": "hmcpf",
+  "category": "health",
+  "level": "central",
+  "state": null,
+  "name": {
+   "en": "Health Minister's Cancer Patient Fund",
+   "ta": "சுகாதார அமைச்சரின் புற்றுநோயாளர் நிதி",
+   "hi": "स्वास्थ्य मंत्री कैंसर रोगी निधि"
+  },
+  "benefit": {
+   "en": "Up to 5 lakh rupees for cancer treatment at one of the 27 Regional Cancer Centres.",
+   "ta": "27 பிராந்திய புற்றுநோய் மையங்களில் சிகிச்சைக்கு 5 லட்சம் ரூபாய் வரை.",
+   "hi": "27 क्षेत्रीय कैंसर केंद्रों में इलाज के लिए 5 लाख रुपये तक।"
+  },
+  "eligibility": {
+   "bpl": true
+  },
+  "conditions": [
+   {
+    "en": "You have cancer and are below the poverty line",
+    "ta": "உங்களுக்குப் புற்றுநோய் இருக்க வேண்டும், வறுமைக் கோட்டுக்குக் கீழ் இருக்க வேண்டும்",
+    "hi": "आपको कैंसर हो और आप गरीबी रेखा से नीचे हों"
+   }
+  ],
+  "documents": [
+   "bpl",
+   "medical",
+   "income",
+   "photo"
+  ],
+  "howToApply": {
+   "en": "Apply through the Regional Cancer Centre where you are being treated.",
+   "ta": "சிகிச்சை பெறும் பிராந்திய புற்றுநோய் மையம் மூலம் விண்ணப்பியுங்கள்.",
+   "hi": "जिस क्षेत्रीय कैंसर केंद्र में इलाज हो रहा है, वहीं से आवेदन करें।"
+  },
+  "officialPortal": "https://mohfw.gov.in",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/hmcpf",
+  "lastVerified": "2026-12-06",
+  "confidence": "high",
+  "needsVerification": false,
+  "notes": ""
+ }
+]

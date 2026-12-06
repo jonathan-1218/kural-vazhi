@@ -22,6 +22,14 @@ export interface Profile {
   childClass?: number;
   girlChild?: boolean;
   state?: "TN" | "other";
+  /** Facts from speech used by the structured scheme rules. Never asked as a form; only kept if said. */
+  gender?: "female" | "male" | "transgender";
+  disability?: boolean;
+  disabilityPercent?: number;
+  pregnant?: boolean;
+  community?: "BC" | "MBC" | "DNC" | "SC" | "ST" | "minority" | "general";
+  /** Annual family income in rupees, when a number was said. */
+  incomeAmount?: number;
   /** Optional questions the person chose to skip, so they are not asked again. */
   skipped?: Slot[];
 }
@@ -34,27 +42,34 @@ export interface L3 {
   hi: string;
 }
 
-/** Why a scheme matched, as the facts its own rule looks at. Text is only shown for facts the person actually gave. */
-export type Basis = "farmer" | "worker" | "job" | "low" | "notHigh" | "widow" | "student" | "girl" | "tn" | "open" | ["age", number, number?];
+/** Structured eligibility from data/schemes. A key that is absent means "no rule". */
+export interface Eligibility {
+  minAge?: number; maxAge?: number;
+  gender?: "female" | "male" | "transgender";
+  widow?: boolean; bpl?: boolean; disability?: boolean; minDisability?: number;
+  pregnant?: boolean; student?: boolean; girlChild?: boolean;
+  maxIncome?: number; occupations?: string[]; landOwner?: boolean;
+  community?: string[];
+}
 
 export interface Scheme {
   id: string;
-  priority: number;
+  /** Position in the data files: Tamil Nadu first within each category. */
+  order: number;
+  category: string;
   name: L3;
   benefit: L3;
   docs: L3[];
+  apply: L3;
+  /** Conditions code cannot check; read out as "please confirm". */
+  conditions: L3[];
+  elig: Eligibility;
+  /** Set for state schemes; shown only when the person's state matches. */
+  state?: "TN";
   /** Official page the facts were checked against, and the date of that check. */
   source: string;
   verified: string;
-  /** Where and how to apply, from the official page. */
-  apply: L3;
-  /** Set for state schemes; shown only when the person's state matches. */
-  state?: "TN";
-  /** The facts eligible() checks, used for the one-line "why you match". */
-  basis: Basis[];
-  eligible: (p: Profile) => boolean;
-  /** Why the person does NOT qualify, when it is close (age, income, class). Undefined when the scheme is simply not relevant. */
-  why?: (p: Profile) => L3 | undefined;
+  needsVerification: boolean;
 }
 
 export interface FormValues {

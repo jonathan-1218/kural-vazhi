@@ -1,0 +1,381 @@
+[
+ {
+  "id": "pm-sym",
+  "category": "workers",
+  "level": "central",
+  "state": null,
+  "name": {
+   "en": "PM Shram Yogi Maan-dhan (pension for workers)",
+   "ta": "பிரதமர் ஷ்ரம் யோகி மான்-தன் (தொழிலாளர் ஓய்வூதியம்)",
+   "hi": "प्रधानमंत्री श्रम योगी मान-धन"
+  },
+  "benefit": {
+   "en": "Pay a small monthly amount; get 3,000 rupees a month pension after 60. The government pays the same amount as you.",
+   "ta": "சிறு மாதத் தொகை செலுத்தினால், 60 வயதுக்குப் பின் மாதம் 3,000 ரூபாய் ஓய்வூதியம். நீங்கள் செலுத்தும் அளவே அரசும் செலுத்தும்.",
+   "hi": "हर महीने थोड़ा पैसा जमा करें; 60 के बाद हर महीने 3,000 रुपये पेंशन। जितना आप देंगे, उतना सरकार भी देगी।"
+  },
+  "eligibility": {
+   "minAge": 18,
+   "maxAge": 40,
+   "maxIncome": 180000,
+   "occupations": [
+    "worker",
+    "driver",
+    "construction",
+    "domestic",
+    "tailor",
+    "weaver",
+    "fisher",
+    "vendor",
+    "farmer"
+   ]
+  },
+  "documents": [
+   "aadhaar",
+   "bank",
+   "mobile"
+  ],
+  "howToApply": "csc",
+  "officialPortal": "https://maandhan.in",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/pm-sym",
+  "lastVerified": "2026-12-06",
+  "confidence": "high",
+  "needsVerification": false,
+  "notes": "Monthly income up to 15,000. Not for EPFO/ESIC/NPS members or income-tax payers."
+ },
+ {
+  "id": "apy",
+  "category": "workers",
+  "level": "central",
+  "state": null,
+  "name": {
+   "en": "Atal Pension Yojana",
+   "ta": "அடல் ஓய்வூதியத் திட்டம்",
+   "hi": "अटल पेंशन योजना"
+  },
+  "benefit": {
+   "en": "A fixed pension of 1,000 to 5,000 rupees a month after 60, depending on what you pay.",
+   "ta": "நீங்கள் செலுத்துவதைப் பொறுத்து 60 வயதுக்குப் பின் மாதம் 1,000 முதல் 5,000 ரூபாய் நிலையான ஓய்வூதியம்.",
+   "hi": "आप जितना जमा करें, उसके हिसाब से 60 के बाद हर महीने 1,000 से 5,000 रुपये पेंशन।"
+  },
+  "eligibility": {
+   "minAge": 18,
+   "maxAge": 40
+  },
+  "documents": [
+   "aadhaar",
+   "bank",
+   "mobile"
+  ],
+  "howToApply": "bank",
+  "officialPortal": "https://www.npscra.nsdl.co.in",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/apy",
+  "lastVerified": "2026-12-06",
+  "confidence": "high",
+  "needsVerification": false,
+  "notes": "Not for income-tax payers (since October 2022)."
+ },
+ {
+  "id": "pmsby",
+  "category": "workers",
+  "level": "central",
+  "state": null,
+  "name": {
+   "en": "PM Suraksha Bima Yojana (accident insurance)",
+   "ta": "பிரதமர் சுரக்ஷா பீமா (விபத்துக் காப்பீடு)",
+   "hi": "प्रधानमंत्री सुरक्षा बीमा योजना"
+  },
+  "benefit": {
+   "en": "2 lakh rupees accident cover for 20 rupees a year, taken from your bank account.",
+   "ta": "ஆண்டுக்கு 20 ரூபாய்க்கு 2 லட்சம் ரூபாய் விபத்துக் காப்பீடு, வங்கிக் கணக்கிலிருந்து.",
+   "hi": "साल में 20 रुपये में 2 लाख रुपये का दुर्घटना बीमा, बैंक खाते से।"
+  },
+  "eligibility": {
+   "minAge": 18,
+   "maxAge": 70
+  },
+  "documents": [
+   "aadhaar",
+   "bank"
+  ],
+  "howToApply": "bank",
+  "officialPortal": "https://jansuraksha.gov.in",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/pmsby",
+  "lastVerified": "2026-12-06",
+  "confidence": "high",
+  "needsVerification": false,
+  "notes": ""
+ },
+ {
+  "id": "pmjjby",
+  "category": "workers",
+  "level": "central",
+  "state": null,
+  "name": {
+   "en": "PM Jeevan Jyoti Bima Yojana (life insurance)",
+   "ta": "பிரதமர் ஜீவன் ஜோதி பீமா (ஆயுள் காப்பீடு)",
+   "hi": "प्रधानमंत्री जीवन ज्योति बीमा योजना"
+  },
+  "benefit": {
+   "en": "2 lakh rupees life cover for 436 rupees a year, taken from your bank account.",
+   "ta": "ஆண்டுக்கு 436 ரூபாய்க்கு 2 லட்சம் ரூபாய் ஆயுள் காப்பீடு, வங்கிக் கணக்கிலிருந்து.",
+   "hi": "साल में 436 रुपये में 2 लाख रुपये का जीवन बीमा, बैंक खाते से।"
+  },
+  "eligibility": {
+   "minAge": 18,
+   "maxAge": 50
+  },
+  "documents": [
+   "aadhaar",
+   "bank"
+  ],
+  "howToApply": "bank",
+  "officialPortal": "https://jansuraksha.gov.in",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/pmjjby",
+  "lastVerified": "2026-12-06",
+  "confidence": "high",
+  "needsVerification": false,
+  "notes": ""
+ },
+ {
+  "id": "tn-accident-relief",
+  "category": "workers",
+  "level": "state",
+  "state": "TN",
+  "name": {
+   "en": "Accident relief scheme (Tamil Nadu)",
+   "ta": "விபத்து நிவாரணத் திட்டம் (தமிழ்நாடு)",
+   "hi": "दुर्घटना राहत योजना (तमिलनाडु)"
+  },
+  "benefit": {
+   "en": "20,000 rupees to the family when a worker dies in an accident.",
+   "ta": "தொழிலாளி விபத்தில் இறந்தால் குடும்பத்துக்கு 20,000 ரூபாய்.",
+   "hi": "काम करने वाले की दुर्घटना में मौत पर परिवार को 20,000 रुपये।"
+  },
+  "eligibility": {
+   "bpl": true
+  },
+  "conditions": [
+   {
+    "en": "The person who died worked in one of the notified jobs and was from a poor family",
+    "ta": "இறந்தவர் அறிவிக்கப்பட்ட தொழிலில் இருந்த ஏழைக் குடும்பத்தவராக இருக்க வேண்டும்",
+    "hi": "मृतक अधिसूचित काम में था और गरीब परिवार से था"
+   }
+  ],
+  "documents": [
+   "deathCert",
+   "bpl",
+   "ration",
+   "aadhaar",
+   "bank"
+  ],
+  "howToApply": "csc_tn",
+  "officialPortal": "https://www.tn.gov.in",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/ars",
+  "lastVerified": "2026-12-06",
+  "confidence": "high",
+  "needsVerification": false,
+  "notes": ""
+ },
+ {
+  "id": "tn-distress-relief",
+  "category": "workers",
+  "level": "state",
+  "state": "TN",
+  "name": {
+   "en": "Distress relief scheme (Tamil Nadu)",
+   "ta": "துயர் துடைப்பு நிவாரணத் திட்டம் (தமிழ்நாடு)",
+   "hi": "संकट राहत योजना (तमिलनाडु)"
+  },
+  "benefit": {
+   "en": "20,000 rupees when the main earner of a farming or poor family dies.",
+   "ta": "விவசாய அல்லது ஏழைக் குடும்பத்தின் முக்கிய வருமானம் ஈட்டுபவர் இறந்தால் 20,000 ரூபாய்.",
+   "hi": "खेतिहर या गरीब परिवार के मुख्य कमाने वाले की मौत पर 20,000 रुपये।"
+  },
+  "eligibility": {
+   "maxIncome": 24000
+  },
+  "documents": [
+   "deathCert",
+   "income",
+   "ration",
+   "aadhaar",
+   "bank"
+  ],
+  "howToApply": "csc_tn",
+  "officialPortal": "https://www.tn.gov.in",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/drs",
+  "lastVerified": "2026-12-06",
+  "confidence": "high",
+  "needsVerification": false,
+  "notes": "",
+  "conditions": [
+   {
+    "en": "The main earner of the family has died",
+    "ta": "குடும்பத்தின் முக்கிய வருமானம் ஈட்டுபவர் இறந்திருக்க வேண்டும்",
+    "hi": "परिवार के मुख्य कमाने वाले की मृत्यु हुई हो"
+   }
+  ]
+ },
+ {
+  "id": "tn-unemployment-assistance",
+  "category": "workers",
+  "level": "state",
+  "state": "TN",
+  "name": {
+   "en": "Unemployment assistance (Tamil Nadu)",
+   "ta": "வேலையில்லாதோர் உதவித்தொகை (தமிழ்நாடு)",
+   "hi": "बेरोज़गारी सहायता (तमिलनाडु)"
+  },
+  "benefit": {
+   "en": "200 to 600 rupees a month depending on your education, for up to 3 years.",
+   "ta": "கல்வித் தகுதியைப் பொறுத்து மாதம் 200 முதல் 600 ரூபாய், 3 ஆண்டுகள் வரை.",
+   "hi": "पढ़ाई के हिसाब से हर महीने 200 से 600 रुपये, 3 साल तक।"
+  },
+  "eligibility": {
+   "maxAge": 40,
+   "maxIncome": 72000
+  },
+  "conditions": [
+   {
+    "en": "Registered at the employment exchange for at least 5 years and not working",
+    "ta": "வேலைவாய்ப்பு அலுவலகத்தில் குறைந்தது 5 ஆண்டுகள் பதிவு, வேலை இல்லாமல் இருக்க வேண்டும்",
+    "hi": "कम से कम 5 साल से रोज़गार कार्यालय में पंजीकरण हो और कोई काम न हो"
+   }
+  ],
+  "documents": [
+   "employmentReg",
+   "marks",
+   "income",
+   "community",
+   "bank",
+   "aadhaar"
+  ],
+  "howToApply": {
+   "en": "Apply at the District Employment Office where you are registered.",
+   "ta": "நீங்கள் பதிவு செய்துள்ள மாவட்ட வேலைவாய்ப்பு அலுவலகத்தில் விண்ணப்பியுங்கள்.",
+   "hi": "जहाँ पंजीकरण है उस ज़िला रोज़गार कार्यालय में आवेदन करें।"
+  },
+  "officialPortal": "https://tnvelaivaaippu.gov.in",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/ueastn",
+  "lastVerified": "2026-12-06",
+  "confidence": "high",
+  "needsVerification": false,
+  "notes": "Age limit 40 (45 for SC/ST). Persons with disabilities: see the separate disability allowance."
+ },
+ {
+  "id": "tn-unemployment-disability",
+  "category": "workers",
+  "level": "state",
+  "state": "TN",
+  "name": {
+   "en": "Unemployment allowance for persons with disabilities (Tamil Nadu)",
+   "ta": "மாற்றுத் திறனாளிகளுக்கு வேலையில்லாதோர் உதவித்தொகை (தமிழ்நாடு)",
+   "hi": "दिव्यांगों के लिए बेरोज़गारी भत्ता (तमिलनाडु)"
+  },
+  "benefit": {
+   "en": "600, 750 or 1,000 rupees a month depending on your education.",
+   "ta": "கல்வித் தகுதியைப் பொறுத்து மாதம் 600, 750 அல்லது 1,000 ரூபாய்.",
+   "hi": "पढ़ाई के हिसाब से हर महीने 600, 750 या 1,000 रुपये।"
+  },
+  "eligibility": {
+   "disability": true
+  },
+  "conditions": [
+   {
+    "en": "Registered at the employment exchange and not working",
+    "ta": "வேலைவாய்ப்பு அலுவலகத்தில் பதிவு, வேலை இல்லாமல் இருக்க வேண்டும்",
+    "hi": "रोज़गार कार्यालय में पंजीकरण हो और कोई काम न हो"
+   }
+  ],
+  "documents": [
+   "disabilityId",
+   "employmentReg",
+   "marks",
+   "bank",
+   "aadhaar"
+  ],
+  "howToApply": {
+   "en": "Apply at the District Employment Office where you are registered.",
+   "ta": "நீங்கள் பதிவு செய்துள்ள மாவட்ட வேலைவாய்ப்பு அலுவலகத்தில் விண்ணப்பியுங்கள்.",
+   "hi": "जहाँ पंजीकरण है उस ज़िला रोज़गार कार्यालय में आवेदन करें।"
+  },
+  "officialPortal": "https://tnvelaivaaippu.gov.in",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/uatdap",
+  "lastVerified": "2026-12-06",
+  "confidence": "high",
+  "needsVerification": false,
+  "notes": ""
+ },
+ {
+  "id": "pmkvy",
+  "category": "workers",
+  "level": "central",
+  "state": null,
+  "name": {
+   "en": "PM Kaushal Vikas Yojana (free skill training)",
+   "ta": "பிரதமர் கௌஷல் விகாஸ் (இலவசத் திறன் பயிற்சி)",
+   "hi": "प्रधानमंत्री कौशल विकास योजना"
+  },
+  "benefit": {
+   "en": "Free short-term skill training with a government certificate and help finding work.",
+   "ta": "அரசுச் சான்றிதழுடன் இலவசக் குறுகிய காலத் திறன் பயிற்சி, வேலை தேட உதவி.",
+   "hi": "सरकारी प्रमाणपत्र के साथ मुफ़्त छोटा कौशल प्रशिक्षण और काम ढूँढने में मदद।"
+  },
+  "eligibility": {
+   "minAge": 15,
+   "maxAge": 45
+  },
+  "documents": [
+   "aadhaar",
+   "bank",
+   "marks"
+  ],
+  "howToApply": "portal",
+  "officialPortal": "https://www.skillindiadigital.gov.in",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/pmkvy-stt",
+  "lastVerified": "2026-12-06",
+  "confidence": "high",
+  "needsVerification": false,
+  "notes": ""
+ },
+ {
+  "id": "mgnrega",
+  "category": "workers",
+  "level": "central",
+  "state": null,
+  "name": {
+   "en": "MGNREGA (100 days of work)",
+   "ta": "மகாத்மா காந்தி தேசிய ஊரக வேலை உறுதித் திட்டம் (100 நாள் வேலை)",
+   "hi": "मनरेगा (100 दिन का काम)"
+  },
+  "benefit": {
+   "en": "Up to 100 days of paid work a year for a rural family, near home, with wages paid to the bank.",
+   "ta": "கிராமக் குடும்பத்துக்கு ஆண்டுக்கு 100 நாள் வரை ஊதியத்துடன் வேலை, வீட்டருகே; கூலி வங்கியில்.",
+   "hi": "गाँव के परिवार को साल में 100 दिन तक घर के पास मज़दूरी वाला काम; मज़दूरी बैंक में।"
+  },
+  "eligibility": {
+   "minAge": 18
+  },
+  "conditions": [
+   {
+    "en": "You live in a village and are willing to do manual work",
+    "ta": "நீங்கள் கிராமத்தில் வசிக்க வேண்டும், உடல் உழைப்பு வேலை செய்யத் தயாராக இருக்க வேண்டும்",
+    "hi": "आप गाँव में रहते हों और हाथ का काम करने को तैयार हों"
+   }
+  ],
+  "documents": [
+   "jobCard",
+   "aadhaar",
+   "bank",
+   "photo"
+  ],
+  "howToApply": "panchayat",
+  "officialPortal": "https://nrega.nic.in",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/mgnrega",
+  "lastVerified": "2026-12-06",
+  "confidence": "high",
+  "needsVerification": false,
+  "notes": ""
+ }
+]

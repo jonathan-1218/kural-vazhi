@@ -1,0 +1,214 @@
+[
+  {
+    "id": "pmmvy",
+    "category": "women",
+    "level": "central",
+    "state": null,
+    "name": {"en": "PM Matru Vandana Yojana (maternity benefit)", "ta": "பிரதமர் மாத்ரு வந்தனா திட்டம் (மகப்பேறு உதவி)", "hi": "प्रधानमंत्री मातृ वंदना योजना (मातृत्व लाभ)"},
+    "benefit": {"en": "5,000 rupees for the first child in two instalments. 6,000 rupees for a second child if she is a girl.", "ta": "முதல் குழந்தைக்கு இரண்டு தவணைகளில் 5,000 ரூபாய். இரண்டாவது குழந்தை பெண்ணாக இருந்தால் 6,000 ரூபாய்.", "hi": "पहले बच्चे के लिए दो किस्तों में 5,000 रुपये। दूसरी संतान लड़की हो तो 6,000 रुपये।"},
+    "eligibility": {"gender": "female", "minAge": 19, "pregnant": true},
+    "conditions": [
+      {"en": "Register the pregnancy and get one check-up within six months, at the Anganwadi or a government health centre", "ta": "கர்ப்பத்தைப் பதிவு செய்து, ஆறு மாதத்துக்குள் அங்கன்வாடி அல்லது அரசு மருத்துவ நிலையத்தில் ஒரு பரிசோதனை செய்ய வேண்டும்", "hi": "गर्भ का पंजीकरण कराएँ और छह महीने के भीतर आंगनवाड़ी या सरकारी स्वास्थ्य केंद्र में एक जाँच कराएँ"},
+      {"en": "You belong to one of the listed groups, for example SC/ST, BPL or NFSA ration card, e-Shram card, MGNREGA job card, or family income under 8 lakh", "ta": "SC/ST, வறுமைக் கோடு அல்லது NFSA குடும்ப அட்டை, இ-ஷ்ரம் அட்டை, 100 நாள் வேலை அட்டை, அல்லது குடும்ப வருமானம் 8 லட்சத்துக்குக் கீழ் போன்ற ஏதாவது ஒரு பிரிவில் இருக்க வேண்டும்", "hi": "आप सूची के किसी वर्ग में हों, जैसे SC/ST, BPL या NFSA राशन कार्ड, ई-श्रम कार्ड, मनरेगा जॉब कार्ड, या परिवार की आय 8 लाख से कम"},
+      {"en": "Not for women in regular government or PSU jobs", "ta": "நிரந்தர அரசு அல்லது பொதுத்துறை வேலையில் உள்ள பெண்களுக்கு இல்லை", "hi": "नियमित सरकारी या सार्वजनिक उपक्रम की नौकरी वाली महिलाओं के लिए नहीं"}
+    ],
+    "documents": ["aadhaar", "bank", "mobile", {"en": "Mother and child protection card (from the Anganwadi)", "ta": "தாய்-சேய் பாதுகாப்பு அட்டை (அங்கன்வாடியில் கிடைக்கும்)", "hi": "मातृ-शिशु सुरक्षा कार्ड (आंगनवाड़ी से)"}],
+    "howToApply": "anganwadi",
+    "officialPortal": "https://pmmvy.wcd.gov.in",
+    "sourceUrl": "https://www.myscheme.gov.in/schemes/pmmvy",
+    "lastVerified": "2026-12-06", "confidence": "high", "needsVerification": false, "notes": "Apply within 270 days of the birth."
+  },
+  {
+    "id": "tn-marriage-assistance-1",
+    "category": "women",
+    "level": "state",
+    "state": "TN",
+    "name": {"en": "Moovalur Ramamirtham marriage assistance, scheme 1 (Tamil Nadu)", "ta": "மூவலூர் இராமாமிர்தம் அம்மையார் திருமண உதவித் திட்டம் 1 (தமிழ்நாடு)", "hi": "मूवलूर रामामिर्थम विवाह सहायता योजना 1 (तमिलनाडु)"},
+    "benefit": {"en": "25,000 rupees and an 8 gram gold coin for the marriage of a daughter who studied up to Class 10.", "ta": "10ஆம் வகுப்பு வரை படித்த மகளின் திருமணத்துக்கு 25,000 ரூபாயும் 8 கிராம் தங்க நாணயமும்.", "hi": "दसवीं तक पढ़ी बेटी की शादी के लिए 25,000 रुपये और 8 ग्राम का सोने का सिक्का।"},
+    "eligibility": {"maxIncome": 72000},
+    "conditions": [
+      {"en": "The bride studied up to Class 10 (Class 5 for Scheduled Tribe brides) and is at least 18; the groom is at least 21", "ta": "மணமகள் 10ஆம் வகுப்பு வரை படித்திருக்க வேண்டும் (பழங்குடியினருக்கு 5ஆம் வகுப்பு), வயது 18க்கு மேல்; மணமகன் 21க்கு மேல்", "hi": "दुल्हन दसवीं तक पढ़ी हो (अनुसूचित जनजाति के लिए पाँचवीं), उम्र कम से कम 18; दूल्हा कम से कम 21"},
+      {"en": "Only one daughter per family", "ta": "ஒரு குடும்பத்தில் ஒரு மகளுக்கு மட்டும்", "hi": "एक परिवार में केवल एक बेटी के लिए"}
+    ],
+    "documents": ["income", "community", "marriageInvite", "schoolCert", "marks", "ration", "photo", "bank", "aadhaar"],
+    "howToApply": "dswo_tn",
+    "officialPortal": "https://www.tnsocialwelfare.tn.gov.in",
+    "sourceUrl": "https://www.myscheme.gov.in/schemes/mranmas1",
+    "lastVerified": "2026-12-06", "confidence": "high", "needsVerification": false, "notes": ""
+  },
+  {
+    "id": "tn-marriage-assistance-2",
+    "category": "women",
+    "level": "state",
+    "state": "TN",
+    "name": {"en": "Moovalur Ramamirtham marriage assistance, scheme 2, for graduates (Tamil Nadu)", "ta": "மூவலூர் இராமாமிர்தம் அம்மையார் திருமண உதவித் திட்டம் 2, பட்டதாரிகளுக்கு (தமிழ்நாடு)", "hi": "मूवलूर रामामिर्थम विवाह सहायता योजना 2, स्नातकों के लिए (तमिलनाडु)"},
+    "benefit": {"en": "50,000 rupees and a gold coin for the marriage of a daughter who holds a degree or diploma.", "ta": "பட்டம் அல்லது பட்டயம் பெற்ற மகளின் திருமணத்துக்கு 50,000 ரூபாயும் தங்க நாணயமும்.", "hi": "डिग्री या डिप्लोमा वाली बेटी की शादी के लिए 50,000 रुपये और सोने का सिक्का।"},
+    "eligibility": {"maxIncome": 24000},
+    "conditions": [
+      {"en": "The bride has a degree or a recognised diploma and is at least 18", "ta": "மணமகள் பட்டம் அல்லது அங்கீகரிக்கப்பட்ட பட்டயம் பெற்றவர், வயது 18க்கு மேல்", "hi": "दुल्हन के पास डिग्री या मान्यता प्राप्त डिप्लोमा हो, उम्र कम से कम 18"},
+      {"en": "Only one daughter per family", "ta": "ஒரு குடும்பத்தில் ஒரு மகளுக்கு மட்டும்", "hi": "एक परिवार में केवल एक बेटी के लिए"}
+    ],
+    "documents": ["transferCert", {"en": "Degree or diploma certificate", "ta": "பட்டம் அல்லது பட்டயச் சான்றிதழ்", "hi": "डिग्री या डिप्लोमा प्रमाणपत्र"}, "income", "marriageInvite"],
+    "howToApply": "dswo_tn",
+    "officialPortal": "https://www.tnsocialwelfare.tn.gov.in",
+    "sourceUrl": "https://www.myscheme.gov.in/schemes/mranmas-ii",
+    "lastVerified": "2026-12-06", "confidence": "high", "needsVerification": false, "notes": "Family income limit on the source page is 24,000 rupees a year."
+  },
+  {
+    "id": "tn-widow-daughter-marriage",
+    "category": "women",
+    "level": "state",
+    "state": "TN",
+    "name": {"en": "E.V.R. Maniammaiyar marriage help for daughters of poor widows (Tamil Nadu)", "ta": "ஈ.வெ.ரா. மணியம்மையார் ஏழை விதவையர் மகள் திருமண உதவி (தமிழ்நாடு)", "hi": "ई.वी.आर. मणियम्मैयार गरीब विधवाओं की बेटियों की शादी सहायता (तमिलनाडु)"},
+    "benefit": {"en": "25,000 rupees and an 8 gram gold coin for the mangalsutra, for a widow's daughter's marriage.", "ta": "விதவையின் மகள் திருமணத்துக்கு 25,000 ரூபாயும், திருமாங்கல்யத்துக்கு 8 கிராம் தங்க நாணயமும்.", "hi": "विधवा की बेटी की शादी के लिए 25,000 रुपये और मंगलसूत्र के लिए 8 ग्राम सोने का सिक्का।"},
+    "eligibility": {"widow": true, "maxIncome": 72000},
+    "conditions": [
+      {"en": "Your daughter is over 18; only one daughter's marriage is covered", "ta": "மகளின் வயது 18க்கு மேல்; ஒரு மகளின் திருமணத்துக்கு மட்டும்", "hi": "बेटी की उम्र 18 से ज़्यादा हो; केवल एक बेटी की शादी के लिए"},
+      {"en": "Apply 40 days before the wedding", "ta": "திருமணத்துக்கு 40 நாள் முன்பே விண்ணப்பிக்க வேண்டும்", "hi": "शादी से 40 दिन पहले आवेदन करें"}
+    ],
+    "documents": ["deathHusband", "widowCert", "income", "photo", "age", "marriageInvite"],
+    "howToApply": "csc_tn",
+    "officialPortal": "https://www.tnsocialwelfare.tn.gov.in",
+    "sourceUrl": "https://www.myscheme.gov.in/schemes/evrmnmasfdopwsi",
+    "lastVerified": "2026-12-06", "confidence": "high", "needsVerification": false, "notes": "Widows already getting the widow pension do not need the widow and income certificates."
+  },
+  {
+    "id": "tn-orphan-girl-marriage",
+    "category": "women",
+    "level": "state",
+    "state": "TN",
+    "name": {"en": "Annai Teresa marriage help for orphan girls (Tamil Nadu)", "ta": "அன்னை தெரசா ஆதரவற்ற பெண்கள் திருமண உதவி (தமிழ்நாடு)", "hi": "अन्नै तेरेसा अनाथ लड़कियों की शादी सहायता (तमिलनाडु)"},
+    "benefit": {"en": "25,000 rupees and an 8 gram gold coin for the marriage of an orphan girl.", "ta": "ஆதரவற்ற பெண்ணின் திருமணத்துக்கு 25,000 ரூபாயும் 8 கிராம் தங்க நாணயமும்.", "hi": "अनाथ लड़की की शादी के लिए 25,000 रुपये और 8 ग्राम का सोने का सिक्का।"},
+    "eligibility": {"gender": "female", "minAge": 18},
+    "conditions": [
+      {"en": "The bride is an orphan", "ta": "மணமகள் பெற்றோர் இல்லாதவர்", "hi": "दुल्हन अनाथ हो"},
+      {"en": "Apply 40 days before the wedding", "ta": "திருமணத்துக்கு 40 நாள் முன்பே விண்ணப்பிக்க வேண்டும்", "hi": "शादी से 40 दिन पहले आवेदन करें"}
+    ],
+    "documents": [{"en": "Parents' death certificates or an orphan certificate from the MP or MLA", "ta": "பெற்றோரின் இறப்புச் சான்று, அல்லது எம்.பி./எம்.எல்.ஏ. வழங்கும் ஆதரவற்றோர் சான்று", "hi": "माता-पिता के मृत्यु प्रमाणपत्र, या सांसद/विधायक से अनाथ प्रमाणपत्र"}, "income", "marriageInvite", "age", "photo"],
+    "howToApply": "csc_tn",
+    "officialPortal": "https://www.tnsocialwelfare.tn.gov.in",
+    "sourceUrl": "https://www.myscheme.gov.in/schemes/atnmasfogi",
+    "lastVerified": "2026-12-06", "confidence": "high", "needsVerification": false, "notes": ""
+  },
+  {
+    "id": "tn-widow-remarriage",
+    "category": "women",
+    "level": "state",
+    "state": "TN",
+    "name": {"en": "Dr. Dharmambal widow remarriage assistance (Tamil Nadu)", "ta": "டாக்டர் தர்மாம்பாள் அம்மையார் விதவை மறுமண உதவி (தமிழ்நாடு)", "hi": "डॉ. धर्माम्बाल विधवा पुनर्विवाह सहायता (तमिलनाडु)"},
+    "benefit": {"en": "25,000 rupees (part as a savings certificate) and an 8 gram gold coin when a widow remarries.", "ta": "விதவை மறுமணம் செய்யும்போது 25,000 ரூபாய் (ஒரு பகுதி சேமிப்புப் பத்திரமாக) மற்றும் 8 கிராம் தங்க நாணயம்.", "hi": "विधवा के दोबारा विवाह पर 25,000 रुपये (कुछ हिस्सा बचत पत्र के रूप में) और 8 ग्राम का सोने का सिक्का।"},
+    "eligibility": {"widow": true, "minAge": 20},
+    "conditions": [
+      {"en": "Scheme 2 needs a degree or diploma; scheme 1 has no education condition", "ta": "திட்டம் 2க்கு பட்டம் அல்லது பட்டயம் தேவை; திட்டம் 1க்கு கல்வித் தகுதி இல்லை", "hi": "योजना 2 के लिए डिग्री या डिप्लोमा चाहिए; योजना 1 में पढ़ाई की शर्त नहीं"},
+      {"en": "Apply within six months of the remarriage", "ta": "மறுமணம் ஆன ஆறு மாதத்துக்குள் விண்ணப்பிக்க வேண்டும்", "hi": "पुनर्विवाह के छह महीने के भीतर आवेदन करें"}
+    ],
+    "documents": ["deathHusband", "widowCert", "age", "marriageInvite", {"en": "Remarriage photos", "ta": "மறுமணப் புகைப்படங்கள்", "hi": "पुनर्विवाह की तस्वीरें"}],
+    "howToApply": "csc_tn",
+    "officialPortal": "https://www.tnsocialwelfare.tn.gov.in",
+    "sourceUrl": "https://www.myscheme.gov.in/schemes/ddanwrasii",
+    "lastVerified": "2026-12-06", "confidence": "medium", "needsVerification": true, "notes": "The source page states the groom's age limit unclearly ('less than 40 years or above'); confirm at the office."
+  },
+  {
+    "id": "pmuy",
+    "category": "women",
+    "level": "central",
+    "state": null,
+    "name": {"en": "PM Ujjwala Yojana (free LPG connection)", "ta": "பிரதமர் உஜ்வலா திட்டம் (இலவச எரிவாயு இணைப்பு)", "hi": "प्रधानमंत्री उज्ज्वला योजना (मुफ़्त एलपीजी कनेक्शन)"},
+    "benefit": {"en": "A deposit-free gas connection, with the first refill and a stove free.", "ta": "டெபாசிட் இல்லாத எரிவாயு இணைப்பு; முதல் சிலிண்டரும் அடுப்பும் இலவசம்.", "hi": "बिना जमा राशि के गैस कनेक्शन, पहला रिफ़िल और चूल्हा मुफ़्त।"},
+    "eligibility": {"gender": "female", "minAge": 18, "bpl": true},
+    "conditions": [
+      {"en": "No LPG connection in the household yet", "ta": "வீட்டில் இதுவரை எரிவாயு இணைப்பு இருக்கக் கூடாது", "hi": "घर में अभी तक एलपीजी कनेक्शन न हो"},
+      {"en": "Only a woman of the household can apply", "ta": "வீட்டின் பெண் மட்டுமே விண்ணப்பிக்க முடியும்", "hi": "घर की महिला ही आवेदन कर सकती है"}
+    ],
+    "documents": ["id", "ration", "address", "bank", "aadhaar", "photo"],
+    "howToApply": "gas_agency",
+    "officialPortal": "https://www.pmuy.gov.in",
+    "sourceUrl": "https://www.myscheme.gov.in/schemes/pmuy",
+    "lastVerified": "2026-12-06", "confidence": "high", "needsVerification": false, "notes": ""
+  },
+  {
+    "id": "pudhumai-penn",
+    "category": "women",
+    "level": "state",
+    "state": "TN",
+    "name": {"en": "Pudhumai Penn (1,000 rupees a month for college girls)", "ta": "புதுமைப் பெண் (கல்லூரி மாணவிகளுக்கு மாதம் 1,000 ரூபாய்)", "hi": "पुदुमै पेण्ण (कॉलेज की छात्राओं को हर महीने 1,000 रुपये)"},
+    "benefit": {"en": "1,000 rupees a month until the girl finishes her first degree, diploma or ITI course.", "ta": "முதல் பட்டம், பட்டயம் அல்லது ஐடிஐ படிப்பு முடியும் வரை மாதம் 1,000 ரூபாய்.", "hi": "पहली डिग्री, डिप्लोमा या आईटीआई पूरा होने तक हर महीने 1,000 रुपये।"},
+    "eligibility": {"gender": "female", "student": true},
+    "conditions": [{"en": "She studied Class 6 to 12 in a Tamil Nadu government school", "ta": "6 முதல் 12ஆம் வகுப்பு வரை தமிழ்நாடு அரசுப் பள்ளியில் படித்திருக்க வேண்டும்", "hi": "छठी से बारहवीं तक तमिलनाडु के सरकारी स्कूल में पढ़ी हो"}],
+    "documents": ["id", "photo", "residence", "schoolCert", "bank"],
+    "howToApply": "college",
+    "officialPortal": "https://penkalvi.tn.gov.in",
+    "sourceUrl": "https://www.myscheme.gov.in/schemes/pudhumai-penn-scheme",
+    "lastVerified": "2026-12-06", "confidence": "high", "needsVerification": false, "notes": "Can be taken along with other scholarships."
+  },
+  {
+    "id": "tn-girl-child-protection",
+    "category": "women",
+    "level": "state",
+    "state": "TN",
+    "name": {"en": "Chief Minister's Girl Child Protection Scheme (Tamil Nadu)", "ta": "முதலமைச்சரின் பெண் குழந்தை பாதுகாப்புத் திட்டம் (தமிழ்நாடு)", "hi": "मुख्यमंत्री बालिका संरक्षण योजना (तमिलनाडु)"},
+    "benefit": {"en": "A fixed deposit of 50,000 rupees in the girl's name, paid to her with interest at 18, plus 1,800 rupees a year from the sixth year.", "ta": "பெண் குழந்தை பெயரில் 50,000 ரூபாய் வைப்புத்தொகை; 18 வயதில் வட்டியுடன் கிடைக்கும். ஆறாம் ஆண்டு முதல் ஆண்டுக்கு 1,800 ரூபாய்.", "hi": "बेटी के नाम 50,000 रुपये की सावधि जमा, 18 साल पर ब्याज सहित मिलती है, और छठे साल से हर साल 1,800 रुपये।"},
+    "eligibility": {"girlChild": true, "maxIncome": 72000},
+    "conditions": [
+      {"en": "The family has only one child, a girl, and no son", "ta": "குடும்பத்தில் ஒரே ஒரு பெண் குழந்தை மட்டும், ஆண் குழந்தை இல்லை", "hi": "परिवार में केवल एक बेटी हो, बेटा न हो"},
+      {"en": "One parent had a sterilisation operation before age 40", "ta": "பெற்றோரில் ஒருவர் 40 வயதுக்கு முன் குடும்பக் கட்டுப்பாடு அறுவை சிகிச்சை செய்திருக்க வேண்டும்", "hi": "माता-पिता में से एक ने 40 की उम्र से पहले नसबंदी कराई हो"},
+      {"en": "The girl must sit the Class 10 public exam to receive the money", "ta": "பணம் பெற மகள் 10ஆம் வகுப்புப் பொதுத் தேர்வு எழுதியிருக்க வேண்டும்", "hi": "पैसा पाने के लिए बेटी ने दसवीं की बोर्ड परीक्षा दी हो"}
+    ],
+    "documents": ["birth", "age", {"en": "Sterilisation certificate", "ta": "குடும்பக் கட்டுப்பாடு சான்றிதழ்", "hi": "नसबंदी प्रमाणपत्र"}, "income", {"en": "No male child certificate", "ta": "ஆண் குழந்தை இல்லை என்ற சான்று", "hi": "बेटा न होने का प्रमाणपत्र"}, "residence"],
+    "howToApply": "dswo_tn",
+    "officialPortal": "https://www.tnsocialwelfare.tn.gov.in",
+    "sourceUrl": "https://www.myscheme.gov.in/schemes/cmgcpsi",
+    "lastVerified": "2026-12-06", "confidence": "high", "needsVerification": false, "notes": "Scheme II covers families with two daughters; not included here."
+  },
+  {
+    "id": "tn-free-bus-women",
+    "category": "women",
+    "level": "state",
+    "state": "TN",
+    "name": {"en": "Free bus travel for women (Tamil Nadu)", "ta": "மகளிருக்கு இலவசப் பேருந்துப் பயணம் (தமிழ்நாடு)", "hi": "महिलाओं के लिए मुफ़्त बस यात्रा (तमिलनाडु)"},
+    "benefit": {"en": "Free travel on Tamil Nadu government town buses, up to 30 kilometres.", "ta": "தமிழ்நாடு அரசு நகரப் பேருந்துகளில் 30 கிலோமீட்டர் வரை இலவசப் பயணம்.", "hi": "तमिलनाडु की सरकारी बसों में 30 किलोमीटर तक मुफ़्त यात्रा।"},
+    "eligibility": {"gender": "female"},
+    "conditions": [],
+    "documents": ["id"],
+    "howToApply": "none",
+    "officialPortal": "https://www.tn.gov.in",
+    "sourceUrl": "https://www.myscheme.gov.in/schemes/tnztbtsfw",
+    "lastVerified": "2026-12-06", "confidence": "high", "needsVerification": false, "notes": "No application: show any photo ID to the conductor."
+  },
+  {
+    "id": "tn-free-sewing-machine",
+    "category": "women",
+    "level": "state",
+    "state": "TN",
+    "name": {"en": "Sathiyavanimuthu free sewing machine scheme (Tamil Nadu)", "ta": "சத்தியவாணிமுத்து அம்மையார் இலவசத் தையல் இயந்திரத் திட்டம் (தமிழ்நாடு)", "hi": "सत्यवाणीमुत्तु मुफ़्त सिलाई मशीन योजना (तमिलनाडु)"},
+    "benefit": {"en": "A free sewing machine with accessories.", "ta": "இலவசத் தையல் இயந்திரமும் உபகரணங்களும்.", "hi": "मुफ़्त सिलाई मशीन और सामान।"},
+    "eligibility": {"minAge": 20, "maxAge": 40, "maxIncome": 72000},
+    "conditions": [
+      {"en": "You know tailoring", "ta": "தையல் தெரிந்திருக்க வேண்டும்", "hi": "आपको सिलाई आती हो"},
+      {"en": "You are a widow, a deserted or destitute woman, a woman from a poor family, or a person with a disability", "ta": "விதவை, கைவிடப்பட்ட அல்லது ஆதரவற்ற பெண், ஏழைக் குடும்பப் பெண், அல்லது மாற்றுத்திறனாளி", "hi": "आप विधवा, परित्यक्त या निराश्रित महिला, गरीब परिवार की महिला, या दिव्यांग व्यक्ति हों"}
+    ],
+    "documents": [{"en": "Widow, deserted, destitute or disability certificate", "ta": "விதவை / கைவிடப்பட்டவர் / ஆதரவற்றவர் / மாற்றுத்திறனாளி சான்று", "hi": "विधवा, परित्यक्ता, निराश्रित या दिव्यांगता प्रमाणपत्र"}, "income", "age", {"en": "Certificate showing you know tailoring", "ta": "தையல் தெரியும் என்பதற்கான சான்று", "hi": "सिलाई जानने का प्रमाणपत्र"}],
+    "howToApply": "dswo_tn",
+    "officialPortal": "https://www.tnsocialwelfare.tn.gov.in",
+    "sourceUrl": "https://www.myscheme.gov.in/schemes/sanfsosms",
+    "lastVerified": "2026-12-06", "confidence": "high", "needsVerification": false, "notes": ""
+  },
+  {
+    "id": "tn-two-wheeler-working-women",
+    "category": "women",
+    "level": "state",
+    "state": "TN",
+    "name": {"en": "Two-wheeler subsidy for working women (Tamil Nadu)", "ta": "பணிபுரியும் மகளிருக்கு இருசக்கர வாகன மானியம் (தமிழ்நாடு)", "hi": "कामकाजी महिलाओं के लिए दोपहिया सब्सिडी (तमिलनाडु)"},
+    "benefit": {"en": "Half the price of a new gearless scooter, up to 25,000 rupees.", "ta": "புதிய கியர் இல்லாத ஸ்கூட்டர் விலையில் பாதி, அதிகபட்சம் 25,000 ரூபாய்.", "hi": "नए बिना गियर वाले स्कूटर की आधी कीमत, ज़्यादा से ज़्यादा 25,000 रुपये।"},
+    "eligibility": {"gender": "female", "minAge": 18, "maxAge": 40, "maxIncome": 250000},
+    "conditions": [
+      {"en": "You work, have a driving or learner's licence, and sat the Class 8 exam", "ta": "வேலை செய்பவராக, ஓட்டுநர் அல்லது பழகுநர் உரிமம் உள்ளவராக, 8ஆம் வகுப்புத் தேர்வு எழுதியவராக இருக்க வேண்டும்", "hi": "आप काम करती हों, ड्राइविंग या लर्नर लाइसेंस हो, और आठवीं की परीक्षा दी हो"},
+      {"en": "One woman per family", "ta": "ஒரு குடும்பத்தில் ஒருவருக்கு மட்டும்", "hi": "एक परिवार में एक महिला"}
+    ],
+    "documents": ["age", "residence", {"en": "Driving or learner's licence", "ta": "ஓட்டுநர் அல்லது பழகுநர் உரிமம்", "hi": "ड्राइविंग या लर्नर लाइसेंस"}, "income", {"en": "Proof of employment", "ta": "வேலைச் சான்று", "hi": "रोज़गार का प्रमाण"}],
+    "howToApply": "block_office",
+    "officialPortal": "https://www.tnrd.tn.gov.in",
+    "sourceUrl": "https://www.myscheme.gov.in/schemes/atwsfww",
+    "lastVerified": "2026-12-06", "confidence": "medium", "needsVerification": true, "notes": "Check at the block office whether applications are open this year."
+  }
+]

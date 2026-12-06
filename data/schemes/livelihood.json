@@ -1,0 +1,390 @@
+[
+ {
+  "id": "uyegp",
+  "category": "livelihood",
+  "level": "state",
+  "state": "TN",
+  "name": {
+   "en": "Unemployed Youth Employment Generation Programme (Tamil Nadu)",
+   "ta": "வேலையற்ற இளைஞர் வேலைவாய்ப்பு உருவாக்கும் திட்டம் (UYEGP)",
+   "hi": "बेरोज़गार युवा रोज़गार सृजन कार्यक्रम (तमिलनाडु)"
+  },
+  "benefit": {
+   "en": "Bank loan to start a small business, with 25% government subsidy up to 3.75 lakh rupees.",
+   "ta": "சிறு தொழில் தொடங்க வங்கிக் கடன், 25% அரசு மானியம் 3.75 லட்சம் வரை.",
+   "hi": "छोटा काम शुरू करने के लिए बैंक ऋण, 25% सरकारी सब्सिडी 3.75 लाख तक।"
+  },
+  "eligibility": {
+   "minAge": 18,
+   "maxAge": 45,
+   "maxIncome": 500000
+  },
+  "documents": [
+   "aadhaar",
+   "marks",
+   "community",
+   "income",
+   "projectReport",
+   "photo"
+  ],
+  "howToApply": "portal",
+  "officialPortal": "https://www.msmeonline.tn.gov.in/uyegp",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/uyegp",
+  "lastVerified": "2026-12-06",
+  "confidence": "medium",
+  "needsVerification": false,
+  "notes": "Age limit 55 for special categories (SC/ST, women, persons with disabilities, ex-servicemen). Project cost up to 15 lakh."
+ },
+ {
+  "id": "pmegp",
+  "category": "livelihood",
+  "level": "central",
+  "state": null,
+  "name": {
+   "en": "PM Employment Generation Programme",
+   "ta": "பிரதமர் வேலைவாய்ப்பு உருவாக்கும் திட்டம் (PMEGP)",
+   "hi": "प्रधानमंत्री रोज़गार सृजन कार्यक्रम"
+  },
+  "benefit": {
+   "en": "15% to 35% subsidy on a bank loan to start a new unit: up to 50 lakh for manufacturing, 20 lakh for services.",
+   "ta": "புதிய தொழில் தொடங்க வங்கிக் கடனில் 15% முதல் 35% மானியம்: உற்பத்திக்கு 50 லட்சம், சேவைக்கு 20 லட்சம் வரை.",
+   "hi": "नई इकाई के लिए बैंक ऋण पर 15% से 35% सब्सिडी: उत्पादन में 50 लाख, सेवा में 20 लाख तक।"
+  },
+  "eligibility": {
+   "minAge": 18
+  },
+  "documents": [
+   "aadhaar",
+   "marks",
+   "projectReport",
+   "community",
+   "photo"
+  ],
+  "howToApply": "portal",
+  "officialPortal": "https://www.kviconline.gov.in/pmegpeportal",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/pmegp",
+  "lastVerified": "2026-12-06",
+  "confidence": "medium",
+  "needsVerification": false,
+  "notes": ""
+ },
+ {
+  "id": "pmmy",
+  "category": "livelihood",
+  "level": "central",
+  "state": null,
+  "name": {
+   "en": "PM Mudra Yojana (small business loans)",
+   "ta": "பிரதமர் முத்ரா கடன்",
+   "hi": "प्रधानमंत्री मुद्रा योजना"
+  },
+  "benefit": {
+   "en": "Loans without collateral for small businesses: Shishu up to 50,000, Kishore up to 5 lakh, Tarun up to 10 lakh.",
+   "ta": "சிறு தொழிலுக்கு அடமானமில்லாக் கடன்: சிசு 50,000 வரை, கிஷோர் 5 லட்சம் வரை, தருண் 10 லட்சம் வரை.",
+   "hi": "छोटे काम के लिए बिना गारंटी ऋण: शिशु 50,000 तक, किशोर 5 लाख तक, तरुण 10 लाख तक।"
+  },
+  "eligibility": {
+   "minAge": 18
+  },
+  "documents": [
+   "aadhaar",
+   "address",
+   "projectReport",
+   "photo",
+   "bank"
+  ],
+  "howToApply": "bank",
+  "officialPortal": "https://www.mudra.org.in",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/pmmy",
+  "lastVerified": "2026-12-06",
+  "confidence": "medium",
+  "needsVerification": false,
+  "notes": "Tarun Plus (up to 20 lakh) exists for those who repaid a Tarun loan."
+ },
+ {
+  "id": "pm-svanidhi",
+  "category": "livelihood",
+  "level": "central",
+  "state": null,
+  "name": {
+   "en": "PM SVANidhi (loans for street vendors)",
+   "ta": "பிரதமர் ஸ்வநிதி (தெருவோர வியாபாரிகள் கடன்)",
+   "hi": "पीएम स्वनिधि (रेहड़ी-पटरी वालों के लिए ऋण)"
+  },
+  "benefit": {
+   "en": "Small working-capital loans in steps for street vendors, with interest subsidy and cashback on digital payments.",
+   "ta": "தெருவோர வியாபாரிகளுக்குப் படிப்படியாகச் சிறு கடன், வட்டி மானியம், டிஜிட்டல் பணப்பரிமாற்றத்துக்கு கேஷ்பேக்.",
+   "hi": "रेहड़ी-पटरी वालों को किस्तों में छोटा ऋण, ब्याज सब्सिडी और डिजिटल भुगतान पर कैशबैक।"
+  },
+  "eligibility": {
+   "occupations": [
+    "vendor"
+   ]
+  },
+  "documents": [
+   "aadhaar",
+   "bank",
+   "mobile"
+  ],
+  "howToApply": "portal",
+  "officialPortal": "https://pmsvanidhi.mohua.gov.in",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/pm-svanidhi",
+  "lastVerified": "2026-12-06",
+  "confidence": "medium",
+  "needsVerification": true,
+  "notes": "Loan amounts were revised; confirm the current amounts (earlier 10,000 / 20,000 / 50,000)."
+ },
+ {
+  "id": "tn-needs",
+  "category": "livelihood",
+  "level": "state",
+  "state": "TN",
+  "name": {
+   "en": "NEEDS – New Entrepreneur-cum-Enterprise Development Scheme (Tamil Nadu)",
+   "ta": "புதிய தொழில்முனைவோர் மேம்பாட்டுத் திட்டம் (NEEDS)",
+   "hi": "नए उद्यमी विकास योजना NEEDS (तमिलनाडु)"
+  },
+  "benefit": {
+   "en": "25% capital subsidy, up to 75 lakh rupees, for educated first-time entrepreneurs.",
+   "ta": "படித்த முதல் தலைமுறைத் தொழில்முனைவோருக்கு 25% மூலதன மானியம், 75 லட்சம் வரை.",
+   "hi": "पढ़े-लिखे पहली बार के उद्यमियों को 25% पूँजी सब्सिडी, 75 लाख तक।"
+  },
+  "eligibility": {
+   "minAge": 21,
+   "maxAge": 45
+  },
+  "documents": [
+   "marks",
+   "aadhaar",
+   "community",
+   "projectReport",
+   "photo"
+  ],
+  "howToApply": "portal",
+  "officialPortal": "https://www.msmeonline.tn.gov.in/needs",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/needs",
+  "lastVerified": "2026-12-06",
+  "confidence": "medium",
+  "needsVerification": false,
+  "notes": "Age 21–35 for general category; up to 45 for special categories. Needs a degree, diploma or ITI."
+ },
+ {
+  "id": "pm-vishwakarma",
+  "category": "livelihood",
+  "level": "central",
+  "state": null,
+  "name": {
+   "en": "PM Vishwakarma (for artisans)",
+   "ta": "பிரதமர் விஸ்வகர்மா (கைவினைஞர்கள்)",
+   "hi": "प्रधानमंत्री विश्वकर्मा"
+  },
+  "benefit": {
+   "en": "Training, a 15,000-rupee toolkit voucher, and loans of 1 lakh and then 2 lakh at 5% interest.",
+   "ta": "பயிற்சி, 15,000 ரூபாய் கருவிப் பெட்டி, 5% வட்டியில் 1 லட்சம் பின் 2 லட்சம் கடன்.",
+   "hi": "प्रशिक्षण, 15,000 रुपये का टूलकिट, और 5% ब्याज पर पहले 1 लाख फिर 2 लाख ऋण।"
+  },
+  "eligibility": {
+   "minAge": 18,
+   "occupations": [
+    "construction",
+    "tailor",
+    "weaver"
+   ]
+  },
+  "conditions": [
+   {
+    "en": "You work with your hands in one of the 18 listed trades (carpenter, mason, tailor, potter, smith and others)",
+    "ta": "தச்சர், கொத்தனார், தையல், குயவர், கொல்லர் உட்பட 18 கைத்தொழில்களில் ஒன்றில் இருக்க வேண்டும்",
+    "hi": "बढ़ई, राजमिस्त्री, दर्ज़ी, कुम्हार, लोहार जैसे 18 हस्तशिल्प कामों में से एक हो"
+   }
+  ],
+  "documents": [
+   "aadhaar",
+   "bank",
+   "mobile"
+  ],
+  "howToApply": "csc",
+  "officialPortal": "https://pmvishwakarma.gov.in",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/pmv",
+  "lastVerified": "2026-12-06",
+  "confidence": "high",
+  "needsVerification": false,
+  "notes": ""
+ },
+ {
+  "id": "tn-migrant-employment",
+  "category": "livelihood",
+  "level": "state",
+  "state": "TN",
+  "name": {
+   "en": "Employment programme for returned migrants (Tamil Nadu)",
+   "ta": "திரும்பிய புலம்பெயர் தொழிலாளர் வேலைவாய்ப்புத் திட்டம் (தமிழ்நாடு)",
+   "hi": "लौटे प्रवासियों के लिए रोज़गार योजना (तमिलनाडु)"
+  },
+  "benefit": {
+   "en": "25% subsidy, up to 2.5 lakh rupees, on a loan to start a business after coming back from abroad.",
+   "ta": "வெளிநாட்டிலிருந்து திரும்பியபின் தொழில் தொடங்கக் கடனில் 25% மானியம், 2.5 லட்சம் வரை.",
+   "hi": "विदेश से लौटकर काम शुरू करने के ऋण पर 25% सब्सिडी, 2.5 लाख तक।"
+  },
+  "eligibility": {
+   "minAge": 18
+  },
+  "documents": [
+   "aadhaar",
+   "projectReport",
+   "photo",
+   {
+    "en": "Passport with overseas work proof",
+    "ta": "வெளிநாட்டு வேலைச் சான்றுடன் கடவுச்சீட்டு",
+    "hi": "विदेश में काम के सबूत के साथ पासपोर्ट"
+   }
+  ],
+  "howToApply": "portal",
+  "officialPortal": "https://www.msmeonline.tn.gov.in",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/megp",
+  "lastVerified": "2026-12-06",
+  "confidence": "medium",
+  "needsVerification": false,
+  "notes": ""
+ },
+ {
+  "id": "tn-coop-women-entrepreneur-loan",
+  "category": "livelihood",
+  "level": "state",
+  "state": "TN",
+  "name": {
+   "en": "Cooperative bank loan for women entrepreneurs (Tamil Nadu)",
+   "ta": "பெண் தொழில்முனைவோருக்குக் கூட்டுறவு வங்கிக் கடன் (தமிழ்நாடு)",
+   "hi": "महिला उद्यमियों को सहकारी बैंक ऋण (तमिलनाडु)"
+  },
+  "benefit": {
+   "en": "A loan of up to 5 lakh rupees for a woman to start or grow a business.",
+   "ta": "பெண் தொழில் தொடங்க அல்லது விரிவாக்க 5 லட்சம் ரூபாய் வரை கடன்.",
+   "hi": "महिला को काम शुरू करने या बढ़ाने के लिए 5 लाख रुपये तक ऋण।"
+  },
+  "eligibility": {
+   "gender": "female",
+   "minAge": 18
+  },
+  "documents": [
+   "aadhaar",
+   "projectReport",
+   "photo",
+   "bank"
+  ],
+  "howToApply": {
+   "en": "Apply at your District Central Cooperative Bank branch.",
+   "ta": "உங்கள் மாவட்ட மத்திய கூட்டுறவு வங்கிக் கிளையில் விண்ணப்பியுங்கள்.",
+   "hi": "अपनी ज़िला केंद्रीय सहकारी बैंक शाखा में आवेदन करें।"
+  },
+  "officialPortal": "https://www.tn.gov.in",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/dccbfwe",
+  "lastVerified": "2026-12-06",
+  "confidence": "high",
+  "needsVerification": false,
+  "notes": ""
+ },
+ {
+  "id": "tn-interest-free-loan",
+  "category": "livelihood",
+  "level": "state",
+  "state": "TN",
+  "name": {
+   "en": "Interest-free loan through Primary Cooperative Societies (Tamil Nadu)",
+   "ta": "தொடக்கக் கூட்டுறவுச் சங்கம் மூலம் வட்டியில்லாக் கடன் (தமிழ்நாடு)",
+   "hi": "प्राथमिक सहकारी समिति से ब्याज-मुक्त ऋण (तमिलनाडु)"
+  },
+  "benefit": {
+   "en": "An interest-free loan of up to 45,000 rupees if repaid on time.",
+   "ta": "சரியான நேரத்தில் திருப்பிச் செலுத்தினால் 45,000 ரூபாய் வரை வட்டியில்லாக் கடன்.",
+   "hi": "समय पर चुकाने पर 45,000 रुपये तक ब्याज-मुक्त ऋण।"
+  },
+  "eligibility": {},
+  "documents": [
+   "aadhaar",
+   "ration",
+   "bank"
+  ],
+  "howToApply": {
+   "en": "Become a member of your Primary Agricultural Cooperative Credit Society and apply there.",
+   "ta": "உங்கள் தொடக்க வேளாண்மைக் கூட்டுறவுக் கடன் சங்கத்தில் உறுப்பினராகி விண்ணப்பியுங்கள்.",
+   "hi": "अपनी प्राथमिक कृषि सहकारी ऋण समिति के सदस्य बनकर वहीं आवेदन करें।"
+  },
+  "officialPortal": "https://www.tn.gov.in",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/lsmpcifl",
+  "lastVerified": "2026-12-06",
+  "confidence": "medium",
+  "needsVerification": false,
+  "notes": ""
+ },
+ {
+  "id": "stand-up-india",
+  "category": "livelihood",
+  "level": "central",
+  "state": null,
+  "name": {
+   "en": "Stand-Up India",
+   "ta": "ஸ்டாண்ட்-அப் இந்தியா",
+   "hi": "स्टैंड-अप इंडिया"
+  },
+  "benefit": {
+   "en": "Bank loans from 10 lakh to 1 crore rupees to start a new business, for SC/ST people and women.",
+   "ta": "எஸ்சி/எஸ்டி மற்றும் பெண்களுக்கு புதிய தொழில் தொடங்க 10 லட்சம் முதல் 1 கோடி ரூபாய் வரை வங்கிக் கடன்.",
+   "hi": "SC/ST और महिलाओं को नया काम शुरू करने के लिए 10 लाख से 1 करोड़ रुपये तक बैंक ऋण।"
+  },
+  "eligibility": {
+   "minAge": 18
+  },
+  "conditions": [
+   {
+    "en": "You are SC/ST or a woman, starting a new (greenfield) business",
+    "ta": "நீங்கள் எஸ்சி/எஸ்டி அல்லது பெண்ணாக இருந்து புதிய தொழில் தொடங்க வேண்டும்",
+    "hi": "आप SC/ST या महिला हों और बिल्कुल नया काम शुरू कर रहे हों"
+   }
+  ],
+  "documents": [
+   "aadhaar",
+   "community",
+   "projectReport",
+   "photo",
+   "bank"
+  ],
+  "howToApply": "portal",
+  "officialPortal": "https://www.standupmitra.in",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/sui",
+  "lastVerified": "2026-12-06",
+  "confidence": "high",
+  "needsVerification": false,
+  "notes": ""
+ },
+ {
+  "id": "pmjdy",
+  "category": "livelihood",
+  "level": "central",
+  "state": null,
+  "name": {
+   "en": "PM Jan Dhan Yojana (free bank account)",
+   "ta": "பிரதமர் ஜன் தன் (இலவச வங்கிக் கணக்கு)",
+   "hi": "प्रधानमंत्री जन धन योजना"
+  },
+  "benefit": {
+   "en": "A zero-balance bank account with a RuPay card, accident cover and an overdraft of up to 10,000 rupees.",
+   "ta": "குறைந்தபட்ச இருப்பு தேவையில்லாத வங்கிக் கணக்கு, ரூபே அட்டை, விபத்துக் காப்பீடு, 10,000 வரை ஓவர்டிராஃப்ட்.",
+   "hi": "बिना न्यूनतम राशि का बैंक खाता, रुपे कार्ड, दुर्घटना बीमा और 10,000 रुपये तक ओवरड्राफ्ट।"
+  },
+  "eligibility": {
+   "minAge": 10
+  },
+  "documents": [
+   "aadhaar",
+   "photo"
+  ],
+  "howToApply": "bank",
+  "officialPortal": "https://pmjdy.gov.in",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/pmjdy",
+  "lastVerified": "2026-12-06",
+  "confidence": "medium",
+  "needsVerification": false,
+  "notes": ""
+ }
+]

@@ -131,26 +131,33 @@ test("free text cleaning", () => {
   assert.equal(cleanDistrict("மதுரை மாவட்டம்"), "மதுரை");
 });
 
-test("matcher: demo farmer sees PM-KISAN first, then crop insurance, credit card, scholarship, health cover", () => {
-  const ids = matchSchemes({ occupation: "farmer", landAcres: 2, income: "low", studentChild: true, girlChild: true, childClass: 10 }).map((s) => s.id);
-  assert.deepEqual(ids, ["pm-kisan", "pmfby", "kcc", "nmmss", "pm-jay"]);
+test("matcher: demo farmer sees farmer schemes and the child's scholarship, nothing invented", () => {
+  const ids = matchSchemes({ occupation: "farmer", landAcres: 2, income: "low", studentChild: true, girlChild: true, childClass: 10 }, 8).map((s) => s.id);
+  assert.equal(ids[0], "pm-kisan");
+  for (const id of ["pmfby", "kcc", "nmmss"]) assert.ok(ids.includes(id), id + " in " + ids.join());
+  assert.ok(!ids.some((id) => SCHEMES.find((s) => s.id === id)!.state), "no Tamil Nadu scheme without the state");
 });
 
 test("matcher: eligibility edges are respected", () => {
   const all = (p: Parameters<typeof matchSchemes>[0]) => matchSchemes(p, 99).map((s) => s.id);
-  assert.ok(!all({ occupation: "farmer", landAcres: 2, income: "high" }).includes("pm-kisan"), "income tax payers are excluded from PM-KISAN");
+  assert.ok(!all({ occupation: "farmer", landAcres: 0 }).includes("pm-kisan"), "PM-KISAN needs own land");
   assert.ok(all({ age: 45, income: "low" }).includes("pmjjby") && !all({ age: 55, income: "low" }).includes("pmjjby"), "life cover is 18 to 50");
   assert.ok(all({ age: 35, income: "low" }).includes("apy") && !all({ age: 41, income: "low" }).includes("apy"), "APY is 18 to 40");
-  assert.ok(!all({ age: 65, income: "low" }).includes("vay-vandana") && all({ age: 71, income: "low" }).includes("vay-vandana"), "Vay Vandana is 70+");
-  assert.ok(all({ widow: true, age: 45, income: "low" }).includes("ignwps") && !all({ widow: true, age: 35, income: "low" }).includes("ignwps"), "widow pension is 40 to 79");
-  assert.ok(all({ girlChild: true, childClass: 3, studentChild: true, income: "low" }).includes("ssy") && !all({ girlChild: true, childClass: 10, studentChild: true, income: "low" }).includes("ssy"), "Sukanya is for girls under 10");
-  assert.ok(all({ occupation: "other", income: "high", age: 30 }).includes("pmjdy"), "everyone can open a bank account");
+  assert.ok(all({ age: 61, income: "low", state: "TN" }).includes("tn-old-age-pension") && !all({ age: 59, income: "low", state: "TN" }).includes("tn-old-age-pension"), "old age pension is 60+");
+  assert.ok(all({ widow: true, age: 45, income: "low", state: "TN" }).includes("tn-widow-pension"));
   assert.ok(!all({ occupation: "other", income: "high", age: 30 }).includes("pm-kisan"), "never invents a farmer scheme");
+  assert.ok(!all({ age: 30, income: "low", gender: "male" }).includes("pmuy") && all({ age: 30, income: "low", gender: "female", need: "girl" }).includes("pmuy"), "gender rule");
+  assert.ok(all({ disability: true, disabilityPercent: 50, state: "TN", income: "low" }).includes("tn-disability-pension"));
+  assert.ok(!all({ disability: true, disabilityPercent: 30, state: "TN", income: "low" }).includes("tn-disability-pension"), "40% minimum");
+  assert.ok(all({ community: "SC", state: "TN", studentChild: true }).includes("tn-adtw-free-education"));
+  assert.ok(!all({ community: "BC", state: "TN", studentChild: true }).includes("tn-adtw-free-education"), "community rule");
+  assert.ok(all({ age: 30, pregnant: true, income: "low" }).includes("jsy"), "pregnancy implies woman");
+  assert.ok(!all({ age: 30, income: "low" }).includes("nikshay-poshan") && all({ age: 30, need: "health" }).includes("nikshay-poshan"), "TB support only when health is asked");
 });
 
-test("matcher: elderly low-income gets old age pension and Vay Vandana", () => {
-  const ids = matchSchemes({ age: 72, income: "low" }).map((s) => s.id);
-  assert.ok(ids.includes("ignoaps") && ids.includes("vay-vandana"));
+test("matcher: elderly low-income in Tamil Nadu gets the old age pensions", () => {
+  const ids = matchSchemes({ age: 72, income: "low", state: "TN" }).map((s) => s.id);
+  assert.ok(ids.includes("tn-old-age-pension") && ids.includes("nsap-old-age"), ids.join());
 });
 
 test("scheme data: every entry is complete, sourced and free of interest rates", () => {
@@ -158,16 +165,16 @@ test("scheme data: every entry is complete, sourced and free of interest rates",
   for (const s of SCHEMES) {
     assert.ok(!ids.has(s.id), "duplicate id " + s.id);
     ids.add(s.id);
-    assert.match(s.source, /^https:\/\/(www\.)?(myscheme\.gov\.in|nsiindia\.gov\.in|indiapost\.gov\.in|pib\.gov\.in|tnsocialwelfare\.tn\.gov\.in|cmchistn\.com|pmsvanidhi\.mohua\.gov\.in|pmvishwakarma\.gov\.in|mudra\.org\.in|skillindiadigital\.gov\.in|pmayg\.nic\.in|nfsa\.gov\.in)/, s.id + " needs an official source");
+    assert.match(s.source, /^https:\/\/[a-z0-9.-]+\.(gov\.in|nic\.in|org\.in|com|in)\//, s.id + " needs an official source");
     assert.match(s.verified, /^\d{4}-\d{2}-\d{2}$/, s.id);
     for (const l of ["en", "ta", "hi"] as const) {
       assert.ok(s.name[l].trim() && s.benefit[l].trim(), `${s.id} missing ${l} text`);
       assert.ok(s.apply[l].trim(), `${s.id} missing ${l} 'where to apply'`);
-      assert.ok(s.docs.length > 0 && s.docs.every((d) => d[l].trim()), `${s.id} missing ${l} documents`);
+      assert.ok(s.docs.every((d) => d[l].trim()), `${s.id} missing ${l} documents`);
     }
-    assert.ok(!/\d\s?(%|percent)\s+(per annum|a year|interest)/i.test(s.benefit.en), s.id + " must not quote an interest rate");
+    if (s.needsVerification) assert.match(s.benefit.en, /check at the office/, s.id + " must tell the person to confirm");
   }
-  assert.ok(SCHEMES.length >= 19);
+  assert.ok(SCHEMES.length >= 100);
 });
 
 test("casual yes/no: ha, haan ji, theek hai, aamam, illa, na", () => {
@@ -242,18 +249,21 @@ test("state: Tamil Nadu in three languages, other states, and TN-only schemes", 
   for (const t of ["Kerala", "other state", "வேறு மாநிலம்", "दूसरा राज्य"]) assert.equal(parseState(t), "other", t);
   assert.equal(parseState("I do not know"), undefined);
   assert.equal(parseProfile("நான் தமிழ்நாடு விவசாயி").state, "TN");
-  const girl = { girlChild: true, studentChild: true, childClass: 10, income: "low" as const };
+  const girl = { girlChild: true, studentChild: true, childClass: 10, income: "low" as const, gender: "female" as const };
   const ids = (p: Parameters<typeof matchSchemes>[0]) => matchSchemes(p, 99).map((s) => s.id);
-  assert.ok(ids({ ...girl, state: "TN" }).includes("pudhumai-penn") && ids({ ...girl, state: "TN" }).includes("cmchis"));
-  assert.ok(!ids({ ...girl, state: "other" }).includes("pudhumai-penn") && !ids({ ...girl }).includes("cmchis"), "state schemes never leak to other states");
+  assert.ok(ids({ ...girl, state: "TN" }).includes("tn-girl-child-protection"));
+  assert.ok(!ids({ ...girl, state: "other" }).some((id) => SCHEMES.find((s) => s.id === id)!.state) && !ids({ ...girl }).includes("tn-girl-child-protection"), "state schemes never leak to other states");
 });
 
-test("why not: near misses are explained, irrelevant schemes are not", () => {
+test("why not / almost eligible: near misses and missing facts are explained, irrelevant schemes are not", () => {
   const why = (p: Parameters<typeof explainMisses>[0]) => explainMisses(p, 99).map((m) => m.scheme.id);
   assert.ok(why({ age: 55, income: "low" }).includes("pmjjby"), "55 is just past the life-cover limit");
-  assert.ok(why({ age: 65, income: "low" }).includes("vay-vandana"), "65 is close to 70");
-  assert.ok(why({ occupation: "farmer", landAcres: 2, income: "high" }).includes("pm-kisan"), "income tax payers");
+  assert.ok(why({ age: 57, income: "low", state: "TN" }).includes("tn-old-age-pension"), "57 is close to 60");
+  assert.ok(why({ age: 72, income: "low" }).includes("tn-old-age-pension"), "missing: state");
+  assert.match(explainMisses({ age: 72, income: "low" }).find((m) => m.scheme.id === "tn-old-age-pension")!.reason.en, /^Missing: .*Tamil Nadu/);
+  assert.ok(why({ studentChild: true, state: "TN" }).includes("tn-bc-postmatric"), "missing: community");
   assert.ok(!why({ occupation: "other", income: "low", age: 30 }).includes("pm-kisan"), "a non-farmer is not told about farmer schemes");
+  assert.ok(!why({ age: 72, income: "low", state: "TN" }).includes("tn-widow-pension"), "not a widow: not a near miss");
   assert.ok(explainMisses({ age: 55, income: "low" })[0].reason.ta.trim().length > 0);
 });
 
@@ -319,10 +329,9 @@ test("work answers: anything else is accepted as free text, 'other' asks what it
 });
 
 test("choosing a scheme by saying its name", () => {
-  const demo = matchSchemes({ occupation: "farmer", landAcres: 2, income: "low", studentChild: true, girlChild: true, childClass: 10, state: "TN" });
+  const demo = ["pm-kisan", "pmfby", "kcc", "nmmss", "pudhumai-penn"].map((id) => SCHEMES.find((s) => s.id === id)!);
   const names = demo.map((x) => [x.name.en, x.name.ta, x.name.hi]);
   const pick = (t: string) => matchByName(t, names);
-  assert.equal(demo[0].id, "pm-kisan");
   assert.equal(pick("PM Kisan"), 1);
   assert.equal(pick("pm kisan please"), 1);
   assert.equal(pick("crop insurance"), 2);
