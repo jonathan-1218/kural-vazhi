@@ -4,11 +4,14 @@
  */
 const LANGS = ["hi-IN", "bn-IN", "ta-IN", "te-IN", "kn-IN", "ml-IN", "mr-IN", "gu-IN", "pa-IN", "od-IN", "en-IN"];
 
+const sameOrigin = (r: Request) => { const o = r.headers.get("origin"); try { return !o || new URL(o).host === new URL(r.url).host; } catch { return false; } }; // ponytail: stops other sites' pages spending the key from a browser; real rate limits live in Vercel Firewall
+
 export async function POST(request: Request): Promise<Response> {
   const key = process.env.SARVAM_API_KEY?.trim();
   if (!key) return Response.json({ error: "not configured" }, { status: 501 });
+  if (!sameOrigin(request)) return Response.json({ error: "origin" }, { status: 403 });
   let body: { text?: unknown; lang?: unknown };
-  try { body = await request.json(); } catch { return Response.json({ error: "json" }, { status: 400 }); }
+  try { body = (await request.json()) ?? {}; } catch { return Response.json({ error: "json" }, { status: 400 }); }
   const text = typeof body.text === "string" ? body.text.trim() : "";
   const lang = typeof body.lang === "string" ? body.lang : "";
   if (!text || text.length > 1500 || !LANGS.includes(lang)) return Response.json({ error: "input" }, { status: 400 });

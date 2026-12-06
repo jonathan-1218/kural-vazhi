@@ -92,12 +92,19 @@ async function sarvam(input: string): Promise<string> {
 
 const PROVIDERS = { anthropic: [anthropic, "ANTHROPIC_API_KEY"], gemini: [gemini, "GEMINI_API_KEY"], sarvam: [sarvam, "SARVAM_API_KEY"] } as const;
 
+const sameOrigin = (r: Request) => { const o = r.headers.get("origin"); try { return !o || new URL(o).host === new URL(r.url).host; } catch { return false; } }; // ponytail: stops other sites' pages spending the key from a browser; real rate limits live in Vercel Firewall
+
 export async function POST(request: Request): Promise<Response> {
   const name = (process.env.LLM_PROVIDER || "") as keyof typeof PROVIDERS;
   const p = PROVIDERS[name];
   if (!p || !process.env[p[1]]) return Response.json({ error: "no LLM configured" }, { status: 501 });
+  if (!sameOrigin(request)) return Response.json({ error: "origin" }, { status: 403 });
   const body = await request.text();
   if (body.length > 20000) return Response.json({ error: "too large" }, { status: 413 });
+  try {
+    const t = JSON.parse(body);
+    if (!t || typeof t !== "object" || typeof t.transcript !== "string" || !["ta", "hi", "en"].includes(t.lang) || !Array.isArray(t.candidates)) throw 0;
+  } catch { return Response.json({ error: "input" }, { status: 400 }); }
   try {
     const out = await p[0](body);
     return new Response(JSON.stringify(JSON.parse(out)), { headers: { "content-type": "application/json", "cache-control": "no-store" } });
