@@ -33,6 +33,8 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
+  const u = new URL(event.request.url);
+  if (u.origin !== self.location.origin || u.pathname.startsWith("/api/")) return; // never cache or touch API or cross-origin responses
   event.respondWith(
     // Network-first, but a stalled connection falls back to the cache after 3 s instead of hanging.
     new Promise((resolve, reject) => {
