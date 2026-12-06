@@ -449,6 +449,22 @@ await run("optional questions can be skipped, by button or by voice, and matchin
   await page.context().close();
 });
 
+await run("dialog: a question about a scheme mid-flow is answered from the data, then the flow resumes; a correction updates the fact", async () => {
+  const page = await newPage(noRecognition, BASE + "?lang=en");
+  await toWork(page);
+  const caption = () => page.textContent(".caption");
+  await send(page, "what documents do I need for PM Kisan?");
+  await page.waitForFunction(() => /What work do you do/i.test(document.querySelector(".caption")?.textContent || ""));
+  assert.ok((await page.$$eval(".msg, .log *", (m) => m.map((x) => x.textContent).join(" "))).match(/Aadhaar/) || /Aadhaar/.test(await page.textContent("body")), "answered from the scheme data");
+  await send(page, "I am a farmer");
+  await page.waitForFunction(() => /acres/i.test(document.querySelector(".caption")?.textContent || ""));
+  await send(page, "no, I am 40 years old");
+  await page.waitForFunction(() => /acres/i.test(document.querySelector(".caption")?.textContent || ""));
+  assert.match(await page.$$eval(".chip", (c) => c.map((x) => x.textContent).join(" ")), /40/, "age corrected to 40");
+  assert.ok(await caption());
+  await page.context().close();
+});
+
 await run("no horizontal overflow at 320 to 1280 px, English and Tamil, on the welcome, conversation and settings screens", async () => {
   for (const lang of ["en", "ta"]) {
     for (const width of [320, 360, 390, 768, 1280]) {

@@ -277,6 +277,14 @@ function findAge(toks: string[]): number | undefined {
       if (after !== undefined && after >= 1 && after <= 110) return after;
     }
   }
+  // "I am 50", "I'm 50", "मैं 50 का हूँ": a bare number right after "I am" with no unit after it
+  for (let i = 0; i + 1 < toks.length; i++) {
+    const am = (toks[i] === "i" && toks[i + 1] === "am") || toks[i] === "im" || (toks[i] === "i" && toks[i + 1] === "m");
+    if (!am) continue;
+    const j = toks[i + 1] === "am" || toks[i + 1] === "m" ? i + 2 : i + 1;
+    const n = /^\d+$/.test(toks[j] ?? "") ? +toks[j] : undefined;
+    if (n !== undefined && n >= 10 && n <= 110 && !startsAny(toks[j + 1] ?? "", ["acre", "ஏக்க", "एकड़", "bigha", "class", "std"])) return n;
+  }
   return undefined;
 }
 
