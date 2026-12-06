@@ -8,7 +8,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "tsx tests/parser.test.ts && tsx tests/corpus.test.ts && tsx tests/ux.test.ts",
+    "test": "tsx tests/parser.test.ts && tsx tests/corpus.test.ts && tsx tests/ux.test.ts && tsx tests/meta.test.ts",
     "e2e": "npm run build && node tests/e2e.mjs",
     "shots": "npm run build && node tests/screenshots.mjs"
   },
@@ -27,6 +27,7 @@
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
     "@vitejs/plugin-react": "^4.3.4",
+    "axe-core": "^4.14.1",
     "playwright": "^1.65.1",
     "tsx": "^4.19.2",
     "typescript": "^5.6.3",
