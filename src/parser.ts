@@ -362,12 +362,14 @@ const HIGH_EXACT = ["good", "well", "high"];
 const LOW_PHRASE = /(not much|not enough|not good|very little|so little|very less|bahut kam|बहुत कम)/i;
 const HIGH_START = ["ज़्यादा", "अच्छी", "अच्छा", "நல்ல", "அதிக", "நிறைய", "ஜாஸ்தி", "rich", "comfortable", "decent", "high", "ज़्यादा", "ज्यादा", "zyada"];
 
-export function parseIncome(text: string): Profile["income"] | undefined {
+export function parseIncome(text: string, inSentence = false): Profile["income"] | undefined {
   const toks = mapLoanwords(tokenize(text));
+  // Inside a longer sentence, "okay", "well", "good" are filler, not an income answer.
+  const medExact = inSentence ? [] : MED_EXACT, highExact = inSentence ? HIGH_EXACT.filter((w) => w === "high") : HIGH_EXACT;
   // No one-letter tolerance here: after spelling folding, "வருமானம்" (income) is one letter from "வறுமை" (poverty).
   if (LOW_PHRASE.test(text) || anyToken(toks, LOW_START, LOW_EXACT, false)) return "low";
-  if (anyToken(toks, MED_START, MED_EXACT, false)) return "medium";
-  if (anyToken(toks, HIGH_START, HIGH_EXACT, false)) return "high";
+  if (anyToken(toks, MED_START, medExact, false)) return "medium";
+  if (anyToken(toks, HIGH_START, highExact, false)) return "high";
   return undefined;
 }
 
@@ -412,7 +414,7 @@ export function parseProfile(text: string): Profile {
   if (anyToken(toks, PREGNANT, undefined, false)) { p.pregnant = true; p.gender = "female"; }
   const multi = ` ${str} `;
   for (const [c, starts, exact] of COMMUNITY) if (starts.some((w) => multi.includes(w)) || anyToken(toks, [], exact, false)) { p.community = c; break; }
-  const income = parseIncome(text);
+  const income = parseIncome(text, true);
   if (income) p.income = income;
   const state = parseState(text);
   if (state === "TN") p.state = state; // only when named; "other" words alone are too ambiguous inside a sentence

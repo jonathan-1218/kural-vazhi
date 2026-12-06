@@ -11,7 +11,7 @@
     <title>Kural Vazhi · குரல் வழி</title>
     <script>
       // Apply the saved theme before the first paint so the splash and the app never flash the wrong colours.
-      try { var t = localStorage.getItem("kv-theme"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
+      try { var t = localStorage.getItem("kv-theme"); if (t === "light" || t === "dark" || t === "contrast") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
     </script>
     <style>
       /* Loading screen. Inline on purpose: it must paint before any script or stylesheet has loaded. */
@@ -20,6 +20,7 @@
       #splash.out{opacity:0;transform:scale(1.03)}
       @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #splash{--sp-bg:#A8680C;--sp-fg:#FFFFFF}}
       :root[data-theme="dark"] #splash{--sp-bg:#A8680C;--sp-fg:#FFFFFF}
+      :root[data-theme="contrast"] #splash{--sp-bg:#000000;--sp-fg:#FFE600}
       #splash .sp-logo{display:block;border-radius:26px;box-shadow:0 8px 24px rgba(0,0,0,.28);animation:sp-pop .7s cubic-bezier(.2,1.4,.4,1) both}
       #splash .sp-name{margin:4px 0 0;font-size:40px;font-weight:600;line-height:1.4;animation:sp-rise .6s .15s ease both}
       #splash .sp-sub{margin:-8px 0 0;font-size:20px;font-weight:600;opacity:.8;line-height:1.4;animation:sp-rise .6s .25s ease both}

@@ -20,6 +20,7 @@ const P: Record<string, React.ReactNode> = {
   wifioff: <path d="M3 3l18 18M5 9.5a11 11 0 0 1 4-2.3M19 9.5a11 11 0 0 0-3.5-2.1M8.5 13a6 6 0 0 1 3-1.5M12 18v.5" />,
   spkoff: <path d="M4 9v6h4l5 4V5L8 9H4zM17 9l5 6M22 9l-5 6" />,
   sliders: <><path d="M4 7h10M18 7h2M4 17h2M10 17h10" /><circle cx="16" cy="7" r="2" /><circle cx="8" cy="17" r="2" /></>,
+  contrast: <><circle cx="12" cy="12" r="9" /><path d="M12 3v18a9 9 0 0 0 0-18z" fill="currentColor" /></>,
   sun: <><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></>,
   moon: <path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z" />,
   chevr: <path d="M9 6l6 6-6 6" />,
@@ -204,7 +205,7 @@ export const DemoLink = ({ onClick, label }: { onClick: () => void; label: strin
 export const App = ({ children, className = "" }: { children?: React.ReactNode; className?: string }) => <main className={`app ${className}`}>{children}</main>;
 
 // ================= Settings, profile, documents =================
-export type ThemeMode = "auto" | "light" | "dark";
+export type ThemeMode = "auto" | "light" | "dark" | "contrast";
 /** Theme: 'auto' follows the phone; 'light' | 'dark' forces it. Stored on this phone only. */
 export function useTheme() {
   const [mode, setMode] = useState<ThemeMode>(() => {

@@ -61,6 +61,7 @@ for (const [lang, scheme] of [["ta", "light"], ["en", "light"], ["ta", "dark"]])
   await page.click("button.mic");
   await send(page, "Ravi Kumar");
   await send(page, "yes");
+  await send(page, lang === "ta" ? "தெரியல" : "not sure"); // what are you looking for
   await send(page, "55");
   await send(page, "yes");
   await send(page, SENT[lang]);
@@ -71,10 +72,27 @@ for (const [lang, scheme] of [["ta", "light"], ["en", "light"], ["ta", "dark"]])
   await send(page, "Madurai");
   await send(page, "yes");
   await send(page, "9876543210");
-  await send(page, "yes");
+  // a read-back may or may not follow, depending on how sure the app is of the number
+  await Promise.race([page.waitForSelector(".paper", { timeout: 60000 }), ready(page).then(() => send(page, "yes"))]);
   await page.waitForSelector(".paper", { timeout: 60000 });
   await page.waitForTimeout(500);
   await shot(page, lang, "4-form-done");
+  await page.context().close();
+}
+// Accessibility: high-contrast theme on the settings page, and the opt-in feedback consent screen.
+for (const lang of ["ta", "en"]) {
+  tag = "";
+  const page = await open(noSR, lang);
+  await page.evaluate(() => localStorage.setItem("kv-theme", "contrast"));
+  await page.reload();
+  await page.waitForFunction(() => !document.getElementById("splash"), null, { timeout: 15000 });
+  await page.click(".top button[aria-label]:last-of-type");
+  await page.waitForSelector(".seg");
+  await page.waitForTimeout(1000); // page entrance animation
+  await shot(page, lang, "5-settings-contrast");
+  await page.click(`text=${lang === "ta" ? "கருத்து" : "Feedback"}`);
+  await page.waitForSelector(".fb");
+  await shot(page, lang, "6-feedback-consent");
   await page.context().close();
 }
 await browser.close();

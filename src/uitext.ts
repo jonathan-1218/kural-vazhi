@@ -3,7 +3,8 @@ import type { UiLang } from "./types";
 /** Text for Settings, Profile and the legal pages. Prompts and captions live in lang.ts. */
 export interface UiText {
   settings: string;
-  theme: string; light: string; dark: string; system: string;
+  theme: string; light: string; dark: string; system: string; contrast: string;
+  feedback: string; fbConsent: string; fbOn: string; fbOff: string; fbUseful: string; fbYes: string; fbNo: string; fbNote: string; fbSave: string; fbSaved: string; fbExport: string; fbCount: string;
   language: string; moreLanguages: string; trialLanguages: string;
   voiceSpeed: string; slow: string; normal: string; fast: string;
   textSize: string; sizeNormal: string; sizeLarge: string; sizeXL: string;
@@ -18,7 +19,10 @@ export interface UiText {
 }
 
 const en: UiText = {
-  settings: "Settings", theme: "Screen colours", light: "Light", dark: "Dark", system: "Phone",
+  settings: "Settings", theme: "Screen colours", light: "Light", dark: "Dark", system: "Phone", contrast: "High contrast",
+  feedback: "Feedback", fbConsent: "Help us improve. If you agree, your feedback is kept only on this phone. Nothing is sent. You can export it as a file and share it yourself, or delete it any time. Please do not write your name, phone number or Aadhaar.",
+  fbOn: "I agree, turn on feedback", fbOff: "Turn off and delete feedback", fbUseful: "Was Kural Vazhi useful?", fbYes: "Yes", fbNo: "No",
+  fbNote: "Anything to tell us? (optional)", fbSave: "Save feedback", fbSaved: "Saved on this phone. Thank you.", fbExport: "Export as file (JSON)", fbCount: "Saved on this phone:",
   language: "Language", moreLanguages: "More languages", trialLanguages: "Trial languages",
   voiceSpeed: "Voice speed", slow: "Slow", normal: "Normal", fast: "Fast",
   textSize: "Text size", sizeNormal: "Normal", sizeLarge: "Large", sizeXL: "Extra large",
@@ -53,7 +57,10 @@ const en: UiText = {
 };
 
 const ta: UiText = {
-  settings: "அமைப்புகள்", theme: "திரை நிறங்கள்", light: "வெளிச்சம்", dark: "இருள்", system: "போன்",
+  settings: "அமைப்புகள்", theme: "திரை நிறங்கள்", light: "வெளிச்சம்", dark: "இருள்", system: "போன்", contrast: "அதிக மாறுபாடு",
+  feedback: "கருத்து", fbConsent: "மேம்படுத்த உதவுங்கள். நீங்கள் ஒப்புக்கொண்டால், உங்கள் கருத்து இந்த போனில் மட்டும் சேமிக்கப்படும். எதுவும் அனுப்பப்படாது. அதை கோப்பாக எடுத்து நீங்களே பகிரலாம், எப்போது வேண்டுமானாலும் அழிக்கலாம். உங்கள் பெயர், போன் எண், ஆதார் எழுத வேண்டாம்.",
+  fbOn: "ஒப்புக்கொள்கிறேன், கருத்தை இயக்கு", fbOff: "நிறுத்தி கருத்தை அழி", fbUseful: "குரல் வழி பயனுள்ளதாக இருந்ததா?", fbYes: "ஆம்", fbNo: "இல்லை",
+  fbNote: "ஏதாவது சொல்ல விரும்புகிறீர்களா? (விருப்பம்)", fbSave: "கருத்தைச் சேமி", fbSaved: "இந்த போனில் சேமிக்கப்பட்டது. நன்றி.", fbExport: "கோப்பாக எடு (JSON)", fbCount: "இந்த போனில் சேமித்தவை:",
   language: "மொழி", moreLanguages: "மேலும் மொழிகள்", trialLanguages: "சோதனை மொழிகள்",
   voiceSpeed: "குரல் வேகம்", slow: "மெதுவாக", normal: "சாதாரணம்", fast: "வேகமாக",
   textSize: "எழுத்தின் அளவு", sizeNormal: "சாதாரணம்", sizeLarge: "பெரியது", sizeXL: "மிகப் பெரியது",
@@ -88,7 +95,10 @@ const ta: UiText = {
 };
 
 const hi: UiText = {
-  settings: "सेटिंग", theme: "स्क्रीन के रंग", light: "हल्का", dark: "गहरा", system: "फ़ोन के अनुसार",
+  settings: "सेटिंग", theme: "स्क्रीन के रंग", light: "हल्का", dark: "गहरा", system: "फ़ोन के अनुसार", contrast: "हाई कंट्रास्ट",
+  feedback: "राय", fbConsent: "बेहतर बनाने में मदद करें। आप सहमत हों तो आपकी राय सिर्फ़ इसी फ़ोन में रहेगी। कुछ भी भेजा नहीं जाता। आप इसे फ़ाइल बनाकर खुद भेज सकते हैं, या कभी भी मिटा सकते हैं। अपना नाम, फ़ोन नंबर या आधार न लिखें।",
+  fbOn: "मैं सहमत हूँ, राय चालू करें", fbOff: "बंद करें और राय मिटाएँ", fbUseful: "क्या कुरल वाझी काम आया?", fbYes: "हाँ", fbNo: "नहीं",
+  fbNote: "कुछ बताना चाहें? (ज़रूरी नहीं)", fbSave: "राय सहेजें", fbSaved: "इस फ़ोन में सहेजा गया। धन्यवाद।", fbExport: "फ़ाइल के रूप में निकालें (JSON)", fbCount: "इस फ़ोन में सहेजी गई:",
   language: "भाषा", moreLanguages: "और भाषाएँ", trialLanguages: "परीक्षण भाषाएँ",
   voiceSpeed: "आवाज़ की गति", slow: "धीमी", normal: "सामान्य", fast: "तेज़",
   textSize: "अक्षर का आकार", sizeNormal: "सामान्य", sizeLarge: "बड़ा", sizeXL: "बहुत बड़ा",
