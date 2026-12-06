@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Kural Vazhi</string>
+    <string name="title_activity_main">Kural Vazhi</string>
+    <string name="package_name">app.kuralvazhi</string>
+    <string name="custom_url_scheme">app.kuralvazhi</string>
+</resources>

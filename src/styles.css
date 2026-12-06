@@ -25,7 +25,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:4px solid var(-
 .ic{flex:none;display:block}
 
 /* ---------- shell ---------- */
-.app{width:100%;max-width:480px;min-height:100dvh;margin:0 auto;display:flex;flex-direction:column;background:var(--bg);color:var(--text)}
+.app{width:100%;max-width:480px;min-height:100dvh;margin:0 auto;padding-top:max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px));padding-bottom:max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px));display:flex;flex-direction:column;background:var(--bg);color:var(--text)}
 .hero{--hero:var(--h-idle);--fg:var(--h-idle-fg);background:var(--hero);color:var(--fg);padding:0 var(--s4) var(--s5);border-radius:0 0 32px 32px;box-shadow:0 5px 0 var(--drop);position:relative;z-index:1}
 .hero.on{--hero:var(--h-on);--fg:var(--h-on-fg)}
 .hero.talk{--hero:var(--h-talk);--fg:#fff}
