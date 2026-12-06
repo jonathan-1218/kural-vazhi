@@ -1,0 +1,130 @@
+/**
+ * Speech engines. The browser's Web Speech API is the default and needs no key.
+ * Sarvam (Indian-language STT and TTS) is optional: build with VITE_SPEECH_ENGINE=sarvam and set
+ * SARVAM_API_KEY on the server; audio goes through our routes api/stt.ts and api/tts.ts, never with a key
+ * in the browser. Any Sarvam failure (no key, network, quota) switches the session back to the browser.
+ */
+import { Listener, cancelSpeech, speak as browserSpeak, type RecResult } from "./speech";
+
+export interface SpeechEngine {
+  readonly name: "browser" | "sarvam";
+  listen(lang: string, onInterim: (t: string) => void): Promise<RecResult>;
+  /** Finish listening now and use what was heard. */
+  stop(): void;
+  /** Throw away the current listen. */
+  abort(): void;
+  speak(text: string, lang: string): Promise<void>;
+  cancel(): void;
+}
+
+class BrowserEngine implements SpeechEngine {
+  readonly name = "browser" as const;
+  private l = new Listener();
+  listen(lang: string, onInterim: (t: string) => void) { return this.l.start(lang, onInterim); }
+  stop() { this.l.stop(); }
+  abort() { this.l.abort(); }
+  speak(text: string, lang: string) { return browserSpeak(text, lang); }
+  cancel() { cancelSpeech(); }
+}
+
+const SARVAM_LANGS = ["hi-IN", "bn-IN", "ta-IN", "te-IN", "kn-IN", "ml-IN", "mr-IN", "gu-IN", "pa-IN", "od-IN", "en-IN"];
+const sarvamLang = (lang: string) => {
+  const base = lang.split("-")[0];
+  return SARVAM_LANGS.find((c) => c.startsWith(base + "-"));
+};
+
+class SarvamEngine implements SpeechEngine {
+  readonly name = "sarvam" as const;
+  private off = false; // set after the first failure: the rest of the session uses the browser
+  private audio: HTMLAudioElement | null = null;
+  private endSpeak: (() => void) | null = null;
+  private rec: { stop: (use: boolean) => void } | null = null;
+  constructor(private fallback: BrowserEngine) {}
+
+  async speak(text: string, lang: string): Promise<void> {
+    const code = sarvamLang(lang);
+    if (this.off || !code) return this.fallback.speak(text, lang);
+    this.cancel();
+    let b64: string | undefined;
+    try {
+      const r = await fetch("/api/tts", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text: text.slice(0, 1500), lang: code }), signal: AbortSignal.timeout(8000) });
+      if (r.ok) b64 = (await r.json()).audio;
+    } catch { /* fall through */ }
+    if (!b64) { this.off = true; return this.fallback.speak(text, lang); }
+    const audio = new Audio("data:audio/wav;base64," + b64);
+    this.audio = audio;
+    await new Promise<void>((resolve) => {
+      const end = () => { this.endSpeak = null; resolve(); };
+      this.endSpeak = end;
+      audio.onended = audio.onerror = end;
+      audio.play().catch(end);
+    });
+  }
+
+  cancel() {
+    this.audio?.pause();
+    this.audio = null;
+    this.endSpeak?.();
+    this.fallback.cancel();
+  }
+
+  async listen(lang: string, onInterim: (t: string) => void): Promise<RecResult> {
+    const code = sarvamLang(lang);
+    if (this.off || !code || typeof MediaRecorder === "undefined") return this.fallback.listen(lang, onInterim);
+    let stream: MediaStream;
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+    catch { return { text: "", confidence: 0, error: "not-allowed" }; }
+    const blob = await this.record(stream);
+    stream.getTracks().forEach((t) => t.stop());
+    if (!blob) return { text: "", confidence: 0, error: "no-speech" };
+    if (blob === "aborted") return { text: "", confidence: 0, error: "aborted" };
+    try {
+      const r = await fetch(`/api/stt?lang=${code}`, { method: "POST", headers: { "content-type": blob.type || "audio/webm" }, body: blob, signal: AbortSignal.timeout(10000) });
+      if (r.ok) {
+        const text = String((await r.json()).transcript ?? "").trim();
+        return text ? { text, confidence: 0.9, alts: [] } : { text: "", confidence: 0, error: "no-speech" };
+      }
+    } catch { /* fall through */ }
+    this.off = true; // the route is missing or failing: this answer and the rest go to the browser
+    return this.fallback.listen(lang, onInterim);
+  }
+
+  /**
+   * Record one utterance: stop 1.2 s after speech ends, after 8 s at most, or after 7 s of silence.
+   * ponytail: fixed RMS threshold; a calibrated noise floor would help in loud places.
+   */
+  private record(stream: MediaStream): Promise<Blob | "aborted" | undefined> {
+    return new Promise((resolve) => {
+      const mr = new MediaRecorder(stream);
+      const chunks: Blob[] = [];
+      const ctx = new AudioContext();
+      const an = ctx.createAnalyser();
+      ctx.createMediaStreamSource(stream).connect(an);
+      const buf = new Float32Array(an.fftSize);
+      const t0 = performance.now();
+      let spoke = 0, quietSince = 0, use = true, timer = 0;
+      const finish = (u: boolean) => { use = u; window.clearInterval(timer); if (mr.state !== "inactive") mr.stop(); };
+      this.rec = { stop: finish };
+      mr.ondataavailable = (e) => chunks.push(e.data);
+      mr.onstop = () => {
+        ctx.close();
+        this.rec = null;
+        resolve(!use ? "aborted" : spoke ? new Blob(chunks, { type: mr.mimeType }) : undefined);
+      };
+      timer = window.setInterval(() => {
+        an.getFloatTimeDomainData(buf);
+        const rms = Math.sqrt(buf.reduce((s, v) => s + v * v, 0) / buf.length);
+        const now = performance.now();
+        if (rms > 0.02) { spoke ||= now; quietSince = 0; } else if (spoke && !quietSince) quietSince = now;
+        if ((quietSince && now - quietSince > 1200) || now - t0 > 8000 || (!spoke && now - t0 > 7000)) finish(true);
+      }, 100);
+      mr.start();
+    });
+  }
+
+  stop() { this.rec ? this.rec.stop(true) : this.fallback.stop(); }
+  abort() { this.rec ? this.rec.stop(false) : this.fallback.abort(); }
+}
+
+const browser = new BrowserEngine();
+export const engine: SpeechEngine = import.meta.env.VITE_SPEECH_ENGINE === "sarvam" ? new SarvamEngine(browser) : browser;

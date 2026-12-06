@@ -106,7 +106,7 @@ await test("dialogTurn: the model is asked only when the rules found nothing, an
   const llm: LLMClient = { turn: async (q) => { called++; return validateTurn({ intent: "describe_situation", facts: { age: 30, landAcres: 5 }, normalized: "I am 30", reply: "" }, q); } };
   await dialogTurn(req("I am 45"), llm);
   assert.equal(called, 0, "rules understood it: no model call");
-  const r = await dialogTurn(req("naan muppathu vayasu"), llm);
+  const r = await dialogTurn(req("mmm aaa"), llm);
   assert.equal(called, 1);
   assert.equal(r.facts.age, 30);
   assert.equal(r.normalized, "I am 30", "normalized text goes to the deterministic parser");

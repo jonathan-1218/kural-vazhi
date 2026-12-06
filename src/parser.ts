@@ -1,6 +1,7 @@
 import { JOBS } from "./jobs";
 import type { Job } from "./jobs";
 import type { LangCode, Profile } from "./types";
+import { mapLoanwords } from "./translit";
 
 /**
  * Rule-based understanding for Tamil, Hindi (Devanagari and romanised), and English.
@@ -362,7 +363,7 @@ const LOW_PHRASE = /(not much|not enough|not good|very little|so little|very les
 const HIGH_START = ["ज़्यादा", "अच्छी", "अच्छा", "நல்ல", "அதிக", "நிறைய", "ஜாஸ்தி", "rich", "comfortable", "decent", "high", "ज़्यादा", "ज्यादा", "zyada"];
 
 export function parseIncome(text: string): Profile["income"] | undefined {
-  const toks = tokenize(text);
+  const toks = mapLoanwords(tokenize(text));
   // No one-letter tolerance here: after spelling folding, "வருமானம்" (income) is one letter from "வறுமை" (poverty).
   if (LOW_PHRASE.test(text) || anyToken(toks, LOW_START, LOW_EXACT, false)) return "low";
   if (anyToken(toks, MED_START, MED_EXACT, false)) return "medium";
@@ -376,7 +377,7 @@ export function parseIncome(text: string): Profile["income"] | undefined {
  *   -> farmer, 2 acres, daughter in class 10, low income.
  */
 export function parseProfile(text: string): Profile {
-  const toks = tokenize(text);
+  const toks = mapLoanwords(tokenize(text)); // "லேண்ட்", "zameen" -> "land"
   const str = normalize(text);
   const p: Profile = {};
 
@@ -560,6 +561,29 @@ export function detectSpokenLanguage(text: string): "ta" | "hi" | undefined {
   const hi = count(HI_WORDS), ta = count(TA_WORDS);
   if (hi >= 2 || (hi >= 1 && strong(HI_STRONG))) { if (hi > ta) return "hi"; }
   if (ta >= 2 || (ta >= 1 && strong(TA_STRONG))) { if (ta > hi) return "ta"; }
+  return undefined;
+}
+
+const EN_WORDS = ["i", "am", "my", "me", "have", "has", "is", "the", "a", "an", "of", "need", "want", "years", "old", "acres", "and", "we", "our", "please", "help", "what", "how", "do", "for", "with", "no", "not", "work", "as", "in"];
+
+/**
+ * Language of this turn, if it is clearly different from the one in use. Speech engines and people mix
+ * languages, so a lone word ("Tamil Nadu", "pension", "70") never switches; a full sentence does.
+ * Once the conversation has a name (it is under way) the bar is higher still.
+ */
+export function turnLanguage(text: string, current: LangCode, underway: boolean): "ta" | "hi" | "en" | undefined {
+  const toks = tokenize(text);
+  const native = (re: RegExp) => toks.filter((t) => re.test(t)).length;
+  const ta = native(/[\u0B80-\u0BFF]/), dv = native(/[\u0900-\u097F]/);
+  const need = underway ? 3 : 1;
+  if (ta >= need && ta >= toks.length * 0.6) return current === "ta" ? undefined : "ta";
+  if (dv >= need && dv >= toks.length * 0.6) return current === "hi" ? undefined : "hi";
+  if (ta + dv > 0) return undefined;
+  const en = toks.filter((t) => EN_WORDS.includes(t)).length;
+  // Romanised Tamil or Hindi. An English sentence with one such word ("documents for PM Kisan") stays English.
+  const spoken = en < 2 ? detectSpokenLanguage(text) : undefined;
+  if (spoken) return spoken === current || (spoken === "hi" && current === "hinglish") ? undefined : spoken;
+  if (current !== "en" && current !== "hinglish" && toks.length >= (underway ? 5 : 3) && en >= (underway ? 3 : 2)) return "en";
   return undefined;
 }
 
