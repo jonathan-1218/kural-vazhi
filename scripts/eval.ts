@@ -80,6 +80,7 @@ const R: Row[] = [
   { kind: "switch", say: "I do not understand, please speak in English with me", app: "ta", underway: true, lang: "en" },
   // Dialog intents in mixed language
   { kind: "intent", say: "PM Kisan ku enna documents venum?", app: "ta", intent: "ask_about_scheme" },
+  { kind: "intent", say: "PM Kisan-க்கு என்ன documents வேணும்?", app: "ta", intent: "ask_about_scheme" },
   { kind: "intent", say: "PM Kisan ke liye kya documents chahiye?", app: "hinglish", intent: "ask_about_scheme" },
   { kind: "intent", say: "இல்லை, எனக்கு 50 வயசு", app: "ta", intent: "correction", facts: { age: 50 } },
   { kind: "intent", say: "नहीं, मेरी उम्र पचास है", app: "hi", intent: "correction", facts: { age: 50 } },

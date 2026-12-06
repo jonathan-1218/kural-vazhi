@@ -1,6 +1,7 @@
 // Per-turn language switching, loanwords, income filler, and opt-in feedback storage.
 import assert from "node:assert/strict";
-import { parseIncome, parseProfile, turnLanguage } from "../src/parser";
+import { matchByName, parseIncome, parseProfile, turnLanguage } from "../src/parser";
+import { SCHEMES } from "../src/schemes";
 import { mapLoanwords } from "../src/translit";
 
 const mem = new Map<string, string>();
@@ -32,6 +33,10 @@ test("income: filler words in a sentence are not an income answer", () => {
 });
 test("income: the same words are an answer when income is asked", () => {
   assert.equal(parseIncome("okay"), "medium"); assert.equal(parseIncome("we earn well"), "high"); assert.equal(parseProfile("my income is high").income, "high");
+});
+test("scheme names: 'PM Kisan' in a Tamil question finds PM-KISAN, not a scheme whose name looks like 'என்ன'", () => {
+  const n = matchByName("PM Kisan-க்கு என்ன documents வேணும்?", SCHEMES.map((x) => [x.name.en, x.name.ta, x.name.hi]));
+  assert.equal(n && SCHEMES[n - 1].id, "pm-kisan");
 });
 test("feedback: nothing is stored without consent", () => {
   assert.equal(fb.addFeedback(true, "nice", "en"), false); assert.equal(fb.listFeedback().length, 0);

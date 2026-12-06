@@ -736,8 +736,11 @@ export function parseJob(text: string): JobAnswer | undefined {
  * Words that appear in several names count for less, so "kisan" alone is ambiguous but "PM Kisan" is not.
  * Returns 1-based position, or undefined when no single scheme stands out.
  */
+// Question and filler words that must never pick a scheme by spelling alone ("என்ன" is one letter from "எண்ணெய்").
+const NAME_STOP = new Set(["என்ன", "எந்த", "எப்படி", "எங்கே", "வேணும்", "வேண்டும்", "க்கு", "கு", "documents", "document", "what", "which", "how", "where", "need", "for", "the", "about", "scheme", "yojana", "திட்டம்", "திட்டத்துக்கு", "क्या", "कौन", "कैसे", "कहाँ", "चाहिए", "के", "लिए", "योजना", "enna", "kya", "kaise", "chahiye", "liye", "venum"].map(fold));
+
 export function matchByName(text: string, names: string[][]): number | undefined {
-  const toks = tokenize(text).filter((t) => t.length >= 2).map(fold);
+  const toks = tokenize(text).filter((t) => t.length >= 2).map(fold).filter((t) => !NAME_STOP.has(t));
   if (toks.length === 0) return undefined;
   const sets = names.map((group) => new Set(group.flatMap((n) => tokenize(n)).filter((w) => w.length >= 2).map(fold)));
   const freq = new Map<string, number>();
@@ -745,8 +748,8 @@ export function matchByName(text: string, names: string[][]): number | undefined
   const scores = sets.map((set) => {
     let score = 0;
     for (const w of set) {
-      const hit = toks.some((t) => t === w || (t.length >= 4 && w.length >= 4 && (w.startsWith(t) || t.startsWith(w))));
-      if (hit) score += 1 / (freq.get(w) ?? 1);
+      if (toks.includes(w)) score += 1 / (freq.get(w) ?? 1);
+      else if (toks.some((t) => t.length >= 4 && w.length >= 4 && (w.startsWith(t) || t.startsWith(w)))) score += 0.5 / (freq.get(w) ?? 1); // spelling slack counts less
     }
     return score;
   });
