@@ -1,0 +1,28 @@
+import { matchByName, parseChoice, parseCommand, parseMobile, parseProfile, parseSkip, tokenize } from "../parser";
+import type { Facts, TurnRequest, TurnResponse } from "./types";
+
+const QUESTION = /\?|^(what|how|where|when|which|who|why|can|is|does|do)\b|என்ன|எப்படி|எங்கே|எவ்வளவு|யார்|ஏன்|enna|eppadi|evlo|क्या|कैसे|कहाँ|कितना|कितने|कौन|क्यों|kya|kaise|kitna/i;
+const CORRECTION = /^(no|nope|wait|sorry|actually|correction|not)\b|^(இல்ல|இல்லை|illa|தப்பு|மன்னிக்க)|^(नहीं|नही|गलत|ग़लत|nahi)|\b(i mean|i meant|actually)\b/i;
+
+/** Deterministic turn: the same shape the model returns, so the app works the same with or without a key. */
+export function ruleTurn(req: TurnRequest): TurnResponse {
+  const t = req.transcript.trim();
+  const base = { facts: {} as Facts, source: "rules" as const };
+  const cmd = parseCommand(t);
+  if (cmd === "stop") return { ...base, intent: "stop" };
+  if (cmd === "repeat") return { ...base, intent: "repeat" };
+  const names = req.candidates.map((c) => [c.name]);
+  const named = names.length ? matchByName(t, names) : undefined;
+  if (named && QUESTION.test(t)) return { ...base, intent: "ask_about_scheme", schemeId: req.candidates[named - 1].id };
+  if (req.asking === "choose") {
+    const k = parseChoice(t, req.candidates.length) ?? named;
+    if (k) return { ...base, intent: "choose_scheme", schemeId: req.candidates[k - 1].id };
+  }
+  const mobile = req.asking !== "form:mobile" && tokenize(t).join("").match(/\d{10}/) ? parseMobile(t) : undefined;
+  if (mobile) return { ...base, intent: "give_form_detail", form: { mobile } };
+  if (parseSkip(t)) return { ...base, intent: "describe_situation" };
+  const facts = parseProfile(t) as Facts;
+  const any = Object.keys(facts).length > 0;
+  if (any && CORRECTION.test(t)) return { ...base, intent: "correction", facts };
+  return { ...base, intent: any ? "describe_situation" : "smalltalk", facts };
+}

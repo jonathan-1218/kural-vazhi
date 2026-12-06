@@ -3,6 +3,8 @@ import { DEMO_FLOW, STRINGS, incomeLabel, langInfo, occupationLabel } from "./la
 import { JOB_OPTIONS, jobById } from "./jobs";
 import type { Strings } from "./lang";
 import { explainMisses, matchSchemes } from "./matcher";
+import { SCHEMES } from "./schemes";
+import { ServerLLM, answerFromData, dialogTurn, type Facts } from "./dialog";
 import {
   cleanDistrict, cleanName, detectLanguage, detectSpokenLanguage, parseAge, parseChoice, parseCommand, parseJob, parseNameAnswer,
   matchByName, parseDigits, parseIncome, parseMobile, parseLand, parseSkip, parseState, parseYesNo,
@@ -79,6 +81,7 @@ export function useKural() {
   const langRef = useRef(lang);
   const profileRef = useRef<Profile>({});
   const formRef = useRef<FormValues>({});
+  const llmRef = useRef(new ServerLLM()); // optional; switches itself off when the server has no key
   const selectedRef = useRef<Scheme | undefined>();
   const tokenRef = useRef(0);
   const injectRef = useRef<((t: string) => void) | null>(null);
@@ -214,7 +217,7 @@ export function useKural() {
   async function ask<T>(
     tok: number,
     getPrompt: () => string,
-    opts: { parse: (text: string) => T | undefined; buttons?: Button[]; score?: (value: T) => number; spoken?: () => string; lenient?: (text: string) => T | undefined },
+    opts: { parse: (text: string) => T | undefined; buttons?: Button[]; score?: (value: T) => number; spoken?: () => string; lenient?: (text: string) => T | undefined; asking?: string },
   ): Promise<T> {
     let failures = 0;
     // The recogniser listens in one language at a time. Hear nothing usable? Try the next language
@@ -300,11 +303,34 @@ export function useKural() {
 
       adoptSpokenLanguage(inp.text); // reply in the language the person actually speaks
 
+      // Dialog layer: questions about a scheme mid-flow, corrections, facts given out of order, form details in any order.
+      const cands = matchSchemes({ ...profileRef.current, need: undefined }, 8);
+      const named = matchByName(inp.text, SCHEMES.map((x) => [x.name.en, x.name.ta, x.name.hi])); // any scheme the person names
+      if (named && !cands.includes(SCHEMES[named - 1])) cands.unshift(SCHEMES[named - 1]);
+      const d = await dialogTurn({
+        transcript: inp.text, lang: ui(), facts: profileRef.current as Facts, asking: opts.asking ?? "",
+        candidates: cands.map((c) => ({ id: c.id, name: c.name[ui()], benefit: c.benefit[ui()] })),
+      }, llmRef.current);
+      if (d.intent === "ask_about_scheme" && d.schemeId) {
+        const sc = SCHEMES.find((x) => x.id === d.schemeId)!;
+        await say(tok, d.reply ?? answerFromData(sc, inp.text, ui())); // answered from the data, then back to the question
+        needPrompt = true;
+        continue;
+      }
+      if (d.form) {
+        const extra = Object.fromEntries(Object.entries(d.form).filter(([k]) => `form:${k}` !== opts.asking && !formRef.current[k as keyof FormValues]));
+        if (Object.keys(extra).length) setForm({ ...formRef.current, ...extra });
+      }
+      const sentence = inp.text.trim().split(/\s+/).length >= 3; // a one-word answer belongs to the question asked, not to other slots
+      const fresh = d.intent === "correction" ? d.facts : !sentence ? {} : Object.fromEntries(Object.entries(d.facts).filter(([k]) => profileRef.current[k as keyof Profile] === undefined));
+      if (Object.keys(fresh).length && opts.asking !== "name") mergeProfile(fresh as Profile);
+      const corrected = d.intent === "correction" && Object.keys(fresh).length > 0;
+
       // The engine often has the right words in its 2nd to 5th guess. Try them all and keep the best parse.
       let value: T | undefined;
       let used = inp.text;
       let best = -1;
-      for (const candidate of [inp.text, ...inp.alts]) {
+      for (const candidate of [inp.text, ...inp.alts, ...(d.normalized ? [d.normalized] : [])]) {
         const v = opts.parse(candidate);
         if (v === undefined) continue;
         const sc = opts.score ? opts.score(v) : 1;
@@ -312,6 +338,11 @@ export function useKural() {
       }
       if (value === undefined && opts.lenient && (inp.source === "ui" || probe >= 2)) { // a custom answer, in their own words
         for (const candidate of [inp.text, ...inp.alts]) { value = opts.lenient(candidate); if (value !== undefined) { used = candidate; break; } }
+      }
+      if (value === undefined && corrected) { // "no, I am 45": noted, then the same question again
+        await say(tok, { en: "Got it, I have changed that.", ta: "சரி, மாற்றிவிட்டேன்.", hi: "ठीक है, बदल दिया।" }[ui()]);
+        needPrompt = true;
+        continue;
       }
       if (value === undefined) {
         const altCmd = inp.alts.map(parseCommand).find(Boolean); // e.g. "what?" heard as an alternative
@@ -380,7 +411,7 @@ export function useKural() {
   async function askSlot(tok: number, slot: Slot) {
     setPhase("followup");
     if (slot === "name") {
-      const r = await ask(tok, () => S().askName, {
+      const r = await ask(tok, () => S().askName, { asking: "name",
         score: (a) => (a.lang ? 100 : (a.facts ? Object.keys(a.facts).length * 10 : 0) + (a.name ? 1 : 0)),
         parse: parseNameAnswer,
       });
@@ -406,7 +437,7 @@ export function useKural() {
       }
     } else if (slot === "need") {
       const buttons: Button[] = NEEDS.map((n) => ({ label: n.label[ui()], send: n.id, kind: "option" as const }));
-      const need = await ask(tok, () => S().askNeed, {
+      const need = await ask(tok, () => S().askNeed, { asking: "need",
         parse: parseNeed, buttons, spoken: () => needSpoken(ui()),
         lenient: (t) => (/\p{L}{2,}/u.test(t) ? "any" : undefined), // their own words: show everything they qualify for
       });
@@ -414,7 +445,7 @@ export function useKural() {
       mergeProfile({ need });
     } else if (slot === "occupation") {
       const numberedJob = (t: string) => { const n = parseChoice(t, JOB_OPTIONS.length + 1); return n ? parseJob(n > JOB_OPTIONS.length ? "other" : JOB_OPTIONS[n - 1].send) : undefined; };
-      let r = await ask(tok, () => S().askJob, { parse: (t) => parseJob(t) ?? numberedJob(t), buttons: jobButtons(), spoken: () => jobSpoken(ui(), S().btnOther) });
+      let r = await ask(tok, () => S().askJob, { asking: "job", parse: (t) => parseJob(t) ?? numberedJob(t), buttons: jobButtons(), spoken: () => jobSpoken(ui(), S().btnOther) });
       if (r.generic) {
         // only "other" was said: ask what it is, and take whatever they say
         r = await ask(tok, () => S().askJobOther, { parse: (t) => { const a = parseJob(t); return a && !a.generic ? a : undefined; } });
@@ -427,14 +458,14 @@ export function useKural() {
       historyRef.current.push({ kind: "slot", slot });
       mergeProfile(r.profile);
     } else if (slot === "age") {
-      const age = await ask(tok, () => S().askAge, { parse: parseAge });
+      const age = await ask(tok, () => S().askAge, { asking: "age", parse: parseAge });
       const ok = await confirm(tok, () => S().confirmAge(age));
       if (!ok) return;
       historyRef.current.push({ kind: "slot", slot });
       mergeProfile({ age });
     } else if (slot === "land") {
       const buttons: Button[] = ["1", "2", "3", "5", "10"].map((n) => ({ label: n, send: n, kind: "option" as const }));
-      const land = await ask(tok, () => S().askLand, { parse: skippable(parseLand), buttons: [...buttons, skipButton()] });
+      const land = await ask(tok, () => S().askLand, { asking: "land", parse: skippable(parseLand), buttons: [...buttons, skipButton()] });
       if (land === SKIP) return skipSlot(slot);
       const ok = await confirm(tok, () => S().confirmLand(land));
       if (!ok) return;
@@ -498,7 +529,7 @@ export function useKural() {
     }
     const top = list.slice(0, 5); // every card on screen is selectable
     const buttons: Button[] = top.map((s, i) => ({ label: `${i + 1}. ${s.name[ui()]}`, send: String(i + 1), kind: "option" as const }));
-    const choice = await ask(tok, () => S().askWhichForm, { parse: (t) => parseChoice(t, top.length) ?? matchByName(t, top.map((x) => [x.name.en, x.name.ta, x.name.hi])), buttons });
+    const choice = await ask(tok, () => S().askWhichForm, { asking: "choose", parse: (t) => parseChoice(t, top.length) ?? matchByName(t, top.map((x) => [x.name.en, x.name.ta, x.name.hi])), buttons });
     setSelected(top[choice - 1]);
     return top[choice - 1];
   }
@@ -513,16 +544,16 @@ export function useKural() {
       let label: string;
       if (key === "name") {
         label = s().fName;
-        value = await ask(tok, () => s().askName, { parse: cleanName });
+        value = await ask(tok, () => s().askName, { asking: "form:name", parse: cleanName });
         display = value;
       } else if (key === "district") {
         label = s().fDistrict;
-        value = await ask(tok, () => s().askDistrict, { parse: cleanDistrict });
+        value = await ask(tok, () => s().askDistrict, { asking: "form:district", parse: cleanDistrict });
         display = value;
       } else {
         label = s().fMobile;
         value = await ask(tok, () => s().askMobile, {
-          parse: parseMobile,
+          asking: "form:mobile", parse: parseMobile,
         });
         display = spacedDigits(value);
       }
