@@ -1,6 +1,6 @@
 # Architecture
 
-Kural Vazhi is a static React + TypeScript site (Vite). There is no backend: speech, parsing, matching and storage all run in the browser.
+Kural Vazhi is a static React + TypeScript site (Vite). By default there is no backend: speech, parsing, matching and storage all run in the browser. Optional server routes in `api/` (LLM turn understanding, Sarvam speech) are used only when keys are set; see the dialog section below and DEPLOY.md.
 
 ## Data flow
 
@@ -42,15 +42,12 @@ flowchart LR
 
 ## Add a scheme
 
-All in `src/schemes.ts`:
+Schemes live in `data/schemes/<category>.json`; shared document and where-to-apply texts live in `data/schemes/_shared.json`. `src/schemes.ts` loads and resolves them.
 
-1. Add an entry to `BASE` with `id`, `priority` (display order), `name`, `benefit` and `docs` as `L3` (en, ta, hi), `source` (official page), `verified` (date you checked it) and `eligible(profile)`. Set `state: "TN"` only for state schemes.
-2. Add a line to `APPLY` under the same `id`: where and how to apply.
-3. If the scheme has a near-miss reason (age, income, class), add a function to `WHY`. Return `undefined` when the scheme is simply not relevant.
-4. Add the facts the rule reads to `BASIS` (`"farmer"`, `"low"`, `["age", 18, 40]`, and so on). These drive "why you match" and only show facts the person actually gave.
-5. Add the row to `docs/SCHEMES.md` and a test in `tests/parser.test.ts`. Keep interest rates and unverified numbers out.
-
-Run `npm test`.
+1. Add an entry with `id`, `category`, `level`, `name` and `benefit` in en, ta and hi, `docs` and `howToApply` codes, `elig` rules (age, gender, occupation, land, income, state and so on), `sourceUrl` (an official page), `lastVerified` (the date you checked it) and `confidence`.
+2. If you could not confirm a fact on the official page, set `needsVerification: true`. The app then tells the person to confirm at the office. Never add a fact you have not seen on the source.
+3. Run `npm run validate:schemes` (add `--urls` to check the links). It regenerates `docs/SCHEMES.md`.
+4. Run `npm test` and `npm run eval`.
 
 ## Add a language or state
 
@@ -65,6 +62,14 @@ Inter, Noto Sans Tamil and Noto Sans Devanagari (weights 400 and 600) come from 
 
 `public/sw.js` (cache `kural-vazhi-v5`): on install it caches the shell, then reads `index.html` to find the built JS and CSS, and reads the CSS to find the `.woff2` fonts, so an offline first reload is not blank. Fetches are network-first; a request that takes over 3 s falls back to the cache, so a stalled connection still opens the app. Bump the cache name when changing this logic. Check it with `node tests/pwa.mjs`.
 
-## Upgrade path: API keys (placeholders only, not implemented)
+## Dialog layer and optional services
 
-`.env.example` lists empty `VITE_*` placeholders for better speech-to-text (BHASHINI, Sarvam, Google, Azure, AI4Bharat), text-to-speech voices and an optional LLM. `src/providers.ts` exposes `activeSpeechProvider()`, which returns `"browser"` when none is set (always, today). Nothing calls the network. When a provider is implemented, `speech.ts` and the slot parser would branch on it and keep the browser path as the fallback. Browser (`VITE_*`) keys are public, so a real key belongs behind a small server proxy that adds the key, caps spend and rate-limits per user; the app would only know the proxy URL.
+Each answer goes through `dialogTurn` (`src/dialog/`):
+
+1. `ruleTurn` always runs. It handles stop and repeat, a question about a scheme (answered from the data by `answerFromData`, then the flow resumes), a choice by number or name, form details in any order, skips, facts in any order, and corrections. Words are mapped through `src/translit.ts` (loanwords and transliterations) first.
+2. Only when the rules understand nothing (smalltalk) is the optional `ServerLLM` asked, through `POST /api/turn`. Its output must pass `validateTurn` (strict types, known intents and candidate ids) and `grounded` (no scheme names or numbers outside the data, at most two sentences); otherwise a template is used. Rules win any conflict over facts. Eligibility is always computed by `src/matcher.ts`, never by the model.
+3. `turnLanguage` (in `src/parser.ts`) decides per turn whether the person switched language. A whole sentence switches; a single word, a number or a state name does not once the conversation is under way.
+
+Speech goes through `src/engine.ts`: `BrowserEngine` (Web Speech, the default) or, when built with `VITE_SPEECH_ENGINE=sarvam`, `SarvamEngine`, which records audio and calls `POST /api/stt` and `POST /api/tts`. Any Sarvam failure switches the session back to the browser.
+
+The routes in `api/` read keys only from server environment variables (`.env.example`). They return 501 without a key, cap request sizes, use short timeouts, and log only error names, never transcripts or audio.

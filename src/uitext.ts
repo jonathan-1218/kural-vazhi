@@ -45,7 +45,8 @@ const en: UiText = {
     ["What we never ask", "We never ask for Aadhaar, bank account numbers, OTPs or passwords."],
     ["Your voice", "To turn speech into text, your browser (for example Chrome) may send your voice to its own speech service. This app does not record or store your voice. Please read your browser's privacy policy."],
     ["Spoken replies", "The voice you hear comes from the text-to-speech already on your phone."],
-    ["Sample information", "Scheme details here are examples for demonstration. They are not official advice."],
+    ["Scheme information", "Scheme details come from official government pages, with the date we checked them. Rules change, so always confirm at the office before you apply. This is not official advice."],
+    ["Optional services", "Some versions of this app can switch on an AI helper or better Indian-language speech. Then what you say in one turn is sent to our server and that service to be understood, and is not stored. Your saved answers still stay on this phone."],
   ],
   termsDoc: [
     ["One India, one app", "Today: schemes of the Government of India for every state, plus Tamil Nadu. Next: more states and languages, and official state data so each sheet lists the exact documents and copies the office asks for."],
@@ -83,7 +84,8 @@ const ta: UiText = {
     ["நாங்கள் கேட்காதவை", "ஆதார், வங்கிக் கணக்கு எண், OTP, கடவுச்சொல் எதையும் நாங்கள் கேட்பதில்லை."],
     ["உங்கள் குரல்", "குரலை எழுத்தாக மாற்ற, உங்கள் உலாவி (எ.கா. Chrome) உங்கள் குரலைத் தன் சொந்த சேவைக்கு அனுப்பலாம். இந்த செயலி உங்கள் குரலைப் பதிவு செய்யாது, சேமிக்காது. உங்கள் உலாவியின் தனியுரிமைக் கொள்கையைப் படிக்கவும்."],
     ["பேசும் பதில்கள்", "நீங்கள் கேட்கும் குரல் உங்கள் போனில் உள்ள பேச்சு வசதியிலிருந்து வருகிறது."],
-    ["மாதிரி தகவல்", "இங்குள்ள திட்ட விவரங்கள் செய்முறைக்கான மாதிரிகள். இவை அதிகாரப்பூர்வ ஆலோசனை அல்ல."],
+    ["திட்டத் தகவல்", "திட்ட விவரங்கள் அரசின் அதிகாரப்பூர்வ பக்கங்களிலிருந்து எடுக்கப்பட்டவை, நாங்கள் சரிபார்த்த தேதியுடன். விதிகள் மாறலாம், அதனால் விண்ணப்பிக்கும் முன் அலுவலகத்தில் உறுதி செய்யுங்கள். இது அதிகாரப்பூர்வ ஆலோசனை அல்ல."],
+    ["விருப்ப சேவைகள்", "இந்த செயலியின் சில பதிப்புகளில் AI உதவியாளர் அல்லது சிறந்த இந்திய மொழிப் பேச்சு வசதியை இயக்கலாம். அப்போது ஒரு முறை நீங்கள் சொல்வது புரிந்துகொள்ள எங்கள் சர்வருக்கும் அந்த சேவைக்கும் அனுப்பப்படும், சேமிக்கப்படாது. நீங்கள் சேமித்த பதில்கள் இந்த போனிலேயே இருக்கும்."],
   ],
   termsDoc: [
     ["ஒரே இந்தியா, ஒரே செயலி", "இன்று: எல்லா மாநிலங்களுக்குமான இந்திய அரசுத் திட்டங்கள், கூடவே தமிழ்நாடு. அடுத்து: மேலும் மாநிலங்கள், மொழிகள், மேலும் அலுவலகம் கேட்கும் ஆவணங்களையும் நகல்களையும் துல்லியமாகக் காட்ட அதிகாரப்பூர்வ மாநிலத் தரவு."],
@@ -121,7 +123,8 @@ const hi: UiText = {
     ["हम क्या नहीं माँगते", "हम आधार, बैंक खाता नंबर, OTP या पासवर्ड कभी नहीं माँगते।"],
     ["आपकी आवाज़", "बोली को लिखावट में बदलने के लिए आपका ब्राउज़र (जैसे Chrome) आपकी आवाज़ अपनी सेवा को भेज सकता है। यह ऐप आपकी आवाज़ रिकॉर्ड या सहेजता नहीं है। कृपया अपने ब्राउज़र की गोपनीयता नीति पढ़ें।"],
     ["बोलकर जवाब", "जो आवाज़ आप सुनते हैं वह आपके फ़ोन की अपनी बोलने की सुविधा से आती है।"],
-    ["नमूना जानकारी", "यहाँ दी योजनाओं की जानकारी प्रदर्शन के लिए उदाहरण है। यह आधिकारिक सलाह नहीं है।"],
+    ["योजना की जानकारी", "योजनाओं की जानकारी सरकार के आधिकारिक पेजों से ली गई है, साथ में वह तारीख जब हमने जाँची। नियम बदल सकते हैं, इसलिए आवेदन से पहले दफ़्तर में पक्का कर लें। यह आधिकारिक सलाह नहीं है।"],
+    ["वैकल्पिक सेवाएँ", "इस ऐप के कुछ संस्करणों में AI सहायक या बेहतर भारतीय भाषा की आवाज़ चालू की जा सकती है। तब आप एक बार में जो बोलते हैं, वह समझने के लिए हमारे सर्वर और उस सेवा को भेजा जाता है, और सहेजा नहीं जाता। आपके सहेजे जवाब इसी फ़ोन में रहते हैं।"],
   ],
   termsDoc: [
     ["एक भारत, एक ऐप", "आज: हर राज्य के लिए भारत सरकार की योजनाएँ, और साथ में तमिलनाडु। आगे: और राज्य और भाषाएँ, और आधिकारिक राज्य डेटा, ताकि हर शीट में दफ़्तर के माँगे सटीक दस्तावेज़ और प्रतियाँ दिखें।"],

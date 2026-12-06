@@ -309,7 +309,7 @@ export function useKural() {
       if (named && !cands.includes(SCHEMES[named - 1])) cands.unshift(SCHEMES[named - 1]);
       const d = await dialogTurn({
         transcript: inp.text, lang: ui(), facts: profileRef.current as Facts, asking: opts.asking ?? "",
-        candidates: cands.map((c) => ({ id: c.id, name: c.name[ui()], benefit: c.benefit[ui()] })),
+        candidates: cands.map((c) => ({ id: c.id, name: c.name[ui()], benefit: c.benefit[ui()], aliases: [c.name.en, c.name.ta, c.name.hi] })),
       }, llmRef.current);
       if (d.intent === "ask_about_scheme" && d.schemeId) {
         const sc = SCHEMES.find((x) => x.id === d.schemeId)!;

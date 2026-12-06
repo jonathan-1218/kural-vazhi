@@ -11,7 +11,7 @@ export function ruleTurn(req: TurnRequest): TurnResponse {
   const cmd = parseCommand(t);
   if (cmd === "stop") return { ...base, intent: "stop" };
   if (cmd === "repeat") return { ...base, intent: "repeat" };
-  const names = req.candidates.map((c) => [c.name]);
+  const names = req.candidates.map((c) => [c.name, ...(c.aliases ?? [])]);
   const named = names.length ? matchByName(t, names) : undefined;
   if (named && QUESTION.test(t)) return { ...base, intent: "ask_about_scheme", schemeId: req.candidates[named - 1].id };
   if (req.asking === "choose") {

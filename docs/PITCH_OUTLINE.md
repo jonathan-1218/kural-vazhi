@@ -1,22 +1,20 @@
-# Pitch deck outline
+# Pitch outline (finale, 13 Dec 2026)
 
-1. **Title**: Kural Vazhi (குரல் வழி). Speak, find your scheme, get a filled form. Theme: public infrastructure and civic services.
-2. **Problem**: Eligible people miss schemes; information and forms are text-heavy, in unfamiliar language, and need an intermediary. Cost: lost benefits, queues, middlemen.
-3. **Users**: Low-literacy and first-time smartphone users (farmers, elderly, widows, parents of students); assisted users at CSCs / panchayat offices and the volunteers who help them.
-4. **How it works**: Speak one sentence → app reads back what it understood → asks only missing questions → shows matching schemes → pick one → form filled by voice with read-back → print / save PDF. Tap-to-correct, buttons and typing as fallbacks. Screenshots from `docs/screenshots/`.
-5. **Demo**: 3-minute flow (see DEMO_SCRIPT.md).
-6. **What it depends on**: Browser speech engines (Chrome SpeechRecognition; audio may go to the browser vendor's servers, so connectivity is needed for recognition); installed TTS voices for Tamil/Hindi; the scheme data source (currently 8 sample schemes in the repo); static hosting only, no keys, no backend.
-7. **Why this design**: Zero cost, zero secrets, installable PWA, works offline for the shell, data stays on device, Aadhaar never asked.
-8. **Honest limits**: Sample scheme data, not official. Safari/iOS recognition limited. Accuracy varies with accent, noise and device; Tamil/Hindi voices may be missing. Interruption is by tap, not voice. Beyond four core languages is beta. Real-device testing is still pending.
-9. **Launch plan**: (1) Pilot with a CSC / panchayat helper in one district, measure completion rate and misrecognitions. (2) Replace sample data with real scheme rules from official sources (myScheme / ministry portals) with review by officials. (3) More languages and dialect phrases from pilot transcripts.
-10. **Risks**: Wrong eligibility advice (mitigate: official data, "confirm at office" notice); privacy of speech sent by the browser; recognition failures in noise; dependence on browser vendor APIs changing; data staleness of schemes; trust of non-literate users.
-11. **Ask / close**: Pilot partner, official data access, language reviewers.
-
-## Round 2 rubric checklist (the deck is read as text, so write these as sentences)
-1. **Problem and solution:** who has the problem and how Kural Vazhi solves it.
-2. **Who it is for and how many:** add a number with its source (for example, count of CSCs or eligible beneficiaries). TODO: find and cite real figures.
-3. **What it depends on, and what happens if it gets costly or stops working:** browser speech is free; if it stops, the typed box and buttons still complete the flow; no paid API, so no bill to blow up; scheme data is static JSON in the repo.
-4. **Launch plan:** how first users are reached and how it grows.
-
-## Format rules from the official FAQ
-PDF, at most 30 pages and 10 MB. **Only the text is read, not the images**, so every key point must be written as sentences. The deck must cover: problem and solution; **addressable market** (cite sources); **third-party dependencies (voice providers, models, APIs) with their cost or availability risks** (browser speech engine: free but vendor-controlled and may need internet; device voices; scheme data we maintain; Vercel hosting for the live link; no paid APIs, so no bill to blow up, and the typed box is the fallback); and the go-to-market plan.
+1. **Title**: Kural Vazhi (குரல் வழி). Speak in your language, find the schemes that fit you, leave with a filled help sheet.
+2. **Problem**: Eligible people miss schemes because the information is text-heavy, often in English, and needs an intermediary. The cost is lost benefits, repeated trips and middlemen.
+3. **Users**: Low-literacy and first-time smartphone users (farmers, elderly people, widows, parents of students, workers), and the helpers at CSCs and panchayat offices who fill forms for them. TODO: one sourced number for the market.
+4. **How it works**: You speak one sentence, in Tamil, Hindi, English or a mix. The app takes every fact it can, asks only what is missing, and answers questions asked mid-flow ("what documents for PM Kisan?") from its data. It accepts corrections ("no, I am 50"), shows matches with "why you match" and "almost eligible", then fills a sheet by voice with read-back, ready to print or save as PDF.
+5. **Trust in the data**: 106 schemes in 11 categories, each with an official source link, a check date and a confidence level. Nine are marked "needs verification", and the app tells the person to confirm those at the office. The data is never invented and never decided by an AI.
+6. **The AI is optional and boxed in**: Without any key, the app runs on browser speech and its own multilingual rules (97% on a 69-sentence mixed-language eval). With a key, an LLM (Anthropic, Gemini or Sarvam) only turns messy speech into facts, phrases short replies, and explains schemes from the data it is given. Eligibility is always computed by our own rules. Every AI reply is checked: a strict format, only scheme names and numbers from our data, at most two sentences. Otherwise a fixed template is used.
+7. **Speech upgrade path**: Browser speech is free. Sarvam (`saaras:v4` to hear, `bulbul:v3` to speak) is optional through our own server routes, so no key ever reaches the phone. Any failure falls back to the browser for the rest of the session.
+8. **Privacy**: Aadhaar is never asked. Answers stay on the phone. Feedback is opt-in, stays on the phone, and is exported by the person only. The server logs no transcripts.
+9. **Dependencies and what happens if they get costly or stop**:
+   - Browser speech: free, vendor-controlled, may need internet. If it stops, typing and buttons still complete the flow.
+   - Device voices: if none is installed, the app shows text and says so.
+   - Optional LLM: paid per token at the provider's current rates. Without a key, or when the route returns an error, the app falls back to the rules.
+   - Optional Sarvam: bulbul:v3 voices are listed at ₹30 per 10,000 characters (Sarvam pricing page, checked Dec 2026); check speech-to-text pricing before launch. If Sarvam fails, the app uses browser speech.
+   - Hosting: static (GitHub Pages, Vercel or Render). Only the optional routes need Vercel.
+10. **Delivery**: PWA (installable, works offline for the app shell), and an Android APK built with Capacitor.
+11. **Honest limits**: Real-phone testing of the APK's speech, and native-speaker review of the Tamil and Hindi text, are still pending. Income is low, medium or high rather than exact limits. Only Tamil Nadu has state schemes.
+12. **Launch plan**: Pilot with one CSC or panchayat helper in one district, run the user test plan (docs/USER_TEST_PLAN.md), add misheard phrases to the eval, then add the next state's schemes from official sources.
+13. **Ask**: A pilot partner, official data access, and language reviewers.

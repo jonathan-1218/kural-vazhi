@@ -7,7 +7,7 @@ export type Intent = (typeof INTENTS)[number];
 export type Facts = Pick<Profile, "name" | "age" | "occupation" | "jobId" | "landAcres" | "income" | "incomeAmount" | "widow" | "elderly" | "studentChild" | "childClass" | "girlChild" | "state" | "gender" | "disability" | "disabilityPercent" | "pregnant" | "community">;
 export interface FormFacts { name?: string; district?: string; mobile?: string }
 
-export interface Candidate { id: string; name: string; benefit: string }
+export interface Candidate { id: string; name: string; benefit: string; /** the name in the other languages, so "PM Kisan" is found in a Tamil conversation */ aliases?: string[] }
 
 /** What one turn sends: the words, what we know, which schemes are on the table, and the language. */
 export interface TurnRequest {
