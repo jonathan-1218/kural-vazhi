@@ -25,7 +25,7 @@ const fakeTts = () => {
   Object.defineProperty(w, "speechSynthesis", {
     configurable: true,
     value: {
-      speak(u) { w.__speaking = true; setTimeout(() => { w.__speaking = false; u.onend && u.onend(); }, 150); },
+      speak(u) { (w.__said ||= []).push(u.text); w.__speaking = true; setTimeout(() => { w.__speaking = false; u.onend && u.onend(); }, 150); },
       cancel() { w.__speaking = false; },
       getVoices() { return []; },
       addEventListener() {},
@@ -123,7 +123,9 @@ const newPage = async (init, url) => {
   return page;
 };
 let failed = false;
+const ONLY = process.env.ONLY; // run only tests whose name contains this
 const run = async (name, fn) => {
+  if (ONLY && !name.includes(ONLY)) return;
   try { await fn(); console.log("  ok  ", name); } catch (e) { failed = true; console.error("  FAIL", name, "\n", e); }
 };
 
@@ -455,7 +457,8 @@ await run("dialog: a question about a scheme mid-flow is answered from the data,
   const caption = () => page.textContent(".caption");
   await send(page, "what documents do I need for PM Kisan?");
   await page.waitForFunction(() => /What work do you do/i.test(document.querySelector(".caption")?.textContent || ""));
-  assert.ok((await page.$$eval(".msg, .log *", (m) => m.map((x) => x.textContent).join(" "))).match(/Aadhaar/) || /Aadhaar/.test(await page.textContent("body")), "answered from the scheme data");
+  const said = await page.evaluate(() => (window.__said || []).join(" | "));
+  assert.ok(/Aadhaar/.test(said + await page.textContent("body")), "answered from the scheme data: " + said.slice(-400));
   await send(page, "I am a farmer");
   await page.waitForFunction(() => /acres/i.test(document.querySelector(".caption")?.textContent || ""));
   await send(page, "no, I am 40 years old");

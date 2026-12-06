@@ -19,7 +19,7 @@ Speech uses only the browser's built-in Web Speech API (recognition and synthesi
 
 ## Future: API-key upgrade (placeholders only)
 
-Better Tamil/Hindi speech, real voices and an optional LLM for free-form answers can be added later. `.env.example` has empty placeholders and `src/providers.ts` reports `"browser"` while they are blank; nothing is implemented or called. Browser keys are public, so real keys belong behind a small server proxy with a spending cap and a per-user rate limit. See `docs/ARCHITECTURE.md`.
+Optional server-side upgrades: an LLM for free-form answers (`api/turn.ts`) and Sarvam speech-to-text and voices (`api/stt.ts`, `api/tts.ts`, `src/engine.ts`). All are off unless keys are set (see `.env.example`); without them the app uses the browser's speech and built-in rules. Browser keys are public, so real keys belong behind a small server proxy with a spending cap and a per-user rate limit. See `docs/ARCHITECTURE.md`.
 
 ## Quick start
 

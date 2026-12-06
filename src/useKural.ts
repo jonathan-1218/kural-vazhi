@@ -6,13 +6,14 @@ import { explainMisses, matchSchemes } from "./matcher";
 import { SCHEMES } from "./schemes";
 import { ServerLLM, answerFromData, dialogTurn, type Facts } from "./dialog";
 import {
-  cleanDistrict, cleanName, detectLanguage, detectSpokenLanguage, parseAge, parseChoice, parseCommand, parseJob, parseNameAnswer,
+  cleanDistrict, cleanName, detectLanguage, turnLanguage, parseAge, parseChoice, parseCommand, parseJob, parseNameAnswer,
   matchByName, parseDigits, parseIncome, parseMobile, parseLand, parseSkip, parseState, parseYesNo,
 } from "./parser";
 import { jobSpoken } from "./jobs";
 import { NEEDS, needById, needSpoken, parseNeed } from "./needs";
 import { nextSlot } from "./slots";
-import { Listener, cancelSpeech, hasVoice, meter, meterEnabled, speak, speechSupported } from "./speech";
+import { hasVoice, meter, meterEnabled, speechSupported } from "./speech";
+import { engine } from "./engine";
 import type { Button, FormValues, L3, LangCode, Msg, Phase, Profile, Scheme, Slot, UiLang } from "./types";
 
 // -------------------------------------------------------------------- control flow
@@ -86,7 +87,6 @@ export function useKural() {
   const tokenRef = useRef(0);
   const injectRef = useRef<((t: string) => void) | null>(null);
   const pendingTap = useRef<string | null>(null); // a tap made while the app was still speaking: it cuts the speech short and runs next
-  const listenerRef = useRef(new Listener());
   const resultsSpokenRef = useRef(false);
   const formIntroRef = useRef(false);
   const historyRef = useRef<HistoryItem[]>([]);
@@ -154,7 +154,7 @@ export function useKural() {
     pushLog("app", text);
     setSpeaking(true);
     const started = Date.now();
-    await speak(spoken ?? text, speechLang());
+    await engine.speak(spoken ?? text, speechLang());
     // Leave time to read the text, especially when no voice is installed.
     const minimum = Math.min(text.length * 35, 3000);
     const elapsed = Date.now() - started;
@@ -180,7 +180,7 @@ export function useKural() {
         resolve(r);
       };
       injectRef.current = (text: string) => {
-        listenerRef.current.abort();
+        engine.abort();
         done({ text, alts: [], confidence: 1, source: "ui" });
       };
       if (pendingTap.current) { const t = pendingTap.current; pendingTap.current = null; injectRef.current(t); return; }
@@ -189,10 +189,10 @@ export function useKural() {
         return; // wait for a tap or typed text
       }
       setHeard("");
-      cancelSpeech(); // hard guarantee: no TTS audio while the mic is open
+      engine.cancel(); // hard guarantee: no TTS audio while the mic is open
       meter.resetStats();
       setListening(true);
-      listenerRef.current.start(recLang ? langInfo(recLang).speech : speechLang(), setInterim).then((r) =>
+      engine.listen(recLang ? langInfo(recLang).speech : speechLang(), setInterim).then((r) =>
         done({ text: r.text, alts: r.alts ?? [], confidence: r.confidence, source: "voice", error: r.error }),
       );
     });
@@ -200,9 +200,9 @@ export function useKural() {
 
   /** If the person speaks Tamil or Hindi while the app is in another language, switch to theirs. */
   function adoptSpokenLanguage(text: string) {
-    if (profileRef.current.name) return; // the conversation has its language: a state name or a stray word must not switch it
-    if (langRef.current === "hinglish" || !langInfo(langRef.current).core) return; // explicit choice, keep it
-    const spoken = detectSpokenLanguage(text);
+    if (!langInfo(langRef.current).core) return; // explicit choice of a language we only read out, keep it
+    // Once under way (we have a name) a stray word or a state name never switches; a whole sentence does.
+    const spoken = turnLanguage(text, langRef.current, !!profileRef.current.name);
     if (!spoken || spoken === ui()) return;
     langRef.current = spoken;
     setLangState(spoken);
@@ -653,7 +653,7 @@ export function useKural() {
         setPhase("welcome");
         startedRef.current = false;
         setCaption(S().bye);
-        await speak(S().bye, speechLang());
+        await engine.speak(S().bye, speechLang());
         return;
       }
       throw e;
@@ -663,8 +663,8 @@ export function useKural() {
   function cancelAll() {
     tokenRef.current++;
     pendingTap.current = null;
-    cancelSpeech();
-    listenerRef.current.abort();
+    engine.cancel();
+    engine.abort();
     injectRef.current?.("");
   }
 
@@ -748,7 +748,7 @@ export function useKural() {
   const micTap = () => {
     if (phase === "welcome" || !startedRef.current) return start();
     if (speaking) {
-      cancelSpeech(); // barge-in by tap: stop talking and listen
+      engine.cancel(); // barge-in by tap: stop talking and listen
       return;
     }
     if (buttonsOnly) {
@@ -756,7 +756,7 @@ export function useKural() {
       return;
     }
     if (listening) {
-      listenerRef.current.stop();
+      engine.stop();
       return;
     }
     if (phase === "done") return startOver();
@@ -786,7 +786,7 @@ export function useKural() {
     if (!startedRef.current) return false;
     if (injectRef.current) { injectRef.current(text); return true; }
     pendingTap.current = text;
-    cancelSpeech();
+    engine.cancel();
     return true;
   };
 
