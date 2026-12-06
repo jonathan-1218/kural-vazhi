@@ -445,7 +445,7 @@ await run("optional questions can be skipped, by button or by voice, and matchin
   await page.waitForSelector(".scheme", { timeout: 60000 });
   const chips = await page.$$eval(".chip", (c) => c.map((x) => x.textContent).join(" "));
   assert.doesNotMatch(chips, /Land|income|State/i, "skipped answers are not shown as facts");
-  assert.match(await page.textContent(".schemes"), /PM-KISAN/, "farmer schemes still match");
+  assert.match(await page.textContent(".schemes"), /Fasal Bima/, "farmer schemes still match (PM-KISAN needs the land answer)");
   await page.context().close();
 });
 

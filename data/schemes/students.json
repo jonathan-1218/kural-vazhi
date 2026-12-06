@@ -1,0 +1,519 @@
+[
+ {
+  "lastVerified": "2026-12-06",
+  "confidence": "high",
+  "needsVerification": false,
+  "notes": "",
+  "level": "state",
+  "state": "TN",
+  "category": "students",
+  "id": "tn-bc-postmatric",
+  "name": {
+   "en": "Post-matric scholarship for BC/MBC students (Tamil Nadu)",
+   "ta": "BC/MBC மாணவர்களுக்கான மேல்நிலைக் கல்வி உதவித்தொகை (தமிழ்நாடு)",
+   "hi": "BC/MBC छात्रों के लिए पोस्ट-मैट्रिक छात्रवृत्ति (तमिलनाडु)"
+  },
+  "benefit": {
+   "en": "500 rupees a year towards tuition fees, and the full Class 12 exam fee.",
+   "ta": "கல்விக் கட்டணத்துக்கு ஆண்டுக்கு 500 ரூபாய், 12ஆம் வகுப்புத் தேர்வுக் கட்டணம் முழுவதும்.",
+   "hi": "ट्यूशन फ़ीस के लिए साल में 500 रुपये, और बारहवीं की पूरी परीक्षा फ़ीस।"
+  },
+  "eligibility": {
+   "student": true,
+   "community": [
+    "BC",
+    "MBC",
+    "DNC"
+   ],
+   "maxIncome": 100000
+  },
+  "conditions": [
+   {
+    "en": "Your family is BC, MBC or Denotified Community",
+    "ta": "உங்கள் குடும்பம் BC, MBC அல்லது சீர்மரபினர் (DNC) பிரிவைச் சேர்ந்தது",
+    "hi": "आपका परिवार BC, MBC या विमुक्त जाति (DNC) से है"
+   },
+   {
+    "en": "You study in Class 11 or 12 in an English medium school",
+    "ta": "ஆங்கில வழிப் பள்ளியில் 11 அல்லது 12ஆம் வகுப்பு படிக்கிறீர்கள்",
+    "hi": "आप अंग्रेज़ी माध्यम स्कूल में ग्यारहवीं या बारहवीं में पढ़ते हैं"
+   },
+   {
+    "en": "For BC students: income under 1 lakh and no graduate in the family",
+    "ta": "BC மாணவர்களுக்கு: வருமானம் 1 லட்சத்துக்குக் கீழ், குடும்பத்தில் பட்டதாரி இல்லை",
+    "hi": "BC छात्रों के लिए: आय 1 लाख से कम और परिवार में कोई स्नातक नहीं"
+   }
+  ],
+  "documents": [
+   "id",
+   "community",
+   "income",
+   {
+    "en": "Admission or enrolment proof",
+    "ta": "சேர்க்கைச் சான்று",
+    "hi": "दाखिले का प्रमाण"
+   },
+   "bank",
+   {
+    "en": "No-graduate certificate",
+    "ta": "பட்டதாரி இல்லை என்ற சான்று",
+    "hi": "स्नातक न होने का प्रमाणपत्र"
+   }
+  ],
+  "howToApply": "school",
+  "officialPortal": "https://www.bcmbcmw.tn.gov.in",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/pmstn"
+ },
+ {
+  "lastVerified": "2026-12-06",
+  "confidence": "medium",
+  "needsVerification": true,
+  "notes": "The source page contradicts itself on the class (it lists Class 6 to 10 fees but says Class 11 or 12 in eligibility). Confirm at the school.",
+  "level": "state",
+  "state": "TN",
+  "category": "students",
+  "id": "tn-bc-prematric",
+  "name": {
+   "en": "Pre-matric scholarship for BC/MBC students (Tamil Nadu)",
+   "ta": "BC/MBC மாணவர்களுக்கான தொடக்கநிலைக் கல்வி உதவித்தொகை (தமிழ்நாடு)",
+   "hi": "BC/MBC छात्रों के लिए प्री-मैट्रिक छात्रवृत्ति (तमिलनाडु)"
+  },
+  "benefit": {
+   "en": "Tuition help of 200 rupees a year in Class 6 to 8 and 250 rupees in Class 9 to 10, plus the full Class 10 exam fee.",
+   "ta": "6 முதல் 8ஆம் வகுப்புக்கு ஆண்டுக்கு 200 ரூபாய், 9-10ஆம் வகுப்புக்கு 250 ரூபாய், 10ஆம் வகுப்புத் தேர்வுக் கட்டணம் முழுவதும்.",
+   "hi": "छठी से आठवीं में साल में 200 रुपये, नौवीं-दसवीं में 250 रुपये, और दसवीं की पूरी परीक्षा फ़ीस।"
+  },
+  "eligibility": {
+   "student": true,
+   "community": [
+    "BC",
+    "MBC",
+    "DNC"
+   ],
+   "maxIncome": 100000
+  },
+  "conditions": [
+   {
+    "en": "Your family is BC, MBC or Denotified Community",
+    "ta": "உங்கள் குடும்பம் BC, MBC அல்லது சீர்மரபினர் (DNC) பிரிவைச் சேர்ந்தது",
+    "hi": "आपका परिवार BC, MBC या विमुक्त जाति (DNC) से है"
+   },
+   {
+    "en": "For BC students: income under 1 lakh and no graduate in the family",
+    "ta": "BC மாணவர்களுக்கு: வருமானம் 1 லட்சத்துக்குக் கீழ், குடும்பத்தில் பட்டதாரி இல்லை",
+    "hi": "BC छात्रों के लिए: आय 1 लाख से कम और परिवार में कोई स्नातक नहीं"
+   }
+  ],
+  "documents": [
+   "id",
+   "community",
+   "income",
+   {
+    "en": "Admission or enrolment proof",
+    "ta": "சேர்க்கைச் சான்று",
+    "hi": "दाखिले का प्रमाण"
+   },
+   "bank",
+   {
+    "en": "No-graduate certificate",
+    "ta": "பட்டதாரி இல்லை என்ற சான்று",
+    "hi": "स्नातक न होने का प्रमाणपत्र"
+   }
+  ],
+  "howToApply": "school",
+  "officialPortal": "https://www.bcmbcmw.tn.gov.in",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/pmsp"
+ },
+ {
+  "lastVerified": "2026-12-06",
+  "confidence": "high",
+  "needsVerification": false,
+  "notes": "",
+  "level": "state",
+  "state": "TN",
+  "category": "students",
+  "id": "tn-free-education-ug",
+  "name": {
+   "en": "Free education for BC/MBC degree students (Tamil Nadu)",
+   "ta": "BC/MBC பட்டப்படிப்பு மாணவர்களுக்கு இலவசக் கல்வி (தமிழ்நாடு)",
+   "hi": "BC/MBC डिग्री छात्रों के लिए मुफ़्त शिक्षा (तमिलनाडु)"
+  },
+  "benefit": {
+   "en": "Special fees, other compulsory fees and the exam fee paid in full.",
+   "ta": "சிறப்புக் கட்டணம், பிற கட்டாயக் கட்டணங்கள், தேர்வுக் கட்டணம் முழுவதும் அரசே செலுத்தும்.",
+   "hi": "विशेष फ़ीस, अन्य अनिवार्य फ़ीस और परीक्षा फ़ीस पूरी सरकार भरती है।"
+  },
+  "eligibility": {
+   "student": true,
+   "community": [
+    "BC",
+    "MBC",
+    "DNC"
+   ]
+  },
+  "conditions": [
+   {
+    "en": "Your family is BC, MBC or Denotified Community",
+    "ta": "உங்கள் குடும்பம் BC, MBC அல்லது சீர்மரபினர் (DNC) பிரிவைச் சேர்ந்தது",
+    "hi": "आपका परिवार BC, MBC या विमुक्त जाति (DNC) से है"
+   },
+   {
+    "en": "You study a 3-year BA, BSc or BCom in a government or aided arts and science college",
+    "ta": "அரசு அல்லது அரசு உதவி பெறும் கலை அறிவியல் கல்லூரியில் 3 ஆண்டு BA, BSc அல்லது BCom படிக்கிறீர்கள்",
+    "hi": "आप सरकारी या सहायता प्राप्त कला-विज्ञान कॉलेज में तीन साल का BA, BSc या BCom कर रहे हैं"
+   }
+  ],
+  "documents": [
+   "id",
+   "community",
+   {
+    "en": "Admission or enrolment proof",
+    "ta": "சேர்க்கைச் சான்று",
+    "hi": "दाखिले का प्रमाण"
+   },
+   "bank",
+   "marks"
+  ],
+  "howToApply": "college",
+  "officialPortal": "https://www.bcmbcmw.tn.gov.in",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/fes"
+ },
+ {
+  "lastVerified": "2026-12-06",
+  "confidence": "high",
+  "needsVerification": false,
+  "notes": "",
+  "level": "state",
+  "state": "TN",
+  "category": "students",
+  "id": "tn-free-education-professional",
+  "name": {
+   "en": "Free education for first-graduate BC/MBC students in professional courses (Tamil Nadu)",
+   "ta": "தொழில்முறைப் படிப்பில் முதல் தலைமுறை BC/MBC மாணவர்களுக்கு இலவசக் கல்வி (தமிழ்நாடு)",
+   "hi": "पेशेवर कोर्स में पहली पीढ़ी के BC/MBC छात्रों के लिए मुफ़्त शिक्षा (तमिलनाडु)"
+  },
+  "benefit": {
+   "en": "Full tuition fees, compulsory fees and exam fees for engineering, medicine, agriculture, veterinary or law.",
+   "ta": "பொறியியல், மருத்துவம், வேளாண்மை, கால்நடை மருத்துவம், சட்டம் படிப்புகளுக்கு கல்விக் கட்டணம், கட்டாயக் கட்டணம், தேர்வுக் கட்டணம் முழுவதும்.",
+   "hi": "इंजीनियरिंग, मेडिकल, कृषि, पशु चिकित्सा या कानून के लिए पूरी ट्यूशन, अनिवार्य और परीक्षा फ़ीस।"
+  },
+  "eligibility": {
+   "student": true,
+   "community": [
+    "BC",
+    "MBC",
+    "DNC"
+   ],
+   "maxIncome": 100000
+  },
+  "conditions": [
+   {
+    "en": "Your family is BC, MBC or Denotified Community",
+    "ta": "உங்கள் குடும்பம் BC, MBC அல்லது சீர்மரபினர் (DNC) பிரிவைச் சேர்ந்தது",
+    "hi": "आपका परिवार BC, MBC या विमुक्त जाति (DNC) से है"
+   },
+   {
+    "en": "No one in the family has a degree yet (first graduate)",
+    "ta": "குடும்பத்தில் இதுவரை யாரும் பட்டம் பெறவில்லை (முதல் பட்டதாரி)",
+    "hi": "परिवार में अभी तक किसी के पास डिग्री न हो (पहला स्नातक)"
+   }
+  ],
+  "documents": [
+   "id",
+   "community",
+   {
+    "en": "Admission or enrolment proof",
+    "ta": "சேர்க்கைச் சான்று",
+    "hi": "दाखिले का प्रमाण"
+   },
+   "bank",
+   "income",
+   {
+    "en": "No-graduate certificate",
+    "ta": "பட்டதாரி இல்லை என்ற சான்று",
+    "hi": "स्नातक न होने का प्रमाणपत्र"
+   },
+   "marks"
+  ],
+  "howToApply": "college",
+  "officialPortal": "https://www.bcmbcmw.tn.gov.in",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/fesfpc"
+ },
+ {
+  "lastVerified": "2026-12-06",
+  "confidence": "high",
+  "needsVerification": false,
+  "notes": "",
+  "level": "state",
+  "state": "TN",
+  "category": "students",
+  "id": "tn-free-education-diploma",
+  "name": {
+   "en": "Free education for BC/MBC polytechnic diploma students (Tamil Nadu)",
+   "ta": "BC/MBC பாலிடெக்னிக் பட்டய மாணவர்களுக்கு இலவசக் கல்வி (தமிழ்நாடு)",
+   "hi": "BC/MBC पॉलिटेक्निक डिप्लोमा छात्रों के लिए मुफ़्त शिक्षा (तमिलनाडु)"
+  },
+  "benefit": {
+   "en": "Full tuition, compulsory and exam fees for a 3-year diploma in a government or aided polytechnic.",
+   "ta": "அரசு அல்லது அரசு உதவி பெறும் பாலிடெக்னிக்கில் 3 ஆண்டு பட்டயப் படிப்புக்கு முழுக் கட்டணம்.",
+   "hi": "सरकारी या सहायता प्राप्त पॉलिटेक्निक में तीन साल के डिप्लोमा की पूरी फ़ीस।"
+  },
+  "eligibility": {
+   "student": true,
+   "community": [
+    "BC",
+    "MBC",
+    "DNC"
+   ],
+   "maxIncome": 100000
+  },
+  "conditions": [
+   {
+    "en": "Your family is BC, MBC or Denotified Community",
+    "ta": "உங்கள் குடும்பம் BC, MBC அல்லது சீர்மரபினர் (DNC) பிரிவைச் சேர்ந்தது",
+    "hi": "आपका परिवार BC, MBC या विमुक्त जाति (DNC) से है"
+   },
+   {
+    "en": "No one in the family has a diploma or degree yet",
+    "ta": "குடும்பத்தில் இதுவரை யாரும் பட்டயமோ பட்டமோ பெறவில்லை",
+    "hi": "परिवार में अभी तक किसी के पास डिप्लोमा या डिग्री न हो"
+   }
+  ],
+  "documents": [
+   "id",
+   "community",
+   {
+    "en": "Admission or enrolment proof",
+    "ta": "சேர்க்கைச் சான்று",
+    "hi": "दाखिले का प्रमाण"
+   },
+   "bank",
+   "income",
+   {
+    "en": "No-graduate certificate",
+    "ta": "பட்டதாரி இல்லை என்ற சான்று",
+    "hi": "स्नातक न होने का प्रमाणपत्र"
+   },
+   "marks"
+  ],
+  "howToApply": "college",
+  "officialPortal": "https://www.bcmbcmw.tn.gov.in",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/fesftydpc"
+ },
+ {
+  "lastVerified": "2026-12-06",
+  "confidence": "high",
+  "needsVerification": false,
+  "notes": "",
+  "level": "state",
+  "state": "TN",
+  "category": "students",
+  "id": "tn-merit-best-schools",
+  "name": {
+   "en": "Top-school seats for meritorious BC/MBC students (Tamil Nadu)",
+   "ta": "சிறந்த பள்ளிகளில் மேல்நிலைக் கல்வி, திறமையான BC/MBC மாணவர்களுக்கு (தமிழ்நாடு)",
+   "hi": "मेधावी BC/MBC छात्रों के लिए बेहतरीन स्कूलों में पढ़ाई (तमिलनाडु)"
+  },
+  "benefit": {
+   "en": "Full cost of Class 11 and 12 in a reputed private school.",
+   "ta": "புகழ்பெற்ற தனியார் பள்ளியில் 11, 12ஆம் வகுப்புக்கான முழுச் செலவு.",
+   "hi": "किसी प्रतिष्ठित निजी स्कूल में ग्यारहवीं-बारहवीं का पूरा खर्च।"
+  },
+  "eligibility": {
+   "student": true,
+   "community": [
+    "BC",
+    "MBC",
+    "DNC"
+   ],
+   "maxIncome": 100000
+  },
+  "conditions": [
+   {
+    "en": "Your family is BC, MBC or Denotified Community",
+    "ta": "உங்கள் குடும்பம் BC, MBC அல்லது சீர்மரபினர் (DNC) பிரிவைச் சேர்ந்தது",
+    "hi": "आपका परिवार BC, MBC या विमुक्त जाति (DNC) से है"
+   },
+   {
+    "en": "You are among the top 10 in your district in the Class 10 public exam",
+    "ta": "10ஆம் வகுப்புப் பொதுத் தேர்வில் மாவட்டத்தில் முதல் 10 இடங்களில் ஒருவர்",
+    "hi": "दसवीं की बोर्ड परीक्षा में ज़िले के पहले 10 में हों"
+   }
+  ],
+  "documents": [
+   "id",
+   "community",
+   "marks",
+   "income"
+  ],
+  "howToApply": "school",
+  "officialPortal": "https://www.bcmbcmw.tn.gov.in",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/sfmstn"
+ },
+ {
+  "lastVerified": "2026-12-06",
+  "confidence": "high",
+  "needsVerification": false,
+  "notes": "No application or documents: enrolment is enough.",
+  "level": "state",
+  "state": "TN",
+  "category": "students",
+  "id": "tn-breakfast-scheme",
+  "name": {
+   "en": "Chief Minister's Breakfast Scheme (Tamil Nadu)",
+   "ta": "முதலமைச்சரின் காலை உணவுத் திட்டம் (தமிழ்நாடு)",
+   "hi": "मुख्यमंत्री नाश्ता योजना (तमिलनाडु)"
+  },
+  "benefit": {
+   "en": "Free breakfast every school day for Class 1 to 5 children in government schools.",
+   "ta": "அரசுப் பள்ளிகளில் 1 முதல் 5ஆம் வகுப்புக் குழந்தைகளுக்கு ஒவ்வொரு பள்ளி நாளும் இலவசக் காலை உணவு.",
+   "hi": "सरकारी स्कूलों में पहली से पाँचवीं के बच्चों को हर स्कूल-दिवस मुफ़्त नाश्ता।"
+  },
+  "eligibility": {
+   "student": true
+  },
+  "conditions": [
+   {
+    "en": "The child studies in Class 1 to 5 in a Tamil Nadu government school",
+    "ta": "குழந்தை தமிழ்நாடு அரசுப் பள்ளியில் 1 முதல் 5ஆம் வகுப்பு படிக்கிறது",
+    "hi": "बच्चा तमिलनाडु के सरकारी स्कूल में पहली से पाँचवीं में पढ़ता है"
+   }
+  ],
+  "documents": [],
+  "howToApply": "school",
+  "officialPortal": "https://www.tnschools.gov.in",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/tncmbs"
+ },
+ {
+  "lastVerified": "2026-12-06",
+  "confidence": "medium",
+  "needsVerification": true,
+  "notes": "Source lists notebooks for Class 1 to 12 but eligibility says 'higher secondary'; confirm the class range at the office.",
+  "level": "state",
+  "state": "TN",
+  "category": "students",
+  "id": "tn-notebooks-widow-children",
+  "name": {
+   "en": "Free notebooks for children of poor widows (Tamil Nadu)",
+   "ta": "ஏழை விதவையரின் குழந்தைகளுக்கு இலவச நோட்டுப் புத்தகங்கள் (தமிழ்நாடு)",
+   "hi": "गरीब विधवाओं के बच्चों के लिए मुफ़्त कॉपियाँ (तमिलनाडु)"
+  },
+  "benefit": {
+   "en": "Free notebooks every year, worth 50 rupees in Class 1 up to 600 rupees in Class 12.",
+   "ta": "ஒவ்வோர் ஆண்டும் இலவச நோட்டுப் புத்தகங்கள்; 1ஆம் வகுப்புக்கு 50 ரூபாய் முதல் 12ஆம் வகுப்புக்கு 600 ரூபாய் வரை மதிப்பில்.",
+   "hi": "हर साल मुफ़्त कॉपियाँ, पहली कक्षा में 50 रुपये से बारहवीं में 600 रुपये तक की।"
+  },
+  "eligibility": {
+   "widow": true,
+   "maxIncome": 24000
+  },
+  "conditions": [
+   {
+    "en": "The child of a poor widow, studying in school",
+    "ta": "ஏழை விதவையின் குழந்தை, பள்ளியில் படிக்கிறது",
+    "hi": "गरीब विधवा का बच्चा, जो स्कूल में पढ़ता है"
+   }
+  ],
+  "documents": [
+   "widowCert",
+   {
+    "en": "Headmaster's recommendation letter",
+    "ta": "தலைமை ஆசிரியரின் பரிந்துரைக் கடிதம்",
+    "hi": "प्रधानाध्यापक का सिफ़ारिश पत्र"
+   }
+  ],
+  "howToApply": "dswo_tn",
+  "officialPortal": "https://www.tnsocialwelfare.tn.gov.in",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/fsnbcpw"
+ },
+ {
+  "lastVerified": "2026-12-06",
+  "confidence": "high",
+  "needsVerification": false,
+  "notes": "",
+  "level": "central",
+  "state": null,
+  "category": "students",
+  "id": "nmmss",
+  "name": {
+   "en": "National Means-cum-Merit Scholarship",
+   "ta": "தேசியத் திறனாய்வு மற்றும் வருவாய் உதவித்தொகை (NMMS)",
+   "hi": "राष्ट्रीय साधन-सह-योग्यता छात्रवृत्ति"
+  },
+  "benefit": {
+   "en": "12,000 rupees a year (1,000 a month) from Class 9 to Class 12, for students who pass the Class 8 selection test.",
+   "ta": "8ஆம் வகுப்புத் தேர்வில் தேர்ச்சி பெறுவோருக்கு 9 முதல் 12ஆம் வகுப்பு வரை ஆண்டுக்கு 12,000 ரூபாய் (மாதம் 1,000).",
+   "hi": "आठवीं की चयन परीक्षा पास करने वालों को नौवीं से बारहवीं तक साल में 12,000 रुपये (हर महीने 1,000)।"
+  },
+  "eligibility": {
+   "student": true,
+   "maxIncome": 350000
+  },
+  "conditions": [
+   {
+    "en": "At least 55% in Class 7 (50% for SC/ST), studying in a government, aided or local body school",
+    "ta": "7ஆம் வகுப்பில் குறைந்தது 55% (SC/STக்கு 50%), அரசு, உதவி பெறும் அல்லது உள்ளாட்சிப் பள்ளியில் படிப்பவர்",
+    "hi": "सातवीं में कम से कम 55% (SC/ST के लिए 50%), सरकारी, सहायता प्राप्त या स्थानीय निकाय स्कूल में पढ़ते हों"
+   },
+   {
+    "en": "Pass the state's Class 8 selection test",
+    "ta": "மாநில அளவிலான 8ஆம் வகுப்புத் தேர்வில் தேர்ச்சி பெற வேண்டும்",
+    "hi": "राज्य की आठवीं की चयन परीक्षा पास करें"
+   }
+  ],
+  "documents": [
+   "aadhaar",
+   "marks",
+   "community",
+   "income",
+   "residence"
+  ],
+  "howToApply": "nsp",
+  "officialPortal": "https://scholarships.gov.in",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/nmmss"
+ },
+ {
+  "lastVerified": "2026-12-06",
+  "confidence": "high",
+  "needsVerification": false,
+  "notes": "",
+  "level": "central",
+  "state": null,
+  "category": "students",
+  "id": "pm-usp-central-scholarship",
+  "name": {
+   "en": "Central Sector Scholarship for college students (PM-USP)",
+   "ta": "கல்லூரி மாணவர்களுக்கான மத்திய அரசு உதவித்தொகை (PM-USP)",
+   "hi": "कॉलेज छात्रों के लिए केंद्रीय छात्रवृत्ति (PM-USP)"
+  },
+  "benefit": {
+   "en": "12,000 rupees a year during the degree and 20,000 a year at postgraduate level.",
+   "ta": "பட்டப்படிப்பில் ஆண்டுக்கு 12,000 ரூபாய், முதுநிலையில் ஆண்டுக்கு 20,000 ரூபாய்.",
+   "hi": "डिग्री के दौरान साल में 12,000 रुपये और स्नातकोत्तर में साल में 20,000 रुपये।"
+  },
+  "eligibility": {
+   "student": true,
+   "maxIncome": 450000
+  },
+  "conditions": [
+   {
+    "en": "Above the 80th percentile in your Class 12 board, in a regular degree course",
+    "ta": "12ஆம் வகுப்பில் உங்கள் வாரியத்தில் 80ஆம் சதமானத்துக்கு மேல், முழுநேரப் பட்டப்படிப்பில்",
+    "hi": "बारहवीं में अपने बोर्ड के 80वें पर्सेंटाइल से ऊपर, नियमित डिग्री कोर्स में"
+   },
+   {
+    "en": "Not already taking another scholarship or fee waiver",
+    "ta": "வேறு உதவித்தொகையோ கட்டணச் சலுகையோ பெறாதவர்",
+    "hi": "कोई और छात्रवृत्ति या फ़ीस माफ़ी न ले रहे हों"
+   }
+  ],
+  "documents": [
+   "marks",
+   "income",
+   "community"
+  ],
+  "howToApply": "nsp",
+  "officialPortal": "https://scholarships.gov.in",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/csss-cus"
+ }
+]

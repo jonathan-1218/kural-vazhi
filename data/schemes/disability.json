@@ -1,0 +1,507 @@
+[
+ {
+  "lastVerified": "2026-12-06",
+  "confidence": "high",
+  "needsVerification": false,
+  "notes": "",
+  "level": "state",
+  "state": "TN",
+  "category": "disability",
+  "howToApply": "csc_tn",
+  "officialPortal": "https://www.scd.tn.gov.in",
+  "id": "tn-disability-pension",
+  "name": {
+   "en": "Disability pension (Tamil Nadu)",
+   "ta": "மாற்றுத்திறனாளி ஓய்வூதியம் (தமிழ்நாடு)",
+   "hi": "दिव्यांग पेंशन (तमिलनाडु)"
+  },
+  "benefit": {
+   "en": "1,000 rupees a month, a free dhoti or saree at Pongal and Deepavali, and free rice at the Anganwadi centre.",
+   "ta": "மாதம் 1,000 ரூபாய், பொங்கல் மற்றும் தீபாவளிக்கு இலவச வேட்டி அல்லது சேலை, அங்கன்வாடியில் இலவச அரிசி.",
+   "hi": "हर महीने 1,000 रुपये, पोंगल और दीपावली पर मुफ़्त धोती या साड़ी, और आंगनवाड़ी में मुफ़्त चावल।"
+  },
+  "eligibility": {
+   "disability": true,
+   "minDisability": 40,
+   "minAge": 18,
+   "maxIncome": 300000
+  },
+  "conditions": [
+   {
+    "en": "Not employed in government; if you earn a salary or are self-employed, income under 3 lakh a year",
+    "ta": "அரசு வேலையில் இருக்கக் கூடாது; சம்பளம் அல்லது சுயதொழில் வருமானம் ஆண்டுக்கு 3 லட்சத்துக்குக் கீழ்",
+    "hi": "सरकारी नौकरी न हो; वेतन या स्वरोज़गार हो तो आय साल में 3 लाख से कम"
+   }
+  ],
+  "documents": [
+   "photo",
+   "aadhaar",
+   "age",
+   "ration",
+   "selfDeclaration",
+   "id"
+  ],
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/daps"
+ },
+ {
+  "lastVerified": "2026-12-06",
+  "confidence": "high",
+  "needsVerification": false,
+  "notes": "",
+  "level": "state",
+  "state": "TN",
+  "category": "disability",
+  "howToApply": "csc_tn",
+  "officialPortal": "https://www.scd.tn.gov.in",
+  "id": "tn-severe-disability-pension",
+  "name": {
+   "en": "National disability pension for severe disability (Tamil Nadu)",
+   "ta": "கடும் மாற்றுத்திறனாளிகளுக்கான தேசிய ஓய்வூதியம் (தமிழ்நாடு)",
+   "hi": "गंभीर दिव्यांगता के लिए राष्ट्रीय पेंशन (तमिलनाडु)"
+  },
+  "benefit": {
+   "en": "1,000 rupees a month, a free dhoti or saree at Pongal and Deepavali, and free rice at the Anganwadi centre.",
+   "ta": "மாதம் 1,000 ரூபாய், பொங்கல் மற்றும் தீபாவளிக்கு இலவச வேட்டி அல்லது சேலை, அங்கன்வாடியில் இலவச அரிசி.",
+   "hi": "हर महीने 1,000 रुपये, पोंगल और दीपावली पर मुफ़्त धोती या साड़ी, और आंगनवाड़ी में मुफ़्त चावल।"
+  },
+  "eligibility": {
+   "disability": true,
+   "minDisability": 80,
+   "minAge": 18,
+   "bpl": true
+  },
+  "conditions": [
+   {
+    "en": "80% disability or more, or multiple disabilities",
+    "ta": "80% அல்லது அதற்கு மேல் மாற்றுத்திறன், அல்லது பல்வகை மாற்றுத்திறன்",
+    "hi": "80% या ज़्यादा दिव्यांगता, या एक से ज़्यादा दिव्यांगताएँ"
+   }
+  ],
+  "documents": [
+   "photo",
+   "aadhaar",
+   "age",
+   "ration",
+   "selfDeclaration",
+   "id",
+   "bank"
+  ],
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/igndpstn"
+ },
+ {
+  "lastVerified": "2026-12-06",
+  "confidence": "high",
+  "needsVerification": false,
+  "notes": "",
+  "level": "state",
+  "state": "TN",
+  "category": "disability",
+  "howToApply": "dapo_tn",
+  "officialPortal": "https://www.scd.tn.gov.in",
+  "id": "tn-high-support-allowance",
+  "name": {
+   "en": "Personal assistance allowance for high support needs (Tamil Nadu)",
+   "ta": "அதிக உதவி தேவைப்படும் மாற்றுத்திறனாளிகளுக்கு உதவியாளர் உதவித்தொகை (தமிழ்நாடு)",
+   "hi": "ज़्यादा सहायता की ज़रूरत वाले दिव्यांगों के लिए सहायक भत्ता (तमिलनाडु)"
+  },
+  "benefit": {
+   "en": "1,000 rupees a month into your bank account.",
+   "ta": "மாதம் 1,000 ரூபாய் வங்கிக் கணக்கில்.",
+   "hi": "हर महीने 1,000 रुपये बैंक खाते में।"
+  },
+  "eligibility": {
+   "disability": true
+  },
+  "conditions": [
+   {
+    "en": "A high support need assessment board recommends you",
+    "ta": "அதிக உதவி தேவை மதிப்பீட்டு வாரியம் பரிந்துரைக்க வேண்டும்",
+    "hi": "उच्च सहायता आवश्यकता मूल्यांकन बोर्ड सिफ़ारिश करे"
+   }
+  ],
+  "documents": [
+   {
+    "en": "Recommendation certificate from the high support need assessment board",
+    "ta": "அதிக உதவி தேவை மதிப்பீட்டு வாரியப் பரிந்துரைச் சான்று",
+    "hi": "उच्च सहायता आवश्यकता मूल्यांकन बोर्ड का सिफ़ारिश प्रमाणपत्र"
+   }
+  ],
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/sopaatdapwhsn"
+ },
+ {
+  "lastVerified": "2026-12-06",
+  "confidence": "high",
+  "needsVerification": false,
+  "notes": "The benefit is for the child of the card holder; the parent applies.",
+  "level": "state",
+  "state": "TN",
+  "category": "disability",
+  "howToApply": "dapo_tn",
+  "officialPortal": "https://www.scd.tn.gov.in",
+  "id": "tn-disability-children-scholarship",
+  "name": {
+   "en": "Scholarship for children of persons with disabilities (Tamil Nadu)",
+   "ta": "மாற்றுத்திறனாளிகளின் பிள்ளைகளுக்குக் கல்வி உதவித்தொகை (தமிழ்நாடு)",
+   "hi": "दिव्यांगों के बच्चों के लिए छात्रवृत्ति (तमिलनाडु)"
+  },
+  "benefit": {
+   "en": "1,000 to 6,000 rupees a year depending on the course, from Class 11 to postgraduate, ITI or polytechnic.",
+   "ta": "11ஆம் வகுப்பு முதல் முதுநிலை, ஐடிஐ, பாலிடெக்னிக் வரை, படிப்பைப் பொறுத்து ஆண்டுக்கு 1,000 முதல் 6,000 ரூபாய்.",
+   "hi": "ग्यारहवीं से स्नातकोत्तर, आईटीआई या पॉलिटेक्निक तक, कोर्स के अनुसार साल में 1,000 से 6,000 रुपये।"
+  },
+  "eligibility": {
+   "disability": true
+  },
+  "conditions": [
+   {
+    "en": "You hold the disability ID card from the Welfare Board for the Differently Abled",
+    "ta": "மாற்றுத்திறனாளிகள் நல வாரிய அடையாள அட்டை உங்களிடம் உள்ளது",
+    "hi": "आपके पास दिव्यांग कल्याण बोर्ड का पहचान पत्र है"
+   },
+   {
+    "en": "Your son or daughter passed Class 10 and is studying further",
+    "ta": "உங்கள் மகன் அல்லது மகள் 10ஆம் வகுப்பு தேறி மேலே படிக்கிறார்",
+    "hi": "आपके बेटे या बेटी ने दसवीं पास की है और आगे पढ़ रहे हैं"
+   }
+  ],
+  "documents": [
+   "disabilityId",
+   "boardCard",
+   "ration",
+   "aadhaar",
+   "bank",
+   "bonafide",
+   "marks"
+  ],
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/ssddap"
+ },
+ {
+  "lastVerified": "2026-12-06",
+  "confidence": "high",
+  "needsVerification": false,
+  "notes": "",
+  "level": "state",
+  "state": "TN",
+  "category": "disability",
+  "howToApply": "dapo_tn",
+  "officialPortal": "https://www.scd.tn.gov.in",
+  "id": "tn-disability-spectacles",
+  "name": {
+   "en": "Help to buy spectacles for persons with disabilities (Tamil Nadu)",
+   "ta": "மாற்றுத்திறனாளிகளுக்குக் கண்ணாடி வாங்க உதவி (தமிழ்நாடு)",
+   "hi": "दिव्यांगों के लिए चश्मा खरीदने में सहायता (तमिलनाडु)"
+  },
+  "benefit": {
+   "en": "500 rupees back on the cost of spectacles.",
+   "ta": "கண்ணாடிச் செலவில் 500 ரூபாய் திருப்பித் தரப்படும்.",
+   "hi": "चश्मे के खर्च पर 500 रुपये वापस।"
+  },
+  "eligibility": {
+   "disability": true
+  },
+  "conditions": [
+   {
+    "en": "You hold the disability ID card from the Welfare Board for the Differently Abled",
+    "ta": "மாற்றுத்திறனாளிகள் நல வாரிய அடையாள அட்டை உங்களிடம் உள்ளது",
+    "hi": "आपके पास दिव्यांग कल्याण बोर्ड का पहचान पत्र है"
+   }
+  ],
+  "documents": [
+   "disabilityId",
+   "boardCard",
+   "ration",
+   "aadhaar",
+   {
+    "en": "Eye test result and the bill for the spectacles",
+    "ta": "கண் பரிசோதனை முடிவும் கண்ணாடி ரசீதும்",
+    "hi": "आँखों की जाँच का नतीजा और चश्मे का बिल"
+   }
+  ],
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/apsdap"
+ },
+ {
+  "lastVerified": "2026-12-06",
+  "confidence": "high",
+  "needsVerification": false,
+  "notes": "",
+  "level": "state",
+  "state": "TN",
+  "category": "disability",
+  "howToApply": "dapo_tn",
+  "officialPortal": "https://www.scd.tn.gov.in",
+  "id": "tn-disability-funeral",
+  "name": {
+   "en": "Funeral help for a person with disability (Tamil Nadu)",
+   "ta": "மாற்றுத்திறனாளியின் இறுதிச் சடங்குக்கு உதவி (தமிழ்நாடு)",
+   "hi": "दिव्यांग व्यक्ति के अंतिम संस्कार में सहायता (तमिलनाडु)"
+  },
+  "benefit": {
+   "en": "2,000 rupees to the legal heir for funeral expenses.",
+   "ta": "இறுதிச் சடங்குச் செலவுக்கு வாரிசுக்கு 2,000 ரூபாய்.",
+   "hi": "अंतिम संस्कार के खर्च के लिए कानूनी वारिस को 2,000 रुपये।"
+  },
+  "eligibility": {},
+  "conditions": [
+   {
+    "en": "The person who died was a registered member of the Welfare Board for the Differently Abled, and you are the legal heir",
+    "ta": "இறந்தவர் மாற்றுத்திறனாளிகள் நல வாரிய உறுப்பினர், நீங்கள் சட்டப்படி வாரிசு",
+    "hi": "मृत व्यक्ति दिव्यांग कल्याण बोर्ड के सदस्य थे, और आप कानूनी वारिस हैं"
+   }
+  ],
+  "documents": [
+   "deathCert",
+   {
+    "en": "Legal heir certificate",
+    "ta": "வாரிசுச் சான்றிதழ்",
+    "hi": "कानूनी वारिस प्रमाणपत्र"
+   },
+   "disabilityId"
+  ],
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/fatmtfeodap"
+ },
+ {
+  "lastVerified": "2026-12-06",
+  "confidence": "high",
+  "needsVerification": false,
+  "notes": "",
+  "level": "state",
+  "state": "TN",
+  "category": "disability",
+  "howToApply": "dapo_tn",
+  "officialPortal": "https://www.scd.tn.gov.in",
+  "id": "tn-disability-accident-relief",
+  "name": {
+   "en": "Accident relief for persons with disabilities (Tamil Nadu)",
+   "ta": "மாற்றுத்திறனாளிகளுக்கு விபத்து நிவாரணம் (தமிழ்நாடு)",
+   "hi": "दिव्यांगों के लिए दुर्घटना राहत (तमिलनाडु)"
+  },
+  "benefit": {
+   "en": "Up to 1 lakh rupees after an accident: 1 lakh on death, 25,000 to 1 lakh for loss of limbs or sight.",
+   "ta": "விபத்தில் இறந்தால் 1 லட்சம்; கை, கால் அல்லது பார்வை இழப்புக்கு 25,000 முதல் 1 லட்சம் ரூபாய் வரை.",
+   "hi": "दुर्घटना में मृत्यु पर 1 लाख; हाथ, पैर या आँखों के नुकसान पर 25,000 से 1 लाख रुपये तक।"
+  },
+  "eligibility": {
+   "disability": true
+  },
+  "conditions": [
+   {
+    "en": "You hold the disability ID card from the Welfare Board for the Differently Abled",
+    "ta": "மாற்றுத்திறனாளிகள் நல வாரிய அடையாள அட்டை உங்களிடம் உள்ளது",
+    "hi": "आपके पास दिव्यांग कल्याण बोर्ड का पहचान पत्र है"
+   },
+   {
+    "en": "The death or injury was caused by an accident",
+    "ta": "இறப்பு அல்லது காயம் விபத்தால் ஏற்பட்டது",
+    "hi": "मृत्यु या चोट दुर्घटना से हुई"
+   }
+  ],
+  "documents": [
+   "medical",
+   "disabilityId"
+  ],
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/parfdap"
+ },
+ {
+  "lastVerified": "2026-12-06",
+  "confidence": "high",
+  "needsVerification": false,
+  "notes": "",
+  "level": "state",
+  "state": "TN",
+  "category": "disability",
+  "howToApply": "dapo_tn",
+  "officialPortal": "https://www.scd.tn.gov.in",
+  "id": "tn-aavin-parlour",
+  "name": {
+   "en": "Aavin milk parlour for persons with disabilities (Tamil Nadu)",
+   "ta": "மாற்றுத்திறனாளிகளுக்கு ஆவின் பாலகம் (தமிழ்நாடு)",
+   "hi": "दिव्यांगों के लिए आविन दूध पार्लर (तमिलनाडु)"
+  },
+  "benefit": {
+   "en": "Permission to run an Aavin parlour selling milk, curd and butter, as self-employment.",
+   "ta": "சுயதொழிலாக ஆவின் பால், தயிர், வெண்ணெய் விற்கும் பாலகம் நடத்த அனுமதி.",
+   "hi": "स्वरोज़गार के रूप में आविन का दूध, दही, मक्खन बेचने वाला पार्लर चलाने की अनुमति।"
+  },
+  "eligibility": {
+   "disability": true,
+   "minAge": 18
+  },
+  "conditions": [],
+  "documents": [
+   "disabilityId",
+   "ration"
+  ],
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/eapfdap"
+ },
+ {
+  "lastVerified": "2026-12-06",
+  "confidence": "high",
+  "needsVerification": false,
+  "notes": "",
+  "level": "state",
+  "state": "TN",
+  "category": "disability",
+  "howToApply": "dapo_tn",
+  "officialPortal": "https://www.scd.tn.gov.in",
+  "id": "tn-muscular-dystrophy-allowance",
+  "name": {
+   "en": "Allowance for people with muscular dystrophy (Tamil Nadu)",
+   "ta": "தசைச் சிதைவு நோயாளிகளுக்குப் பராமரிப்பு உதவித்தொகை (தமிழ்நாடு)",
+   "hi": "मस्कुलर डिस्ट्रॉफ़ी वाले लोगों के लिए भत्ता (तमिलनाडु)"
+  },
+  "benefit": {
+   "en": "2,000 rupees a month into your bank account.",
+   "ta": "மாதம் 2,000 ரூபாய் வங்கிக் கணக்கில்.",
+   "hi": "हर महीने 2,000 रुपये बैंक खाते में।"
+  },
+  "eligibility": {
+   "disability": true,
+   "minDisability": 40
+  },
+  "conditions": [
+   {
+    "en": "You have muscular dystrophy",
+    "ta": "உங்களுக்குத் தசைச் சிதைவு நோய் உள்ளது",
+    "hi": "आपको मस्कुलर डिस्ट्रॉफ़ी है"
+   }
+  ],
+  "documents": [
+   "disabilityId",
+   "ration",
+   "bank"
+  ],
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/mafpawmd"
+ },
+ {
+  "lastVerified": "2026-12-06",
+  "confidence": "high",
+  "needsVerification": false,
+  "notes": "",
+  "level": "state",
+  "state": "TN",
+  "category": "disability",
+  "howToApply": "dapo_tn",
+  "officialPortal": "https://www.scd.tn.gov.in",
+  "id": "tn-leprosy-allowance",
+  "name": {
+   "en": "Allowance for people affected by leprosy (Tamil Nadu)",
+   "ta": "தொழுநோயால் பாதிக்கப்பட்டோருக்குப் பராமரிப்பு உதவித்தொகை (தமிழ்நாடு)",
+   "hi": "कुष्ठ रोग से प्रभावित लोगों के लिए भत्ता (तमिलनाडु)"
+  },
+  "benefit": {
+   "en": "2,000 rupees a month into your bank account.",
+   "ta": "மாதம் 2,000 ரூபாய் வங்கிக் கணக்கில்.",
+   "hi": "हर महीने 2,000 रुपये बैंक खाते में।"
+  },
+  "eligibility": {
+   "disability": true,
+   "minDisability": 40
+  },
+  "conditions": [
+   {
+    "en": "Leprosy has left a deformity of 40% or more, and you get no other Tamil Nadu pension",
+    "ta": "தொழுநோயால் 40% அல்லது அதற்கு மேல் உடல் குறைபாடு; வேறு தமிழ்நாடு ஓய்வூதியம் பெறவில்லை",
+    "hi": "कुष्ठ रोग से 40% या ज़्यादा विकृति हो, और तमिलनाडु की कोई और पेंशन न मिलती हो"
+   }
+  ],
+  "documents": [
+   "disabilityId",
+   "ration",
+   "medical",
+   "bank"
+  ],
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/maflap"
+ },
+ {
+  "lastVerified": "2026-12-06",
+  "confidence": "high",
+  "needsVerification": false,
+  "notes": "",
+  "level": "state",
+  "state": "TN",
+  "category": "disability",
+  "howToApply": "dapo_tn",
+  "officialPortal": "https://www.scd.tn.gov.in",
+  "id": "tn-disability-maternity",
+  "name": {
+   "en": "Maternity help for women with disabilities (Tamil Nadu)",
+   "ta": "மாற்றுத்திறனாளிப் பெண்களுக்கு மகப்பேறு உதவி (தமிழ்நாடு)",
+   "hi": "दिव्यांग महिलाओं के लिए मातृत्व सहायता (तमिलनाडु)"
+  },
+  "benefit": {
+   "en": "6,000 rupees for a delivery (1,000 a month for six months), or 3,000 rupees after a miscarriage.",
+   "ta": "பிரசவத்துக்கு 6,000 ரூபாய் (ஆறு மாதம் மாதம் 1,000), கருச்சிதைவுக்கு 3,000 ரூபாய்.",
+   "hi": "प्रसव पर 6,000 रुपये (छह महीने तक हर महीने 1,000), या गर्भपात होने पर 3,000 रुपये।"
+  },
+  "eligibility": {
+   "disability": true,
+   "gender": "female",
+   "pregnant": true
+  },
+  "conditions": [
+   {
+    "en": "You hold the disability ID card from the Welfare Board for the Differently Abled",
+    "ta": "மாற்றுத்திறனாளிகள் நல வாரிய அடையாள அட்டை உங்களிடம் உள்ளது",
+    "hi": "आपके पास दिव्यांग कल्याण बोर्ड का पहचान पत्र है"
+   }
+  ],
+  "documents": [
+   "boardCard",
+   "ration",
+   "aadhaar",
+   {
+    "en": "Birth certificate or hospital certificate",
+    "ta": "பிறப்புச் சான்று அல்லது மருத்துவமனைச் சான்று",
+    "hi": "जन्म प्रमाणपत्र या अस्पताल का प्रमाणपत्र"
+   }
+  ],
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/admptpfdap"
+ },
+ {
+  "lastVerified": "2026-12-06",
+  "confidence": "high",
+  "needsVerification": false,
+  "notes": "",
+  "id": "adip",
+  "category": "disability",
+  "level": "central",
+  "state": null,
+  "name": {
+   "en": "ADIP: free aids and appliances for persons with disabilities",
+   "ta": "ADIP: மாற்றுத்திறனாளிகளுக்கு இலவச உதவி உபகரணங்கள்",
+   "hi": "ADIP: दिव्यांगों के लिए मुफ़्त सहायक उपकरण"
+  },
+  "benefit": {
+   "en": "Free hearing aids, calipers, tricycles, wheelchairs and other aids up to 15,000 rupees, or half the cost if your income is 22,501 to 30,000 a month.",
+   "ta": "15,000 ரூபாய் வரையிலான காது கேட்கும் கருவி, காலிபர், மூன்று சக்கர வண்டி, சக்கர நாற்காலி போன்றவை இலவசம்; மாத வருமானம் 22,501 முதல் 30,000 என்றால் பாதி விலை.",
+   "hi": "15,000 रुपये तक के सुनने की मशीन, कैलिपर, ट्राइसाइकिल, व्हीलचेयर जैसे उपकरण मुफ़्त; मासिक आय 22,501 से 30,000 हो तो आधी कीमत।"
+  },
+  "eligibility": {
+   "disability": true,
+   "minDisability": 40,
+   "maxIncome": 360000
+  },
+  "conditions": [
+   {
+    "en": "You have not received the same aid in the last 3 years",
+    "ta": "கடந்த 3 ஆண்டுகளில் இதே உபகரணம் பெறவில்லை",
+    "hi": "पिछले 3 साल में यही उपकरण न मिला हो"
+   }
+  ],
+  "documents": [
+   "photo",
+   "disabilityId",
+   "address",
+   "income",
+   "aadhaar",
+   {
+    "en": "Undertaking that you did not get this aid in the last 3 years",
+    "ta": "கடந்த 3 ஆண்டுகளில் இந்த உபகரணம் பெறவில்லை என்ற உறுதிமொழி",
+    "hi": "पिछले 3 साल में यह उपकरण न मिलने का वचन पत्र"
+   }
+  ],
+  "howToApply": "csc",
+  "officialPortal": "https://adip.depwd.gov.in",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/sadppfaa"
+ }
+]

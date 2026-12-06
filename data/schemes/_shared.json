@@ -1,0 +1,266 @@
+{
+ "documents": {
+  "aadhaar": {
+   "en": "Aadhaar card",
+   "ta": "ஆதார் அட்டை",
+   "hi": "आधार कार्ड"
+  },
+  "id": {
+   "en": "ID proof (voter card, PAN or similar)",
+   "ta": "அடையாளச் சான்று (வாக்காளர் அட்டை, பான் போன்றவை)",
+   "hi": "पहचान पत्र (वोटर कार्ड, पैन या ऐसा कोई)"
+  },
+  "address": {
+   "en": "Address proof",
+   "ta": "முகவரிச் சான்று",
+   "hi": "पते का प्रमाण"
+  },
+  "photo": {
+   "en": "Passport-size photo",
+   "ta": "பாஸ்போர்ட் அளவு புகைப்படம்",
+   "hi": "पासपोर्ट साइज़ फ़ोटो"
+  },
+  "bank": {
+   "en": "Bank or post office passbook",
+   "ta": "வங்கி அல்லது அஞ்சலகக் கணக்குப் புத்தகம்",
+   "hi": "बैंक या डाकघर की पासबुक"
+  },
+  "land": {
+   "en": "Land record (patta or chitta)",
+   "ta": "நிலப் பதிவு (பட்டா / சிட்டா)",
+   "hi": "ज़मीन के कागज़ (खतौनी / पट्टा)"
+  },
+  "landOrLease": {
+   "en": "Land record or lease agreement",
+   "ta": "நிலப் பட்டா அல்லது குத்தகை ஒப்பந்தம்",
+   "hi": "ज़मीन के कागज़ या पट्टा (किराया) समझौता"
+  },
+  "income": {
+   "en": "Income certificate",
+   "ta": "வருமானச் சான்றிதழ்",
+   "hi": "आय प्रमाण पत्र"
+  },
+  "age": {
+   "en": "Age proof",
+   "ta": "வயதுச் சான்று",
+   "hi": "उम्र का प्रमाण"
+  },
+  "ration": {
+   "en": "Ration card (smart card)",
+   "ta": "குடும்ப அட்டை (ஸ்மார்ட் கார்டு)",
+   "hi": "राशन कार्ड"
+  },
+  "bpl": {
+   "en": "BPL card or number",
+   "ta": "வறுமைக் கோட்டுக்குக் கீழ் (BPL) அட்டை / எண்",
+   "hi": "बीपीएल कार्ड या नंबर"
+  },
+  "community": {
+   "en": "Community (caste) certificate",
+   "ta": "சாதிச் சான்றிதழ்",
+   "hi": "जाति प्रमाण पत्र"
+  },
+  "deathHusband": {
+   "en": "Husband's death certificate",
+   "ta": "கணவரின் இறப்புச் சான்றிதழ்",
+   "hi": "पति का मृत्यु प्रमाण पत्र"
+  },
+  "widowCert": {
+   "en": "Widow certificate from the Tahsildar",
+   "ta": "வட்டாட்சியர் வழங்கும் விதவைச் சான்றிதழ்",
+   "hi": "तहसीलदार से विधवा प्रमाण पत्र"
+  },
+  "disabilityId": {
+   "en": "Disability ID card (UDID or state card)",
+   "ta": "மாற்றுத்திறனாளி அடையாள அட்டை (UDID / மாநில அட்டை)",
+   "hi": "दिव्यांग पहचान पत्र (UDID या राज्य कार्ड)"
+  },
+  "marks": {
+   "en": "Marksheet of the last exam",
+   "ta": "கடைசித் தேர்வின் மதிப்பெண் சான்றிதழ்",
+   "hi": "पिछली परीक्षा की मार्कशीट"
+  },
+  "schoolCert": {
+   "en": "School or study certificate",
+   "ta": "பள்ளி / கல்விச் சான்றிதழ்",
+   "hi": "स्कूल या पढ़ाई का प्रमाण पत्र"
+  },
+  "bonafide": {
+   "en": "Bonafide certificate from the school or college",
+   "ta": "பள்ளி / கல்லூரி வழங்கும் படிப்புச் சான்றிதழ் (போனஃபைட்)",
+   "hi": "स्कूल या कॉलेज का बोनाफाइड प्रमाण पत्र"
+  },
+  "fees": {
+   "en": "Fee receipt",
+   "ta": "கட்டண ரசீது",
+   "hi": "फ़ीस की रसीद"
+  },
+  "mobile": {
+   "en": "Mobile number",
+   "ta": "கைபேசி எண்",
+   "hi": "मोबाइल नंबर"
+  },
+  "marriageInvite": {
+   "en": "Marriage invitation",
+   "ta": "திருமண அழைப்பிதழ்",
+   "hi": "शादी का कार्ड"
+  },
+  "residence": {
+   "en": "Residence (nativity) certificate",
+   "ta": "இருப்பிடச் சான்றிதழ்",
+   "hi": "निवास प्रमाण पत्र"
+  },
+  "selfDeclaration": {
+   "en": "Self-declaration form",
+   "ta": "சுய உறுதிமொழிப் படிவம்",
+   "hi": "स्व-घोषणा पत्र"
+  },
+  "quotation": {
+   "en": "Price quotation or bill for what you will buy",
+   "ta": "வாங்கும் பொருளுக்கான விலைப்பட்டியல் / ரசீது",
+   "hi": "जो खरीदना है उसका कोटेशन या बिल"
+  },
+  "projectReport": {
+   "en": "Short project or business plan",
+   "ta": "சிறு திட்ட அறிக்கை / தொழில் திட்டம்",
+   "hi": "छोटी परियोजना या व्यवसाय योजना"
+  },
+  "boardCard": {
+   "en": "Welfare board membership card",
+   "ta": "நல வாரிய உறுப்பினர் அட்டை",
+   "hi": "कल्याण बोर्ड का सदस्यता कार्ड"
+  },
+  "fisherId": {
+   "en": "Fisherman ID card or fishermen society membership",
+   "ta": "மீனவர் அடையாள அட்டை / மீனவர் சங்க உறுப்பினர் சான்று",
+   "hi": "मछुआरा पहचान पत्र या मछुआरा समिति की सदस्यता"
+  },
+  "medical": {
+   "en": "Medical certificate or doctor's report",
+   "ta": "மருத்துவச் சான்றிதழ் / மருத்துவர் அறிக்கை",
+   "hi": "मेडिकल प्रमाण पत्र या डॉक्टर की रिपोर्ट"
+  },
+  "birth": {
+   "en": "Child's birth certificate",
+   "ta": "குழந்தையின் பிறப்புச் சான்றிதழ்",
+   "hi": "बच्चे का जन्म प्रमाण पत्र"
+  },
+  "deathCert": {
+   "en": "Death certificate",
+   "ta": "இறப்புச் சான்றிதழ்",
+   "hi": "मृत्यु प्रमाण पत्र"
+  },
+  "employmentReg": {
+   "en": "Employment office registration card",
+   "ta": "வேலைவாய்ப்பு அலுவலகப் பதிவு அட்டை",
+   "hi": "रोज़गार कार्यालय का पंजीकरण कार्ड"
+  },
+  "transferCert": {
+   "en": "Transfer certificate (TC)",
+   "ta": "மாற்றுச் சான்றிதழ் (TC)",
+   "hi": "स्थानांतरण प्रमाण पत्र (TC)"
+  },
+  "jobCard": {
+   "en": "MGNREGA job card",
+   "ta": "மகாத்மா காந்தி ஊரக வேலை அட்டை (100 நாள் வேலை அட்டை)",
+   "hi": "मनरेगा जॉब कार्ड"
+  }
+ },
+ "howToApply": {
+  "csc_tn": {
+   "en": "Go to the nearest e-Sevai / Common Service Centre with the documents. They fill the form online and give you a receipt.",
+   "ta": "ஆவணங்களுடன் அருகிலுள்ள இ-சேவை மையத்துக்குச் செல்லுங்கள். அவர்கள் ஆன்லைனில் விண்ணப்பித்து ரசீது தருவார்கள்.",
+   "hi": "कागज़ लेकर पास के ई-सेवा / कॉमन सर्विस सेंटर जाइए। वे ऑनलाइन फ़ॉर्म भरकर रसीद देंगे।"
+  },
+  "dswo_tn": {
+   "en": "Get the form at the District Social Welfare Office (or apply at an e-Sevai centre), attach the documents and submit it. Keep the receipt.",
+   "ta": "மாவட்ட சமூக நல அலுவலகத்தில் படிவம் பெற்று (அல்லது இ-சேவை மையத்தில்) ஆவணங்களுடன் சமர்ப்பியுங்கள். ரசீதை வைத்துக்கொள்ளுங்கள்.",
+   "hi": "ज़िला समाज कल्याण कार्यालय से फ़ॉर्म लें (या ई-सेवा केंद्र पर), कागज़ लगाकर जमा करें। रसीद संभाल कर रखें।"
+  },
+  "agri_tn": {
+   "en": "Apply at the nearest agriculture office: the Assistant Agricultural Officer in your village or the Agricultural Officer at the block.",
+   "ta": "அருகிலுள்ள வேளாண் அலுவலகத்தில் விண்ணப்பியுங்கள்: கிராமத்தில் உதவி வேளாண் அலுவலர் அல்லது வட்டாரத்தில் வேளாண் அலுவலர்.",
+   "hi": "पास के कृषि कार्यालय में आवेदन करें: गाँव में सहायक कृषि अधिकारी या ब्लॉक में कृषि अधिकारी के पास।"
+  },
+  "pcard_tn": {
+   "en": "Ask the Secretary or Special Officer of your Primary Cooperative Agriculture and Rural Development Bank for the form, fill it and submit it with the documents.",
+   "ta": "உங்கள் பகுதி தொடக்க கூட்டுறவு வேளாண்மை மற்றும் ஊரக வளர்ச்சி வங்கியின் செயலர் / சிறப்பு அலுவலரிடம் படிவம் பெற்று, ஆவணங்களுடன் சமர்ப்பியுங்கள்.",
+   "hi": "अपने प्राथमिक सहकारी कृषि और ग्रामीण विकास बैंक के सचिव या विशेष अधिकारी से फ़ॉर्म लें, भरकर कागज़ों के साथ जमा करें।"
+  },
+  "bank": {
+   "en": "Go to your bank or post office branch where you have a savings account and ask to join. The money is taken from that account.",
+   "ta": "உங்கள் சேமிப்புக் கணக்கு உள்ள வங்கி அல்லது அஞ்சலகக் கிளைக்குச் சென்று சேரக் கேளுங்கள். தொகை அந்தக் கணக்கிலிருந்து எடுக்கப்படும்.",
+   "hi": "जिस बैंक या डाकघर में बचत खाता है, वहाँ जाकर जुड़ने को कहें। पैसा उसी खाते से कटेगा।"
+  },
+  "csc": {
+   "en": "Apply at the nearest Common Service Centre (CSC / e-Sevai) or on the official portal.",
+   "ta": "அருகிலுள்ள பொது சேவை மையம் (இ-சேவை) அல்லது அதிகாரப்பூர்வ இணையதளத்தில் விண்ணப்பியுங்கள்.",
+   "hi": "पास के कॉमन सर्विस सेंटर (CSC) पर या आधिकारिक पोर्टल पर आवेदन करें।"
+  },
+  "portal": {
+   "en": "Apply on the official portal (link below), or ask at a Common Service Centre to do it for you.",
+   "ta": "கீழே உள்ள அதிகாரப்பூர்வ இணையதளத்தில் விண்ணப்பியுங்கள், அல்லது பொது சேவை மையத்தில் உதவி கேளுங்கள்.",
+   "hi": "नीचे दिए आधिकारिक पोर्टल पर आवेदन करें, या कॉमन सर्विस सेंटर से करवाएँ।"
+  },
+  "panchayat": {
+   "en": "Ask at your Gram Panchayat or Block Development Office. They select beneficiaries and tell you the next step.",
+   "ta": "உங்கள் கிராம ஊராட்சி அல்லது வட்டார வளர்ச்சி அலுவலகத்தில் கேளுங்கள். அவர்கள் பயனாளிகளைத் தேர்வு செய்து அடுத்த படியைச் சொல்வார்கள்.",
+   "hi": "अपनी ग्राम पंचायत या ब्लॉक विकास कार्यालय में पूछें। वहीं लाभार्थी चुने जाते हैं और आगे का रास्ता बताया जाता है।"
+  },
+  "school": {
+   "en": "Apply through your school or college. The head of the institution forwards the application.",
+   "ta": "உங்கள் பள்ளி அல்லது கல்லூரி மூலம் விண்ணப்பியுங்கள். நிறுவனத் தலைவர் விண்ணப்பத்தை அனுப்புவார்.",
+   "hi": "अपने स्कूल या कॉलेज के ज़रिए आवेदन करें। संस्थान के प्रमुख आवेदन आगे भेजते हैं।"
+  },
+  "nsp": {
+   "en": "Apply online on the National Scholarship Portal (scholarships.gov.in); your school or college verifies it.",
+   "ta": "தேசிய உதவித்தொகை இணையதளத்தில் (scholarships.gov.in) ஆன்லைனில் விண்ணப்பியுங்கள்; உங்கள் பள்ளி / கல்லூரி சரிபார்க்கும்.",
+   "hi": "राष्ट्रीय छात्रवृत्ति पोर्टल (scholarships.gov.in) पर ऑनलाइन आवेदन करें; आपका स्कूल या कॉलेज सत्यापन करेगा।"
+  },
+  "dapo_tn": {
+   "en": "Apply to the District Differently Abled Welfare Officer at the Collectorate, or at an e-Sevai centre.",
+   "ta": "ஆட்சியர் அலுவலகத்தில் உள்ள மாவட்ட மாற்றுத்திறனாளிகள் நல அலுவலரிடம், அல்லது இ-சேவை மையத்தில் விண்ணப்பியுங்கள்.",
+   "hi": "कलेक्ट्रेट में ज़िला दिव्यांग कल्याण अधिकारी के पास, या ई-सेवा केंद्र पर आवेदन करें।"
+  },
+  "fisheries_tn": {
+   "en": "Apply at the office of the Assistant Director of Fisheries for your area, or through your fishermen cooperative society.",
+   "ta": "உங்கள் பகுதி மீன்வள உதவி இயக்குநர் அலுவலகத்தில், அல்லது மீனவர் கூட்டுறவுச் சங்கம் மூலம் விண்ணப்பியுங்கள்.",
+   "hi": "अपने इलाके के सहायक मत्स्य निदेशक कार्यालय में, या मछुआरा सहकारी समिति के ज़रिए आवेदन करें।"
+  },
+  "board_tn": {
+   "en": "Register with the Tamil Nadu welfare board for your trade (online at tnuwwb.tn.gov.in or at the district labour office), then apply for the benefit as a member.",
+   "ta": "உங்கள் தொழிலுக்கான தமிழ்நாடு நல வாரியத்தில் பதிவு செய்யுங்கள் (tnuwwb.tn.gov.in அல்லது மாவட்டத் தொழிலாளர் அலுவலகம்), பிறகு உறுப்பினராக உதவிக்கு விண்ணப்பியுங்கள்.",
+   "hi": "अपने काम के तमिलनाडु कल्याण बोर्ड में पंजीकरण कराएँ (tnuwwb.tn.gov.in या ज़िला श्रम कार्यालय), फिर सदस्य के रूप में लाभ के लिए आवेदन करें।"
+  },
+  "dswo": {
+   "en": "Apply at the District Social Welfare Office or your taluk office.",
+   "ta": "மாவட்ட சமூக நல அலுவலகம் அல்லது வட்டாட்சியர் அலுவலகத்தில் விண்ணப்பியுங்கள்.",
+   "hi": "ज़िला समाज कल्याण कार्यालय या तहसील कार्यालय में आवेदन करें।"
+  },
+  "anganwadi": {
+   "en": "Register at your Anganwadi centre or government health centre; the worker there will help.",
+   "ta": "உங்கள் அங்கன்வாடி அல்லது அரசு சுகாதார நிலையத்தில் பதிவு செய்யுங்கள்; அங்குள்ள பணியாளர் உதவுவார்.",
+   "hi": "अपने आंगनवाड़ी केंद्र या सरकारी स्वास्थ्य केंद्र में पंजीकरण कराएँ; वहाँ की कार्यकर्ता मदद करेगी।"
+  },
+  "gas_agency": {
+   "en": "Apply at your nearest LPG gas distributor.",
+   "ta": "அருகிலுள்ள எரிவாயு (LPG) விநியோகஸ்தரிடம் விண்ணப்பியுங்கள்.",
+   "hi": "पास के एलपीजी गैस वितरक के पास आवेदन करें।"
+  },
+  "college": {
+   "en": "Your college or institution applies for you; ask at the college office.",
+   "ta": "உங்கள் கல்லூரி உங்களுக்காக விண்ணப்பிக்கும்; கல்லூரி அலுவலகத்தில் கேளுங்கள்.",
+   "hi": "आपका कॉलेज आपकी ओर से आवेदन करता है; कॉलेज कार्यालय में पूछें।"
+  },
+  "none": {
+   "en": "Nothing to apply for; it is given directly.",
+   "ta": "தனி விண்ணப்பம் தேவையில்லை; நேரடியாக வழங்கப்படுகிறது.",
+   "hi": "आवेदन की ज़रूरत नहीं; सीधे मिलता है।"
+  },
+  "block_office": {
+   "en": "Apply at your Block Development Office (Panchayat Union office).",
+   "ta": "உங்கள் வட்டார வளர்ச்சி அலுவலகத்தில் (ஊராட்சி ஒன்றிய அலுவலகம்) விண்ணப்பியுங்கள்.",
+   "hi": "अपने ब्लॉक विकास कार्यालय (पंचायत यूनियन कार्यालय) में आवेदन करें।"
+  }
+ }
+}

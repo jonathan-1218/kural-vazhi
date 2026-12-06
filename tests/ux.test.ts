@@ -33,18 +33,18 @@ test("step count comes from what is still needed", () => {
 });
 
 test("why-you-match uses only facts the person gave", () => {
-  const farmer = { occupation: "farmer" as const, income: "low" as const };
-  assert.equal(whyMatch(scheme("pm-kisan"), farmer, "en", "Because"), "Because: farmer, family income not high");
+  const farmer = { occupation: "farmer" as const, income: "low" as const, landAcres: 2 };
+  assert.equal(whyMatch(scheme("pm-kisan"), farmer, "en", "Because"), "Because: farmer, owns farmland");
   assert.equal(whyMatch(scheme("pm-kisan"), {}, "en", "Because"), undefined, "no facts, no reason");
-  assert.equal(whyMatch(scheme("apy"), { age: 34, income: "low" }, "en", "Because"), "Because: family income not high, age 34 (18 to 40)");
-  assert.equal(whyMatch(scheme("apy"), { income: "low" }, "en", "Because"), "Because: family income not high", "age is not invented");
-  assert.equal(whyMatch(scheme("scss"), { elderly: true }, "en", "Because"), "Because: senior citizen");
-  assert.match(whyMatch(scheme("pmjdy"), {}, "ta", "காரணம்") ?? "", /^காரணம்: /);
-  assert.match(whyMatch(scheme("pm-jay"), { income: "low" }, "hi", "कारण") ?? "", /कम पारिवारिक आमदनी/);
+  assert.equal(whyMatch(scheme("apy"), { age: 34 }, "en", "Because"), "Because: age 34 (18 to 40)");
+  assert.equal(whyMatch(scheme("apy"), { income: "low" }, "en", "Because"), undefined, "age is not invented");
+  assert.equal(whyMatch(scheme("tn-old-age-pension"), { elderly: true, income: "low" }, "en", "Because"), "Because: senior citizen, low family income");
+  assert.match(whyMatch(scheme("tn-widow-pension"), { widow: true, state: "TN" }, "ta", "காரணம்") ?? "", /^காரணம்: .*கணவரை இழந்தவர்/);
 });
 
-test("every scheme names the facts its rule checks", () => assert.ok(SCHEMES.every((s) => s.basis.length > 0)));
-
+test("every scheme has data the matcher can use and the person can act on", () => {
+  for (const s of SCHEMES) assert.ok(s.apply.en && s.category, s.id);
+});
 
 test("static a11y/PWA guards: reduced-motion scroll and splash, live 'I heard', dark placeholder, SW timeout, dialog opener", () => {
   assert.match(src("src/App.tsx"), /prefers-reduced-motion: reduce/);
@@ -63,11 +63,12 @@ test("what they are looking for: spoken in three languages, and results only sho
   assert.equal(parseNeed("number three"), "health");
   assert.equal(parseNeed("5"), "education");
   const farmer = { name: "A", age: 50, occupation: "farmer" as const, landAcres: 2, income: "low" as const, state: "other" as const };
-  const farm = matchSchemes({ ...farmer, need: "farm" }).map((s) => s.id);
-  assert.ok(farm.includes("pm-kisan") && farm.every((id) => ["pm-kisan", "pmfby", "kcc"].includes(id)), farm.join());
-  assert.ok(matchSchemes({ ...farmer, need: "any" }).length >= farm.length);
-  assert.equal(matchSchemes({ ...farmer, need: "housing" }, 5).every((s) => s.id === "pmay-g"), true);
-  for (const n of NEEDS) for (const id of n.schemes) assert.ok(SCHEMES.some((s) => s.id === id), `${n.id}: unknown scheme ${id}`);
+  const farm = matchSchemes({ ...farmer, need: "farm" }, 99);
+  assert.ok(farm.some((x) => x.id === "pm-kisan") && farm.every((x) => x.category === "farmers" || ["tn-pcard-animal-husbandry", "pmmsy"].includes(x.id)), farm.map((x) => x.id).join());
+  assert.ok(matchSchemes({ ...farmer, need: "any" }, 99).length >= farm.length);
+  assert.ok(matchSchemes({ ...farmer, need: "housing" }, 99).every((x) => x.category === "housing" || x.id === "tn-fishermen-housing"));
+  for (const n of NEEDS) for (const id of n.schemes ?? []) assert.ok(SCHEMES.some((s) => s.id === id), `${n.id}: unknown scheme ${id}`);
+  for (const n of NEEDS) for (const c of n.categories) assert.ok(SCHEMES.some((s) => s.category === c), `${n.id}: unknown category ${c}`);
 });
 test("one-trip plan: shared documents are listed once, most shared first", () => {
   const plan = tripPlan([scheme("pm-kisan"), scheme("pmfby"), scheme("kcc")], "en");

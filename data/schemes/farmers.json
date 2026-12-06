@@ -1,0 +1,165 @@
+[
+  {
+    "id": "pm-kisan", "category": "farmers", "level": "central", "state": null,
+    "name": { "en": "PM-KISAN (income support for farmers)", "ta": "பிஎம்-கிசான் (விவசாயிகளுக்கு வருமான உதவி)", "hi": "पीएम-किसान (किसानों को आय सहायता)" },
+    "benefit": {
+      "en": "6,000 rupees a year for farmer families who own farmland, paid into the bank account in three instalments of 2,000.",
+      "ta": "நிலம் உள்ள விவசாயக் குடும்பங்களுக்கு ஆண்டுக்கு 6,000 ரூபாய்; 2,000 ரூபாய் வீதம் மூன்று தவணைகளாக வங்கிக் கணக்கில் வரும்.",
+      "hi": "जिन किसान परिवारों के नाम खेती की ज़मीन है, उन्हें साल में 6,000 रुपये, 2,000 की तीन किस्तों में सीधे बैंक खाते में।"
+    },
+    "eligibility": { "occupations": ["farmer"], "landOwner": true },
+    "conditions": [
+      { "en": "No one in the family paid income tax last year, holds a constitutional post, or is a government employee (Group D excepted)", "ta": "குடும்பத்தில் யாரும் கடந்த ஆண்டு வருமான வரி கட்டியிருக்கக் கூடாது, அரசு ஊழியராக (D பிரிவு தவிர) இருக்கக் கூடாது", "hi": "परिवार में किसी ने पिछले साल आयकर न भरा हो, न कोई सरकारी कर्मचारी हो (ग्रुप डी छोड़कर)" }
+    ],
+    "documents": ["aadhaar", "land", "bank"],
+    "howToApply": "csc",
+    "officialPortal": "https://pmkisan.gov.in", "sourceUrl": "https://www.myscheme.gov.in/schemes/pm-kisan",
+    "lastVerified": "2026-12-06", "confidence": "high", "needsVerification": false, "notes": ""
+  },
+  {
+    "id": "pmfby", "category": "farmers", "level": "central", "state": null,
+    "name": { "en": "PM Fasal Bima Yojana (crop insurance)", "ta": "பிரதமரின் பயிர்க் காப்பீட்டுத் திட்டம் (PMFBY)", "hi": "प्रधानमंत्री फसल बीमा योजना" },
+    "benefit": {
+      "en": "Insurance if your crop is lost to flood, drought, storm, pests or disease. You pay at most 2% of the cover for kharif crops, 1.5% for rabi crops and 5% for commercial or horticulture crops; the government pays the rest.",
+      "ta": "வெள்ளம், வறட்சி, புயல், பூச்சி, நோயால் பயிர் அழிந்தால் காப்பீடு. விவசாயி செலுத்துவது அதிகபட்சம் குறுவை (காரீஃப்) பயிருக்கு 2%, ரபி பயிருக்கு 1.5%, வணிக / தோட்டக்கலைப் பயிருக்கு 5%; மீதியை அரசு செலுத்தும்.",
+      "hi": "बाढ़, सूखा, आँधी, कीट या रोग से फसल खराब होने पर बीमा। किसान खरीफ में ज़्यादा से ज़्यादा 2%, रबी में 1.5% और नकदी या बागवानी फसल में 5% प्रीमियम देता है; बाकी सरकार देती है।"
+    },
+    "eligibility": { "occupations": ["farmer"] },
+    "conditions": [
+      { "en": "You grow a notified crop in a notified area and enrol before the cut-off date of the season (tenant farmers and sharecroppers too)", "ta": "அறிவிக்கப்பட்ட பகுதியில் அறிவிக்கப்பட்ட பயிர் சாகுபடி செய்து, பருவத்தின் கடைசி தேதிக்கு முன் சேர வேண்டும் (குத்தகை, பங்குப் பயிர் விவசாயிகளும் சேரலாம்)", "hi": "अधिसूचित इलाके में अधिसूचित फसल उगाते हों और सीज़न की आख़िरी तारीख़ से पहले जुड़ें (बटाईदार और किराए पर खेती करने वाले भी)" }
+    ],
+    "documents": ["photo", "id", "address", "landOrLease", "bank", { "en": "Declaration of the crop sown", "ta": "பயிரிட்ட பயிர் பற்றிய உறுதிமொழி", "hi": "बोई गई फसल की घोषणा" }],
+    "howToApply": { "en": "Enrol through your bank, cooperative society, a Common Service Centre or pmfby.gov.in before the season's last date.", "ta": "பருவத்தின் கடைசி தேதிக்கு முன் உங்கள் வங்கி, கூட்டுறவுச் சங்கம், பொது சேவை மையம் அல்லது pmfby.gov.in மூலம் சேருங்கள்.", "hi": "सीज़न की आख़िरी तारीख़ से पहले अपने बैंक, सहकारी समिति, कॉमन सर्विस सेंटर या pmfby.gov.in से जुड़ें।" },
+    "officialPortal": "https://pmfby.gov.in", "sourceUrl": "https://www.myscheme.gov.in/schemes/pmfby",
+    "lastVerified": "2026-12-06", "confidence": "high", "needsVerification": false, "notes": "Farmers in North-Eastern states, J&K and Himachal Pradesh pay no premium (per source)."
+  },
+  {
+    "id": "kcc", "category": "farmers", "level": "central", "state": null,
+    "name": { "en": "Kisan Credit Card (farm loans)", "ta": "கிசான் கிரெடிட் கார்டு (விவசாயக் கடன் அட்டை)", "hi": "किसान क्रेडिट कार्ड (खेती का कर्ज़)" },
+    "benefit": {
+      "en": "A card for short-term farm loans from banks. With the government's interest help and prompt repayment, the effective rate can come down to 4% a year.",
+      "ta": "வங்கியில் குறுகியகால விவசாயக் கடன் பெறும் அட்டை. அரசின் வட்டி உதவியுடன் சரியான நேரத்தில் திருப்பிச் செலுத்தினால் வட்டி ஆண்டுக்கு 4% வரை குறையும்.",
+      "hi": "बैंक से खेती के छोटे कर्ज़ का कार्ड। सरकार की ब्याज मदद और समय पर चुकाने पर ब्याज घटकर साल का 4% तक हो सकता है।"
+    },
+    "eligibility": { "occupations": ["farmer", "fisher", "livestock_farmer"] },
+    "conditions": [
+      { "en": "Owner farmer, tenant farmer, oral lessee, sharecropper, or a farmer group (SHG / JLG)", "ta": "சொந்த நில விவசாயி, குத்தகை / வாய்மொழிக் குத்தகை விவசாயி, பங்குப் பயிர் விவசாயி அல்லது விவசாயக் குழு", "hi": "ज़मीन के मालिक, किराए या बटाई पर खेती करने वाले किसान, या किसान समूह" }
+    ],
+    "documents": ["id", "address", "photo", { "en": "Proof of landholding certified by revenue officials, and the crops you grow", "ta": "வருவாய்த் துறை சான்றளித்த நில ஆவணம், பயிரிடும் பயிர் விவரம்", "hi": "राजस्व विभाग से प्रमाणित ज़मीन के कागज़ और फसलों का ब्योरा" }],
+    "howToApply": { "en": "Fill the KCC form at any bank branch, cooperative bank or regional rural bank.", "ta": "எந்த வங்கிக் கிளை, கூட்டுறவு வங்கி அல்லது கிராம வங்கியிலும் KCC படிவம் நிரப்புங்கள்.", "hi": "किसी भी बैंक शाखा, सहकारी बैंक या ग्रामीण बैंक में KCC फ़ॉर्म भरें।" },
+    "officialPortal": null, "sourceUrl": "https://www.myscheme.gov.in/schemes/kcc",
+    "lastVerified": "2026-12-06", "confidence": "high", "needsVerification": false, "notes": "Loan limit is set by the bank from the crop's scale of finance; not stated here."
+  },
+  {
+    "id": "smam", "category": "farmers", "level": "central", "state": null,
+    "name": { "en": "Farm machinery subsidy (Sub-Mission on Agricultural Mechanization)", "ta": "வேளாண் இயந்திர மானியம் (SMAM)", "hi": "कृषि यंत्र सब्सिडी (कृषि यंत्रीकरण उप-मिशन)" },
+    "benefit": {
+      "en": "A subsidy of 50 to 80 percent on buying farm machines and tools, with priority for small, marginal and women farmers.",
+      "ta": "விவசாய இயந்திரங்கள், கருவிகள் வாங்க 50 முதல் 80 சதவீதம் வரை மானியம்; சிறு, குறு, பெண் விவசாயிகளுக்கு முன்னுரிமை.",
+      "hi": "खेती की मशीन और औज़ार खरीदने पर 50 से 80 प्रतिशत तक सब्सिडी; छोटे, सीमांत और महिला किसानों को प्राथमिकता।"
+    },
+    "eligibility": { "occupations": ["farmer"], "landOwner": true },
+    "conditions": [
+      { "en": "You have not taken a machinery subsidy under another central scheme", "ta": "வேறு மத்திய திட்டத்தில் இயந்திர மானியம் பெற்றிருக்கக் கூடாது", "hi": "किसी और केंद्रीय योजना से मशीन की सब्सिडी न ली हो" }
+    ],
+    "documents": ["aadhaar", "photo", "land", "bank", "id", { "en": "Caste certificate (only for SC / ST / OBC)", "ta": "சாதிச் சான்றிதழ் (SC / ST / OBC மட்டும்)", "hi": "जाति प्रमाण पत्र (केवल SC / ST / OBC)" }],
+    "howToApply": { "en": "Register as a farmer on agrimachinery.nic.in and apply for the machine; a Common Service Centre can help.", "ta": "agrimachinery.nic.in இல் விவசாயியாகப் பதிவு செய்து இயந்திரத்துக்கு விண்ணப்பியுங்கள்; பொது சேவை மையம் உதவும்.", "hi": "agrimachinery.nic.in पर किसान के रूप में पंजीकरण कर मशीन के लिए आवेदन करें; कॉमन सर्विस सेंटर मदद करेगा।" },
+    "officialPortal": "https://agrimachinery.nic.in", "sourceUrl": "https://www.myscheme.gov.in/schemes/smam",
+    "lastVerified": "2026-12-06", "confidence": "medium", "needsVerification": false, "notes": "Exact subsidy % depends on machine, farmer category and state."
+  },
+  {
+    "id": "pm-kusum", "category": "farmers", "level": "central", "state": null,
+    "name": { "en": "PM-KUSUM (solar pumps for farmers)", "ta": "பிஎம்-குசும் (விவசாயிகளுக்கு சூரிய ஒளி பம்ப்)", "hi": "पीएम-कुसुम (किसानों के लिए सोलर पंप)" },
+    "benefit": {
+      "en": "Help to install a solar irrigation pump or a small solar plant on your land, so you save diesel and can sell extra power. How much of the cost is covered depends on the component and your state.",
+      "ta": "உங்கள் நிலத்தில் சூரிய ஒளி பாசன பம்ப் அல்லது சிறு சூரிய மின் நிலையம் அமைக்க உதவி; டீசல் செலவு குறையும், கூடுதல் மின்சாரத்தை விற்கலாம். செலவில் எவ்வளவு கிடைக்கும் என்பது பிரிவையும் மாநிலத்தையும் பொறுத்தது.",
+      "hi": "अपनी ज़मीन पर सोलर सिंचाई पंप या छोटा सोलर प्लांट लगाने में मदद, जिससे डीज़ल बचे और ज़्यादा बिजली बेच सकें। कितना खर्च मिलेगा यह घटक और राज्य पर निर्भर है।"
+    },
+    "eligibility": { "occupations": ["farmer"] },
+    "conditions": [],
+    "documents": ["aadhaar", "land", "bank", "selfDeclaration", "mobile", "photo"],
+    "howToApply": { "en": "Apply on your state's PM-KUSUM portal (via the state energy or agriculture department); the national portal lists them.", "ta": "உங்கள் மாநில PM-KUSUM இணையதளத்தில் (மாநில எரிசக்தி / வேளாண் துறை) விண்ணப்பியுங்கள்; தேசிய இணையதளம் அவற்றைப் பட்டியலிடுகிறது.", "hi": "अपने राज्य के PM-KUSUM पोर्टल (राज्य ऊर्जा या कृषि विभाग) पर आवेदन करें; राष्ट्रीय पोर्टल पर सूची है।" },
+    "officialPortal": "https://pmkusum.mnre.gov.in", "sourceUrl": "https://www.myscheme.gov.in/schemes/pm-kusum",
+    "lastVerified": "2026-12-06", "confidence": "medium", "needsVerification": true,
+    "notes": "myScheme states 60% subsidy + 30% loan; the official MNRE split differs by component and state, so the exact share is left for the office to confirm."
+  },
+  {
+    "id": "tn-plant-protection-equipment", "category": "farmers", "level": "state", "state": "TN",
+    "name": { "en": "Plant protection equipment subsidy (Tamil Nadu)", "ta": "கைத்தெளிப்பான் போன்ற பயிர்ப் பாதுகாப்புக் கருவி மானியம் (தமிழ்நாடு)", "hi": "फसल सुरक्षा उपकरण सब्सिडी (तमिलनाडु)" },
+    "benefit": {
+      "en": "Half the cost of a manually operated sprayer or other plant protection equipment, up to 800 rupees, for farmers who raise pulse seed farms.",
+      "ta": "பயறு விதைப் பண்ணை அமைக்கும் விவசாயிகளுக்கு, கையால் இயக்கும் தெளிப்பான் போன்ற கருவியின் விலையில் பாதி, அதிகபட்சம் 800 ரூபாய்.",
+      "hi": "दाल के बीज-खेत लगाने वाले किसानों को हाथ से चलने वाले स्प्रेयर जैसे उपकरण की आधी कीमत, ज़्यादा से ज़्यादा 800 रुपये।"
+    },
+    "eligibility": { "occupations": ["farmer"] },
+    "conditions": [
+      { "en": "You raise a seed farm with a pulse crop", "ta": "பயறு வகைப் பயிரில் விதைப் பண்ணை அமைத்திருக்க வேண்டும்", "hi": "दाल की फसल का बीज-खेत लगाया हो" }
+    ],
+    "documents": ["id", "land", { "en": "Bill for the equipment you bought", "ta": "வாங்கிய கருவியின் ரசீது", "hi": "खरीदे गए उपकरण का बिल" }, "bank"],
+    "howToApply": "agri_tn",
+    "officialPortal": "https://www.tn.gov.in/scheme/data_view/7070", "sourceUrl": "https://www.myscheme.gov.in/schemes/domoppe",
+    "lastVerified": "2026-12-06", "confidence": "high", "needsVerification": false, "notes": "24% of allocation reserved for SC/ST, 20% for women farmers (per source FAQ)."
+  },
+  {
+    "id": "tn-oilseed-certified-seeds", "category": "farmers", "level": "state", "state": "TN",
+    "name": { "en": "Certified oilseed seed subsidy (Tamil Nadu)", "ta": "சான்று பெற்ற எண்ணெய் வித்து விதை மானியம் (தமிழ்நாடு)", "hi": "प्रमाणित तिलहन बीज सब्सिडी (तमिलनाडु)" },
+    "benefit": {
+      "en": "Half the seed cost, up to 1,200 rupees a quintal, for farmers who produce foundation and certified oilseed seed and supply it to the Agriculture Department.",
+      "ta": "வேளாண் துறைக்கு ஆதார / சான்று விதை உற்பத்தி செய்து வழங்கும் விவசாயிகளுக்கு, எண்ணெய் வித்து விதை விலையில் பாதி, குவிண்டாலுக்கு அதிகபட்சம் 1,200 ரூபாய்.",
+      "hi": "कृषि विभाग को आधार और प्रमाणित तिलहन बीज बनाकर देने वाले किसानों को बीज की आधी कीमत, ज़्यादा से ज़्यादा 1,200 रुपये प्रति क्विंटल।"
+    },
+    "eligibility": { "occupations": ["farmer"] },
+    "conditions": [
+      { "en": "You produce foundation or certified seed and supply it to the Department", "ta": "ஆதார / சான்று விதை உற்பத்தி செய்து துறைக்கு வழங்க வேண்டும்", "hi": "आधार या प्रमाणित बीज बनाकर विभाग को देते हों" }
+    ],
+    "documents": ["id", "landOrLease", { "en": "Seed purchase receipt and seed supply certificate", "ta": "விதை வாங்கிய ரசீது, விதை வழங்கிய சான்று", "hi": "बीज खरीद की रसीद और बीज आपूर्ति का प्रमाण" }, "bank"],
+    "howToApply": "agri_tn",
+    "officialPortal": "https://www.tn.gov.in/scheme/data_view/7613", "sourceUrl": "https://www.myscheme.gov.in/schemes/docsos",
+    "lastVerified": "2026-12-06", "confidence": "high", "needsVerification": false, "notes": ""
+  },
+  {
+    "id": "tn-pcard-tractor", "category": "farmers", "level": "state", "state": "TN",
+    "name": { "en": "Cooperative bank loan for a tractor (Tamil Nadu PCARD Bank)", "ta": "டிராக்டர் வாங்க கூட்டுறவு வங்கிக் கடன் (தமிழ்நாடு)", "hi": "ट्रैक्टर के लिए सहकारी बैंक कर्ज़ (तमिलनाडु)" },
+    "benefit": {
+      "en": "A loan for up to 90% of the price of a tractor from the Primary Cooperative Agriculture and Rural Development Bank. Ask the bank for the current interest rate.",
+      "ta": "தொடக்க கூட்டுறவு வேளாண்மை மற்றும் ஊரக வளர்ச்சி வங்கியில் டிராக்டர் விலையில் 90% வரை கடன். தற்போதைய வட்டி விகிதத்தை வங்கியில் கேளுங்கள்.",
+      "hi": "प्राथमिक सहकारी कृषि और ग्रामीण विकास बैंक से ट्रैक्टर की कीमत का 90% तक कर्ज़। मौजूदा ब्याज दर बैंक से पूछें।"
+    },
+    "eligibility": { "occupations": ["farmer"] },
+    "conditions": [],
+    "documents": ["id", "address", "landOrLease", "quotation"],
+    "howToApply": "pcard_tn",
+    "officialPortal": "https://www.tn.gov.in/scheme/data_view/3553", "sourceUrl": "https://www.myscheme.gov.in/schemes/pcardftc",
+    "lastVerified": "2026-12-06", "confidence": "high", "needsVerification": false, "notes": "Source quotes 11%-12.25% interest, subject to change; not repeated in the app."
+  },
+  {
+    "id": "tn-pcard-power-tiller", "category": "farmers", "level": "state", "state": "TN",
+    "name": { "en": "Cooperative bank loan for a power tiller (Tamil Nadu PCARD Bank)", "ta": "பவர் டில்லர் வாங்க கூட்டுறவு வங்கிக் கடன் (தமிழ்நாடு)", "hi": "पावर टिलर के लिए सहकारी बैंक कर्ज़ (तमिलनाडु)" },
+    "benefit": {
+      "en": "A loan for up to 90% of the price of a power tiller from the Primary Cooperative Agriculture and Rural Development Bank. Ask the bank for the current interest rate.",
+      "ta": "தொடக்க கூட்டுறவு வேளாண்மை மற்றும் ஊரக வளர்ச்சி வங்கியில் பவர் டில்லர் விலையில் 90% வரை கடன். தற்போதைய வட்டி விகிதத்தை வங்கியில் கேளுங்கள்.",
+      "hi": "प्राथमिक सहकारी कृषि और ग्रामीण विकास बैंक से पावर टिलर की कीमत का 90% तक कर्ज़। मौजूदा ब्याज दर बैंक से पूछें।"
+    },
+    "eligibility": { "occupations": ["farmer"] },
+    "conditions": [],
+    "documents": ["id", "address", { "en": "Proof that you farm (if asked)", "ta": "விவசாயம் செய்வதற்கான சான்று (கேட்டால்)", "hi": "खेती करने का प्रमाण (माँगने पर)" }],
+    "howToApply": "pcard_tn",
+    "officialPortal": null, "sourceUrl": "https://www.myscheme.gov.in/schemes/pcardbpt",
+    "lastVerified": "2026-12-06", "confidence": "high", "needsVerification": false, "notes": ""
+  },
+  {
+    "id": "tn-pcard-minor-irrigation", "category": "farmers", "level": "state", "state": "TN",
+    "name": { "en": "Cooperative bank loan for minor irrigation (Tamil Nadu PCARD Bank)", "ta": "சிறு பாசன வசதிக்கு கூட்டுறவு வங்கிக் கடன் (தமிழ்நாடு)", "hi": "छोटी सिंचाई के लिए सहकारी बैंक कर्ज़ (तमिलनाडु)" },
+    "benefit": {
+      "en": "A loan of 65,000 to 1,20,000 rupees for minor irrigation work such as a well or pump set. Ask the bank for the current interest rate.",
+      "ta": "கிணறு, பம்ப்செட் போன்ற சிறு பாசன வேலைக்கு 65,000 முதல் 1,20,000 ரூபாய் வரை கடன். தற்போதைய வட்டி விகிதத்தை வங்கியில் கேளுங்கள்.",
+      "hi": "कुआँ या पंपसेट जैसे छोटे सिंचाई कामों के लिए 65,000 से 1,20,000 रुपये तक कर्ज़। मौजूदा ब्याज दर बैंक से पूछें।"
+    },
+    "eligibility": { "occupations": ["farmer"] },
+    "conditions": [],
+    "documents": ["id", "address", "landOrLease"],
+    "howToApply": "pcard_tn",
+    "officialPortal": "https://www.tn.gov.in/scheme/data_view/3549", "sourceUrl": "https://www.myscheme.gov.in/schemes/pcardmi",
+    "lastVerified": "2026-12-06", "confidence": "high", "needsVerification": false, "notes": "No income criterion (per source FAQ)."
+  }
+]

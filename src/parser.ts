@@ -330,6 +330,19 @@ const STUDENT = ["படிக்கிற", "படிக்கும்", "ப
 const GIRL = ["பொண்ணு", "பெண்", "மகள", "பொண்", "daughter", "girl", "daughter", "girl", "बेटी", "लड़की", "beti", "ladki"];
 const WIDOW = ["விதவை", "widow", "विधवा", "vidhwa"];
 const ELDERLY = ["pensioner", "retired", "old age", "senior citizen", "बूढ़े", "बूढ़ा", "बुढ़ापा", "budha", "ரிட்டயர்","முதியவ", "வயதானவ", "வயசான", "பெரியவங்க", "senior", "elderly", "बुज़ुर्ग", "बुजुर्ग", "वृद्ध"];
+const FEMALE = ["woman", "women", "lady", "female", "mother", "housewife", "பெண்", "அம்மா", "இல்லத்தரசி", "महिला", "औरत", "माँ", "गृहिणी", "aurat", "mahila"];
+const MALE = ["father", "husband", "ஆண்", "அப்பா", "पुरुष", "आदमी", "पिता", "aadmi"];
+const TRANS = ["transgender", "திருநங்கை", "திருநம்பி", "किन्नर", "ट्रांसजेंडर", "thirunangai"];
+const DISABLED = ["disab", "handicap", "blind", "deaf", "wheelchair", "மாற்றுத்திறன", "ஊனம", "ஊனமுற்ற", "பார்வையற்ற", "दिव्यांग", "विकलांग", "viklang", "divyang"];
+const PREGNANT = ["pregnan", "expecting", "கர்ப்ப", "கர்ப்பிணி", "गर्भवती", "प्रेग्नेंट", "garbhvati"];
+const COMMUNITY: Array<[NonNullable<Profile["community"]>, string[], string[]]> = [
+  ["SC", ["ஆதிதிராவிட", "dalit", "दलित", "scheduled caste", "अनुसूचित जाति"], ["sc"]],
+  ["ST", ["பழங்குடி", "tribal", "adivasi", "आदिवासी", "scheduled tribe", "अनुसूचित जनजाति"], ["st"]],
+  ["MBC", ["மிகப் பிற்படுத்த", "மிகப்பிற்படுத்த", "most backward"], ["mbc"]],
+  ["DNC", ["சீர்மரபின", "denotified"], ["dnc"]],
+  ["BC", ["பிற்படுத்த", "backward", "पिछड़ा", "ओबीसी"], ["bc", "obc"]],
+  ["minority", ["minority", "சிறுபான்மை", "अल्पसंख्यक", "muslim", "christian", "முஸ்லிம்", "கிறிஸ்தவ", "मुस्लिम", "ईसाई"], []],
+];
 const OTHER = ["வேறு", "other", "housewife", "homemaker", "இல்லத்தரசி", "गृहिणी", "unemployed"];
 
 const LOW_START = ["थोड़ी", "thodi", "kamzor", "कमज़ोर", "கம்மி", "குறைச்ச", "கொஞ்ச", "குறைவ", "குறைந்த", "ஏழை", "வறுமை", "little", "hardly", "meagre", "meager", "poor", "गरीब", "garib", "gareeb"];
@@ -378,6 +391,18 @@ export function parseProfile(text: string): Profile {
   }
   if (anyToken(toks, GIRL)) p.girlChild = true;
 
+  if (anyToken(toks, TRANS, undefined, false)) p.gender = "transgender";
+  else if (anyToken(toks, FEMALE, undefined, false) && !anyToken(toks, GIRL, undefined, false)) p.gender = "female";
+  else if (anyToken(toks, MALE, ["man", "male"], false)) p.gender = "male";
+  if (p.widow) p.gender = "female";
+  if (anyToken(toks, DISABLED, undefined, false)) {
+    p.disability = true;
+    const pc = str.match(/(\d{2,3})\s*(%|percent|சதவீத|प्रतिशत)/);
+    if (pc && +pc[1] <= 100) p.disabilityPercent = +pc[1];
+  }
+  if (anyToken(toks, PREGNANT, undefined, false)) { p.pregnant = true; p.gender = "female"; }
+  const multi = ` ${str} `;
+  for (const [c, starts, exact] of COMMUNITY) if (starts.some((w) => multi.includes(w)) || anyToken(toks, [], exact, false)) { p.community = c; break; }
   const income = parseIncome(text);
   if (income) p.income = income;
   const state = parseState(text);

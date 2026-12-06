@@ -1,0 +1,440 @@
+[
+ {
+  "id": "tn-old-age-pension",
+  "category": "pension",
+  "level": "state",
+  "state": "TN",
+  "name": {
+   "en": "Old age pension (Tamil Nadu)",
+   "ta": "முதியோர் ஓய்வூதியம் (தமிழ்நாடு)",
+   "hi": "वृद्धावस्था पेंशन (तमिलनाडु)"
+  },
+  "benefit": {
+   "en": "1,000 rupees a month, a free dhoti or saree at Pongal and Deepavali, and free rice at the Anganwadi centre.",
+   "ta": "மாதம் 1,000 ரூபாய், பொங்கல் மற்றும் தீபாவளிக்கு இலவச வேட்டி அல்லது சேலை, அங்கன்வாடியில் இலவச அரிசி.",
+   "hi": "हर महीने 1,000 रुपये, पोंगल और दीपावली पर मुफ़्त धोती या साड़ी, और आंगनवाड़ी में मुफ़्त चावल।"
+  },
+  "eligibility": {
+   "minAge": 60,
+   "bpl": true
+  },
+  "conditions": [
+   {
+    "en": "You have no one to support you (destitute)",
+    "ta": "உங்களைக் கவனிக்க யாரும் இல்லாதவராக இருக்க வேண்டும்",
+    "hi": "आपकी देखभाल करने वाला कोई न हो (निराश्रित)"
+   }
+  ],
+  "documents": [
+   "photo",
+   "aadhaar",
+   "age",
+   "ration",
+   "selfDeclaration",
+   "id"
+  ],
+  "howToApply": "csc_tn",
+  "officialPortal": "https://www.tnsocialwelfare.tn.gov.in",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/ignoapstn",
+  "lastVerified": "2026-12-06",
+  "confidence": "high",
+  "needsVerification": false,
+  "notes": "Tamil Nadu top-up of the central NSAP old age pension."
+ },
+ {
+  "id": "tn-widow-pension",
+  "category": "pension",
+  "level": "state",
+  "state": "TN",
+  "name": {
+   "en": "Widow pension (Tamil Nadu)",
+   "ta": "விதவை ஓய்வூதியம் (தமிழ்நாடு)",
+   "hi": "विधवा पेंशन (तमिलनाडु)"
+  },
+  "benefit": {
+   "en": "1,000 rupees a month, a free saree at Pongal and Deepavali, and free rice at the Anganwadi centre.",
+   "ta": "மாதம் 1,000 ரூபாய், பொங்கல் மற்றும் தீபாவளிக்கு இலவச சேலை, அங்கன்வாடியில் இலவச அரிசி.",
+   "hi": "हर महीने 1,000 रुपये, पोंगल और दीपावली पर मुफ़्त साड़ी, और आंगनवाड़ी में मुफ़्त चावल।"
+  },
+  "eligibility": {
+   "widow": true,
+   "minAge": 40,
+   "bpl": true
+  },
+  "conditions": [
+   {
+    "en": "You have no one to support you (destitute)",
+    "ta": "உங்களைக் கவனிக்க யாரும் இல்லாதவராக இருக்க வேண்டும்",
+    "hi": "आपकी देखभाल करने वाला कोई न हो (निराश्रित)"
+   }
+  ],
+  "documents": [
+   "photo",
+   "aadhaar",
+   "age",
+   "ration",
+   "deathHusband",
+   "selfDeclaration"
+  ],
+  "howToApply": "csc_tn",
+  "officialPortal": "https://www.tnsocialwelfare.tn.gov.in",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/ignwpstn",
+  "lastVerified": "2026-12-06",
+  "confidence": "high",
+  "needsVerification": false,
+  "notes": ""
+ },
+ {
+  "id": "tn-deserted-wives-pension",
+  "category": "pension",
+  "level": "state",
+  "state": "TN",
+  "name": {
+   "en": "Pension for destitute or deserted wives (Tamil Nadu)",
+   "ta": "கைவிடப்பட்ட மனைவியருக்கான ஓய்வூதியம் (தமிழ்நாடு)",
+   "hi": "परित्यक्त पत्नियों के लिए पेंशन (तमिलनाडु)"
+  },
+  "benefit": {
+   "en": "1,000 rupees a month, a free saree at Pongal and Deepavali, and free rice at the Anganwadi centre.",
+   "ta": "மாதம் 1,000 ரூபாய், பொங்கல் மற்றும் தீபாவளிக்கு இலவச சேலை, அங்கன்வாடியில் இலவச அரிசி.",
+   "hi": "हर महीने 1,000 रुपये, पोंगल और दीपावली पर मुफ़्त साड़ी, और आंगनवाड़ी में मुफ़्त चावल।"
+  },
+  "eligibility": {
+   "gender": "female",
+   "minAge": 30
+  },
+  "conditions": [
+   {
+    "en": "Legally divorced, or deserted by your husband for at least 5 years",
+    "ta": "சட்டப்படி விவாகரத்து ஆனவர், அல்லது கணவரால் குறைந்தது 5 ஆண்டுகள் கைவிடப்பட்டவர்",
+    "hi": "कानूनी तलाक हुआ हो, या पति ने कम से कम 5 साल से छोड़ रखा हो"
+   },
+   {
+    "en": "Your fixed assets are worth no more than 1 lakh rupees",
+    "ta": "உங்கள் அசையாச் சொத்து மதிப்பு 1 லட்சம் ரூபாய்க்கு மேல் இருக்கக் கூடாது",
+    "hi": "आपकी अचल संपत्ति 1 लाख रुपये से ज़्यादा की न हो"
+   }
+  ],
+  "documents": [
+   "photo",
+   "aadhaar",
+   "age",
+   "ration",
+   {
+    "en": "Legal separation certificate from the court",
+    "ta": "நீதிமன்றம் வழங்கிய பிரிவுச் சான்று",
+    "hi": "अदालत से कानूनी अलगाव का प्रमाणपत्र"
+   },
+   "selfDeclaration"
+  ],
+  "howToApply": "csc_tn",
+  "officialPortal": "https://www.tnsocialwelfare.tn.gov.in",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/ddwps",
+  "lastVerified": "2026-12-06",
+  "confidence": "high",
+  "needsVerification": false,
+  "notes": ""
+ },
+ {
+  "id": "nsap-old-age",
+  "category": "pension",
+  "level": "central",
+  "state": null,
+  "name": {
+   "en": "National old age pension (NSAP)",
+   "ta": "தேசிய முதியோர் ஓய்வூதியம் (NSAP)",
+   "hi": "राष्ट्रीय वृद्धावस्था पेंशन (NSAP)"
+  },
+  "benefit": {
+   "en": "The central share is 200 rupees a month up to age 79 and 500 rupees from age 80. Most states add their own amount on top.",
+   "ta": "மத்திய அரசின் பங்கு 79 வயது வரை மாதம் 200 ரூபாய், 80 வயது முதல் 500 ரூபாய். பெரும்பாலான மாநிலங்கள் இதற்கு மேல் தங்கள் தொகையைச் சேர்க்கின்றன.",
+   "hi": "केंद्र का हिस्सा 79 साल तक हर महीने 200 रुपये और 80 साल से 500 रुपये। ज़्यादातर राज्य इसमें अपनी रकम जोड़ते हैं।"
+  },
+  "eligibility": {
+   "minAge": 60,
+   "bpl": true
+  },
+  "conditions": [],
+  "documents": [
+   "residence",
+   "address",
+   "age",
+   "aadhaar",
+   "bank",
+   "ration"
+  ],
+  "howToApply": "dswo",
+  "officialPortal": "https://nsap.nic.in",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/nsap-ignoaps",
+  "lastVerified": "2026-12-06",
+  "confidence": "high",
+  "needsVerification": false,
+  "notes": "Outside Tamil Nadu, the state adds its own share; amount varies by state."
+ },
+ {
+  "id": "nsap-widow",
+  "category": "pension",
+  "level": "central",
+  "state": null,
+  "name": {
+   "en": "National widow pension (NSAP)",
+   "ta": "தேசிய விதவை ஓய்வூதியம் (NSAP)",
+   "hi": "राष्ट्रीय विधवा पेंशन (NSAP)"
+  },
+  "benefit": {
+   "en": "The central share is 300 rupees a month for widows aged 40 to 79 and 500 rupees from age 80. States add their own amount.",
+   "ta": "40 முதல் 79 வயது விதவையருக்கு மத்திய அரசின் பங்கு மாதம் 300 ரூபாய், 80 வயது முதல் 500 ரூபாய். மாநிலங்கள் தங்கள் தொகையைச் சேர்க்கின்றன.",
+   "hi": "40 से 79 साल की विधवाओं को केंद्र का हिस्सा हर महीने 300 रुपये, 80 साल से 500 रुपये। राज्य अपनी रकम जोड़ते हैं।"
+  },
+  "eligibility": {
+   "widow": true,
+   "minAge": 40,
+   "bpl": true
+  },
+  "conditions": [
+   {
+    "en": "The pension stops if you remarry or your household moves above the poverty line",
+    "ta": "மறுமணம் செய்தாலோ, குடும்பம் வறுமைக் கோட்டுக்கு மேல் சென்றாலோ ஓய்வூதியம் நிற்கும்",
+    "hi": "दोबारा शादी करने या परिवार के गरीबी रेखा से ऊपर आने पर पेंशन बंद हो जाती है"
+   }
+  ],
+  "documents": [
+   "deathHusband",
+   "bpl",
+   "age",
+   "bank"
+  ],
+  "howToApply": "dswo",
+  "officialPortal": "https://nsap.nic.in",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/ignwps",
+  "lastVerified": "2026-12-06",
+  "confidence": "high",
+  "needsVerification": false,
+  "notes": ""
+ },
+ {
+  "id": "nfbs",
+  "category": "pension",
+  "level": "central",
+  "state": null,
+  "name": {
+   "en": "National Family Benefit Scheme (death of the earning member)",
+   "ta": "தேசிய குடும்ப நல உதவித் திட்டம் (சம்பாதிப்பவர் இறந்தால்)",
+   "hi": "राष्ट्रीय परिवार लाभ योजना (कमाने वाले की मृत्यु पर)"
+  },
+  "benefit": {
+   "en": "A one-time payment of 20,000 rupees to a poor family when its main earning member dies.",
+   "ta": "ஏழைக் குடும்பத்தில் முக்கியமாகச் சம்பாதிப்பவர் இறந்தால், ஒருமுறை 20,000 ரூபாய்.",
+   "hi": "गरीब परिवार में मुख्य कमाने वाले की मृत्यु पर एक बार 20,000 रुपये।"
+  },
+  "eligibility": {
+   "bpl": true
+  },
+  "conditions": [
+   {
+    "en": "The person who died was the main earning member and was between 18 and 60 years old",
+    "ta": "இறந்தவர் குடும்பத்தின் முக்கிய வருமானம் ஈட்டியவர், வயது 18 முதல் 60க்குள்",
+    "hi": "मरने वाले परिवार के मुख्य कमाने वाले थे और उनकी उम्र 18 से 60 साल के बीच थी"
+   },
+   {
+    "en": "You are now the head of the household",
+    "ta": "இப்போது நீங்கள் குடும்பத் தலைவர்",
+    "hi": "अब आप परिवार के मुखिया हैं"
+   }
+  ],
+  "documents": [
+   "deathCert",
+   "bpl",
+   "aadhaar",
+   "bank",
+   "residence"
+  ],
+  "howToApply": "dswo",
+  "officialPortal": "https://nsap.nic.in",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/nfbs",
+  "lastVerified": "2026-12-06",
+  "confidence": "medium",
+  "needsVerification": false,
+  "notes": "myScheme page lists eligibility but its document list was not rendered; documents follow the NSAP pattern, confirm at the office."
+ },
+ {
+  "id": "scss",
+  "category": "pension",
+  "level": "central",
+  "state": null,
+  "name": {
+   "en": "Senior Citizens Savings Scheme",
+   "ta": "மூத்த குடிமக்கள் சேமிப்புத் திட்டம்",
+   "hi": "वरिष्ठ नागरिक बचत योजना"
+  },
+  "benefit": {
+   "en": "A safe government savings account for people over 60. You deposit 1,000 rupees to 15 lakh, get interest every three months, and it matures in 5 years.",
+   "ta": "60 வயதுக்கு மேற்பட்டோருக்கான பாதுகாப்பான அரசுச் சேமிப்பு. 1,000 முதல் 15 லட்சம் ரூபாய் வரை செலுத்தலாம், மூன்று மாதத்துக்கு ஒருமுறை வட்டி, 5 ஆண்டில் முதிர்வு.",
+   "hi": "60 साल से ऊपर के लोगों के लिए सुरक्षित सरकारी बचत। 1,000 से 15 लाख रुपये तक जमा करें, हर तीन महीने ब्याज मिलता है, 5 साल में परिपक्व।"
+  },
+  "eligibility": {
+   "minAge": 60
+  },
+  "conditions": [
+   {
+    "en": "Retired people aged 55 to 60 can also open one within a month of getting retirement money",
+    "ta": "55 முதல் 60 வயதில் ஓய்வு பெற்றவர்கள், ஓய்வுப் பணம் கிடைத்த ஒரு மாதத்துக்குள் தொடங்கலாம்",
+    "hi": "55 से 60 साल के सेवानिवृत्त लोग रिटायरमेंट का पैसा मिलने के एक महीने के भीतर खाता खोल सकते हैं"
+   }
+  ],
+  "documents": [
+   "aadhaar",
+   "id",
+   "address",
+   "age",
+   "photo"
+  ],
+  "howToApply": "bank",
+  "officialPortal": "https://www.indiapost.gov.in",
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/scss",
+  "lastVerified": "2026-12-06",
+  "confidence": "high",
+  "needsVerification": false,
+  "notes": "Interest rate is revised every quarter; the app does not quote it."
+ },
+ {
+  "level": "state",
+  "state": "TN",
+  "category": "pension",
+  "howToApply": "csc_tn",
+  "officialPortal": "https://www.tnsocialwelfare.tn.gov.in",
+  "lastVerified": "2026-12-06",
+  "confidence": "high",
+  "needsVerification": false,
+  "notes": "",
+  "id": "tn-agri-labourer-pension",
+  "name": {
+   "en": "Pension for destitute agricultural labourers (Tamil Nadu)",
+   "ta": "ஆதரவற்ற விவசாயத் தொழிலாளர் ஓய்வூதியம் (தமிழ்நாடு)",
+   "hi": "निराश्रित खेतिहर मज़दूर पेंशन (तमिलनाडु)"
+  },
+  "benefit": {
+   "en": "1,000 rupees a month, a free dhoti or saree at Pongal and Deepavali, and free rice at the Anganwadi centre.",
+   "ta": "மாதம் 1,000 ரூபாய், பொங்கல் மற்றும் தீபாவளிக்கு இலவச வேட்டி அல்லது சேலை, அங்கன்வாடியில் இலவச அரிசி.",
+   "hi": "हर महीने 1,000 रुपये, पोंगल और दीपावली पर मुफ़्त धोती या साड़ी, और आंगनवाड़ी में मुफ़्त चावल।"
+  },
+  "eligibility": {
+   "minAge": 60,
+   "occupations": [
+    "farmer",
+    "worker"
+   ]
+  },
+  "conditions": [
+   {
+    "en": "You worked as an agricultural labourer and have no income or property worth more than 5,000 rupees",
+    "ta": "விவசாயக் கூலியாக வேலை செய்தவர்; வருமானம் இல்லை, 5,000 ரூபாய்க்கு மேல் சொத்து இல்லை",
+    "hi": "आप खेतिहर मज़दूर रहे हों, कोई आय न हो और 5,000 रुपये से ज़्यादा की संपत्ति न हो"
+   },
+   {
+    "en": "No son or grandson aged 20 or more supports you",
+    "ta": "20 வயதுக்கு மேற்பட்ட மகனோ பேரனோ உங்களைக் கவனிக்கவில்லை",
+    "hi": "20 साल या ज़्यादा उम्र का कोई बेटा या पोता आपका सहारा न हो"
+   }
+  ],
+  "documents": [
+   "aadhaar",
+   "age",
+   "bank"
+  ],
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/dalps"
+ },
+ {
+  "level": "state",
+  "state": "TN",
+  "category": "pension",
+  "howToApply": "csc_tn",
+  "officialPortal": "https://www.tnsocialwelfare.tn.gov.in",
+  "lastVerified": "2026-12-06",
+  "confidence": "high",
+  "needsVerification": false,
+  "notes": "",
+  "id": "tn-unmarried-women-pension",
+  "name": {
+   "en": "Pension for poor unmarried women aged 50 and above (Tamil Nadu)",
+   "ta": "50 வயதுக்கு மேற்பட்ட ஏழை திருமணமாகாத பெண்களுக்கு ஓய்வூதியம் (தமிழ்நாடு)",
+   "hi": "50 साल से ऊपर की गरीब अविवाहित महिलाओं के लिए पेंशन (तमिलनाडु)"
+  },
+  "benefit": {
+   "en": "1,000 rupees a month, a free saree at Pongal and Deepavali, and free rice at the Anganwadi centre.",
+   "ta": "மாதம் 1,000 ரூபாய், பொங்கல் மற்றும் தீபாவளிக்கு இலவச சேலை, அங்கன்வாடியில் இலவச அரிசி.",
+   "hi": "हर महीने 1,000 रुपये, पोंगल और दीपावली पर मुफ़्त साड़ी, और आंगनवाड़ी में मुफ़्त चावल।"
+  },
+  "eligibility": {
+   "gender": "female",
+   "minAge": 50
+  },
+  "conditions": [
+   {
+    "en": "You never married and have no one to support you",
+    "ta": "திருமணமாகாதவர், உங்களைக் கவனிக்க யாரும் இல்லை",
+    "hi": "आपने शादी नहीं की और कोई सहारा नहीं है"
+   },
+   {
+    "en": "Your fixed assets are worth no more than 1 lakh rupees",
+    "ta": "அசையாச் சொத்து 1 லட்சம் ரூபாய்க்கு மேல் இருக்கக் கூடாது",
+    "hi": "आपकी अचल संपत्ति 1 लाख रुपये से ज़्यादा की न हो"
+   }
+  ],
+  "documents": [
+   "photo",
+   "aadhaar",
+   "age",
+   "ration",
+   "selfDeclaration",
+   "id",
+   "bank"
+  ],
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/ptupiwoa50yaa"
+ },
+ {
+  "level": "state",
+  "state": "TN",
+  "category": "pension",
+  "howToApply": "csc_tn",
+  "officialPortal": "https://www.tnsocialwelfare.tn.gov.in",
+  "lastVerified": "2026-12-06",
+  "confidence": "high",
+  "needsVerification": false,
+  "notes": "",
+  "id": "tn-transgender-pension",
+  "name": {
+   "en": "Pension for destitute transgender persons (Tamil Nadu)",
+   "ta": "ஆதரவற்ற திருநங்கையருக்கு ஓய்வூதியம் (தமிழ்நாடு)",
+   "hi": "निराश्रित ट्रांसजेंडर व्यक्तियों के लिए पेंशन (तमिलनाडु)"
+  },
+  "benefit": {
+   "en": "1,000 rupees a month.",
+   "ta": "மாதம் 1,000 ரூபாய்.",
+   "hi": "हर महीने 1,000 रुपये।"
+  },
+  "eligibility": {
+   "gender": "transgender",
+   "minAge": 40
+  },
+  "conditions": [
+   {
+    "en": "You cannot work and get no support from family or anyone else",
+    "ta": "வேலை செய்ய இயலாதவர், குடும்பத்திடமோ வேறு யாரிடமோ உதவி இல்லை",
+    "hi": "आप काम नहीं कर सकते और परिवार या किसी और से सहारा नहीं मिलता"
+   }
+  ],
+  "documents": [
+   {
+    "en": "Transgender ID card from the Tamil Nadu Transgender Welfare Board",
+    "ta": "தமிழ்நாடு திருநங்கையர் நல வாரிய அடையாள அட்டை",
+    "hi": "तमिलनाडु ट्रांसजेंडर कल्याण बोर्ड का पहचान पत्र"
+   },
+   "photo",
+   "aadhaar",
+   "age",
+   "bank"
+  ],
+  "sourceUrl": "https://www.myscheme.gov.in/schemes/psfdt"
+ }
+]
