@@ -5,7 +5,7 @@ export function answerFromData(s: Scheme, question: string, ui: UiLang): string 
   const q = question.toLowerCase();
   const has = (...w: string[]) => w.some((x) => q.includes(x));
   const head = { en: `${s.name.en}:`, ta: `${s.name.ta}:`, hi: `${s.name.hi}:` }[ui];
-  if (has("document", "paper", "papers", "bring", "ஆவண", "சான்று", "காகித", "कागज", "दस्तावेज", "डॉक्यूमेंट")) {
+  if (has("document", "paper", "papers", "bring", "ஆவண", "சான்று", "சான்றிதழ்", "காகித", "कागज", "दस्तावेज", "डॉक्यूमेंट")) {
     const docs = s.docs.map((d) => d[ui]).join(", ") || { en: "no documents are listed", ta: "ஆவணங்கள் எதுவும் குறிப்பிடப்படவில்லை", hi: "कोई कागज़ नहीं बताया गया" }[ui];
     return `${head} ${{ en: "bring", ta: "கொண்டு செல்ல வேண்டியவை", hi: "साथ ले जाएँ" }[ui]}: ${docs}.`;
   }

@@ -10,9 +10,10 @@ export function ruleTurn(req: TurnRequest): TurnResponse {
   const base = { facts: {} as Facts, source: "rules" as const };
   const cmd = parseCommand(t);
   if (cmd === "stop") return { ...base, intent: "stop" };
-  if (cmd === "repeat") return { ...base, intent: "repeat" };
   const names = req.candidates.map((c) => [c.name, ...(c.aliases ?? [])]);
   const named = names.length ? matchByName(t, names) : undefined;
+  // "பிஎம் கிசான் என்ன" is short and contains "என்ன" (a repeat word), but it names a scheme: it is a question about it
+  if (cmd === "repeat" && !(named && QUESTION.test(t))) return { ...base, intent: "repeat" };
   if (named && QUESTION.test(t)) return { ...base, intent: "ask_about_scheme", schemeId: req.candidates[named - 1].id };
   if (req.asking === "choose") {
     const k = parseChoice(t, req.candidates.length) ?? named;
