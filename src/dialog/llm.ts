@@ -10,6 +10,10 @@ const ENUMS: Partial<Record<keyof Facts, string[]>> = {
   gender: ["female", "male", "transgender"], community: ["BC", "MBC", "DNC", "SC", "ST", "minority", "general"],
 };
 
+/** A 12-digit run (Aadhaar-like), with or without spaces or hyphens. Never kept, whichever field the model put it in. */
+const AADHAAR_LIKE = /(?<!\d)\d{4}[\s-]?\d{4}[\s-]?\d{4}(?!\d)/;
+const idLike = (v: unknown) => (typeof v === "string" ? AADHAAR_LIKE.test(v) : typeof v === "number" && Math.abs(v) >= 1e11);
+
 /** Strict check of a model reply: unknown keys dropped, wrong types dropped, unknown intent rejected. */
 export function validateTurn(raw: unknown, req: TurnRequest): TurnResponse | undefined {
   if (!raw || typeof raw !== "object") return undefined;
@@ -19,18 +23,18 @@ export function validateTurn(raw: unknown, req: TurnRequest): TurnResponse | und
   const f = (r.facts && typeof r.facts === "object" ? r.facts : {}) as Record<string, unknown>;
   for (const [k, v] of Object.entries(f)) {
     const key = k as keyof Facts;
-    if (v === null || typeof v !== FACT_TYPES[key]) continue;
+    if (v === null || typeof v !== FACT_TYPES[key] || idLike(v)) continue;
     if (ENUMS[key] && !ENUMS[key]!.includes(v as string)) continue;
     if (typeof v === "number" && (!isFinite(v) || v < 0 || (key === "age" && v > 120))) continue;
     facts[key] = v;
   }
-  const form = r.form && typeof r.form === "object" ? Object.fromEntries(Object.entries(r.form as object).filter(([k, v]) => ["name", "district", "mobile"].includes(k) && typeof v === "string" && v.trim())) : undefined;
+  const form = r.form && typeof r.form === "object" ? Object.fromEntries(Object.entries(r.form as object).filter(([k, v]) => ["name", "district", "mobile"].includes(k) && typeof v === "string" && v.trim() && !idLike(v))) : undefined;
   if (form?.mobile && !/^[6-9]\d{9}$/.test(form.mobile as string)) delete form.mobile;
   const schemeId = typeof r.schemeId === "string" && req.candidates.some((c) => c.id === r.schemeId) ? r.schemeId : undefined;
   return {
     intent: r.intent as TurnResponse["intent"], facts: facts as Facts, form: form && Object.keys(form).length ? form : undefined,
-    normalized: typeof r.normalized === "string" ? r.normalized.slice(0, 300) : undefined,
-    schemeId, reply: typeof r.reply === "string" ? r.reply.slice(0, 400) : undefined, source: "llm",
+    normalized: typeof r.normalized === "string" && !idLike(r.normalized) ? r.normalized.slice(0, 300) : undefined,
+    schemeId, reply: typeof r.reply === "string" && !idLike(r.reply) ? r.reply.slice(0, 400) : undefined, source: "llm",
   };
 }
 
