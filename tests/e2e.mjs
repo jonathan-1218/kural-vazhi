@@ -468,6 +468,60 @@ await run("dialog: a question about a scheme mid-flow is answered from the data,
   await page.context().close();
 });
 
+await run("Hindi typed flow reaches results in Hindi; noise is asked again", async () => {
+  const page = await newPage(noRecognition, BASE + "?lang=hi");
+  await page.click("button.mic");
+  await send(page, "रवि");
+  await send(page, "हाँ");
+  await send(page, "पता नहीं");
+  await waitReady(page);
+  const before = await page.textContent(".caption");
+  await send(page, "zzz brr qqq"); // noise instead of an age
+  await waitReady(page);
+  assert.match(await page.textContent(".caption"), /[\u0900-\u097F]/, "still in Hindi after noise");
+  assert.equal(await page.locator(".chip", { hasText: /\d/ }).count(), 0, "noise gave no age: " + before);
+  await send(page, "पचपन");
+  await send(page, "हाँ");
+  await send(page, "मैं किसान हूँ, दो एकड़ ज़मीन है");
+  await send(page, "कम"); // income
+  await send(page, "तमिलनाडु");
+  await page.waitForSelector(".scheme", { timeout: 60000 });
+  assert.match(await page.textContent(".caption"), /[\u0900-\u097F]/, "results are introduced in Hindi");
+  assert.match(await page.$$eval(".scheme", (e) => e.map((x) => x.textContent).join(" ")), /किसान|KISAN/i);
+  await page.context().close();
+});
+
+await run("no voice installed for Hindi or Tamil: a notice says replies are shown as text", async () => {
+  for (const [lang, re] of [["hi", /आवाज़ नहीं मिली/], ["ta", /குரல் கிடைக்கவில்லை/]]) {
+    const page = await newPage(() => { window.SpeechRecognition = class { start() {} stop() {} abort() {} }; }, BASE + "?lang=" + lang);
+    await page.waitForFunction((src) => new RegExp(src).test(document.body.textContent || ""), re.source, { timeout: 10000 });
+    await page.context().close();
+  }
+});
+
+await run("settings: high contrast theme, opt-in feedback stays local and exports JSON; buttons are 56 px and labelled", async () => {
+  const page = await newPage(noRecognition, BASE + "?lang=en");
+  await page.click('button[aria-label="Settings"]');
+  await page.click("button:has-text('High contrast')");
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), "contrast");
+  assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), "rgb(0, 0, 0)");
+  const bad = await page.$$eval("button:visible", (bs) => bs.filter((b) => { const r = b.getBoundingClientRect(); return r.height < 56 || !(b.getAttribute("aria-label") || b.textContent || "").trim(); }).map((b) => b.outerHTML.slice(0, 80)));
+  assert.deepEqual(bad, [], "every button is at least 56 px tall and has a name");
+  await page.click("text=Feedback");
+  assert.equal(await page.evaluate(() => localStorage.getItem("kv-feedback")), null, "nothing stored before consent");
+  await page.click("text=I agree, turn on feedback");
+  await page.click(".fb .seg button:has-text('Yes')");
+  await page.fill("#fb-note", "Easy to use. My number is 98765 43210");
+  await page.click("text=Save feedback");
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem("kv-feedback")));
+  assert.equal(stored.length, 1); assert.ok(!/98765/.test(stored[0].note), "numbers masked");
+  const [dl] = await Promise.all([page.waitForEvent("download"), page.click("text=Export as file (JSON)")]);
+  assert.equal(dl.suggestedFilename(), "kural-vazhi-feedback.json");
+  await page.click("text=Turn off and delete feedback");
+  assert.equal(await page.evaluate(() => localStorage.getItem("kv-feedback")), null, "withdrawing deletes it");
+  await page.context().close();
+});
+
 await run("no horizontal overflow at 320 to 1280 px, English and Tamil, on the welcome, conversation and settings screens", async () => {
   for (const lang of ["en", "ta"]) {
     for (const width of [320, 360, 390, 768, 1280]) {

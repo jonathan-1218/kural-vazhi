@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { LANGS } from "./lang";
 import { useKural } from "./useKural";
 import { setSpeechRate } from "./speech";
-import { UI_TEXT } from "./uitext";
+import { UI_TEXT, type UiText } from "./uitext";
+import { addFeedback, exportJson, hasConsent, listFeedback, setConsent } from "./feedback";
 import { interviewSteps } from "./slots";
 import { whyMatch } from "./matcher";
 import { TRIP, tripPlan } from "./plan";
@@ -11,9 +12,10 @@ import {
   App as Shell, Chips, DeleteDialog, DemoLink, Dock, DocSection, Digits, Group, Hero, Icon, Notice, Options, Page, PageBar,
   Points, Row, SampleHint, Schemes, Segmented, Sheet, Stage, Tools, Top, TypeBox, YesNo, useTheme,
 } from "./components";
+import type { ThemeMode } from "./components";
 import type { MicPhase } from "./components";
 
-type View = "home" | "settings" | "profile" | "legal" | "privacy" | "terms" | "help";
+type View = "home" | "settings" | "profile" | "legal" | "privacy" | "terms" | "help" | "feedback";
 const SPEEDS = { slow: 0.75, normal: 0.9, fast: 1.05 } as const;
 type Speed = keyof typeof SPEEDS;
 type Size = "normal" | "large" | "xl";
@@ -130,13 +132,13 @@ export default function App() {
     <DeleteDialog
       title={T.deleteTitle} body={T.deleteBody} yes={T.deleteYes} no={T.deleteNo}
       onNo={closeDelete}
-      onYes={() => { k.clearData(); setConfirmDelete(false); goHome(); }}
+      onYes={() => { k.clearData(); setConsent(false); setConfirmDelete(false); goHome(); }}
     />
   );
 
   // ================================================================ other pages
   if (view !== "home") {
-    const title = { settings: T.settings, profile: T.profile, legal: T.legal, privacy: T.privacy, terms: T.terms, help: T.help }[view];
+    const title = { settings: T.settings, profile: T.profile, legal: T.legal, privacy: T.privacy, terms: T.terms, help: T.help, feedback: T.feedback }[view];
     return (
       <Shell className={`paged ${confirmDelete ? "dialogged" : ""}`}>
         <PageBar title={title} onBack={goBack} backLabel={T.back} />
@@ -144,8 +146,8 @@ export default function App() {
           {view === "settings" && (
             <>
               <Group title={T.theme}>
-                <div className="row col"><Segmented value={theme.mode} onChange={(m) => theme.setMode(m as "auto" | "light" | "dark")} options={[
-                  { id: "light", label: T.light, icon: "sun" }, { id: "dark", label: T.dark, icon: "moon" }, { id: "auto", label: T.system, icon: "sliders" },
+                <div className="row col"><Segmented value={theme.mode} onChange={(m) => theme.setMode(m as ThemeMode)} options={[
+                  { id: "light", label: T.light, icon: "sun" }, { id: "dark", label: T.dark, icon: "moon" }, { id: "auto", label: T.system, icon: "sliders" }, { id: "contrast", label: T.contrast, icon: "contrast" },
                 ]} /></div>
               </Group>
               <Group title={T.language}>
@@ -167,6 +169,7 @@ export default function App() {
               </Group>
               <Group title={T.help}>
                 <Row icon="help" title={T.helpLabel} onClick={() => go("help")} />
+                <Row icon="pencil" title={T.feedback} onClick={() => go("feedback")} />
               </Group>
               <Group title={T.profile}>
                 <Row icon="user" title={T.profile} sub={T.savedOnPhone} onClick={() => go("profile")} />
@@ -193,6 +196,7 @@ export default function App() {
               <Row icon="doc" title={T.terms} onClick={() => go("terms")} />
             </Group>
           )}
+          {view === "feedback" && <FeedbackPage T={T} lang={k.lang} />}
           {view === "help" && (
             <>
               <p className="hint"><Icon name="mic" size={26} /><span>{T.helpHow}</span></p>
@@ -366,5 +370,44 @@ export default function App() {
       </Dock>
       {dialog}
     </Shell>
+  );
+}
+
+/** Opt-in feedback: nothing is stored until the person agrees; everything stays on the phone. */
+function FeedbackPage({ T, lang }: { T: UiText; lang: string }) {
+  const [on, setOn] = useState(hasConsent);
+  const [useful, setUseful] = useState<boolean | undefined>();
+  const [note, setNote] = useState("");
+  const [count, setCount] = useState(() => listFeedback().length);
+  const [saved, setSaved] = useState(false);
+  const download = () => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([exportJson()], { type: "application/json" }));
+    a.download = "kural-vazhi-feedback.json";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+  if (!on) return (
+    <div className="fb">
+      <p className="hint"><Icon name="lock" size={26} /><span>{T.fbConsent}</span></p>
+      <button className="big" onClick={() => { setConsent(true); setOn(true); }}><Icon name="check" size={26} /><span>{T.fbOn}</span></button>
+    </div>
+  );
+  return (
+    <div className="fb">
+      <h2 id="fb-q">{T.fbUseful}</h2>
+      <div className="seg" role="group" aria-labelledby="fb-q">
+        <button className={useful === true ? "sel" : ""} aria-pressed={useful === true} onClick={() => setUseful(true)}><span>{T.fbYes}</span></button>
+        <button className={useful === false ? "sel" : ""} aria-pressed={useful === false} onClick={() => setUseful(false)}><span>{T.fbNo}</span></button>
+      </div>
+      <label htmlFor="fb-note">{T.fbNote}</label>
+      <textarea id="fb-note" value={note} maxLength={500} onChange={(e) => { setNote(e.target.value); setSaved(false); }} />
+      <button className="big" disabled={useful === undefined} onClick={() => { if (addFeedback(!!useful, note, lang)) { setCount(listFeedback().length); setNote(""); setUseful(undefined); setSaved(true); } }}>
+        <Icon name="check" size={26} /><span>{T.fbSave}</span></button>
+      <p role="status" aria-live="polite">{saved ? T.fbSaved : ""}</p>
+      <p>{T.fbCount} {count}</p>
+      <button className="big" disabled={count === 0} onClick={download}><Icon name="doc" size={26} /><span>{T.fbExport}</span></button>
+      <button className="big danger" onClick={() => { setConsent(false); setOn(false); setCount(0); }}><Icon name="trash" size={26} /><span>{T.fbOff}</span></button>
+    </div>
   );
 }

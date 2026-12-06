@@ -1,0 +1,55 @@
+// Per-turn language switching, loanwords, income filler, and opt-in feedback storage.
+import assert from "node:assert/strict";
+import { parseIncome, parseProfile, turnLanguage } from "../src/parser";
+import { mapLoanwords } from "../src/translit";
+
+const mem = new Map<string, string>();
+(globalThis as { localStorage?: unknown }).localStorage = {
+  getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v), removeItem: (k: string) => void mem.delete(k),
+};
+const fb = await import("../src/feedback");
+
+let passed = 0;
+const test = (name: string, fn: () => void) => { fn(); passed++; console.log("  ok  ", name); };
+
+test("turnLanguage: a Tamil sentence switches an English conversation to Tamil", () => assert.equal(turnLanguage("எனக்கு அறுபது வயசு ஆகுது", "en", false), "ta"));
+test("turnLanguage: a Hindi sentence switches to Hindi", () => assert.equal(turnLanguage("मेरी उम्र पचपन साल है", "en", false), "hi"));
+test("turnLanguage: an English sentence switches a Tamil conversation under way", () => assert.equal(turnLanguage("I do not understand, please talk to me in English", "ta", true), "en"));
+test("turnLanguage: a state name, a number or one loanword never switches once under way", () => {
+  for (const t of ["தமிழ்நாடு", "70", "pension", "I am retired", "किसान"]) assert.equal(turnLanguage(t, t === "किसान" ? "en" : "ta", true), undefined, t);
+});
+test("turnLanguage: an English sentence mentioning PM Kisan stays English", () => assert.equal(turnLanguage("what documents do I need for PM Kisan?", "en", true), undefined));
+test("turnLanguage: romanised Hindi keeps Hinglish as it is", () => assert.equal(turnLanguage("mujhe zameen ke liye madad chahiye", "hinglish", true), undefined));
+test("loanwords: Tamil-script and romanised words map to the English keyword", () => {
+  assert.deepEqual(mapLoanwords(["லேண்ட்", "zameen", "பார்மர்", "कंस्ट्रक्शन", "unknown"]), ["land", "land", "farmer", "construction", "unknown"]);
+});
+test("loanwords: 'எனக்கு டூ ஏக்கர் லேண்ட் இருக்கு' gives 2 acres and farmer", () => {
+  const p = parseProfile("எனக்கு டூ ஏக்கர் லேண்ட் இருக்கு");
+  assert.equal(p.landAcres, 2); assert.equal(p.occupation, "farmer");
+});
+test("income: filler words in a sentence are not an income answer", () => {
+  for (const t of ["okay so the thing is", "well I am 45", "good morning sir"]) assert.equal(parseProfile(t).income, undefined, t);
+});
+test("income: the same words are an answer when income is asked", () => {
+  assert.equal(parseIncome("okay"), "medium"); assert.equal(parseIncome("we earn well"), "high"); assert.equal(parseProfile("my income is high").income, "high");
+});
+test("feedback: nothing is stored without consent", () => {
+  assert.equal(fb.addFeedback(true, "nice", "en"), false); assert.equal(fb.listFeedback().length, 0);
+});
+test("feedback: with consent it is stored, phone numbers are masked, notes are capped", () => {
+  fb.setConsent(true);
+  assert.ok(fb.addFeedback(false, "call me on 98765 43210 " + "x".repeat(600), "ta"));
+  const [f] = fb.listFeedback();
+  assert.equal(f.useful, false); assert.equal(f.lang, "ta");
+  assert.ok(!/98765/.test(f.note)); assert.ok(f.note.length <= 500);
+});
+test("feedback: export is JSON with the entries and no profile", () => {
+  const j = JSON.parse(fb.exportJson());
+  assert.equal(j.app, "kural-vazhi"); assert.equal(j.feedback.length, 1); assert.deepEqual(Object.keys(j.feedback[0]).sort(), ["at", "lang", "note", "useful"]);
+});
+test("feedback: withdrawing consent deletes everything", () => {
+  fb.setConsent(false);
+  assert.equal(fb.hasConsent(), false); assert.equal(fb.listFeedback().length, 0);
+});
+
+console.log(`${passed} language and feedback tests passed`);
