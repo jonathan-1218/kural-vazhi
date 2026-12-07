@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://kural-vazhi.vercel.app/sitemap.xml
