@@ -12,7 +12,7 @@ import {
 import { jobSpoken } from "./jobs";
 import { NEEDS, needById, needSpoken, parseNeed } from "./needs";
 import { nextSlot } from "./slots";
-import { hasVoice, meter, meterEnabled, speechSupported } from "./speech";
+import { hasVoice, isNativeApp, meter, meterEnabled, speechSupported } from "./speech";
 import { engine } from "./engine";
 import type { Button, FormValues, L3, LangCode, Msg, Phase, Profile, Scheme, Slot, UiLang } from "./types";
 
@@ -49,7 +49,7 @@ function initialLang(): LangCode {
     if (saved) return saved as LangCode;
   } catch { /* ignore */ }
   const nav = (navigator.language || "en").toLowerCase();
-  if (nav.startsWith("ta")) return "ta";
+  if (nav.startsWith("ta") || isNativeApp) return "ta"; // the Android app is for Tamil Nadu first: start listening in Tamil
   if (nav.startsWith("hi")) return "hi";
   return "en";
 }
@@ -238,7 +238,7 @@ export function useKural() {
       setButtonsOnly(!auto);
       const listenedFrom = Date.now();
       const order = probeOrder();
-      const recLang = probe > 0 && canProbe() ? order[probe % order.length] : undefined;
+      const recLang = probe > 0 && canProbe() && engine.name !== "sarvam" ? order[probe % order.length] : undefined;
       const inp = await getInput(tok, auto, recLang);
       check(tok);
 
@@ -830,7 +830,7 @@ export function useKural() {
     const info = langInfo(lang);
     const t = window.setTimeout(() => {
       if (!speechSupported) showNotice(STRINGS[info.ui].noSpeechApi);
-      else if (info.code !== "en" && info.code !== "hinglish" && !hasVoice(info.speech)) showNotice(STRINGS[info.ui].noVoice);
+      else if (info.code !== "en" && info.code !== "hinglish" && !hasVoice(info.speech) && engine.name !== "sarvam") showNotice(STRINGS[info.ui].noVoice);
     }, 600);
     return () => window.clearTimeout(t);
   }, [lang]);

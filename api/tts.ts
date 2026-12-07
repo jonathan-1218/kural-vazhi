@@ -4,9 +4,9 @@
  */
 const LANGS = ["hi-IN", "bn-IN", "ta-IN", "te-IN", "kn-IN", "ml-IN", "mr-IN", "gu-IN", "pa-IN", "od-IN", "en-IN"];
 
-const sameOrigin = (r: Request) => { const o = r.headers.get("origin"); try { return !o || new URL(o).host === new URL(r.url).host; } catch { return false; } }; // ponytail: stops other sites' pages spending the key from a browser; real rate limits live in Vercel Firewall
+import { sameOrigin, withCors, OPTIONS as preflight } from "./_cors";
 
-export async function POST(request: Request): Promise<Response> {
+async function handle(request: Request): Promise<Response> {
   const key = process.env.SARVAM_API_KEY?.trim();
   if (!key) return Response.json({ error: "not configured" }, { status: 501 });
   if (!sameOrigin(request)) return Response.json({ error: "origin" }, { status: 403 });
@@ -31,3 +31,6 @@ export async function POST(request: Request): Promise<Response> {
     return Response.json({ error: "upstream" }, { status: 502 });
   }
 }
+
+export const POST = withCors(handle);
+export const OPTIONS = preflight;

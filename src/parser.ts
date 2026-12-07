@@ -624,7 +624,8 @@ export function parseDigits(text: string): string {
 // -------------------------------------------------------------- free text
 
 // Roman-letter ways of saying "my name is" that an English-mode recogniser writes down: "yen peyar", "en pair", "empire", "mera naam"
-const TA_NAME_ROMAN = /^(e+n+o+d+a\s+(?:peyar|pair|per|peru|name)|y?e+n+\s+(?:peyar|pair|pear|per|peru|payar|name|pe+yar)|y?empire|y?e+n+per+u?|ennoda\s+(?:peyar|pair|per))\s+(?:is\s+|:\s*)?/i;
+// "என் பெயர்" as an English or Hindi recogniser writes it: "em per", "MP", "एम पेर".
+const TA_NAME_ROMAN = /^((?:e|a|y?e)?m+\s*p(?:e+r+|eyar)?|एन\s+पेयर|एम\s+पेर|एन\s+पेर|येन\s+पेयर|एम\s+पेयर|e+n+o+d+a\s+(?:peyar|pair|per|peru|name)|y?e+n+\s+(?:peyar|pair|pear|per|peru|payar|name|pe+yar)|y?empire|y?e+n+per+u?|ennoda\s+(?:peyar|pair|per))\s+(?:is\s+|:\s*)?/i;
 const HI_NAME_ROMAN = /^(mera|meraa|mere)\s+(naam|nam|name)\s+(?:hai\s+)?/i;
 const NAME_FILLER = /^(என்\s*பெயர்|என்னோட\s*பெயர்|என்\s*பேர்|என்னோட\s*பேர்|என் பெயர்|நான்|பெயர்|my name is|my name's|name is|call me|i am|i'm|it's|this is|मेरा नाम|मेरा नाम है|मैं|नाम)\s+/i;
 const NAME_SUFFIX = /\s+(hai|hoon|என்பது|ஆகும்|என்று பெயர்|है|हूँ|हूं|हैं)\s*$/i;
