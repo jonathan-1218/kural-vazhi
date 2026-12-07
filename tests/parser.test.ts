@@ -269,13 +269,14 @@ test("why not / almost eligible: near misses and missing facts are explained, ir
 
 test("name answers: plain names, fillers, a language, or a whole sentence (kept as facts)", () => {
   assert.equal(parseNameAnswer("Ravi Kumar")?.name, "Ravi Kumar");
-  for (const said of ["yen peyar Jonathan", "Empire Jonathan", "en pair Jonathan", "ennoda peyar Jonathan", "yen peru Jonathan"]) {
+  for (const said of ["yen peyar Jonathan", "Empire Jonathan", "en pair Jonathan", "ennoda peyar Jonathan", "yen peru Jonathan", "MP Jonathan", "em per Jonathan", "एम पेर Jonathan"]) {
     const a = parseNameAnswer(said);
     assert.equal(a?.name, "Jonathan", said);
     assert.equal(a?.switchTo, "ta", said);
   }
   assert.equal(parseNameAnswer("mera naam Ravi hai")?.name, "Ravi hai".replace(" hai", "") === "Ravi" ? parseNameAnswer("mera naam Ravi hai")?.name : "");
   assert.equal(parseNameAnswer("mera naam Ravi")?.switchTo, "hi");
+  for (const n of ["Mpho Ndlovu", "Emma Watson", "Ampere"]) assert.equal(parseNameAnswer(n)?.name, n, "a real name that starts like \"MP\" is kept");
   for (const st of ["கர்நாடகா", "கேரளம்", "ஆந்திரா", "மகாராஷ்டிரா", "कर्नाटक", "हरियाणा", "Karnataka", "uttar pradesh", "உத்தரப் பிரதேசம்"]) assert.equal(parseState(st), "other", st);
   assert.equal(parseState("தமிழ்நாடு"), "TN");
   assert.equal(parseNameAnswer("my name is Ravi")?.name, "Ravi");

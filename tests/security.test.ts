@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
 import { POST as turn } from "../api/turn";
-import { POST as stt } from "../api/stt";
+import { POST as stt, OPTIONS as sttOptions } from "../api/stt";
 import { POST as tts } from "../api/tts";
 import { grounded, validateTurn, type TurnRequest } from "../src/dialog";
 
@@ -144,6 +144,24 @@ await test("a model reply cannot smuggle unknown schemes, extra fields or Aadhaa
   assert.equal(grounded("You also get the Kisan Credit Card (farm loans) scheme.", req), undefined);
   assert.equal(grounded("You will get Rs 99999 a year.", req), undefined);
   assert.equal(grounded("PM Kisan gives Rs 6000 a year.", req), "PM Kisan gives Rs 6000 a year.");
+});
+
+await test("android app origin: allowed with CORS, preflight answered; other sites get no CORS and 403", async () => {
+  setEnv({ SARVAM_API_KEY: KEY });
+  upstream = () => Response.json({ transcript: "என் பெயர் Jonathan" });
+  const audio = new Blob([new Uint8Array(10)], { type: "audio/webm" });
+  const app = await stt(post("/api/stt?lang=unknown", audio, { origin: "https://localhost" }));
+  assert.equal(app.status, 200);
+  assert.equal(app.headers.get("access-control-allow-origin"), "https://localhost");
+  const pre = await sttOptions(new Request(HOST + "/api/stt", { method: "OPTIONS", headers: { origin: "https://localhost" } }));
+  assert.equal(pre.status, 204);
+  assert.equal(pre.headers.get("access-control-allow-origin"), "https://localhost");
+  const evilPre = await sttOptions(new Request(HOST + "/api/stt", { method: "OPTIONS", headers: { origin: "https://evil.example" } }));
+  assert.equal(evilPre.status, 403);
+  assert.equal(evilPre.headers.get("access-control-allow-origin"), null);
+  const evil = await stt(post("/api/stt?lang=unknown", audio, { origin: "https://evil.example" }));
+  assert.equal(evil.status, 403);
+  assert.equal(evil.headers.get("access-control-allow-origin"), null);
 });
 
 process.stdout.write(`${passed} security tests passed\n`);

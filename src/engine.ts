@@ -29,6 +29,9 @@ class BrowserEngine implements SpeechEngine {
   cancel() { cancelSpeech(); }
 }
 
+// The Android app is served from its own origin, so it calls the deployed site's routes; the web app uses its own.
+const API = isNativeApp ? (import.meta.env.VITE_API_BASE || "https://kural-vazhi.vercel.app") : "";
+
 const SARVAM_LANGS = ["hi-IN", "bn-IN", "ta-IN", "te-IN", "kn-IN", "ml-IN", "mr-IN", "gu-IN", "pa-IN", "od-IN", "en-IN"];
 const sarvamLang = (lang: string) => {
   const base = lang.split("-")[0];
@@ -41,7 +44,7 @@ class SarvamEngine implements SpeechEngine {
   private audio: HTMLAudioElement | null = null;
   private endSpeak: (() => void) | null = null;
   private rec: { stop: (use: boolean) => void } | null = null;
-  constructor(private fallback: BrowserEngine) {}
+  constructor(private fallback: SpeechEngine) {}
 
   async speak(text: string, lang: string): Promise<void> {
     const code = sarvamLang(lang);
@@ -49,7 +52,7 @@ class SarvamEngine implements SpeechEngine {
     this.cancel();
     let b64: string | undefined;
     try {
-      const r = await fetch("/api/tts", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text: text.slice(0, 1500), lang: code }), signal: AbortSignal.timeout(8000) });
+      const r = await fetch(API + "/api/tts", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text: text.slice(0, 1500), lang: code }), signal: AbortSignal.timeout(8000) });
       if (r.ok) b64 = (await r.json()).audio;
     } catch { /* fall through */ }
     if (!b64) { this.off = true; return this.fallback.speak(text, lang); }
@@ -71,8 +74,8 @@ class SarvamEngine implements SpeechEngine {
   }
 
   async listen(lang: string, onInterim: (t: string) => void): Promise<RecResult> {
-    const code = sarvamLang(lang);
-    if (this.off || !code || typeof MediaRecorder === "undefined") return this.fallback.listen(lang, onInterim);
+    if (this.off || !sarvamLang(lang) || typeof MediaRecorder === "undefined") return this.fallback.listen(lang, onInterim);
+    const code = "unknown"; // Sarvam works out the language from the audio; guessing one made Tamil come back as Hindi or English
     let stream: MediaStream;
     try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
     catch { return { text: "", confidence: 0, error: "not-allowed" }; }
@@ -81,7 +84,7 @@ class SarvamEngine implements SpeechEngine {
     if (!blob) return { text: "", confidence: 0, error: "no-speech" };
     if (blob === "aborted") return { text: "", confidence: 0, error: "aborted" };
     try {
-      const r = await fetch(`/api/stt?lang=${code}`, { method: "POST", headers: { "content-type": blob.type || "audio/webm" }, body: blob, signal: AbortSignal.timeout(10000) });
+      const r = await fetch(`${API}/api/stt?lang=${code}`, { method: "POST", headers: { "content-type": blob.type || "audio/webm" }, body: blob, signal: AbortSignal.timeout(10000) });
       if (r.ok) {
         const text = String((await r.json()).transcript ?? "").trim();
         return text ? { text, confidence: 0.9, alts: [] } : { text: "", confidence: 0, error: "no-speech" };
@@ -166,6 +169,6 @@ class NativeEngine implements SpeechEngine {
   cancel() { this.endSpeak?.(); void TextToSpeech.stop().catch(() => {}); }
 }
 
-const browser = new BrowserEngine();
-export const engine: SpeechEngine = isNativeApp ? new NativeEngine()
-  : import.meta.env.VITE_SPEECH_ENGINE === "sarvam" ? new SarvamEngine(browser) : browser;
+// What speaks and listens when Sarvam is off or fails: Android's own services in the app, the browser's elsewhere.
+const base: SpeechEngine = isNativeApp ? new NativeEngine() : new BrowserEngine();
+export const engine: SpeechEngine = import.meta.env.VITE_SPEECH_ENGINE === "sarvam" ? new SarvamEngine(base) : base;
