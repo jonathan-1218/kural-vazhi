@@ -33,6 +33,7 @@ export const langInfo = (code: LangCode): LangInfo => LANGS.find((l) => l.code =
 export interface Strings {
   // spoken prompts
   greeting: string;
+  welcome: string;
   askProblem: string;
   askOccupation: string;
   askJob: string;
@@ -135,7 +136,8 @@ export interface Strings {
 }
 
 const en: Strings = {
-  greeting: "Hello! I am Kural Vazhi. Please speak in your language.",
+  greeting: "Hello, how are you? I am Kural Vazhi. Just talk to me, and I will find the government schemes for you and get the form ready.",
+  welcome: "Hello! Tap the mic and talk to me.",
   askProblem: "What help do you need? Tell me about your situation.",
   askOccupation: "What work do you do?",
   askJob: "What work do you do? You can say: farmer, daily worker, shop or business, teacher, homemaker, student, or retired. If it is something else, just tell me.",
@@ -149,13 +151,13 @@ const en: Strings = {
   confirmLand: (n) => `${n} acres. Is that correct?`,
   summary: (parts) => `Here is what I understood: ${parts}. Is that correct?`,
   resultsNone: "Sorry, I could not find a matching scheme. Please ask at your nearest office.",
-  resultsIntro: (n) => (n === 1 ? "You may qualify for 1 scheme." : `You may qualify for ${n} schemes.`),
+  resultsIntro: (n) => (n === 1 ? "I found 1 scheme for you." : n > 3 ? `I found ${n} schemes for you. Here are the top 3.` : `I found ${n} schemes for you.`),
   schemeSpoken: (i, name, benefit) => `Number ${i}: ${name}. ${benefit}`,
   askWhichForm: "Which one should we fill a form for? Say its number, or tap a card.",
   formIntro: "I have already filled in what you told me. I will only ask for the rest.",
   docsLine: (list) => `Documents to bring: ${list}.`,
   askName: "What is your name?",
-  askNeed: "What are you looking for? Tap one, or say it. If you are not sure, say not sure.",
+  askNeed: "What help do you need today?",
   needFallback: (need) => `I could not find a scheme for ${need} that matches you, so here is what else you qualify for.`,
   askDistrict: "Which district do you live in?",
   askMobile: "What is your mobile number?",
@@ -233,7 +235,8 @@ const en: Strings = {
 
 const ta: Strings = {
   ...en,
-  greeting: "வணக்கம்! நான் குரல் வழி. உங்கள் மொழியில் பேசுங்கள்.",
+  greeting: "வணக்கம், எப்படி இருக்கீங்க? நான் குரல் வழி. என்னிடம் பேசினால் போதும், உங்களுக்கான அரசுத் திட்டங்களைக் கண்டுபிடித்து, படிவத்தைத் தயார் செய்கிறேன்.",
+  welcome: "வணக்கம்! மைக்கைத் தொட்டு என்னிடம் பேசுங்கள்.",
   askProblem: "என்ன உதவி வேண்டும்? உங்கள் நிலையைச் சொல்லுங்கள்.",
   askOccupation: "நீங்கள் என்ன வேலை செய்கிறீர்கள்?",
   askJob: "நீங்கள் என்ன வேலை செய்கிறீர்கள்? விவசாயி, தினக்கூலி, கடை அல்லது வியாபாரம், ஆசிரியர், இல்லத்தரசி, மாணவர், அல்லது ஓய்வு பெற்றவர் என்று சொல்லலாம். வேறு ஏதாவது என்றால், அதைச் சொல்லுங்கள்.",
@@ -247,13 +250,13 @@ const ta: Strings = {
   confirmLand: (n) => `${n} ஏக்கர். சரியா?`,
   summary: (parts) => `நான் புரிந்துகொண்டது: ${parts}. சரியா?`,
   resultsNone: "மன்னிக்கவும், பொருத்தமான திட்டம் எதுவும் கிடைக்கவில்லை. அருகிலுள்ள அலுவலகத்தில் கேளுங்கள்.",
-  resultsIntro: (n) => (n === 1 ? "உங்களுக்கு 1 திட்டம் உள்ளது." : `உங்களுக்கு ${n} திட்டங்கள் உள்ளன.`),
+  resultsIntro: (n) => (n === 1 ? "உங்களுக்கு 1 திட்டம் உள்ளது." : n > 3 ? `உங்களுக்கு ${n} திட்டங்கள் உள்ளன. முதல் மூன்றைச் சொல்கிறேன்.` : `உங்களுக்கு ${n} திட்டங்கள் உள்ளன.`),
   schemeSpoken: (i, name, benefit) => `${i}. ${name}. ${benefit}`,
   askWhichForm: "எந்தத் திட்டத்திற்குப் படிவம் நிரப்பலாம்? அதன் எண்ணைச் சொல்லுங்கள், அல்லது அட்டையைத் தொடுங்கள்.",
   formIntro: "நீங்கள் சொன்ன விவரங்களை நான் ஏற்கெனவே நிரப்பிவிட்டேன். மீதியை மட்டும் கேட்கிறேன்.",
   docsLine: (list) => `கொண்டு செல்ல வேண்டிய ஆவணங்கள்: ${list}.`,
   askName: "உங்கள் பெயர் என்ன?",
-  askNeed: "நீங்கள் எதைத் தேடுகிறீர்கள்? ஒன்றைத் தொடவும் அல்லது சொல்லவும். தெரியவில்லை என்றால் \"தெரியவில்லை\" என்று சொல்லுங்கள்.",
+  askNeed: "இன்று உங்களுக்கு என்ன உதவி வேண்டும்?",
   needFallback: (need) => `${need} தொடர்பாக உங்களுக்குப் பொருந்தும் திட்டம் கிடைக்கவில்லை. உங்களுக்குத் தகுதியான மற்றவை இதோ.`,
   askDistrict: "எந்த மாவட்டம்?",
   askMobile: "உங்கள் மொபைல் எண் என்ன?",
@@ -331,7 +334,8 @@ const ta: Strings = {
 
 const hi: Strings = {
   ...en,
-  greeting: "नमस्ते! मैं कुरल वाझी हूँ। अपनी भाषा में बोलिए।",
+  greeting: "नमस्ते, आप कैसे हैं? मैं कुरल वाझी हूँ। बस मुझसे बात कीजिए, मैं आपके लिए सरकारी योजनाएँ ढूँढकर फ़ॉर्म तैयार कर दूँगा।",
+  welcome: "नमस्ते! माइक दबाइए और मुझसे बात कीजिए।",
   askProblem: "आपको क्या मदद चाहिए? अपनी स्थिति बताइए।",
   askOccupation: "आप क्या काम करते हैं?",
   askJob: "आप क्या काम करते हैं? आप कह सकते हैं: किसान, दिहाड़ी मज़दूर, दुकान या व्यापार, शिक्षक, गृहिणी, विद्यार्थी, या सेवानिवृत्त। कुछ और हो तो बता दीजिए।",
@@ -345,13 +349,13 @@ const hi: Strings = {
   confirmLand: (n) => `${n} एकड़। सही है?`,
   summary: (parts) => `मैंने समझा: ${parts}। सही है?`,
   resultsNone: "माफ़ कीजिए, कोई उपयुक्त योजना नहीं मिली। कृपया नज़दीकी कार्यालय में पूछें।",
-  resultsIntro: (n) => (n === 1 ? "आपके लिए 1 योजना है।" : `आपके लिए ${n} योजनाएँ हैं।`),
+  resultsIntro: (n) => (n === 1 ? "आपके लिए 1 योजना है।" : n > 3 ? `आपके लिए ${n} योजनाएँ हैं। पहली तीन बताता हूँ।` : `आपके लिए ${n} योजनाएँ हैं।`),
   schemeSpoken: (i, name, benefit) => `${i}. ${name}। ${benefit}`,
   askWhichForm: "किस योजना का फ़ॉर्म भरें? उसका नंबर बोलिए, या कार्ड दबाइए।",
   formIntro: "आपने जो बताया, वह मैंने पहले ही भर दिया है। बाकी मैं पूछूँगा।",
   docsLine: (list) => `साथ ले जाने वाले कागज़ात: ${list}।`,
   askName: "आपका नाम क्या है?",
-  askNeed: "आप क्या ढूँढ रहे हैं? एक चुनें या बोलें। पक्का नहीं है तो बोलें पता नहीं।",
+  askNeed: "आज आपको किस चीज़ में मदद चाहिए?",
   needFallback: (need) => `${need} के लिए आपके लायक़ कोई योजना नहीं मिली, इसलिए आप जिनके पात्र हैं वे ये हैं।`,
   askDistrict: "आप किस ज़िले में रहते हैं?",
   askMobile: "आपका मोबाइल नंबर क्या है?",

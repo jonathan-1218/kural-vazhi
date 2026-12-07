@@ -81,13 +81,18 @@ export function parseNeed(text: string): NeedId | undefined {
   return k ? NEEDS[k - 1].id : undefined;
 }
 
-/** The spoken question: a numbered list, one option at a time, then how to answer. */
-export function needSpoken(ui: "en" | "ta" | "hi"): string {
-  const word = { en: "Option", ta: "விருப்பம்", hi: "विकल्प" }[ui];
-  const list = NEEDS.map((n, i) => `${word} ${i + 1}: ${n.label[ui]}.`).join(" ");
+/** The spoken question. First a short open question with a few examples, so nobody sits through a long list;
+ *  when that did not work (full = true), every option, one short sentence each. */
+export function needSpoken(ui: "en" | "ta" | "hi", full = false): string {
+  if (!full) return {
+    en: "What help do you need today? For example: pension, farming, health, or studies. Just tell me in your own words.",
+    ta: "இன்று உங்களுக்கு என்ன உதவி வேண்டும்? உதாரணமாக: ஓய்வூதியம், விவசாயம், மருத்துவம், அல்லது படிப்பு. உங்கள் வார்த்தைகளில் சொல்லுங்கள்.",
+    hi: "आज आपको किस चीज़ में मदद चाहिए? जैसे: पेंशन, खेती, इलाज, या पढ़ाई। अपने शब्दों में बताइए।",
+  }[ui];
+  const list = NEEDS.map((n, i) => `${i + 1}. ${n.label[ui]}.`).join(" ");
   return {
-    en: `What are you looking for? Here are your options. ${list} Say the number or the name, or tell me in your own words.`,
-    ta: `நீங்கள் எதைத் தேடுகிறீர்கள்? இதோ விருப்பங்கள். ${list} எண்ணையோ பெயரையோ சொல்லுங்கள், அல்லது உங்கள் சொந்த வார்த்தைகளில் சொல்லுங்கள்.`,
-    hi: `आप क्या ढूँढ रहे हैं? ये विकल्प हैं। ${list} नंबर या नाम बोलिए, या अपने शब्दों में बताइए।`,
+    en: `I can help with these. ${list} Say the number or the name.`,
+    ta: `இவற்றில் உதவ முடியும். ${list} எண்ணையோ பெயரையோ சொல்லுங்கள்.`,
+    hi: `मैं इनमें मदद कर सकता हूँ। ${list} नंबर या नाम बोलिए।`,
   }[ui];
 }

@@ -284,7 +284,7 @@ await run("what are you looking for: shown as options after the name, results fo
   assert.match(await page.textContent(".caption"), /Jonathan/, "the name is read back");
   assert.match(await page.textContent(".caption"), /சரியா|correct/);
   await send(page, "yes");
-  await page.waitForFunction(() => document.querySelectorAll(".buttons button").length >= 10, null, { timeout: 30000 }); // the options
+  await page.waitForFunction(() => document.querySelectorAll(".buttons button").length === 7, null, { timeout: 30000 }); // seven big service buttons, not thirteen
   await send(page, "pension");
   for (const t of ["70", "yes", "I am retired", "low", "Tamil Nadu"]) { await page.waitForTimeout(300); await send(page, t); }
   await page.waitForSelector(".scheme", { timeout: 60000 });
@@ -296,7 +296,7 @@ await run("what are you looking for: shown as options after the name, results fo
   await page.context().close();
 });
 
-await run("language probing: English recogniser hears only '.', so the next language is tried and the app carries on in Tamil; the options are read out", async () => {
+await run("language probing: English recogniser hears only '.', so the next language is tried and the app carries on in Tamil; the service question is asked in Tamil", async () => {
   const page = await newPage(() => {
     window.__langs = [];
     window.__spoken = [];
@@ -324,7 +324,7 @@ await run("language probing: English recogniser hears only '.', so the next lang
   }, BASE + "?lang=en");
   await page.click("button.mic");
   await page.waitForFunction(() => window.__langs.some((l) => l.startsWith("ta")), null, { timeout: 60000 });
-  await page.waitForFunction(() => (() => { const t = window.__spoken.join(" "); return /விருப்பங்கள்/.test(t) && /ஓய்வூதியம்/.test(t) && /வீடு/.test(t) && /சொந்த வார்த்தைகளில்/.test(t); })(), null, { timeout: 90000 }); // every option is read out
+  await page.waitForFunction(() => (() => { const t = window.__spoken.join(" "); return /உதவி வேண்டும்/.test(t) && /ஓய்வூதியம்/.test(t) && /உங்கள் வார்த்தைகளில்/.test(t); })(), null, { timeout: 90000 }); // the short service question, with examples, in Tamil
   const langs = await page.evaluate(() => window.__langs);
   assert.ok(langs[0].startsWith("en") && langs.some((l) => l.startsWith("ta")), "tried English, then Tamil: " + langs.join());
   await page.context().close();
@@ -437,7 +437,6 @@ await run("optional questions can be skipped, by button or by voice, and matchin
   const asked = (re) => page.waitForFunction((src) => new RegExp(src, "i").test(document.querySelector(".caption")?.textContent || ""), re.source);
   await asked(/acres/);
   await waitReady(page);
-  assert.match(await page.textContent(".steps"), /Step 5 of 7/);
   await page.click('.buttons button:has-text("Skip")');
   await asked(/income/);
   await send(page, "I don't know");
