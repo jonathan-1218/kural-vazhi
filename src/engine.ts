@@ -4,10 +4,12 @@
  * SARVAM_API_KEY on the server; audio goes through our routes api/stt.ts and api/tts.ts, never with a key
  * in the browser. Any Sarvam failure (no key, network, quota) switches the session back to the browser.
  */
-import { Listener, cancelSpeech, speak as browserSpeak, type RecResult } from "./speech";
+import { SpeechRecognition } from "@capacitor-community/speech-recognition";
+import { TextToSpeech } from "@capacitor-community/text-to-speech";
+import { Listener, cancelSpeech, isNativeApp, speak as browserSpeak, type RecResult } from "./speech";
 
 export interface SpeechEngine {
-  readonly name: "browser" | "sarvam";
+  readonly name: "browser" | "sarvam" | "native";
   listen(lang: string, onInterim: (t: string) => void): Promise<RecResult>;
   /** Finish listening now and use what was heard. */
   stop(): void;
@@ -126,5 +128,44 @@ class SarvamEngine implements SpeechEngine {
   abort() { this.rec ? this.rec.stop(false) : this.fallback.abort(); }
 }
 
+/** Android app: the WebView has no Web Speech API, so use Android's own recogniser and TTS. */
+class NativeEngine implements SpeechEngine {
+  readonly name = "native" as const;
+  private aborted = false;
+  async listen(lang: string): Promise<RecResult> {
+    this.aborted = false;
+    try {
+      const p = await SpeechRecognition.checkPermissions();
+      if (p.speechRecognition !== "granted" && (await SpeechRecognition.requestPermissions()).speechRecognition !== "granted")
+        return { text: "", confidence: 0, error: "not-allowed" };
+      const r = await SpeechRecognition.start({ language: lang, maxResults: 5, partialResults: false, popup: false });
+      if (this.aborted) return { text: "", confidence: 0, error: "aborted" };
+      const [text = "", ...alts] = r.matches ?? [];
+      return text ? { text, confidence: 0.9, alts } : { text: "", confidence: 0, error: "no-speech" };
+    } catch (err) {
+      if (this.aborted) return { text: "", confidence: 0, error: "aborted" };
+      const msg = String((err as Error)?.message ?? err).toLowerCase();
+      if (msg.includes("permission")) return { text: "", confidence: 0, error: "not-allowed" };
+      if (msg.includes("language")) return { text: "", confidence: 0, error: "language-not-supported" };
+      return { text: "", confidence: 0, error: "no-speech" }; // "No match", "No speech input", timeouts
+    }
+  }
+  stop() { void SpeechRecognition.stop().catch(() => {}); }
+  abort() { this.aborted = true; this.stop(); }
+  private endSpeak: (() => void) | null = null;
+  speak(text: string, lang: string): Promise<void> {
+    this.endSpeak?.();
+    // Android never settles speak() after stop(), so cancel() and a length-based cap also end the wait.
+    return new Promise<void>((resolve) => {
+      const cap = window.setTimeout(() => end(), 3000 + text.length * 120);
+      const end = () => { window.clearTimeout(cap); if (this.endSpeak === end) this.endSpeak = null; resolve(); };
+      this.endSpeak = end;
+      TextToSpeech.speak({ text, lang, rate: 0.95 }).then(end, end); // a missing voice rejects: the caption carries it
+    });
+  }
+  cancel() { this.endSpeak?.(); void TextToSpeech.stop().catch(() => {}); }
+}
+
 const browser = new BrowserEngine();
-export const engine: SpeechEngine = import.meta.env.VITE_SPEECH_ENGINE === "sarvam" ? new SarvamEngine(browser) : browser;
+export const engine: SpeechEngine = isNativeApp ? new NativeEngine()
+  : import.meta.env.VITE_SPEECH_ENGINE === "sarvam" ? new SarvamEngine(browser) : browser;

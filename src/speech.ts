@@ -12,7 +12,9 @@
 const w = window as any;
 const SR: any = w.SpeechRecognition || w.webkitSpeechRecognition;
 
-export const speechSupported = !!SR;
+// Inside the Android app the WebView has no Web Speech API; engine.ts uses Android's own recogniser and TTS.
+export const isNativeApp = !!w.Capacitor?.isNativePlatform?.();
+export const speechSupported = !!SR || isNativeApp;
 export const ttsSupported = typeof window !== "undefined" && "speechSynthesis" in window;
 
 export interface RecResult {
@@ -156,7 +158,7 @@ export function findVoice(lang: string): SpeechSynthesisVoice | undefined {
   return matches.sort((a, b) => voiceScore(b, want) - voiceScore(a, want))[0];
 }
 
-export const hasVoice = (lang: string) => !!findVoice(lang);
+export const hasVoice = (lang: string) => isNativeApp || !!findVoice(lang);
 
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
