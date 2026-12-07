@@ -154,9 +154,9 @@ export function useKural() {
     pushLog("app", text);
     setSpeaking(true);
     const started = Date.now();
-    await engine.speak(spoken ?? text, speechLang());
-    // Leave time to read the text, especially when no voice is installed.
-    const minimum = Math.min(text.length * 35, 3000);
+    const played = await engine.speak(spoken ?? text, speechLang());
+    // Leave time to read the text when nothing was spoken. When sound played, the animation ends with the sound.
+    const minimum = played ? 0 : Math.min(text.length * 35, 3000);
     const elapsed = Date.now() - started;
     if (elapsed < minimum && !pendingTap.current) await sleep(minimum - elapsed);
     if (tok !== tokenRef.current) throw new Cancelled(); // a newer flow owns the UI state now

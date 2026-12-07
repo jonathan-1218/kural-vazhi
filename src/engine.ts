@@ -6,7 +6,7 @@
  */
 import { SpeechRecognition } from "@capacitor-community/speech-recognition";
 import { TextToSpeech } from "@capacitor-community/text-to-speech";
-import { Listener, cancelSpeech, isNativeApp, speak as browserSpeak, type RecResult } from "./speech";
+import { Listener, cancelSpeech, ensureVoices, hasVoice, isNativeApp, speak as browserSpeak, type RecResult } from "./speech";
 
 export interface SpeechEngine {
   readonly name: "browser" | "sarvam" | "native";
@@ -15,7 +15,8 @@ export interface SpeechEngine {
   stop(): void;
   /** Throw away the current listen. */
   abort(): void;
-  speak(text: string, lang: string): Promise<void>;
+  /** Resolves true when sound actually played (false: silent, the caption carries it). */
+  speak(text: string, lang: string): Promise<boolean>;
   cancel(): void;
 }
 
@@ -46,9 +47,12 @@ class SarvamEngine implements SpeechEngine {
   private rec: { stop: (use: boolean) => void } | null = null;
   constructor(private fallback: SpeechEngine) {}
 
-  async speak(text: string, lang: string): Promise<void> {
+  async speak(text: string, lang: string): Promise<boolean> {
     const code = sarvamLang(lang);
-    if (this.off || !code) return this.fallback.speak(text, lang);
+    // Sarvam's voice costs 1.5-3 s a sentence, so use it only when this device has no voice for the language.
+    // Listening is where Sarvam is far better; the phone's own voice is instant and free.
+    await ensureVoices();
+    if (this.off || !code || hasVoice(lang)) return this.fallback.speak(text, lang);
     this.cancel();
     let b64: string | undefined;
     try {
@@ -58,12 +62,14 @@ class SarvamEngine implements SpeechEngine {
     if (!b64) { this.off = true; return this.fallback.speak(text, lang); }
     const audio = new Audio("data:audio/wav;base64," + b64);
     this.audio = audio;
+    let played = false;
     await new Promise<void>((resolve) => {
       const end = () => { this.endSpeak = null; resolve(); };
       this.endSpeak = end;
       audio.onended = audio.onerror = end;
-      audio.play().catch(end);
+      audio.play().then(() => { played = true; }, end);
     });
+    return played;
   }
 
   cancel() {
@@ -156,14 +162,15 @@ class NativeEngine implements SpeechEngine {
   stop() { void SpeechRecognition.stop().catch(() => {}); }
   abort() { this.aborted = true; this.stop(); }
   private endSpeak: (() => void) | null = null;
-  speak(text: string, lang: string): Promise<void> {
+  speak(text: string, lang: string): Promise<boolean> {
     this.endSpeak?.();
     // Android never settles speak() after stop(), so cancel() and a length-based cap also end the wait.
-    return new Promise<void>((resolve) => {
+    return new Promise<boolean>((resolve) => {
+      let played = false;
       const cap = window.setTimeout(() => end(), 3000 + text.length * 120);
-      const end = () => { window.clearTimeout(cap); if (this.endSpeak === end) this.endSpeak = null; resolve(); };
+      const end = () => { window.clearTimeout(cap); if (this.endSpeak === end) this.endSpeak = null; resolve(played); };
       this.endSpeak = end;
-      TextToSpeech.speak({ text, lang, rate: 0.95 }).then(end, end); // a missing voice rejects: the caption carries it
+      TextToSpeech.speak({ text, lang, rate: 0.95 }).then(() => { played = true; end(); }, end); // a missing voice rejects: the caption carries it
     });
   }
   cancel() { this.endSpeak?.(); void TextToSpeech.stop().catch(() => {}); }

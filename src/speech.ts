@@ -177,31 +177,36 @@ export function cancelSpeech() {
   if (ttsSupported) window.speechSynthesis.cancel();
 }
 
-/** Speak text aloud. Resolves when finished or cancelled. Always resolves. */
-export async function speak(text: string, lang: string): Promise<void> {
+/** Chrome fills the voice list a moment after load. Without a voice a Tamil sentence can be
+ *  read by an English voice, which sounds like nonsense. Wait up to 1.2 s for the list, once. */
+export async function ensureVoices() {
+  for (let i = 0; i < 12 && voicesCache.length === 0 && !waitedForVoices; i++) { loadVoices(); if (voicesCache.length) break; await sleep(100); }
+  waitedForVoices = true; // only the first sentence pays this wait
+}
+
+/** Speak text aloud. Resolves when finished or cancelled; always resolves. True when sound actually played,
+ *  so the caller can end its "speaking" animation with the sound instead of padding the time. */
+export async function speak(text: string, lang: string): Promise<boolean> {
   if (!ttsSupported) {
     await sleep(Math.min(text.length * 40, 2500));
-    return;
+    return false;
   }
   const myFlag = ++cancelFlag;
   window.speechSynthesis.cancel();
-  // Chrome fills the voice list a moment after load. Without a voice a Tamil sentence can be
-  // read by an English voice, which sounds like nonsense. Wait up to 1.2 s for the list.
-  for (let i = 0; i < 12 && voicesCache.length === 0 && !waitedForVoices; i++) { loadVoices(); if (voicesCache.length) break; await sleep(100); }
-  waitedForVoices = true; // only the first sentence pays this wait
+  await ensureVoices();
   const voice = findVoice(lang);
   // No voice for this language (or the browser hides its voice list, as Brave does): do NOT speak.
   // An English voice reading Tamil or Hindi letters says only the punctuation ("dot", "exclamation mark").
   // The caption on screen carries the message, and the app shows a "no voice installed" notice.
   if (!voice && !lang.toLowerCase().startsWith("en")) {
     await sleep(Math.min(text.length * 40, 2500));
-    return;
+    return false;
   }
   const t0 = Date.now();
   const deadline = t0 + 4000; // a SILENT engine (no onstart) never blocks typing longer than this
   let alive = false; // the engine has started speaking at least once
   for (const part of chunks(text)) {
-    if (myFlag !== cancelFlag || (!alive && Date.now() > deadline)) return;
+    if (myFlag !== cancelFlag || (!alive && Date.now() > deadline)) return alive;
     await new Promise<void>((resolve) => {
       const u = new SpeechSynthesisUtterance(part);
       u.lang = lang;
@@ -233,6 +238,7 @@ export async function speak(text: string, lang: string): Promise<void> {
       timer = window.setTimeout(giveUp, Math.max(500, deadline - Date.now()));
     });
   }
+  return alive;
 }
 
 // ---------------------------------------------------------------- level meter
