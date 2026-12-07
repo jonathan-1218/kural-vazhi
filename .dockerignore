@@ -3,3 +3,7 @@ dist
 .git
 docs
 *.png
+.env
+.env.*
+!.env.example
+android
