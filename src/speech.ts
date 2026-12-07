@@ -186,7 +186,7 @@ export async function ensureVoices() {
 
 /** Speak text aloud. Resolves when finished or cancelled; always resolves. True when sound actually played,
  *  so the caller can end its "speaking" animation with the sound instead of padding the time. */
-export async function speak(text: string, lang: string): Promise<boolean> {
+export async function speak(text: string, lang: string, onStart?: () => void): Promise<boolean> {
   if (!ttsSupported) {
     await sleep(Math.min(text.length * 40, 2500));
     return false;
@@ -216,7 +216,7 @@ export async function speak(text: string, lang: string): Promise<boolean> {
       let ended = false;
       let started = false;
       const cs = Date.now();
-      u.onstart = () => { started = true; alive = true; };
+      u.onstart = () => { started = true; if (!alive) onStart?.(); alive = true; };
       let timer = 0;
       const end = () => {
         if (ended) return;

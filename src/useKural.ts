@@ -30,6 +30,8 @@ const SKIP = "skip" as const;
 /** Optional questions accept "skip" / "I don't know" before anything else is tried. */
 const skippable = <T,>(parse: (text: string) => T | undefined) => (text: string): T | typeof SKIP | undefined => (parseSkip(text) ? SKIP : parse(text));
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+/** The first sentence of a scheme's benefit: enough to decide, short enough to follow by ear. The card shows the rest. */
+const brief = (t: string) => { const m = t.match(/^.+?[.।](?=\s|$)/u); return m ? m[0] : t; };
 
 interface Input {
   text: string;
@@ -152,16 +154,16 @@ export function useKural() {
     if (pendingTap.current) return; // the person already tapped: do not read this out
     setCaption(text);
     pushLog("app", text);
-    setSpeaking(true);
     const started = Date.now();
-    const played = await engine.speak(spoken ?? text, speechLang());
-    // Leave time to read the text when nothing was spoken. When sound played, the animation ends with the sound.
+    // The speaking animation starts with the sound and ends with it: no animation while a voice loads.
+    const played = await engine.speak(spoken ?? text, speechLang(), () => { if (tok === tokenRef.current) setSpeaking(true); });
+    // No sound (no voice for this language): leave time to read the caption, shown as speaking.
     const minimum = played ? 0 : Math.min(text.length * 35, 3000);
     const elapsed = Date.now() - started;
-    if (elapsed < minimum && !pendingTap.current) await sleep(minimum - elapsed);
+    if (elapsed < minimum && !pendingTap.current) { setSpeaking(true); await sleep(minimum - elapsed); }
     if (tok !== tokenRef.current) throw new Cancelled(); // a newer flow owns the UI state now
     setSpeaking(false);
-    if (!pendingTap.current) await sleep(250); // let the speaker tail die out before the mic opens (avoids hearing ourselves)
+    if (!pendingTap.current) await sleep(played ? 200 : 100); // let the speaker tail die out before the mic opens (avoids hearing ourselves)
     check(tok);
   }
 
@@ -436,9 +438,12 @@ export function useKural() {
         await say(tok, S().nice(name));
       }
     } else if (slot === "need") {
-      const buttons: Button[] = NEEDS.map((n) => ({ label: n.label[ui()], send: n.id, kind: "option" as const }));
+      // A few big buttons, not thirteen: the rest are still understood by voice or typing, and "not sure" shows everything.
+      const shown = ["pension", "farm", "health", "education", "girl", "housing", "any"];
+      const buttons: Button[] = NEEDS.filter((n) => shown.includes(n.id)).map((n) => ({ label: n.label[ui()], send: n.id, kind: "option" as const }));
+      let heardOnce = false; // first time a short question; asked again, the whole list
       const need = await ask(tok, () => S().askNeed, { asking: "need",
-        parse: parseNeed, buttons, spoken: () => needSpoken(ui()),
+        parse: parseNeed, buttons, spoken: () => { const full = heardOnce; heardOnce = true; return needSpoken(ui(), full); },
         lenient: (t) => (/\p{L}{2,}/u.test(t) ? "any" : undefined), // their own words: show everything they qualify for
       });
       historyRef.current.push({ kind: "slot", slot });
@@ -517,8 +522,10 @@ export function useKural() {
       }
       if (needNote) await say(tok, S().needFallback(needNote.label[ui()]));
       await say(tok, S().resultsIntro(list.length));
+      // One scheme at a time, name and the first sentence of its benefit, with a short breath between them.
       for (let i = 0; i < Math.min(3, list.length); i++) {
-        await say(tok, S().schemeSpoken(i + 1, list[i].name[ui()], list[i].benefit[ui()]));
+        await say(tok, S().schemeSpoken(i + 1, list[i].name[ui()], brief(list[i].benefit[ui()])));
+        if (!pendingTap.current) await sleep(300);
       }
     }
     if (list.length === 0) return undefined;

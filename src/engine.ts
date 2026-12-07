@@ -16,7 +16,7 @@ export interface SpeechEngine {
   /** Throw away the current listen. */
   abort(): void;
   /** Resolves true when sound actually played (false: silent, the caption carries it). */
-  speak(text: string, lang: string): Promise<boolean>;
+  speak(text: string, lang: string, onStart?: () => void): Promise<boolean>; // onStart fires when sound begins
   cancel(): void;
 }
 
@@ -26,7 +26,7 @@ class BrowserEngine implements SpeechEngine {
   listen(lang: string, onInterim: (t: string) => void) { return this.l.start(lang, onInterim); }
   stop() { this.l.stop(); }
   abort() { this.l.abort(); }
-  speak(text: string, lang: string) { return browserSpeak(text, lang); }
+  speak(text: string, lang: string, onStart?: () => void) { return browserSpeak(text, lang, onStart); }
   cancel() { cancelSpeech(); }
 }
 
@@ -47,19 +47,19 @@ class SarvamEngine implements SpeechEngine {
   private rec: { stop: (use: boolean) => void } | null = null;
   constructor(private fallback: SpeechEngine) {}
 
-  async speak(text: string, lang: string): Promise<boolean> {
+  async speak(text: string, lang: string, onStart?: () => void): Promise<boolean> {
     const code = sarvamLang(lang);
     // Sarvam's voice costs 1.5-3 s a sentence, so use it only when this device has no voice for the language.
     // Listening is where Sarvam is far better; the phone's own voice is instant and free.
     await ensureVoices();
-    if (this.off || !code || hasVoice(lang)) return this.fallback.speak(text, lang);
+    if (this.off || !code || hasVoice(lang)) return this.fallback.speak(text, lang, onStart);
     this.cancel();
     let b64: string | undefined;
     try {
       const r = await fetch(API + "/api/tts", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text: text.slice(0, 1500), lang: code }), signal: AbortSignal.timeout(8000) });
       if (r.ok) b64 = (await r.json()).audio;
     } catch { /* fall through */ }
-    if (!b64) { this.off = true; return this.fallback.speak(text, lang); }
+    if (!b64) { this.off = true; return this.fallback.speak(text, lang, onStart); }
     const audio = new Audio("data:audio/wav;base64," + b64);
     this.audio = audio;
     let played = false;
@@ -67,7 +67,7 @@ class SarvamEngine implements SpeechEngine {
       const end = () => { this.endSpeak = null; resolve(); };
       this.endSpeak = end;
       audio.onended = audio.onerror = end;
-      audio.play().then(() => { played = true; }, end);
+      audio.play().then(() => { played = true; onStart?.(); }, end);
     });
     return played;
   }
@@ -162,8 +162,9 @@ class NativeEngine implements SpeechEngine {
   stop() { void SpeechRecognition.stop().catch(() => {}); }
   abort() { this.aborted = true; this.stop(); }
   private endSpeak: (() => void) | null = null;
-  speak(text: string, lang: string): Promise<boolean> {
+  speak(text: string, lang: string, onStart?: () => void): Promise<boolean> {
     this.endSpeak?.();
+    onStart?.(); // the native engine has no start event; it starts at once
     // Android never settles speak() after stop(), so cancel() and a length-based cap also end the wait.
     return new Promise<boolean>((resolve) => {
       let played = false;

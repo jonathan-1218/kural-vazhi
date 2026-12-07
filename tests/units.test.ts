@@ -224,7 +224,7 @@ await test("needs: needById and needSpoken", () => {
   assert.equal(needById("farm")?.id, "farm");
   assert.equal(needById("nope"), undefined);
   assert.equal(needById(undefined), undefined);
-  for (const ui of LANGS) { const t = needSpoken(ui); for (let i = 1; i <= NEEDS.length; i++) assert.ok(t.includes(String(i)), `${ui} ${i}`); }
+  for (const ui of LANGS) { const t = needSpoken(ui, true); for (let i = 1; i <= NEEDS.length; i++) assert.ok(t.includes(String(i)), `${ui} ${i}`); }
 });
 await test("needs: every need names at least one category or scheme (except any) and ids are unique", () => {
   assert.equal(new Set(NEEDS.map((n) => n.id)).size, NEEDS.length);

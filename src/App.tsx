@@ -4,7 +4,6 @@ import { useKural } from "./useKural";
 import { setSpeechRate } from "./speech";
 import { UI_TEXT, type UiText } from "./uitext";
 import { addFeedback, exportJson, hasConsent, listFeedback, setConsent } from "./feedback";
-import { interviewSteps } from "./slots";
 import { whyMatch } from "./matcher";
 import { TRIP, tripPlan } from "./plan";
 import type { LangCode, Slot } from "./types";
@@ -226,9 +225,7 @@ export default function App() {
   const formCur = formKeys.find((x) => !k.form[x]);
   const formDone = formKeys.filter((x) => k.form[x]).length;
   const coreLangs = LANGS.filter((l) => l.core);
-  const trialLangs = LANGS.filter((l) => !l.core).slice(0, 3);
   const top = <Top name="குரல் வழி" settingsLabel={T.settingsLabel} onSettings={() => go("settings")} helpLabel={T.helpLabel} onHelp={() => go("help")} />;
-  const steps = interviewSteps(p);
   const canShare = typeof navigator.share === "function"; // hidden where the browser cannot share
   const share = () => {
     const sc = k.selected;
@@ -244,7 +241,7 @@ export default function App() {
           // design: the finished form is the first thing under the header, so the hero is just the header here
           ? <p className="sr-only" aria-live="polite">{k.caption}</p>
           : <Stage
-              caption={k.caption || S.greeting} phase={micPhase} interim={k.interim} heard={k.heard ? `${S.heard}: “${k.heard}”` : ""} row={compact}
+              caption={k.caption || S.welcome} phase={micPhase} interim={k.interim} heard={k.heard ? `${S.heard}: “${k.heard}”` : ""} row={compact}
               onMic={k.micTap} micLabel={statusLabel} statusLabel={statusLabel} retry={retry}
             />}
       </Hero>
@@ -252,7 +249,6 @@ export default function App() {
       <Dock>
         {k.notice && <Notice icon="info" text={k.notice} action={k.noticeRetry ? S.tryAgain : undefined} onAction={k.noticeRetry ? k.retryVoice : undefined} />}
         {!online && <Notice calm icon="wifioff" text={T.offline} />}
-        {started && k.phase === "followup" && <p className="steps" role="status">{S.stepOf(steps.n, steps.total)}</p>}
         {current && !current.core && <Notice calm text={S.beta} />}
 
         {!started && (
@@ -264,12 +260,6 @@ export default function App() {
                 <button key={l.code} className={l.code === k.lang ? "sel" : ""} lang={l.speech.slice(0, 2)} onClick={() => k.startIn(l.code as LangCode)}>
                   {l.code === k.lang && <Icon name="check" size={22} sw={3} />}<span>{l.native}</span>
                 </button>
-              ))}
-            </section>
-            <p className="lang-note">{T.trialLanguages}</p>
-            <section className="langs beta">
-              {trialLangs.map((l) => (
-                <button key={l.code} lang={l.speech.slice(0, 2)} onClick={() => k.startIn(l.code as LangCode)}><span>{l.native}</span></button>
               ))}
             </section>
             {k.hasSaved && (
@@ -339,21 +329,9 @@ export default function App() {
           />
         )}
 
-        {k.nearMiss.length > 0 && k.schemes.length > 0 && k.phase !== "done" && (
-          <section className="group no-print">
-            <h2>{S.almost}</h2>
-            <ul className="points">
-              {k.nearMiss.map((m) => (
-                <li key={m.id}><span className="pi"><Icon name="info" size={24} sw={2.6} /></span><span><b>{m.name[ui]}</b><br />{m.reason[ui]}</span></li>
-              ))}
-            </ul>
-          </section>
-        )}
 
         {chips.length > 0 && k.phase !== "done" && (
-          <section className="group no-print">
-            <h2>{S.yourDetails}</h2>
-            <p className="hint"><Icon name="pencil" size={26} /><span>{S.tapToCorrect}</span></p>
+          <section className="group no-print" aria-label={S.yourDetails}>
             <Chips items={chips} onEdit={(id) => k.editSlot(id as Slot)} />
           </section>
         )}
@@ -364,7 +342,7 @@ export default function App() {
               value={typed} onChange={setTyped} onSend={submit} placeholder={S.typePlaceholder} ariaLabel={S.typeInstead}
               send={S.send} waiting={k.waiting}
             />
-            <Tools onRepeat={() => k.tap("repeat")} onBack={() => k.tap("back")} onStart={k.startOver} repeat={S.repeat} back={S.back} start={S.startOver} />
+            <Tools onRepeat={() => k.tap("repeat")} onBack={() => k.tap("back")} repeat={S.repeat} back={S.back} />
           </>
         )}
       </Dock>
