@@ -5,7 +5,7 @@
  */
 const LANGS = ["unknown", "hi-IN", "bn-IN", "ta-IN", "te-IN", "kn-IN", "ml-IN", "mr-IN", "gu-IN", "pa-IN", "od-IN", "en-IN"];
 
-import { sameOrigin, withCors, OPTIONS as preflight } from "./_cors";
+import { sameOrigin, withCors, OPTIONS as preflight } from "./_cors.js";
 
 async function handle(request: Request): Promise<Response> {
   const key = process.env.SARVAM_API_KEY?.trim();
