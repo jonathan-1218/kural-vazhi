@@ -638,11 +638,50 @@ const DISTRICT_SUFFIX = /\s*(में रहता हूँ|में रह�
 // "I don't know", "skip", "no" and the like are answers, not names (small list: only the clear cases)
 const NOT_A_NAME = /^(i\s*(do not|don't|dont)\s*know|dont\s*know|don't\s*know|no\s*idea|skip(\s*it)?|none|nothing|nobody|no|nope|test|hello|hi|தெரியாது|தெரியல|தெரியலை|पता नहीं|नहीं पता|छोड़ो|छोड़ दो|nahi malum|theriyadhu)$/i;
 
-export function cleanName(text: string): string | undefined {
-  const t = text.trim().replace(NAME_FILLER, "").replace(NAME_SUFFIX, "").replace(/[.!?।]+$/, "").trim();
+/**
+ * Words around a name that are never part of it: greetings, "my name is", politeness, "I am", "I am speaking".
+ * Tamil (script and Roman), English and Hindi. Compared in lower case, one token at a time.
+ */
+const NAME_NOISE = new Set((
+  // Tamil: greetings, address, "I / my / our", "name", particles, "yes", "speaking", "is called"
+  "வணக்கம் வணக்கங்க வணக்கமுங்க ஐயா அய்யா அம்மா சார் மேடம் தம்பி அண்ணா அண்ணே அக்கா தங்கச்சி நான் நா நானு நானுங்க என் எம் எனது என்னோட என்னுடைய எங்க உங்க பேரு பேர் பெயர் பெயரு பேரை பெயரை பேருங்க தான் தானுங்க தானே ஆமா ஆம் ஆமாங்க சரி சரிங்க ஓகே ஹலோ ஹாய் இது என்று என்பது ஆகும் ஆச்சு ங்க ங்கோ ஆனா நல்லா இருக்கேன் இருக்கேங்க இருக்கிறேன் இருக்கோம் சொல்றேன் சொல்லுறேன் சொல்கிறேன் பேசுறேன் பேசுகிறேன் பேசுறேங்க கூப்பிடுவாங்க கூப்பிடுவார்கள் கூப்பிடுவாங்கங்க அழைப்பாங்க " +
+  // Tanglish and English
+  "vanakkam vanakam naan nan na naa nanu en yen em yam yaam ennoda enna peru peyar pair per pere pear payar name naam nam my is i am im i'm iam hello hi hey sir madam mam ji ayya amma anna akka thambi yes yeah ok okay haan seri sari hai hoon hain mera meri the this it its it's me call called calling speaking talking here pesuren pesuren irukken irukkan iruken please sollren sollren ga nu " +
+  // Hindi
+  "नमस्ते नमस्कार मेरा मेरी नाम है हूँ हूं मैं जी सर मैडम भैया भाई आपका आपकी जी हाँ हां ठीक बोल रहा बोल रही"
+).split(/\s+/));
+const NAME_NOISE_RE = /^(பேசு|சொல்|கூப்பிட|இருக்க|இருக்கே|koopid|koopp|bol\s)/i;
+/** "என் பேரு", "எம்பேரு", "yen peru", "yampere", "my name", "मेरा नाम": the word that says a name follows (or came before). */
+const NAME_KEY = /^(?:(?:y[ea]+[mn]+|[ea][mn]+(?=peru|peyar)|ennoda|என்னோட|எனது|என்|எம்|யாம்|எங்க)(?:oda)?)?(?:peru|peyar|pair|pere|per|pear|payar|name|naam|பேரு|பேர்|பெயர்|பெயரு|பேருங்க|பேரை|नाम)$|^empire$/i;
+
+/**
+ * The name inside what a person said: greetings, "my name is", "I am", politeness and particles are dropped,
+ * in Tamil, Tanglish, English and Hindi. "என் பேரு ராகவன்", "Yampere Raghavan", "வணக்கம் ஐயா, என் பேரு Joseph",
+ * "ராகவன்னு கூப்பிடுவாங்க" all give just the name. Where the word "name" is, the name is the part beside it:
+ * after it, or before it when nothing follows ("ராகவன் தான் என் பேரு").
+ */
+export function extractName(text: string): string | undefined {
+  const raw = text.replace(/[.,!?।;:"“”()]/g, " ").trim().split(/\s+/).filter(Boolean);
+  const key = raw.findIndex((t) => NAME_KEY.test(t));
+  const called = raw.some((t) => /^(கூப்பிட|அழைப்ப|koopid|koopp)/i.test(t));
+  const noise = (t: string) => NAME_NOISE.has(t.toLowerCase()) || NAME_NOISE_RE.test(t) || NAME_KEY.test(t);
+  const unstick = (t: string) => { // "ராகவன்னு" (Raghavan + "-nu"), "ராகவன்ங்க": a Tamil particle stuck to the name
+    let u = t;
+    if (key >= 0 || called) u = u.replace(/^(.{2,}ன்)னு(?:ங்க)?$/u, "$1");
+    return u.length > 3 ? u.replace(/(?:ங்க|ங்கோ)$/u, "") : u;
+  };
+  const rest = (parts: string[]) => parts.filter((t) => !noise(t)).map(unstick).filter((t) => t.length > 0);
+  let picked = key >= 0 ? rest(raw.slice(key + 1)) : [];
+  if (picked.length === 0) picked = rest(key >= 0 ? raw.slice(0, key) : raw);
+  // facts said after the name ("... ராகவன் வயசு அம்பது") are not the name
+  const cut = picked.findIndex((t, i) => i > 0 && (/\d/.test(t) || numberFromTokens([t.toLowerCase()]) !== undefined || /^(வயசு|வயது|vayasu|vayathu|age|aged|years?|उम्र|साल)/i.test(t) || hasFacts(parseProfile(t))));
+  if (cut > 0) picked = picked.slice(0, cut);
+  const t = picked.slice(0, 4).join(" ").replace(/[.!?।]+$/, "").trim();
   if (!t || /\d/.test(t) || !/[\p{L}]/u.test(t) || NOT_A_NAME.test(t) || [...t.replace(/\s/g, "")].length < 2) return undefined;
   return t.length > 60 ? t.slice(0, 60) : t;
 }
+
+export const cleanName = extractName;
 
 export function cleanDistrict(text: string): string | undefined {
   let t = text.trim().replace(/[.!?।]+$/, "").trim();
@@ -675,9 +714,13 @@ export function parseNameAnswer(text: string): NameAnswer | undefined {
   const toks = tokenize(text);
   if (toks.length === 0) return undefined;
   const facts = parseProfile(text);
-  if (hasFacts(facts) && (toks.length > 3 || facts.occupation)) return { facts }; // a sentence, not a name
+  if (hasFacts(facts) && (toks.length > 3 || facts.occupation)) { // a sentence, not a name; but keep a name said with it ("என் பேரு ராகவன், வயசு அம்பது")
+    const named = text.split(/\s+/).some((t) => NAME_KEY.test(t.replace(/[.,!?।]/g, ""))) ? extractName(text) : undefined;
+    return named ? { name: named, facts } : { facts };
+  }
   if (toks.length <= 2 && parseYesNo(text) !== undefined) return undefined; // "yes" is not a name
-  const name = toks.length <= 5 ? cleanName(text) : undefined;
+  const keyed = text.split(/\s+/).some((t) => NAME_KEY.test(t.replace(/[.,!?।]/g, ""))); // "hello sir, my name is Joseph": longer, but it says "name"
+  const name = toks.length <= 5 || keyed ? cleanName(text) : undefined;
   return name ? { name } : undefined;
 }
 

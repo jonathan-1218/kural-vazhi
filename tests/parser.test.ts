@@ -376,4 +376,29 @@ test("Tamil 'வேணாம்' means no, 'ஆமாங்க' means yes", () =
   assert.equal(parseYesNo("ஆமாங்க"), true);
 });
 
+// Only the name is kept: greetings, "my name is" in any spelling, politeness and particles are dropped.
+const NAMES: Array<[string, string]> = [
+  ["என் பேரு ராகவன்", "ராகவன்"], ["எம்பேரு ராகவன்", "ராகவன்"], ["Yampere Raghavan", "Raghavan"], ["yen peru Raghavan", "Raghavan"],
+  ["என் பேரு Joseph", "Joseph"], ["என் பெயர் மீனாட்சி", "மீனாட்சி"], ["மீனாட்சி", "மீனாட்சி"], ["என்னோட பேரு மீனாட்சி", "மீனாட்சி"],
+  ["வணக்கம் ஐயா, என் பேரு ராகவன்", "ராகவன்"], ["ராகவன் ங்க", "ராகவன்"], ["ராகவன்னு பேரு", "ராகவன்"], ["ராகவன்னு கூப்பிடுவாங்க", "ராகவன்"],
+  ["நான் ராகவன்", "ராகவன்"], ["நான் ராகவன் பேசுறேன்", "ராகவன்"], ["நா ராகவன்", "ராகவன்"], ["பேரு ராகவன்", "ராகவன்"], ["என் பேரு ராகவன் ஐயா", "ராகவன்"],
+  ["ஆமா என் பேரு மீனாட்சி சுந்தரம்", "மீனாட்சி சுந்தரம்"], ["என் பேரு ராகவன் தான்", "ராகவன்"], ["ராகவன் தான் என் பேரு", "ராகவன்"],
+  ["my name is Raghavan", "Raghavan"], ["naan Raghavan", "Raghavan"], ["en peyar Raghavan", "Raghavan"], ["ennoda peru Joseph", "Joseph"],
+  ["मेरा नाम राघवन है", "राघवन"], ["mera naam Raghavan hai", "Raghavan"], ["hello sir my name is Joseph", "Joseph"],
+  ["Raghavan", "Raghavan"], ["Ravi Kumar", "Ravi Kumar"], ["Mpho Ndlovu", "Mpho Ndlovu"], ["Ampere", "Ampere"], ["Hari Prasad", "Hari Prasad"],
+];
+for (const [said, name] of NAMES) {
+  test(`name only: ${said}`, () => {
+    assert.equal(parseNameAnswer(said)?.name, name);
+    assert.equal(cleanName(said), name);
+  });
+}
+test("a name said with facts keeps both; a bare 'my name is' keeps nothing", () => {
+  const a = parseNameAnswer("என் பேரு ராகவன் வயசு அம்பது");
+  assert.equal(a?.name, "ராகவன்");
+  assert.equal(a?.facts?.age, 50);
+  assert.equal(parseNameAnswer("என் பேரு"), undefined);
+  assert.equal(parseNameAnswer("வணக்கம் ஐயா"), undefined);
+});
+
 console.log(`\n${passed} tests passed`);

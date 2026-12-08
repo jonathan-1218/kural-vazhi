@@ -548,6 +548,18 @@ await run("AI-use page says what is sent and what is kept", async () => {
   await page.context().close();
 });
 
+await run("name: 'en peru Raghavan' is read back as just the name", async () => {
+  const page = await newPage(noRecognition, BASE + "?lang=ta");
+  await page.click("button.mic");
+  await send(page, "நல்லா இருக்கேன்");
+  await send(page, "என் பேரு ராகவன்");
+  await waitReady(page);
+  const said = await page.textContent(".stage, .hero");
+  assert.ok(said.includes("ராகவன்"), "the name is read back");
+  assert.ok(!said.includes("பேரு ராகவன்"), "the words around the name are not part of it: " + said);
+  await page.context().close();
+});
+
 await browser.close();
 stop();
 if (failed) process.exit(1);
