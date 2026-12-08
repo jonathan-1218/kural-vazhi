@@ -102,7 +102,7 @@ class SarvamEngine implements SpeechEngine {
 
   /**
    * Record one utterance: stop 1.2 s after speech ends, after 8 s at most, or after 7 s of silence.
-   * ponytail: fixed RMS threshold; a calibrated noise floor would help in loud places.
+   * The speech threshold adapts to the room: it sits above the quietest level heard so far (a noisy hall raises it).
    */
   private record(stream: MediaStream): Promise<Blob | "aborted" | undefined> {
     return new Promise((resolve) => {
@@ -113,7 +113,7 @@ class SarvamEngine implements SpeechEngine {
       ctx.createMediaStreamSource(stream).connect(an);
       const buf = new Float32Array(an.fftSize);
       const t0 = performance.now();
-      let spoke = 0, quietSince = 0, use = true, timer = 0;
+      let spoke = 0, quietSince = 0, use = true, timer = 0, floor = 1;
       const finish = (u: boolean) => { use = u; window.clearInterval(timer); if (mr.state !== "inactive") mr.stop(); };
       this.rec = { stop: finish };
       mr.ondataavailable = (e) => chunks.push(e.data);
@@ -126,7 +126,9 @@ class SarvamEngine implements SpeechEngine {
         an.getFloatTimeDomainData(buf);
         const rms = Math.sqrt(buf.reduce((s, v) => s + v * v, 0) / buf.length);
         const now = performance.now();
-        if (rms > 0.02) { spoke ||= now; quietSince = 0; } else if (spoke && !quietSince) quietSince = now;
+        if (!spoke) floor = Math.min(floor, rms); // background level, learned before the person speaks
+        const gate = Math.min(0.15, Math.max(0.02, floor * 2.5 + 0.01));
+        if (rms > gate) { spoke ||= now; quietSince = 0; } else if (spoke && !quietSince) quietSince = now;
         if ((quietSince && now - quietSince > 1200) || now - t0 > 8000 || (!spoke && now - t0 > 7000)) finish(true);
       }, 100);
       mr.start();
