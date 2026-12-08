@@ -83,8 +83,8 @@ export const Stage = ({ caption, phase, interim, heard, row, onMic, micLabel, st
           <p className="caption" aria-live="polite">{caption}</p>
           <Status phase={phase} label={statusLabel} retry={retry} />
           {heardLine}
+          {extras}
         </div>
-        {extras}
       </section>
     );
   }
