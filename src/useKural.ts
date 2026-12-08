@@ -331,7 +331,9 @@ export function useKural() {
       let value: T | undefined;
       let used = inp.text;
       let best = -1;
-      for (const candidate of [inp.text, ...inp.alts, ...(d.normalized ? [d.normalized] : [])]) {
+      // the AI helper's name, when it is really inside what was said (never a made-up one), is tried first
+      const aiName = opts.asking === "name" && d.facts.name && inp.text.toLowerCase().includes(d.facts.name.toLowerCase()) ? [d.facts.name] : [];
+      for (const candidate of [...aiName, inp.text, ...inp.alts, ...(d.normalized ? [d.normalized] : [])]) {
         const v = opts.parse(candidate);
         if (v === undefined) continue;
         const sc = opts.score ? opts.score(v) : 1;
