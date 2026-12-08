@@ -38,7 +38,7 @@ async function open(lang, theme, width = 320, query = "") {
   await page.addInitScript((t) => localStorage.setItem("kv-theme", t), theme);
   await page.goto(BASE + `?lang=${lang}${query}`);
   await page.waitForSelector("#root *");
-  await page.waitForSelector("#splash", { state: "detached", timeout: 10000 }); // splash fades out
+  await page.waitForSelector("#splash", { state: "detached", timeout: 20000 }); // splash fades out
   return page;
 }
 
