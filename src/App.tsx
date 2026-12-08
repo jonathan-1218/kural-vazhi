@@ -323,8 +323,8 @@ export default function App() {
               </div>
             )}
             <div className="menu-foot no-print">
-              <button className="demo-link" onClick={() => setStage("lang")}>{M.changeLanguage}</button>
               <DemoLink label={DEMO_LABEL[ui]} onClick={() => { window.history.replaceState(null, "", "?demo=1"); k.startDemo(); }} />
+              <button className="demo-link" onClick={() => setStage("lang")}>{M.changeLanguage}</button>
             </div>
           </>
         )}

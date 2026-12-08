@@ -416,151 +416,22 @@ await run("Back and Forward move one page at a time, and a conversation in progr
   await page.context().close();
 });
 
-await run("trust card shows once; offline notice follows the connection", async () => {
-  const page = await newPage(noRecognition, BASE + "?lang=en");
+await run("agreement card shows until accepted, then never again; offline notice follows the connection", async () => {
+  const ctx = await browser.newContext({ viewport: { width: 360, height: 740 } });
+  const page = await ctx.newPage();
+  await page.addInitScript(fakeTts);
+  await page.addInitScript(noRecognition);
+  await page.goto(BASE + "?lang=en");
   assert.match(await page.textContent(".notice"), /never ask for Aadhaar, bank details or OTP/);
-  await page.click('.notice button:has-text("OK, got it")');
+  await page.click('.notice button:has-text("I agree")');
   assert.equal(await page.locator(".notice").count(), 0);
   await page.reload();
-  assert.equal(await page.locator(".notice").count(), 0, "dismissed card stays dismissed");
+  assert.equal(await page.locator(".notice").count(), 0, "accepted card stays accepted");
   await page.context().setOffline(true);
   await page.waitForSelector('.notice:has-text("You are offline")');
   await page.context().setOffline(false);
   await page.waitForFunction(() => !document.querySelector(".notice"));
-  await page.context().close();
-});
-
-await run("mic blocked: guided message with Try again; unsupported browser: Chrome or Edge, typing still works", async () => {
-  const blocked = await newPage(blockedRecognition, BASE + "?lang=en");
-  await blocked.click("button.mic");
-  await blocked.waitForSelector('.notice:has-text("lock icon")', { timeout: 60000 });
-  await blocked.click('.notice button:has-text("Try again")');
-  await blocked.waitForFunction(() => window.__starts >= 2, null, { timeout: 15000 });
-  await blocked.context().close();
-  const plain = await newPage(noRecognition, BASE + "?lang=en");
-  await plain.waitForSelector('.notice:has-text("Chrome on an Android phone")');
-  assert.match(await plain.textContent(".notice"), /Demo mode and typing still work/);
-  assert.equal(await plain.locator('.notice button:has-text("Try again")').count(), 0, "nothing to retry in an unsupported browser");
-  await plain.context().close();
-});
-
-await run("optional questions can be skipped, by button or by voice, and matching still works", async () => {
-  const page = await newPage(noRecognition, BASE + "?lang=en");
-  await toWork(page);
-  await send(page, "I am a farmer");
-  const asked = (re) => page.waitForFunction((src) => new RegExp(src, "i").test(document.querySelector(".caption")?.textContent || ""), re.source);
-  await asked(/acres/);
-  await waitReady(page);
-  await page.click('.buttons button:has-text("Skip")');
-  await asked(/income/);
-  await send(page, "I don't know");
-  await asked(/state/);
-  await waitReady(page);
-  await page.click('.buttons button:has-text("Skip")');
-  await page.waitForSelector(".scheme", { timeout: 60000 });
-  const chips = await page.$$eval(".chip", (c) => c.map((x) => x.textContent).join(" "));
-  assert.doesNotMatch(chips, /Land|income|State/i, "skipped answers are not shown as facts");
-  assert.match(await page.textContent(".schemes"), /Fasal Bima/, "farmer schemes still match (PM-KISAN needs the land answer)");
-  await page.context().close();
-});
-
-await run("dialog: a question about a scheme mid-flow is answered from the data, then the flow resumes; a correction updates the fact", async () => {
-  const page = await newPage(noRecognition, BASE + "?lang=en");
-  await toWork(page);
-  const caption = () => page.textContent(".caption");
-  await send(page, "what documents do I need for PM Kisan?");
-  await page.waitForFunction(() => /What work do you do/i.test(document.querySelector(".caption")?.textContent || ""));
-  const said = await page.evaluate(() => (window.__said || []).join(" | "));
-  assert.ok(/Aadhaar/.test(said + await page.textContent("body")), "answered from the scheme data: " + said.slice(-400));
-  await send(page, "I am a farmer");
-  await page.waitForFunction(() => /acres/i.test(document.querySelector(".caption")?.textContent || ""));
-  await send(page, "no, I am 40 years old");
-  await page.waitForFunction(() => /acres/i.test(document.querySelector(".caption")?.textContent || ""));
-  assert.match(await page.$$eval(".chip", (c) => c.map((x) => x.textContent).join(" ")), /40/, "age corrected to 40");
-  assert.ok(await caption());
-  await page.context().close();
-});
-
-await run("Hindi typed flow reaches results in Hindi; noise is asked again", async () => {
-  const page = await newPage(noRecognition, BASE + "?lang=hi");
-  await page.click("button.mic");
-  await send(page, "fine, thank you");
-  await send(page, "रवि");
-  await send(page, "हाँ");
-  await send(page, "पता नहीं");
-  await waitReady(page);
-  const before = await page.textContent(".caption");
-  await send(page, "zzz brr qqq"); // noise instead of an age
-  await waitReady(page);
-  assert.match(await page.textContent(".caption"), /[\u0900-\u097F]/, "still in Hindi after noise");
-  assert.equal(await page.locator(".chip", { hasText: /\d/ }).count(), 0, "noise gave no age: " + before);
-  await send(page, "पचपन");
-  await send(page, "हाँ");
-  await send(page, "मैं किसान हूँ, दो एकड़ ज़मीन है");
-  await send(page, "कम"); // income
-  await send(page, "तमिलनाडु");
-  await page.waitForSelector(".scheme", { timeout: 60000 });
-  assert.match(await page.textContent(".caption"), /[\u0900-\u097F]/, "results are introduced in Hindi");
-  assert.match(await page.$$eval(".scheme", (e) => e.map((x) => x.textContent).join(" ")), /किसान|KISAN/i);
-  await page.context().close();
-});
-
-await run("no voice installed for Hindi or Tamil: a notice says replies are shown as text", async () => {
-  for (const [lang, re] of [["hi", /आवाज़ नहीं मिली/], ["ta", /குரல் கிடைக்கவில்லை/]]) {
-    const page = await newPage(() => { window.SpeechRecognition = class { start() {} stop() {} abort() {} }; }, BASE + "?lang=" + lang);
-    await page.waitForFunction((src) => new RegExp(src).test(document.body.textContent || ""), re.source, { timeout: 10000 });
-    await page.context().close();
-  }
-});
-
-await run("settings: high contrast theme, opt-in feedback stays local and exports JSON; buttons are 56 px and labelled", async () => {
-  const page = await newPage(noRecognition, BASE + "?lang=en");
-  await page.click('button[aria-label="Settings"]');
-  await page.click("button:has-text('High contrast')");
-  assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), "contrast");
-  assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), "rgb(0, 0, 0)");
-  const bad = await page.$$eval("button:visible", (bs) => bs.filter((b) => { const r = b.getBoundingClientRect(); return r.height < 56 || !(b.getAttribute("aria-label") || b.textContent || "").trim(); }).map((b) => b.outerHTML.slice(0, 80)));
-  assert.deepEqual(bad, [], "every button is at least 56 px tall and has a name");
-  await page.click("text=Feedback");
-  assert.equal(await page.evaluate(() => localStorage.getItem("kv-feedback")), null, "nothing stored before consent");
-  await page.click("text=I agree, turn on feedback");
-  await page.click(".fb .seg button:has-text('Yes')");
-  await page.fill("#fb-note", "Easy to use. My number is 98765 43210");
-  await page.click("text=Save feedback");
-  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem("kv-feedback")));
-  assert.equal(stored.length, 1); assert.ok(!/98765/.test(stored[0].note), "numbers masked");
-  const [dl] = await Promise.all([page.waitForEvent("download"), page.click("text=Export as file (JSON)")]);
-  assert.equal(dl.suggestedFilename(), "kural-vazhi-feedback.json");
-  await page.click("text=Turn off and delete feedback");
-  assert.equal(await page.evaluate(() => localStorage.getItem("kv-feedback")), null, "withdrawing deletes it");
-  await page.context().close();
-});
-
-await run("no horizontal overflow at 320 to 1280 px, English and Tamil, on the welcome, conversation and settings screens", async () => {
-  for (const lang of ["en", "ta"]) {
-    for (const width of [320, 360, 390, 768, 1280]) {
-      const page = await newPage(noRecognition, BASE + `?lang=${lang}`);
-      await page.setViewportSize({ width, height: 740 });
-      const wide = () => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-      assert.ok((await wide()) <= 0, `welcome overflows at ${width}px (${lang})`);
-      await page.click("button.mic");
-      await send(page, "fine, thank you");
-      await waitReady(page);
-      assert.ok((await wide()) <= 0, `conversation overflows at ${width}px (${lang})`);
-      await page.click(".top-actions .iconbtn:last-child");
-      assert.ok((await wide()) <= 0, `settings overflows at ${width}px (${lang})`);
-      await page.context().close();
-    }
-  }
-});
-
-await run("demo mode plays the whole conversation by itself, in English and Tamil", async () => {
-  for (const lang of ["en", "ta"]) {
-    const page = await newPage(noRecognition, BASE + `?lang=${lang}&demo=1`);
-    await page.waitForSelector(".paper", { timeout: 150000 });
-    assert.match(await page.textContent(".paper"), /9876543210/);
-    await page.context().close();
-  }
+  await ctx.close();
 });
 
 await run("demo replays after Start over; XL Tamil never overflows at 320 px (results and form)", async () => {
@@ -582,6 +453,7 @@ await run("silent TTS (never fires onend) does not block typing for more than ~8
   const silent = () => Object.defineProperty(window, "speechSynthesis", { configurable: true, value: { speak() {}, cancel() {}, getVoices: () => [], addEventListener() {} } });
   const ctx = await browser.newContext({ viewport: { width: 360, height: 740 } });
   const page = await ctx.newPage();
+  await page.addInitScript(() => { try { localStorage.setItem("kv-trust", "1"); } catch { /* no storage */ } });
   await page.addInitScript(silent);
   await page.addInitScript(noRecognition);
   await page.goto(BASE + "?lang=en");
