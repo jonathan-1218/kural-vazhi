@@ -401,4 +401,28 @@ test("a name said with facts keeps both; a bare 'my name is' keeps nothing", () 
   assert.equal(parseNameAnswer("வணக்கம் ஐயா"), undefined);
 });
 
+// Tanglish: Tamil in Latin letters, mixed with English words, with stretched endings ("correctuu").
+for (const [said, want] of [["correctu", true], ["correctuu", true], ["correctuuu", true], ["seri seri", true], ["super", true], ["sema", true], ["kandippa", true], ["ரைட்டு", true], ["சூப்பர்", true],
+  ["thappu", false], ["thappa irukku", false], ["sariyilla", false], ["venam", false], ["vendaam", false], ["maathunga", false], ["illaa", false], ["correct illa", false]] as const)
+  test(`Tanglish yes/no: ${said}`, () => assert.equal(parseYesNo(said), want));
+for (const [said, want] of [
+  ["enakku nalupathu vayasu", { age: 40 }], ["enakku ambathu vayasu", { age: 50 }], ["naan coolie velai pannuren", { occupation: "worker" }],
+  ["enakku rendu acre nilam irukku", { landAcres: 2, occupation: "farmer" }], ["varumanam romba kammi", { income: "low" }],
+  ["en husband illa", { widow: true, gender: "female" }], ["en husband poitaru", { widow: true }], ["naan widow", { widow: true }],
+  ["en ponnu padikkuthu 10th", { studentChild: true, childClass: 10, girlChild: true }],
+] as Array<[string, Record<string, unknown>]>)
+  test(`Tanglish facts: ${said}`, () => { const got = parseProfile(said) as Record<string, unknown>; for (const [k, v] of Object.entries(want)) assert.equal(got[k], v, JSON.stringify(got)); });
+test("Tanglish: a district says the state, ordinals pick, commands work", () => {
+  assert.equal(parseState("nan Madurai la irukken"), "TN");
+  assert.equal(parseState("சென்னை"), "TN");
+  assert.equal(parseChoice("randavathu", 5), 2);
+  assert.equal(parseChoice("moonavathu onnu", 5), 3);
+  assert.equal(parseCommand("marupadiyum sollunga"), "repeat");
+  assert.equal(parseCommand("pinnaadi"), "back");
+  assert.equal(parseCommand("nillunga"), "stop");
+});
+test("Tanglish: work and needs", () => {
+  for (const [said, id] of [["naan veetu velai", "domestic"], ["naan security guard", "security"], ["naan hotel la velai", "shop"], ["auto otturen", "driver"]]) assert.equal(parseJob(said)?.profile.jobId, id, said);
+});
+
 console.log(`\n${passed} tests passed`);
