@@ -17,7 +17,7 @@ if (splash) {
     }, wait);
   };
   const fonts = (document as Document & { fonts?: { ready: Promise<unknown> } }).fonts?.ready ?? Promise.resolve();
-  Promise.race([fonts, new Promise((r) => window.setTimeout(r, 2500))]).then(() => requestAnimationFrame(hide));
+  Promise.race([fonts, new Promise((r) => window.setTimeout(r, 2500))]).then(hide); // a timer, not requestAnimationFrame: that never fires in a background tab
 }
 
 if ("serviceWorker" in navigator && location.protocol !== "file:") {
