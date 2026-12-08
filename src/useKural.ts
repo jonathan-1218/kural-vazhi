@@ -724,6 +724,14 @@ export function useKural() {
     start();
   };
 
+  /** First screen: the person picks a language. It is set, and the next question is spoken in it (this tap lets audio play). */
+  const pickLanguage = (code: LangCode, line: string) => {
+    langRef.current = code;
+    setLangState(code);
+    persist();
+    void engine.speak(line, speechLang()).catch(() => { /* silent: the screen shows the same words */ });
+  };
+
   const resume = () => {
     try {
       const saved = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
@@ -852,7 +860,7 @@ export function useKural() {
   return {
     lang, phase, caption, interim, listening, speaking, profile, schemes, selected, form, buttons,
     buttonsOnly, notice, noticeRetry, log, textMode, hasSaved, waiting, demoAnswers, heard, nearMiss,
-    startIn, startDemo,
+    startIn, pickLanguage, startDemo,
     ui: ui(), S: S(),
     start, resume, retryVoice, startOver, clearData, micTap, inject, tap, changeLanguage, editSlot, selectScheme,
     occupationLabel: (p: Profile) => occupationLabel(ui(), p),

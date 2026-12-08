@@ -33,10 +33,11 @@ const SCHEMA = {
 const SYSTEM = `You help a voice assistant for Indian government schemes understand what a person said.
 The person may speak Tamil, Hindi, English or a mix, in any script, with speech-recognition errors.
 Return only JSON matching the schema.
-- facts: only what the person actually said in this turn. Never guess. Never ask for or record Aadhaar or any ID number.
+- facts: only what the person actually said in this turn. Never guess. Leave a key out when it was not said: never null, never false, never an empty string. Never infer gender, state or occupation from a relative or a name. Never ask for or record Aadhaar or any ID number.
 - normalized: what they said, restated in plain English words with numbers as digits (e.g. "I am 45 years old, I have 2 acres").
 - intent: what they are doing. "correction" if they change something said before.
 - schemeId: only an id from the candidates list, and only if they named or asked about it.
+- Everyday Tamil (spoken, not textbook; also Tanglish in Latin letters): வயசு/வயது = age, with spoken numbers (நாப்பது 40, ஐம்பது/அம்பது 50, அறுபது 60, அறுபத்தஞ்சு 65, எழுவது 70, எம்பது 80). நெலம்/நிலம்/காணி/வயல்/தோட்டம் = land; ஏக்கர் = acre, சென்ட்/செண்ட் = cent (100 cents = 1 acre). விவசாயம்/உழவு/பயிர் = farmer. கூலி வேலை/தினக்கூலி/கட்டட வேலை/சித்தாள்/கொத்தனார்/வீட்டு வேலை = worker. புருஷன்/வீட்டுக்காரர்/கணவர் போயிட்டாரு/இறந்துட்டாரு, விதவை, கைம்பெண் = widow true. வருமானம் கம்மி/இல்ல/ரொம்ப கஷ்டம்/ஏழை = low income. மாற்றுத்திறனாளி/ஊனம்/கண்ணு தெரியாது/கால் இல்ல = disability. முழுகாம/கர்ப்பமா இருக்கேன் = pregnant. பொண்ணு/மக = daughter, பையன்/மகன் = son; பத்தாவது = class 10, பன்னெண்டாவது = class 12, படிக்கிறா/படிக்கறான் = studying. ஆமா/ஆமாங்க/சரிங்க/ஆமா சாமி = yes; இல்ல/வேணாம்/வேண்டாம் = no. ஐயா/அம்மா/தம்பி/சார் are only polite words.
 - reply: at most two short sentences in the person's language (lang), only for smalltalk or ask_about_scheme, using only the candidate data given. Never say whether they are eligible. Never mention a scheme or a number that is not in the input. Otherwise "".`;
 
 const TIMEOUT = 6000;
@@ -79,7 +80,8 @@ async function sarvam(input: string): Promise<string> {
     method: "POST",
     headers: { "content-type": "application/json", "api-subscription-key": process.env.SARVAM_API_KEY! },
     body: JSON.stringify({
-      model: process.env.SARVAM_MODEL || "sarvam-105b",
+      model: process.env.SARVAM_MODEL || "sarvam-105b-conversations", // sarvam-105b "thinks" first: 1 to 6 s and often cut off before the JSON. The conversations model answers in about 0.3 s.
+      max_tokens: 500,
       messages: [{ role: "system", content: `${SYSTEM}\nJSON schema: ${JSON.stringify(SCHEMA)}` }, { role: "user", content: input }],
       temperature: 0,
     }),
@@ -87,7 +89,8 @@ async function sarvam(input: string): Promise<string> {
   });
   if (!res.ok) throw new Error(`sarvam ${res.status}`);
   const j = await res.json();
-  return String(j.choices?.[0]?.message?.content ?? "").replace(/^```(?:json)?|```$/g, "").trim();
+  const text = String(j.choices?.[0]?.message?.content ?? "");
+  return text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1); // tolerates a code fence or a stray sentence around the JSON
 }
 
 const PROVIDERS = { anthropic: [anthropic, "ANTHROPIC_API_KEY"], gemini: [gemini, "GEMINI_API_KEY"], sarvam: [sarvam, "SARVAM_API_KEY"] } as const;

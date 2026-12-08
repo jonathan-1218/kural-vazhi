@@ -173,18 +173,18 @@ reg(TENS, 30, "thirty muppathu muppadhu முப்பது tees முப்�
 reg(TENS, 40, "forty naarpathu narpathu naapathu naappathu நாப்பது chalis நாற்பது நாப்பது चालीस");
 reg(TENS, 50, "fifty aimbathu ambathu ambadhu pachas ஐம்பது அம்பது पचास");
 reg(TENS, 60, "sixty arubathu arupathu aruvathu saath அறுபது அறுவது साठ");
-reg(TENS, 70, "seventy ezhubathu ezhupathu ezhuvathu sattar எழுபது सत्तर");
-reg(TENS, 80, "eighty enbathu enbadhu assi எண்பது अस्सी");
-reg(TENS, 90, "ninety thonnooru thonnuthu thonnoothu nabbe தொண்ணூறு नब्बे");
+reg(TENS, 70, "seventy ezhubathu ezhupathu ezhuvathu sattar எழுபது எழுவது ஏழுபது सत्तर");
+reg(TENS, 80, "eighty enbathu enbadhu assi எண்பது எம்பது ஏம்பது अस्सी");
+reg(TENS, 90, "ninety thonnooru thonnuthu thonnoothu nabbe தொண்ணூறு தொண்ணுறு नब्बे");
 
 reg(TENS_PREFIX, 20, "இருபத்தி இருபத்து இருவத்தி இருவத்து irubathi irupathi iruvathi");
 reg(TENS_PREFIX, 30, "முப்பத்தி முப்பத்து muppathi muppathu");
-reg(TENS_PREFIX, 40, "நாற்பத்தி நாப்பத்தி naarpathi narpathi naapathi");
-reg(TENS_PREFIX, 50, "ஐம்பத்தி அம்பத்தி aimbathi ambathi");
-reg(TENS_PREFIX, 60, "அறுபத்தி arubathi arupathi");
-reg(TENS_PREFIX, 70, "எழுபத்தி ezhubathi ezhupathi");
-reg(TENS_PREFIX, 80, "எண்பத்தி enbathi");
-reg(TENS_PREFIX, 90, "தொண்ணூற்றி");
+reg(TENS_PREFIX, 40, "நாற்பத்தி நாற்பத்து நாப்பத்தி நாப்பத்து naarpathi narpathi naapathi");
+reg(TENS_PREFIX, 50, "ஐம்பத்தி ஐம்பத்து அம்பத்தி அம்பத்து aimbathi ambathi");
+reg(TENS_PREFIX, 60, "அறுபத்தி அறுவத்தி அறுவத்து arubathi arupathi");
+reg(TENS_PREFIX, 70, "எழுபத்தி எழுவத்தி எழுவத்து ezhubathi ezhupathi");
+reg(TENS_PREFIX, 80, "எண்பத்தி எம்பத்தி எம்பத்து enbathi");
+reg(TENS_PREFIX, 90, "தொண்ணூற்றி தொண்ணூத்தி தொண்ணூத்து");
 
 const HALF_BEFORE = ["साढ़े", "साढे", "sadhe", "saadhe"];
 /** "two and a half": 0.5 when the words that follow are "and a half". */
@@ -295,7 +295,7 @@ ord(1, "first முதல் முதலாம் पहली पहला");
 ord(4, "fourth நான்காம் நாலாவது நான்காவது चौथी"); ord(5, "fifth ஐந்தாம் அஞ்சாவது ஐந்தாவது पाँचवीं पांचवीं");
 ord(6, "sixth ஆறாம் ஆறாவது छठी छठवीं"); ord(7, "seventh ஏழாம் ஏழாவது सातवीं"); ord(8, "eighth எட்டாம் எட்டாவது आठवीं");
 ord(9, "ninth ஒன்பதாம் ஒம்பதாவது ஒன்பதாவது नौवीं"); ord(10, "tenth பத்தாம் பத்தாவது दसवीं");
-ord(11, "eleventh பதினொன்றாம் பதினோராம் பதினொன்றாவது ग्यारहवीं"); ord(12, "twelfth பன்னிரண்டாம் பன்னெண்டாவது பன்னிரண்டாவது बारहवीं");
+ord(11, "eleventh பதினொன்றாம் பதினோராம் பதினொன்றாவது ग्यारहवीं"); ord(12, "twelfth பன்னிரண்டாம் பன்னெண்டாவது பன்னிரண்டாவது बारहवीं பன்னெண்டாவது பன்னெண்டாம்");
 
 function findClass(toks: string[]): number | undefined {
   const byWord = findClassWord(toks);
@@ -308,7 +308,7 @@ function findClassWord(toks: string[]): number | undefined {
     if (n !== undefined) {
       const near = [toks[i - 1], toks[i + 1]].filter(Boolean) as string[];
       // Hindi "दसवीं" already means the class; the others need the word class/standard/வகுப்பு beside them
-      if (/[\u0900-\u097F]/.test(toks[i]) || near.some((w) => startsAny(w, CLASS_BEFORE) || startsAny(w, CLASS_AFTER))) return n;
+      if (/[\u0900-\u097F]/.test(toks[i]) || (/[\u0B80-\u0BFF]/.test(toks[i]) && toks.some((t) => startsAny(t, STUDENT))) || near.some((w) => startsAny(w, CLASS_BEFORE) || startsAny(w, CLASS_AFTER))) return n;
     }
     // "class twelve", "standard ten"
     if (i > 0 && startsAny(toks[i - 1], CLASS_BEFORE)) {
@@ -334,8 +334,8 @@ function findClassDigits(toks: string[]): number | undefined {
 // ----------------------------------------------------------- keyword groups
 
 const FARMER = ["விவசாய", "உழவ", "பயிர்", "நெல்", "தோட்ட", "farmer", "farm", "cultivat", "agricultur", "crop", "paddy", "kheti", "kisaan", "किसान", "खेती", "किसानी", "फसल", "धान", "kisan", "किसान", "खेत", "खेती", "khet", "kheti"];
-const WORKER = ["கூலி", "தொழிலாளி", "வேலைக்கு", "construction", "mason", "mistri", "मिस्त्री", "मज़दूरी", "मजदूरी", "दिहाड़ी", "dihadi", "labour", "labor", "worker", "wage", "मजदूर", "मज़दूर", "mazdoor", "daily"];
-const STUDENT = ["படிக்கிற", "படிக்கும்", "படிப்ப", "மாணவ", "student", "school", "college", "padh", "पढ़", "पढ", "स्कूल", "विद्यार्थी"];
+const WORKER = ["கூலி", "தினக்கூலி", "கட்டட", "சித்தாள்", "கொத்தனார்", "தொழிலாளி", "வேலைக்கு", "construction", "mason", "mistri", "मिस्त्री", "मज़दूरी", "मजदूरी", "दिहाड़ी", "dihadi", "labour", "labor", "worker", "wage", "मजदूर", "मज़दूर", "mazdoor", "daily"];
+const STUDENT = ["படிக்க", "படிக்கிற", "படிக்கும்", "படிப்ப", "மாணவ", "student", "school", "college", "padh", "पढ़", "पढ", "स्कूल", "विद्यार्थी"];
 const GIRL = ["பொண்ணு", "பெண்", "மகள", "பொண்", "daughter", "girl", "daughter", "girl", "बेटी", "लड़की", "beti", "ladki"];
 const WIDOW = ["விதவை", "widow", "विधवा", "vidhwa"];
 const ELDERLY = ["pensioner", "retired", "old age", "senior citizen", "बूढ़े", "बूढ़ा", "बुढ़ापा", "budha", "ரிட்டயர்","முதியவ", "வயதானவ", "வயசான", "பெரியவங்க", "senior", "elderly", "बुज़ुर्ग", "बुजुर्ग", "वृद्ध"];
@@ -343,7 +343,7 @@ const FEMALE = ["woman", "women", "lady", "female", "mother", "housewife", "ப�
 const MALE = ["father", "husband", "ஆண்", "அப்பா", "पुरुष", "आदमी", "पिता", "aadmi"];
 const TRANS = ["transgender", "திருநங்கை", "திருநம்பி", "किन्नर", "ट्रांसजेंडर", "thirunangai"];
 const DISABLED = ["disab", "handicap", "blind", "deaf", "wheelchair", "மாற்றுத்திறன", "ஊனம", "ஊனமுற்ற", "பார்வையற்ற", "दिव्यांग", "विकलांग", "viklang", "divyang"];
-const PREGNANT = ["pregnan", "expecting", "கர்ப்ப", "கர்ப்பிணி", "गर्भवती", "प्रेग्नेंट", "garbhvati"];
+const PREGNANT = ["pregnan", "expecting", "கர்ப்ப", "கர்ப்பிணி", "முழுகாம", "गर्भवती", "प्रेग्नेंट", "garbhvati"];
 const COMMUNITY: Array<[NonNullable<Profile["community"]>, string[], string[]]> = [
   ["SC", ["ஆதிதிராவிட", "dalit", "दलित", "scheduled caste", "अनुसूचित जाति"], ["sc"]],
   ["ST", ["பழங்குடி", "tribal", "adivasi", "आदिवासी", "scheduled tribe", "अनुसूचित जनजाति"], ["st"]],
@@ -392,7 +392,7 @@ export function parseProfile(text: string): Profile {
   const age = findAge(toks);
   if (age !== undefined) p.age = age;
 
-  if (anyToken(toks, WIDOW) || (str.includes("கணவ") && (str.includes("இறந்") || str.includes("இழந்")))) p.widow = true;
+  if (anyToken(toks, WIDOW) || (/கணவ|புருஷ|புருச|வீட்டுக்காரர்|வீட்டுகாரர்/.test(str) && /இறந்|இழந்|இறப்|போயிட்|போய்ட்|செத்து|காலமா/.test(str))) p.widow = true;
   if (anyToken(toks, ELDERLY)) p.elderly = true;
 
   const cls = findClass(toks);
@@ -410,6 +410,8 @@ export function parseProfile(text: string): Profile {
     p.disability = true;
     const pc = str.match(/(\d{2,3})\s*(%|percent|சதவீத|प्रतिशत)/);
     if (pc && +pc[1] <= 100) p.disabilityPercent = +pc[1];
+    const pi = toks.findIndex((t) => /^(சதவீத|percent|प्रतिशत)/.test(t)); // "நாப்பது சதவீதம்": the number is said in words
+    if (!pc && pi > 0) { const n = numberFromTokens(toks.slice(Math.max(0, pi - 3), pi)); if (n !== undefined && n <= 100) p.disabilityPercent = n; }
   }
   if (anyToken(toks, PREGNANT, undefined, false)) { p.pregnant = true; p.gender = "female"; }
   const multi = ` ${str} `;
@@ -465,7 +467,7 @@ const YES_START = [
 ];
 const YES_EXACT = ["yes", "yeah", "yep", "yup", "ok", "okay", "correct", "right", "sure", "ha", "han", "ji", "hmm", "haa"];
 const NO_START = [
-  "நோ", "नो", "இல்ல", "இல்லை", "வேண்டாம", "தவறு", "தப்பு", "சரியில்ல", "illa", "vendam", "venda", "incorrect",
+  "நோ", "नो", "இல்ல", "இல்லை", "வேண்டாம", "வேணாம", "வேணா", "தவறு", "தப்பு", "சரியில்ல", "illa", "vendam", "venda", "incorrect",
   "nahi", "nahin", "नहीं", "नही", "नहि", "galat", "गलत", "wrong", "mat",
 ];
 const NO_EXACT = ["no", "nope", "na", "naa", "nai", "not", "isnt", "incorrect", "ना", "नइ"];

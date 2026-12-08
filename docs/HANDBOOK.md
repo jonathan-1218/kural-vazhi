@@ -249,3 +249,14 @@ Finale checklist:
 3. Run `npm run check` and `npm run android:apk` the night before; keep the APK on the phone and the website open on the laptop.
 4. Backups: typed box, `?demo=1` replay, the Docker keyless build.
 5. Phone: Tamil text-to-speech voice installed, mic permission granted, data on.
+
+
+## 12. Menu, saved sheets, AI helper (added 8 Dec, evening)
+
+- **First screen** (`src/App.tsx`, `stage`): no language chosen yet shows the language buttons; the tap sets the language (`pickLanguage` in `useKural.ts`), says the menu question in it, and shows the menu. `?lang=` or `?demo=` or an earlier pick (`kv-langset`) skips the picker.
+- **Menu:** two big buttons (find a scheme, my saved help sheets), "Change language", demo link. The first button stays disabled until the agreement notice is accepted (`kv-trust`).
+- **Saved sheets** (`src/history.ts`, key `kv-history`): the finished sheet is saved once per run on this phone (max 30, same scheme + name + mobile replaces the older copy). Opened from the menu, Settings or Profile; print, share and delete work there. "Delete my data" clears them.
+- **Language follows the speaker** (`adoptSpokenLanguage`): the language of each reply decides the next prompts, within a conversation and between conversations.
+- **AI helper** (`api/turn.ts`): the model (default `sarvam-105b-conversations`, about 0.3 s; plain `sarvam-105b` thinks first and takes 1 to 6 s and often returns no JSON) only turns speech into facts. `dialogTurn` drops `false`/empty values (not said). It runs only when the rules found nothing. Turn it on with `LLM_PROVIDER=sarvam` in the server environment.
+- **Tamil everyday speech:** the rules know the spoken number forms (எம்பது, எழுவது, அறுபத்தஞ்சு), "வீட்டுக்காரர் போயிட்டாரு", "முழுகாம", "வேணாம்", "தினக்கூலி", spoken class ordinals (பன்னெண்டாவது படிக்கறா), and "நாப்பது சதவீதம்". The model prompt has the same glossary. Tests: `tests/parser.test.ts` ("Tamil everyday speech").
+- **Privacy pages:** `src/menutext.ts` (AI page) and `src/uitext.ts` (privacy and terms). Contracts and Sarvam settings the owner must do: `docs/DATA_AGREEMENTS.md`.

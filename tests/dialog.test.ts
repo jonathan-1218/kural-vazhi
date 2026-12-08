@@ -101,6 +101,11 @@ await test("dialogTurn: no key or a failing model falls back to the rules", asyn
   assert.equal((await dialogTurn(req("blah blah"), broken)).intent, "smalltalk");
 });
 
+await test("dialogTurn: things the model reports as not said (false, empty) are never kept as facts", async () => {
+  const r = await dialogTurn(req("mmm aaa"), fake({ intent: "describe_situation", facts: { age: 65, widow: false, elderly: false, name: "", pregnant: false, disability: true } }));
+  assert.deepEqual(r.facts, { age: 65, disability: true });
+});
+
 await test("dialogTurn: the model is asked only when the rules found nothing, and rules win conflicts", async () => {
   let called = 0;
   const llm: LLMClient = { turn: async (q) => { called++; return validateTurn({ intent: "describe_situation", facts: { age: 30, landAcres: 5 }, normalized: "I am 30", reply: "" }, q); } };

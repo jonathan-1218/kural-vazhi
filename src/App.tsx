@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { LANGS } from "./lang";
+import { LANGS, STRINGS, incomeLabel, langInfo, occupationLabel } from "./lang";
+import { MENU_TEXT } from "./menutext";
+import { addHistory, clearHistory, listHistory, removeHistory, type Saved } from "./history";
+import { SCHEMES } from "./schemes";
 import { useKural } from "./useKural";
 import { setSpeechRate } from "./speech";
 import { UI_TEXT, type UiText } from "./uitext";
 import { addFeedback, exportJson, hasConsent, listFeedback, setConsent } from "./feedback";
 import { whyMatch } from "./matcher";
 import { TRIP, tripPlan } from "./plan";
-import type { LangCode, Slot } from "./types";
+import type { FormValues, LangCode, Profile, Slot, UiLang } from "./types";
 import {
   App as Shell, Chips, DeleteDialog, DemoLink, Dock, DocSection, Digits, Group, Hero, Icon, Notice, Options, Page, PageBar,
   Points, Row, SampleHint, Schemes, Segmented, Sheet, Stage, Tools, Top, TypeBox, YesNo, useTheme,
@@ -14,13 +17,28 @@ import {
 import type { ThemeMode } from "./components";
 import type { MicPhase } from "./components";
 
-type View = "home" | "settings" | "profile" | "legal" | "privacy" | "terms" | "help" | "feedback";
+type View = "home" | "settings" | "profile" | "legal" | "privacy" | "terms" | "help" | "feedback" | "history" | "ai";
 const SPEEDS = { slow: 0.75, normal: 0.9, fast: 1.05 } as const;
 type Speed = keyof typeof SPEEDS;
 type Size = "normal" | "large" | "xl";
 const DEMO_LABEL = { ta: "டெமோ முறை (மைக் இல்லை)", hi: "डेमो मोड (बिना माइक)", en: "Demo mode (no mic)" } as const;
 const PREFS_KEY = "kv-prefs";
 const TRUST_KEY = "kv-trust";
+const LANG_SET_KEY = "kv-langset"; // the person has picked a language once, so the picker is skipped next time
+
+/** The rows of a help sheet, in one language. Used for the live sheet and for saved ones. */
+function sheetRows(pr: Profile, fm: FormValues, u: UiLang): Array<[string, string]> {
+  const s = STRINGS[u];
+  const r: Array<[string, string]> = [[s.fName, fm.name ?? ""], [s.fAge, pr.age !== undefined ? String(pr.age) : ""], [s.fOccupation, occupationLabel(u, pr)]];
+  if (pr.landAcres !== undefined) r.push([s.fLand, `${pr.landAcres} ${s.acres}`]);
+  if (pr.income) r.push([s.fIncome, incomeLabel(u, pr.income)]);
+  if (pr.state) r.push([s.fState, pr.state === "TN" ? s.stateTN : s.stateOther]);
+  r.push([s.fDistrict, fm.district ?? ""], [s.fMobile, fm.mobile ?? ""]);
+  return r;
+}
+const pickedBefore = () => {
+  try { const q = new URLSearchParams(window.location.search); return q.has("lang") || q.has("demo") || localStorage.getItem(LANG_SET_KEY) === "1"; } catch { return false; }
+};
 
 function loadPrefs(): { speed: Speed; size: Size } {
   try {
@@ -44,10 +62,14 @@ export default function App() {
   const k = useKural();
   const { S, ui } = k;
   const T = UI_TEXT[ui];
+  const M = MENU_TEXT[ui];
   const theme = useTheme();
   const [view, setView] = useState<View>("home");
   const [typed, setTyped] = useState("");
   const [prefs, setPrefs] = useState(loadPrefs);
+  const [stage, setStage] = useState<"lang" | "menu">(() => (pickedBefore() ? "menu" : "lang"));
+  const [saved, setSaved] = useState<Saved[]>(listHistory);
+  const [openId, setOpenId] = useState<string | undefined>();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const closeDelete = useCallback(() => setConfirmDelete(false), []);
   const online = useOnline();
@@ -106,6 +128,23 @@ export default function App() {
     sheet?.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true }); // screen readers start at the new content
   }, [k.phase, view]);
 
+  // A finished help sheet is saved on this phone (once per run) so it can be opened again from "My saved help sheets".
+  const savedRun = useRef(false);
+  useEffect(() => {
+    if (k.phase !== "done") { savedRun.current = false; return; }
+    if (savedRun.current || !k.selected) return;
+    savedRun.current = true;
+    addHistory({ lang: ui, schemeId: k.selected.id, profile: p, form: k.form, matched: k.schemes.map((x) => x.id) });
+    setSaved(listHistory());
+  }, [k.phase]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (view === "history") setSaved(listHistory()); if (view !== "history") setOpenId(undefined); }, [view]);
+
+  const pick = (code: LangCode) => {
+    try { localStorage.setItem(LANG_SET_KEY, "1"); } catch { /* storage may be unavailable */ }
+    k.pickLanguage(code, MENU_TEXT[langInfo(code).ui].menuAsk); // sets the language and says the first question in it
+    setStage("menu");
+  };
+
   const submit = (text: string) => {
     if (!text.trim()) return;
     if (k.inject(text.trim())) setTyped(""); // keep the text if the app was still speaking and could not take it
@@ -131,13 +170,13 @@ export default function App() {
     <DeleteDialog
       title={T.deleteTitle} body={T.deleteBody} yes={T.deleteYes} no={T.deleteNo}
       onNo={closeDelete}
-      onYes={() => { k.clearData(); setConsent(false); setConfirmDelete(false); goHome(); }}
+      onYes={() => { k.clearData(); clearHistory(); setSaved([]); setConsent(false); setConfirmDelete(false); goHome(); }}
     />
   );
 
   // ================================================================ other pages
   if (view !== "home") {
-    const title = { settings: T.settings, profile: T.profile, legal: T.legal, privacy: T.privacy, terms: T.terms, help: T.help, feedback: T.feedback }[view];
+    const title = { settings: T.settings, profile: T.profile, legal: T.legal, privacy: T.privacy, terms: T.terms, help: T.help, feedback: T.feedback, history: M.historyTitle, ai: M.ai }[view];
     return (
       <Shell className={`paged ${confirmDelete ? "dialogged" : ""}`}>
         <PageBar title={title} onBack={goBack} backLabel={T.back} />
@@ -172,6 +211,7 @@ export default function App() {
               </Group>
               <Group title={T.profile}>
                 <Row icon="user" title={T.profile} sub={T.savedOnPhone} onClick={() => go("profile")} />
+                <Row icon="doc" title={M.historyTitle} sub={saved.length ? String(saved.length) : undefined} onClick={() => go("history")} />
                 <Row icon="shield" title={T.legal} onClick={() => go("legal")} />
                 <Row icon="trash" title={T.deleteData} onClick={askDelete} />
               </Group>
@@ -186,12 +226,17 @@ export default function App() {
                   <Chips items={chips} onEdit={(id) => { k.editSlot(id as Slot); goHome(); }} />
                 </>
               ) : <p className="center">{T.profileEmpty}</p>}
+              <Row icon="doc" title={M.historyTitle} sub={saved.length ? String(saved.length) : undefined} onClick={() => go("history")} />
+              <Row icon="lock" title={M.aiLink} onClick={() => go("ai")} />
               <button className="big danger" onClick={askDelete}><Icon name="trash" size={26} /><span>{T.deleteData}</span></button>
             </>
           )}
+          {view === "history" && <HistoryPage saved={saved} openId={openId} onOpen={setOpenId} onDelete={(id) => { removeHistory(id); setSaved(listHistory()); setOpenId(undefined); }} ui={ui} T={T} M={M} />}
+          {view === "ai" && <div className="doc">{M.aiDoc.map(([h, body]) => <DocSection key={h} title={h}>{body}</DocSection>)}</div>}
           {view === "legal" && (
             <Group title={T.legal}>
               <Row icon="shield" title={T.privacy} onClick={() => go("privacy")} />
+              <Row icon="lock" title={M.aiLink} onClick={() => go("ai")} />
               <Row icon="doc" title={T.terms} onClick={() => go("terms")} />
             </Group>
           )}
@@ -241,8 +286,8 @@ export default function App() {
           // design: the finished form is the first thing under the header, so the hero is just the header here
           ? <p className="sr-only" aria-live="polite">{k.caption}</p>
           : <Stage
-              caption={k.caption || S.welcome} phase={micPhase} interim={k.interim} heard={k.heard ? `${S.heard}: “${k.heard}”` : ""} row={compact}
-              onMic={k.micTap} micLabel={statusLabel} statusLabel={statusLabel} retry={retry}
+              caption={k.caption || (stage === "lang" ? S.chooseLanguage : M.menuAsk)} phase={micPhase} interim={k.interim} heard={k.heard ? `${S.heard}: “${k.heard}”` : ""} row={compact}
+              onMic={started ? k.micTap : stage === "lang" ? () => pick(k.lang) : trusted ? k.micTap : () => undefined} micLabel={statusLabel} statusLabel={statusLabel} retry={retry}
             />}
       </Hero>
 
@@ -251,24 +296,36 @@ export default function App() {
         {!online && <Notice calm icon="wifioff" text={T.offline} />}
         {current && !current.core && <Notice calm text={S.beta} />}
 
-        {!started && (
+        {!started && stage === "lang" && (
           <>
-            {!trusted && <Notice calm icon="lock" text={T.trust} action={T.trustOk} onAction={acceptTrust} />}
             <p className="lang-note">{S.chooseLanguage}</p>
             <section className="langs" aria-label={S.chooseLanguage}>
               {coreLangs.map((l) => (
-                <button key={l.code} className={l.code === k.lang ? "sel" : ""} lang={l.speech.slice(0, 2)} onClick={() => k.startIn(l.code as LangCode)}>
+                <button key={l.code} className={l.code === k.lang ? "sel" : ""} lang={l.speech.slice(0, 2)} onClick={() => pick(l.code as LangCode)}>
                   {l.code === k.lang && <Icon name="check" size={22} sw={3} />}<span>{l.native}</span>
                 </button>
               ))}
             </section>
-            {k.hasSaved && (
+            <DemoLink label={DEMO_LABEL[ui]} onClick={() => { window.history.replaceState(null, "", "?demo=1"); setStage("menu"); k.startDemo(); }} />
+          </>
+        )}
+
+        {!started && stage === "menu" && (
+          <>
+            {!trusted && <Notice calm icon="lock" text={M.agree} action={M.agreeBtn} onAction={acceptTrust} />}
+            <section className="menu" aria-label={M.menuAsk}>
+              <button className="big go menu-main" disabled={!trusted} onClick={k.start}><Icon name="mic" size={34} /><span>{M.newChat}<small>{M.newChatSub}</small></span></button>
+              <button className="big menu-hist" onClick={() => go("history")}><Icon name="doc" size={30} /><span>{M.pastSheets}<small>{M.pastSheetsSub}{saved.length ? ` · ${saved.length}` : ""}</small></span></button>
+            </section>
+            {k.hasSaved && trusted && (
               <div className="resume no-print">
-                <button className="big go" onClick={k.resume}><Icon name="restart" size={30} /><span>{S.resume}</span></button>
-                <button className="big ghost" onClick={askDelete}><Icon name="trash" size={26} /><span>{S.clearData}</span></button>
+                <button className="big ghost" onClick={k.resume}><Icon name="restart" size={26} /><span>{S.resume}</span></button>
               </div>
             )}
-            <DemoLink label={DEMO_LABEL[ui]} onClick={() => { window.history.replaceState(null, "", "?demo=1"); k.startDemo(); }} />
+            <div className="menu-foot no-print">
+              <button className="demo-link" onClick={() => setStage("lang")}>{M.changeLanguage}</button>
+              <DemoLink label={DEMO_LABEL[ui]} onClick={() => { window.history.replaceState(null, "", "?demo=1"); k.startDemo(); }} />
+            </div>
           </>
         )}
 
@@ -318,11 +375,7 @@ export default function App() {
           <Sheet
             title={S.formTitle}
             scheme={{ label: S.fScheme, name: k.selected.name[ui] }}
-            rows={[
-              [S.fName, k.form.name ?? ""], [S.fAge, p.age !== undefined ? String(p.age) : ""], [S.fOccupation, k.occupationLabel(p)],
-              ...(p.landAcres !== undefined ? ([[S.fLand, `${p.landAcres} ${S.acres}`]] as Array<[string, string]>) : []),
-              ...(p.income ? ([[S.fIncome, k.incomeLabel(p.income)]] as Array<[string, string]>) : []), ...(p.state ? ([[S.fState, p.state === "TN" ? S.stateTN : S.stateOther]] as Array<[string, string]>) : []), [S.fDistrict, k.form.district ?? ""], [S.fMobile, k.form.mobile ?? ""],
-            ]}
+            rows={sheetRows(p, k.form, ui)}
             docsTitle={S.docsTitle} docs={k.selected.docs.map((d) => d[ui])} applyLabel={S.applyAt} apply={k.selected.apply[ui]} foot={S.sampleNote}
             printLabel={S.printPdf} startLabel={S.startOver} onStart={k.startOver}
             shareLabel={T.share} onShare={canShare ? share : undefined}
@@ -386,6 +439,36 @@ function FeedbackPage({ T, lang }: { T: UiText; lang: string }) {
       <p>{T.fbCount} {count}</p>
       <button className="big" disabled={count === 0} onClick={download}><Icon name="doc" size={26} /><span>{T.fbExport}</span></button>
       <button className="big danger" onClick={() => { setConsent(false); setOn(false); setCount(0); }}><Icon name="trash" size={26} /><span>{T.fbOff}</span></button>
+    </div>
+  );
+}
+
+/** The saved help sheets: a list, and one sheet opened in full (print or share from there). */
+function HistoryPage({ saved, openId, onOpen, onDelete, ui, T, M }: { saved: Saved[]; openId?: string; onOpen: (id?: string) => void; onDelete: (id: string) => void; ui: UiLang; T: UiText; M: (typeof MENU_TEXT)["en"] }) {
+  const S = STRINGS[ui];
+  const when = (ts: number) => new Date(ts).toLocaleDateString(ui === "ta" ? "ta-IN" : ui === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "short", year: "numeric" });
+  const open = saved.find((x) => x.id === openId);
+  const sc = open && SCHEMES.find((x) => x.id === open.schemeId);
+  if (open && sc) {
+    return (
+      <>
+        <Sheet
+          title={S.formTitle} scheme={{ label: S.fScheme, name: sc.name[ui] }} rows={sheetRows(open.profile, open.form, ui)}
+          docsTitle={S.docsTitle} docs={sc.docs.map((d) => d[ui])} applyLabel={S.applyAt} apply={sc.apply[ui]} foot={S.sampleNote}
+          printLabel={S.printPdf} startLabel={T.back} onStart={() => onOpen(undefined)}
+        />
+        {open.matched.length > 1 && <p className="hint no-print"><Icon name="info" size={26} /><span>{M.alsoMatched}: {open.matched.filter((id) => id !== open.schemeId).map((id) => SCHEMES.find((x) => x.id === id)?.name[ui]).filter(Boolean).join(", ")}</span></p>}
+        <button className="big danger no-print" onClick={() => onDelete(open.id)}><Icon name="trash" size={26} /><span>{M.deleteSheet}</span></button>
+      </>
+    );
+  }
+  if (!saved.length) return <p className="center">{M.historyEmpty}</p>;
+  return (
+    <div className="list">
+      {saved.map((x) => {
+        const s = SCHEMES.find((y) => y.id === x.schemeId);
+        return s ? <Row key={x.id} icon="doc" title={s.name[ui]} sub={`${M.savedOn} ${when(x.ts)}${x.form.name ? ` · ${x.form.name}` : ""}`} onClick={() => onOpen(x.id)} /> : null;
+      })}
     </div>
   );
 }
