@@ -170,7 +170,7 @@ reg(UNITS, 10, "ten pathu pattu paththu das டென் टेन பத்த�
 
 reg(TENS, 20, "twenty irubathu irupathu iruvathu இருவது இருவத்து bees இருபது बीस");
 reg(TENS, 30, "thirty muppathu muppadhu முப்பது tees முப்பது तीस");
-reg(TENS, 40, "forty naarpathu narpathu naapathu naappathu நாப்பது chalis நாற்பது நாப்பது चालीस");
+reg(TENS, 40, "forty naarpathu narpathu naapathu naappathu nalupathu nalubathu naalupathu naalubathu நாப்பது chalis நாற்பது நாப்பது चालीस");
 reg(TENS, 50, "fifty aimbathu ambathu ambadhu pachas ஐம்பது அம்பது पचास");
 reg(TENS, 60, "sixty arubathu arupathu aruvathu saath அறுபது அறுவது साठ");
 reg(TENS, 70, "seventy ezhubathu ezhupathu ezhuvathu sattar எழுபது எழுவது ஏழுபது सत्तर");
@@ -340,7 +340,7 @@ const GIRL = ["பொண்ணு", "பெண்", "மகள", "பொண்",
 const WIDOW = ["விதவை", "widow", "विधवा", "vidhwa"];
 const ELDERLY = ["pensioner", "retired", "old age", "senior citizen", "बूढ़े", "बूढ़ा", "बुढ़ापा", "budha", "ரிட்டயர்","முதியவ", "வயதானவ", "வயசான", "பெரியவங்க", "senior", "elderly", "बुज़ुर्ग", "बुजुर्ग", "वृद्ध"];
 const FEMALE = ["woman", "women", "lady", "female", "mother", "housewife", "பெண்", "அம்மா", "இல்லத்தரசி", "महिला", "औरत", "माँ", "गृहिणी", "aurat", "mahila"];
-const MALE = ["father", "husband", "ஆண்", "அப்பா", "पुरुष", "आदमी", "पिता", "aadmi"];
+const MALE = ["father", "ஆண்", "அப்பா", "पुरुष", "आदमी", "पिता", "aadmi"];
 const TRANS = ["transgender", "திருநங்கை", "திருநம்பி", "किन्नर", "ट्रांसजेंडर", "thirunangai"];
 const DISABLED = ["disab", "handicap", "blind", "deaf", "wheelchair", "மாற்றுத்திறன", "ஊனம", "ஊனமுற்ற", "பார்வையற்ற", "दिव्यांग", "विकलांग", "viklang", "divyang"];
 const PREGNANT = ["pregnan", "expecting", "கர்ப்ப", "கர்ப்பிணி", "முழுகாம", "गर्भवती", "प्रेग्नेंट", "garbhvati"];
@@ -392,7 +392,7 @@ export function parseProfile(text: string): Profile {
   const age = findAge(toks);
   if (age !== undefined) p.age = age;
 
-  if (anyToken(toks, WIDOW) || (/கணவ|புருஷ|புருச|வீட்டுக்காரர்|வீட்டுகாரர்/.test(str) && /இறந்|இழந்|இறப்|போயிட்|போய்ட்|செத்து|காலமா/.test(str))) p.widow = true;
+  if (anyToken(toks, WIDOW) || (/கணவ|புருஷ|புருச|வீட்டுக்காரர்|வீட்டுகாரர்/.test(str) && /இறந்|இழந்|இறப்|போயிட்|போய்ட்|செத்து|காலமா/.test(str)) || /\b(husband|purushan|purusan|kanavar|kanavan|veetukkarar|vittukkarar)\b.*\b(illa|illai|ilai|poi\w*|poyi\w*|iranth\w*|irandh\w*|died|expired|passed|dead|death|seththu\w*)\b|\b(died|expired|passed away)\b.*\bhusband\b/.test(str)) p.widow = true;
   if (anyToken(toks, ELDERLY)) p.elderly = true;
 
   const cls = findClass(toks);
@@ -461,19 +461,19 @@ export function parseOccupationAnswer(text: string): Profile | undefined {
 // ------------------------------------------------------------ yes/no, commands
 
 const YES_START = [
-  "aama", "aamam", "aamaam", "ama", "ஆம", "ஆமா", "அம்ம", "அமா", "ஆமாம", "சரி", "ஹா", "யெஸ்", "யேஸ்", "ஓகே", "ஒகே", "கரெக்ட", "यस", "येस", "ओके", "ओकै", "seri", "sari", "aam", "amam",
+  "aama", "aamam", "aamaam", "ama", "ஆம", "ஆமா", "அம்ம", "அமா", "ஆமாம", "சரி", "ஹா", "யெஸ்", "யேஸ்", "ஓகே", "ஒகே", "கரெக்ட", "ரைட்", "சூப்பர்", "கண்டிப்பா", "sariya", "romba", "यस", "येस", "ओके", "ओकै", "seri", "sari", "aam", "amam",
   "haan", "hanji", "haa", "हाँ", "हां", "हा", "सही", "ठीक", "बिल्कुल", "बिलकुल", "जी",
   "sahi", "theek", "thik", "bilkul", "bilkool",
 ];
-const YES_EXACT = ["yes", "yeah", "yep", "yup", "ok", "okay", "correct", "right", "sure", "ha", "han", "ji", "hmm", "haa"];
+const YES_EXACT = ["correctu", "correcta", "rightu", "super", "sema", "exactly", "kandippa", "kandipa", "yes", "yeah", "yep", "yup", "ok", "okay", "correct", "right", "sure", "ha", "han", "ji", "hmm", "haa"];
 const NO_START = [
-  "நோ", "नो", "இல்ல", "இல்லை", "வேண்டாம", "வேணாம", "வேணா", "தவறு", "தப்பு", "சரியில்ல", "illa", "vendam", "venda", "incorrect",
+  "sariyill", "sariyila", "thappu", "thappa", "tappu", "maathunga", "mathunga", "நோ", "नो", "இல்ல", "இல்லை", "வேண்டாம", "வேணாம", "வேணா", "தவறு", "தப்பு", "சரியில்ல", "illa", "vendam", "venda", "incorrect",
   "nahi", "nahin", "नहीं", "नही", "नहि", "galat", "गलत", "wrong", "mat",
 ];
-const NO_EXACT = ["no", "nope", "na", "naa", "nai", "not", "isnt", "incorrect", "ना", "नइ"];
+const NO_EXACT = ["venam", "venaam", "venaa", "no", "nope", "na", "naa", "nai", "not", "isnt", "incorrect", "ना", "नइ"];
 
 export function parseYesNo(text: string): boolean | undefined {
-  const toks = tokenize(text);
+  const toks = tokenize(text).map((t) => t.replace(/(.)\1+$/u, "$1")); // "correctuu" -> "correctu", "okayyy" -> "okay"
   const no = anyToken(toks, NO_START, NO_EXACT);
   const yes = anyToken(toks, YES_START, YES_EXACT);
   if (no) return false;
@@ -487,9 +487,9 @@ export type Command = "repeat" | "stop" | "back";
 export function parseCommand(text: string): Command | undefined {
   const toks = tokenize(text);
   if (toks.length === 0 || toks.length > 3) return undefined;
-  if (anyToken(toks, ["மீண்டும்", "மறுபடி", "என்னது", "புரியல", "புரியவில்லை", "repeat", "again", "pardon", "sorry", "huh", "enna", "दोबारा", "फिर", "क्या", "समझ", "मतलब"], ["what", "kya", "என்ன", "help"])) return "repeat";
-  if (anyToken(toks, ["நிறுத்த", "stop", "रुक", "बंद"], ["bas", "बस"])) return "stop";
-  if (anyToken(toks, ["பின்னால", "back", "पीछे", "pichhe"])) return "back";
+  if (anyToken(toks, ["மீண்டும்", "மறுபடி", "திரும்ப", "marupadi", "marubadi", "thirumba", "thirumbi", "once more", "one more", "என்னது", "புரியல", "புரியவில்லை", "repeat", "again", "pardon", "sorry", "huh", "enna", "दोबारा", "फिर", "क्या", "समझ", "मतलब"], ["what", "kya", "என்ன", "help"])) return "repeat";
+  if (anyToken(toks, ["நிறுத்த", "நில்லுங்க", "நில்லு", "nillunga", "nillu", "niruthu", "nirutha", "stop", "रुक", "बंद"], ["bas", "बस"])) return "stop";
+  if (anyToken(toks, ["பின்னால", "பின்னாடி", "pinnaadi", "pinnadi", "pinnala", "previous", "back", "पीछे", "pichhe"])) return "back";
   return undefined;
 }
 
@@ -498,7 +498,7 @@ export function parseSkip(text: string): boolean {
   const toks = tokenize(text);
   if (toks.length === 0 || toks.length > 4) return false;
   return anyToken(toks, ["skip", "தவிர்", "छोड़", "छोड", "chhod", "chod"], ["pass", "next"], false)
-    || /\b(?:don t|dont|do not) know\b|\bno idea\b|\bnot sure\b|தெரியாது|தெரியல|theriyadhu|theriyala|पता नहीं|पता नही/.test(normalize(text));
+    || /\b(?:don t|dont|do not) know\b|\bno idea\b|\bnot sure\b|தெரியாது|தெரியல|theriyadhu|theriyala|therila|teriyala|theriyaathu|theriyadu|पता नहीं|पता नही/.test(normalize(text));
 }
 
 // ----------------------------------------------------------- language names
@@ -535,9 +535,14 @@ const OTHER_STATE = ["kerala", "karnataka", "andhra", "telangana", "maharashtra"
   "கேரளா", "கேரளம்", "கர்நாடகா", "கர்நாடகம்", "கர்நாடக", "ஆந்திரா", "ஆந்திரம்", "தெலங்கானா", "தெலுங்கானா", "மகாராஷ்டிரா", "மகாராஷ்டிரம்", "குஜராத்", "ராஜஸ்தான்", "பஞ்சாப்", "ஹரியானா", "பீகார்", "பிகார்", "மேற்கு வங்கம்", "வங்காளம்", "ஒடிசா", "ஒடிஷா", "அசாம்", "டெல்லி", "தில்லி", "உத்தரப் பிரதேசம்", "உத்தர பிரதேசம்", "மத்தியப் பிரதேசம்", "மத்திய பிரதேசம்", "கோவா", "இமாச்சல", "ஹிமாச்சல", "காஷ்மீர்", "ஜார்கண்ட்", "சத்தீஸ்கர்", "உத்தராகண்ட்", "உத்தரகாண்ட்", "புதுச்சேரி", "புதுவை", "சிக்கிம்", "மணிப்பூர்", "மேகாலயா", "மிசோரம்", "நாகாலாந்து", "திரிபுரா", "அருணாசல", "லடாக்", "சண்டிகர்",
   "केरल", "कर्नाटक", "आंध्र", "आन्ध्र", "तेलंगाना", "महाराष्ट्र", "गुजरात", "राजस्थान", "पंजाब", "हरियाणा", "बिहार", "बंगाल", "ओडिशा", "उड़ीसा", "असम", "दिल्ली", "उत्तर प्रदेश", "मध्य प्रदेश", "गोवा", "हिमाचल", "कश्मीर", "झारखंड", "छत्तीसगढ़", "उत्तराखंड", "पुडुचेरी", "पांडिचेरी", "सिक्किम", "मणिपुर", "मेघालय", "मिज़ोरम", "नागालैंड", "त्रिपुरा", "अरुणाचल", "लद्दाख", "चंडीगढ़"];
 
+/** A district named when the state was asked: every Tamil Nadu district (English spellings, Tamil script) means Tamil Nadu. */
+const TN_DISTRICTS = ["chennai", "madurai", "coimbatore", "kovai", "salem", "trichy", "tiruchirappalli", "tirunelveli", "nellai", "tiruppur", "tirupur", "erode", "vellore", "thanjavur", "tanjore", "dindigul", "thoothukudi", "tuticorin", "kanyakumari", "kanniyakumari", "nagercoil", "kancheepuram", "kanchipuram", "chengalpattu", "tiruvallur", "thiruvallur", "cuddalore", "villupuram", "viluppuram", "kallakurichi", "tiruvannamalai", "thiruvannamalai", "krishnagiri", "dharmapuri", "namakkal", "karur", "perambalur", "ariyalur", "pudukkottai", "sivaganga", "ramanathapuram", "ramnad", "virudhunagar", "theni", "tenkasi", "tirupathur", "ranipet", "nilgiris", "ooty", "mayiladuthurai", "nagapattinam", "thiruvarur", "tiruvarur", "tiruvarur",
+  "சென்னை", "மதுரை", "கோவை", "கோயம்புத்தூர்", "சேலம்", "திருச்சி", "திருநெல்வேலி", "நெல்லை", "திருப்பூர்", "ஈரோடு", "வேலூர்", "தஞ்சாவூர்", "திண்டுக்கல்", "தூத்துக்குடி", "கன்னியாகுமரி", "நாகர்கோவில்", "காஞ்சிபுரம்", "செங்கல்பட்டு", "திருவள்ளூர்", "கடலூர்", "விழுப்புரம்", "கள்ளக்குறிச்சி", "திருவண்ணாமலை", "கிருஷ்ணகிரி", "தர்மபுரி", "நாமக்கல்", "கரூர்", "பெரம்பலூர்", "அரியலூர்", "புதுக்கோட்டை", "சிவகங்கை", "இராமநாதபுரம்", "ராமநாதபுரம்", "விருதுநகர்", "தேனி", "தென்காசி", "திருப்பத்தூர்", "ராணிப்பேட்டை", "நீலகிரி", "ஊட்டி", "மயிலாடுதுறை", "நாகப்பட்டினம்", "திருவாரூர்"];
+
 export function parseState(text: string): "TN" | "other" | undefined {
   const t = normalize(text);
   if (TN_WORDS.some((w) => t.includes(w)) || tokenize(text).includes("tn")) return "TN";
+  if (TN_DISTRICTS.some((w) => t.includes(w))) return "TN";
   if (OTHER_STATE.some((w) => t.includes(w))) return "other";
   return undefined;
 }
@@ -546,8 +551,8 @@ export function parseState(text: string): "TN" | "other" | undefined {
 
 const HI_WORDS = ["mera", "meri", "mere", "mujhe", "hai", "hain", "hoon", "main", "kisan", "zameen", "jameen", "khet", "beti", "beta", "paisa", "kam", "bahut", "ghar", "kya", "aap", "aapka", "chahiye", "madad", "nahi", "nahin", "haan", "hanji", "theek", "bilkul", "ek", "do", "teen", "char", "paanch"];
 const HI_STRONG = ["nahi", "nahin", "haan", "hanji", "bilkul", "mujhe", "chahiye", "zameen", "kisan", "beti"];
-const TA_WORDS = ["enakku", "irukku", "irukkiradhu", "naan", "nan", "illai", "illa", "ilai", "nilam", "varumanam", "vayasu", "podhum", "aamam", "seri", "vendam", "pondatti", "ponnu", "payan", "vivasayi", "vivasaayi", "ungal", "sollunga"];
-const TA_STRONG = ["enakku", "irukku", "aamam", "illai", "vendam", "vivasayi", "vivasaayi", "nilam", "varumanam"];
+const TA_WORDS = ["enakku", "irukku", "irukkiradhu", "naan", "nan", "illai", "illa", "ilai", "nilam", "varumanam", "vayasu", "podhum", "aamam", "seri", "vendam", "pondatti", "ponnu", "payan", "vivasayi", "vivasaayi", "ungal", "sollunga", "romba", "konjam", "pannuren", "pannren", "irukken", "venum", "kammi", "aachu", "velai", "paiyan", "kuzhandhai", "thaan", "correctu"];
+const TA_STRONG = ["pannuren", "irukken", "venum", "kammi", "aachu", "enakku", "irukku", "aamam", "illai", "vendam", "vivasayi", "vivasaayi", "nilam", "varumanam"];
 
 /**
  * Which language is this text in? Script is decisive (Tamil / Devanagari letters).
@@ -596,11 +601,11 @@ export function turnLanguage(text: string, current: LangCode, underway: boolean)
 /** "1", "second", "இரண்டாவது", "तीसरा" -> index 1..max */
 export function parseChoice(text: string, max: number): number | undefined {
   const toks = tokenize(text);
-  if (anyToken(toks, ["முதல", "first", "pehla", "पहला", "पहली"])) return 1;
-  if (anyToken(toks, ["இரண்டாவ", "second", "doosra", "दूसरा", "दूसरी"])) return Math.min(2, max);
-  if (anyToken(toks, ["மூன்றாவ", "third", "teesra", "तीसरा", "तीसरी"])) return Math.min(3, max);
-  if (anyToken(toks, ["நான்காவ", "நாலாவ", "fourth", "chautha", "चौथा", "चौथी"])) return Math.min(4, max);
-  if (anyToken(toks, ["ஐந்தாவ", "அஞ்சாவ", "fifth", "paanchva", "पाँचवा", "पांचवा", "पाँचवाँ", "पांचवां", "पाँचवीं", "पांचवीं"])) return Math.min(5, max);
+  if (anyToken(toks, ["முதல", "mudhal", "muthal", "onnavathu", "first", "pehla", "पहला", "पहली"])) return 1;
+  if (anyToken(toks, ["இரண்டாவ", "ரெண்டாவ", "randavathu", "rendavathu", "irandavathu", "second", "doosra", "दूसरा", "दूसरी"])) return Math.min(2, max);
+  if (anyToken(toks, ["மூன்றாவ", "மூணாவ", "moonavathu", "moonravathu", "third", "teesra", "तीसरा", "तीसरी"])) return Math.min(3, max);
+  if (anyToken(toks, ["நான்காவ", "நாலாவ", "naalavathu", "nalavathu", "fourth", "chautha", "चौथा", "चौथी"])) return Math.min(4, max);
+  if (anyToken(toks, ["ஐந்தாவ", "அஞ்சாவ", "anjavathu", "ainthavathu", "fifth", "paanchva", "पाँचवा", "पांचवा", "पाँचवाँ", "पांचवां", "पाँचवीं", "पांचवीं"])) return Math.min(5, max);
   const n = numberFromTokens(toks);
   return n !== undefined && n >= 1 && n <= max ? Math.round(n) : undefined;
 }
