@@ -50,10 +50,9 @@ function initialLang(): LangCode {
     const saved = JSON.parse(localStorage.getItem(STORE_KEY) || "{}").lang;
     if (saved) return saved as LangCode;
   } catch { /* ignore */ }
-  const nav = (navigator.language || "en").toLowerCase();
-  if (nav.startsWith("ta") || isNativeApp) return "ta"; // the Android app is for Tamil Nadu first: start listening in Tamil
+  const nav = (navigator.language || "").toLowerCase();
   if (nav.startsWith("hi")) return "hi";
-  return "en";
+  return "ta"; // Tamil first: the app starts in Tamil, and follows whatever language the person answers in
 }
 
 // ------------------------------------------------------------------------- hook
@@ -283,8 +282,8 @@ export function useKural() {
         if (inp.error === "aborted") { await sleep(500); continue; }
         const noisy = meter.averageLevel() > NOISY_LEVEL;
         // Silence is not a mistake: no apology, just patience. Never re-ask the question for silence.
-        await say(tok, failures >= 2 ? S().gentle2 : noisy ? S().noise : S().patience);
-        await sleep(600);
+        // First miss from silence: just listen again, say nothing. Speak only for noise or after a second miss.
+        if (failures >= 2 || noisy) { await say(tok, failures >= 2 ? S().gentle2 : S().noise); await sleep(600); }
         askedAt = Date.now(); // a fresh 15 s of patience after we spoke
         continue;
       }
@@ -635,7 +634,9 @@ export function useKural() {
         try {
           if (first) {
             setPhase("followup");
-            await say(tok, S().greeting);
+            // Greet, wait for the person's own reply (in whatever language), then answer it warmly.
+            await ask(tok, () => S().greeting, { asking: "hello", parse: (t) => (/\p{L}{2,}/u.test(t) ? t : undefined) });
+            await say(tok, S().greatReply);
             first = false;
           }
           await fillProfile(tok);

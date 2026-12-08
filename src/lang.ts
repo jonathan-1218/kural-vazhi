@@ -34,6 +34,7 @@ export interface Strings {
   // spoken prompts
   greeting: string;
   welcome: string;
+  greatReply: string;
   askProblem: string;
   askOccupation: string;
   askJob: string;
@@ -136,7 +137,8 @@ export interface Strings {
 }
 
 const en: Strings = {
-  greeting: "Hello, how are you? I am Kural Vazhi. Just talk to me, and I will find the government schemes for you and get the form ready.",
+  greeting: "Hello! I am Kural Vazhi. How are you today?",
+  greatReply: "That is good to hear! I will help you find the government schemes you can get.",
   welcome: "Hello! Tap the mic and talk to me.",
   askProblem: "What help do you need? Tell me about your situation.",
   askOccupation: "What work do you do?",
@@ -235,7 +237,8 @@ const en: Strings = {
 
 const ta: Strings = {
   ...en,
-  greeting: "வணக்கம், எப்படி இருக்கீங்க? நான் குரல் வழி. என்னிடம் பேசினால் போதும், உங்களுக்கான அரசுத் திட்டங்களைக் கண்டுபிடித்து, படிவத்தைத் தயார் செய்கிறேன்.",
+  greeting: "வணக்கம்! நான் குரல் வழி. நீங்கள் எப்படி இருக்கிறீர்கள்?",
+  greatReply: "சந்தோஷம்! உங்களுக்குக் கிடைக்கும் அரசுத் திட்டங்களைக் கண்டுபிடிக்க நான் உதவுகிறேன்.",
   welcome: "வணக்கம்! மைக்கைத் தொட்டு என்னிடம் பேசுங்கள்.",
   askProblem: "என்ன உதவி வேண்டும்? உங்கள் நிலையைச் சொல்லுங்கள்.",
   askOccupation: "நீங்கள் என்ன வேலை செய்கிறீர்கள்?",
@@ -334,7 +337,8 @@ const ta: Strings = {
 
 const hi: Strings = {
   ...en,
-  greeting: "नमस्ते, आप कैसे हैं? मैं कुरल वाझी हूँ। बस मुझसे बात कीजिए, मैं आपके लिए सरकारी योजनाएँ ढूँढकर फ़ॉर्म तैयार कर दूँगा।",
+  greeting: "नमस्ते! मैं कुरल वाझी हूँ। आप कैसे हैं?",
+  greatReply: "यह सुनकर अच्छा लगा! मैं आपको सरकारी योजनाएँ ढूँढने में मदद करूँगा।",
   welcome: "नमस्ते! माइक दबाइए और मुझसे बात कीजिए।",
   askProblem: "आपको क्या मदद चाहिए? अपनी स्थिति बताइए।",
   askOccupation: "आप क्या काम करते हैं?",
@@ -485,9 +489,9 @@ export const incomeLabel = (ui: UiLang, income: Profile["income"]): string => {
 
 /** Demo mode: the whole conversation, answered automatically in the typed box. */
 export const DEMO_FLOW: Record<UiLang, string[]> = {
-  en: ["Ravi Kumar", "yes", "farming", "55", "yes", "I am a farmer, I have two acres of land, my daughter studies in class 10, income is low", "Tamil Nadu", "1", "Madurai", "yes", "9876543210", "yes"],
-  ta: ["முருகன்", "ஆமா", "விவசாயம்", "55", "ஆமா", "எனக்கு 2 ஏக்கர் நிலம் இருக்கு, பொண்ணு 10th படிக்கிறா, வருமானம் கம்மி", "தமிழ்நாடு", "1", "மதுரை", "ஆமா", "9876543210", "ஆமா"],
-  hi: ["राम कुमार", "हाँ", "खेती", "55", "हाँ", "मैं किसान हूँ, दो एकड़ ज़मीन है, बेटी 10वीं में पढ़ती है, आमदनी कम है", "तमिलनाडु", "1", "मदुरै", "हाँ", "9876543210", "हाँ"],
+  en: ["fine, thank you", "Ravi Kumar", "yes", "farming", "55", "yes", "I am a farmer, I have two acres of land, my daughter studies in class 10, income is low", "Tamil Nadu", "1", "Madurai", "yes", "9876543210", "yes"],
+  ta: ["நல்லா இருக்கேன்", "முருகன்", "ஆமா", "விவசாயம்", "55", "ஆமா", "எனக்கு 2 ஏக்கர் நிலம் இருக்கு, பொண்ணு 10th படிக்கிறா, வருமானம் கம்மி", "தமிழ்நாடு", "1", "மதுரை", "ஆமா", "9876543210", "ஆமா"],
+  hi: ["मैं ठीक हूँ", "राम कुमार", "हाँ", "खेती", "55", "हाँ", "मैं किसान हूँ, दो एकड़ ज़मीन है, बेटी 10वीं में पढ़ती है, आमदनी कम है", "तमिलनाडु", "1", "मदुरै", "हाँ", "9876543210", "हाँ"],
 };
 
 /** Demo mode (?demo=1): this sentence is typed into the box automatically. */

@@ -55,7 +55,12 @@ const altRecognition = () => {
       const n = ++window.__n;
       setTimeout(() => {
         this.onstart && this.onstart();
-        if (n === 1) {
+        if (n === 1) { // the greeting's answer
+          const res = Object.assign([{ transcript: "fine thank you", confidence: 0.9 }], { isFinal: true });
+          this.onresult && this.onresult({ resultIndex: 0, results: [res] });
+          this.onend && this.onend();
+        }
+        if (n === 2) {
           const res = Object.assign([{ transcript: "for mirror two ache", confidence: 0.4 }, { transcript: "I am a farmer with 2 acres", confidence: 0.7 }], { isFinal: true });
           this.onresult && this.onresult({ resultIndex: 0, results: [res] });
           this.onend && this.onend();
@@ -133,6 +138,7 @@ await run("English typed flow fills the printable form", async () => {
   const page = await newPage(noRecognition, BASE + "?lang=en");
   assert.equal(await page.evaluate(() => "SpeechRecognition" in window || "webkitSpeechRecognition" in window), false);
   await page.click("button.mic");
+  await send(page, "fine, thank you");
   await send(page, "Ravi Kumar"); // name first
   await send(page, "yes");
   await send(page, "not sure"); // what are you looking for (the buttons offer the same)
@@ -164,6 +170,7 @@ await run("English typed flow fills the printable form", async () => {
 await run("Tamil: name, age, then the whole situation in one sentence parses", async () => {
   const page = await newPage(noRecognition, BASE + "?lang=ta");
   await page.click("button.mic");
+  await send(page, "fine, thank you");
   await send(page, "முருகன்");
   await send(page, "ஆமா");
   await send(page, "தெரியல"); // what are you looking for: not sure
@@ -195,6 +202,7 @@ await run("no-speech retries are capped and the mic never opens during TTS", asy
 await run("speaking Hindi while in English switches the replies to Hindi; 'ha' means yes", async () => {
   const page = await newPage(noRecognition, BASE + "?lang=en");
   await page.click("button.mic");
+  await send(page, "fine, thank you");
   await send(page, "मैं किसान हूँ, दो एकड़ ज़मीन है, बेटी 10वीं में पढ़ती है, आमदनी कम है"); // a sentence instead of a name
   await waitReady(page);
   assert.match(await page.textContent(".caption"), /[\u0900-\u097F]/, "the next question should now be in Hindi");
@@ -232,6 +240,7 @@ await run("Settings: dark theme, text size, legal pages, delete dialog traps foc
 await run("naming a language in a sentence switches to it; 'what?' repeats the question", async () => {
   const page = await newPage(noRecognition, BASE + "?lang=en");
   await page.click("button.mic");
+  await send(page, "fine, thank you");
   await send(page, "I need to fill a form in Tamil");
   await waitReady(page);
   assert.match(await page.textContent(".caption"), /[\u0B80-\u0BFF]/, "should now ask in Tamil");
@@ -250,13 +259,12 @@ await run("a later guess from the recognizer is used when the first guess makes 
   await page.context().close();
 });
 
-await run("silence: keeps listening quietly, says nothing for about 15 s, then asks to take your time", async () => {
+await run("silence: keeps listening quietly and never says 'I am listening'", async () => {
   const page = await newPage(slowSilence, BASE + "?lang=en");
   await page.click("button.mic");
   await page.waitForFunction(() => window.__starts >= 3, null, { timeout: 60000 });
-  const quiet = await page.textContent(".caption");
-  assert.doesNotMatch(quiet, /Take your time|did not catch/i, "must not nag while still inside the first 15 s");
-  await page.waitForFunction(() => /Take your time/i.test(document.querySelector(".caption")?.textContent || ""), null, { timeout: 40000 });
+  await page.waitForTimeout(20000);
+  assert.doesNotMatch(await page.textContent(".caption"), /Take your time|I am listening|did not catch/i, "silence is never answered with chatter; the app just keeps listening");
   await page.context().close();
 });
 
@@ -269,6 +277,7 @@ await run("a short answer that only arrives as an interim guess is still used", 
 
 const toWork = async (page) => { // name and age first, so the next question is the work question
   await page.click("button.mic");
+  await send(page, "fine, thank you");
   await send(page, "Asha");
   await send(page, "yes");
   await send(page, "not sure");
@@ -279,6 +288,7 @@ const toWork = async (page) => { // name and age first, so the next question is 
 await run("what are you looking for: shown as options after the name, results follow the choice, and 'yen peyar' gives the name in Tamil", async () => {
   const page = await newPage(noRecognition, BASE + "?lang=en");
   await page.click("button.mic");
+  await send(page, "fine, thank you");
   await send(page, "Empire Jonathan"); // Tamil "yen peyar Jonathan" as an English recogniser writes it
   await waitReady(page);
   assert.match(await page.textContent(".caption"), /Jonathan/, "the name is read back");
@@ -323,6 +333,7 @@ await run("language probing: English recogniser hears only '.', so the next lang
       cancel() { w.__speaking = false; }, getVoices() { return voices; }, addEventListener() {} } });
   }, BASE + "?lang=en");
   await page.click("button.mic");
+  await send(page, "fine, thank you");
   await page.waitForFunction(() => window.__langs.some((l) => l.startsWith("ta")), null, { timeout: 60000 });
   await page.waitForFunction(() => (() => { const t = window.__spoken.join(" "); return /உதவி வேண்டும்/.test(t) && /ஓய்வூதியம்/.test(t) && /உங்கள் வார்த்தைகளில்/.test(t); })(), null, { timeout: 90000 }); // the short service question, with examples, in Tamil
   const langs = await page.evaluate(() => window.__langs);
@@ -371,6 +382,7 @@ await run("work: Tamil and Hindi words for the same jobs", async () => {
   for (const [lang, name, yes, age, job, want, any] of [["ta", "முருகன்", "ஆமா", "40", "ஆசிரியர்", "ஆசிரியர்", "எல்லாம்"], ["hi", "राम", "हाँ", "40", "शिक्षक", "शिक्षक", "सब"]]) {
     const page = await newPage(noRecognition, BASE + `?lang=${lang}`);
     await page.click("button.mic");
+    await send(page, "fine, thank you");
     await send(page, name); await send(page, yes); await send(page, any); await send(page, age); await send(page, yes);
     await send(page, job);
     await page.waitForFunction((word) => (document.querySelector(".chips")?.textContent || "").includes(word), want, { timeout: 30000 });
@@ -381,6 +393,7 @@ await run("work: Tamil and Hindi words for the same jobs", async () => {
 await run("Back and Forward move one page at a time, and a conversation in progress survives them", async () => {
   const page = await newPage(noRecognition, BASE + "?lang=en");
   await page.click("button.mic");
+  await send(page, "fine, thank you");
   await send(page, "Ravi");
   await page.click('button[aria-label="Settings"]');
   await page.click('.row:has-text("Legal")');
@@ -470,6 +483,7 @@ await run("dialog: a question about a scheme mid-flow is answered from the data,
 await run("Hindi typed flow reaches results in Hindi; noise is asked again", async () => {
   const page = await newPage(noRecognition, BASE + "?lang=hi");
   await page.click("button.mic");
+  await send(page, "fine, thank you");
   await send(page, "रवि");
   await send(page, "हाँ");
   await send(page, "पता नहीं");
@@ -529,6 +543,7 @@ await run("no horizontal overflow at 320 to 1280 px, English and Tamil, on the w
       const wide = () => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       assert.ok((await wide()) <= 0, `welcome overflows at ${width}px (${lang})`);
       await page.click("button.mic");
+      await send(page, "fine, thank you");
       await waitReady(page);
       assert.ok((await wide()) <= 0, `conversation overflows at ${width}px (${lang})`);
       await page.click(".top-actions .iconbtn:last-child");
@@ -570,6 +585,7 @@ await run("silent TTS (never fires onend) does not block typing for more than ~8
   await page.addInitScript(noRecognition);
   await page.goto(BASE + "?lang=en");
   await page.click("button.mic");
+  await send(page, "fine, thank you");
   const t = Date.now();
   await page.waitForSelector('.typebox[data-waiting="true"]', { timeout: 20000 });
   assert.ok(Date.now() - t < 11000, `typing blocked for ${Date.now() - t} ms`);
@@ -587,6 +603,7 @@ await run("legal page has no skipped heading level (h1 then h2)", async () => {
 await run("a tap on a scheme card while the app is still speaking is not dropped; finished sheet has one Start over and no dead controls", async () => {
   const page = await newPage(noRecognition, BASE + "?lang=en");
   await page.click("button.mic");
+  await send(page, "fine, thank you");
   for (const t of ["Ravi Kumar", "yes", "not sure", "55", "yes", "I am a farmer, I have 2 acres, income is low", "Tamil Nadu"]) await send(page, t);
   await page.waitForSelector(".scheme");
   assert.equal(await page.locator('.typebox[data-waiting="true"]').count(), 0, "test needs the app to be speaking");
