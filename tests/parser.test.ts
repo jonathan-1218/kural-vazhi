@@ -352,4 +352,28 @@ test("QA edge cases: non-names rejected, odd ages rejected, Tanglish forty", () 
   assert.equal(parseAge("45"), 45);
 });
 
+// Everyday spoken Tamil (and Tanglish): the rules must understand it without any AI key.
+const SLANG: Array<[string, Record<string, unknown>]> = [
+  ["எனக்கு வயசு அறுபத்தஞ்சு, வீட்டுக்காரர் போயிட்டாரு, கூலி வேலைக்கு போறேன்", { age: 65, widow: true, occupation: "worker" }],
+  ["நான் ஒரு விவசாயி, ரெண்டு ஏக்கர் நெலம் இருக்கு, வருமானம் கம்மி", { occupation: "farmer", landAcres: 2, income: "low" }],
+  ["naan oru vivasayi, 2 acre nilam irukku, varumanam kammi", { occupation: "farmer", landAcres: 2, income: "low" }],
+  ["என் பொண்ணு பன்னெண்டாவது படிக்கறா", { studentChild: true, childClass: 12, girlChild: true }],
+  ["எனக்கு எம்பது வயசு ஆச்சு", { age: 80 }],
+  ["எழுவது வயசு", { age: 70 }],
+  ["நாப்பது சதவீதம் ஊனம், கால் இல்ல", { disability: true, disabilityPercent: 40 }],
+  ["அம்பது வயசு தம்பி, தினக்கூலி", { age: 50, occupation: "worker" }],
+  ["ஒன்றரை ஏக்கர் காணி இருக்குங்க", { landAcres: 1.5, occupation: "farmer" }],
+  ["நான் முழுகாம இருக்கேன்", { pregnant: true }],
+];
+for (const [said, want] of SLANG) {
+  test(`Tamil everyday speech: ${said}`, () => {
+    const got = parseProfile(said) as Record<string, unknown>;
+    for (const [k, v] of Object.entries(want)) assert.equal(got[k], v, `${k} in ${JSON.stringify(got)}`);
+  });
+}
+test("Tamil 'வேணாம்' means no, 'ஆமாங்க' means yes", () => {
+  assert.equal(parseYesNo("வேணாம்"), false);
+  assert.equal(parseYesNo("ஆமாங்க"), true);
+});
+
 console.log(`\n${passed} tests passed`);

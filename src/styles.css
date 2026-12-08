@@ -340,3 +340,12 @@ button.big>span,.chip>span{display:block;padding-top:.08em}
 .field>:not(.st){min-width:0}.field .st{flex:none}
 .chip{overflow-wrap:anywhere;min-width:0;max-width:100%}
 .trip .count{color:var(--text-2);font-weight:400}
+
+/* first menu: two big choices */
+.menu{display:grid;grid-template-columns:1fr;gap:var(--s2)}
+.menu button.big{justify-content:flex-start;text-align:left;min-height:96px;gap:var(--s3)}
+.menu button.big span{display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}
+.menu button.big small{font-family:var(--font);font-size:var(--t-body);font-weight:500;opacity:.85;margin-top:2px}
+.menu button.big:disabled{opacity:.5}
+.menu-foot{display:flex;flex-direction:column;align-items:center;gap:var(--s1)}
+@media print{.pagebar{display:none!important}}

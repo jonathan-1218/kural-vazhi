@@ -39,6 +39,7 @@ try {
   const problems = [];
   page.on("console", (m) => { if (/Content Security Policy|Refused to/i.test(m.text())) problems.push(m.text()); });
   page.on("pageerror", (e) => problems.push(String(e)));
+  await page.addInitScript(() => { try { localStorage.setItem("kv-trust", "1"); } catch { /* no storage */ } }); // the agreement is a first-run screen
   await page.addInitScript(() => {
     document.addEventListener("securitypolicyviolation", (e) => (window.__csp ||= []).push(e.violatedDirective + " " + e.blockedURI));
     delete window.SpeechRecognition; delete window.webkitSpeechRecognition;

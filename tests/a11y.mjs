@@ -35,6 +35,7 @@ async function open(lang, theme, width = 320, query = "") {
   page.on("pageerror", (e) => fail(`pageerror ${e.message}`));
   await page.addInitScript(fakeTts);
   await page.addInitScript(noRecognition);
+  await page.addInitScript(() => { try { localStorage.setItem("kv-trust", "1"); } catch { /* no storage */ } });
   await page.addInitScript((t) => localStorage.setItem("kv-theme", t), theme);
   await page.goto(BASE + `?lang=${lang}${query}`);
   await page.waitForSelector("#root *");
@@ -96,6 +97,8 @@ for (const lang of ["en", "ta"]) {
     await page.close();
 
     page = await open(lang, theme);
+    await page.waitForSelector(".menu");
+    await audit(page, `menu ${tag}`);
     await page.click("button.mic");
     await page.waitForSelector('.typebox[data-waiting="true"]', { timeout: 60000 });
     await audit(page, `conversation ${tag}`);

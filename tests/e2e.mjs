@@ -123,6 +123,7 @@ const newPage = async (init, url) => {
   const page = await ctx.newPage();
   page.on("pageerror", (e) => { throw e; });
   await page.addInitScript(fakeTts);
+  await page.addInitScript(() => { try { localStorage.setItem("kv-trust", "1"); } catch { /* no storage */ } }); // the agreement is shown only on a first run (tested separately)
   await page.addInitScript(init);
   await page.goto(url);
   return page;
@@ -613,6 +614,65 @@ await run("a tap on a scheme card while the app is still speaking is not dropped
   await page.waitForSelector(".paper", { timeout: 60000 });
   assert.equal(await page.locator(".typebox").count(), 0, "no type box on the finished sheet");
   assert.equal(await page.locator("button:has-text('Start over')").count(), 1, "Start over appears once");
+  await page.context().close();
+});
+
+await run("first run: language picker, agreement, two-choice menu, then the conversation starts in that language", async () => {
+  const ctx = await browser.newContext({ viewport: { width: 360, height: 740 } });
+  const page = await ctx.newPage();
+  page.on("pageerror", (e) => { throw e; });
+  await page.addInitScript(fakeTts);
+  await page.addInitScript(noRecognition);
+  await page.goto(BASE);
+  await page.waitForSelector(".langs button");
+  assert.ok((await page.locator(".langs button").count()) >= 3, "language choices come first");
+  assert.equal(await page.locator(".menu").count(), 0, "no menu before a language is chosen");
+  await page.click(".langs button[lang=hi]"); // Hindi, in its own script
+  await page.waitForSelector(".menu");
+  assert.equal(await page.locator(".menu button.big").count(), 2, "exactly two choices");
+  assert.match(await page.textContent(".menu-main"), /योजना/, "the menu is in the chosen language");
+  assert.equal(await page.locator(".menu-main").isDisabled(), true, "starting needs the agreement");
+  await page.click(".notice button");
+  assert.equal(await page.locator(".menu-main").isDisabled(), false);
+  await page.click(".menu-main");
+  await send(page, "मैं ठीक हूँ"); // answers the greeting
+  assert.match(await page.evaluate(() => document.documentElement.lang), /hi/);
+  await page.context().close();
+});
+
+await run("a finished help sheet is saved, opened again from the menu, and deleted with the data", async () => {
+  const page = await newPage(noRecognition, BASE + "?lang=en");
+  assert.equal(await page.evaluate(() => localStorage.getItem("kv-history")), null);
+  await page.click("button.mic");
+  await send(page, "fine, thank you");
+  for (const t of ["Ravi Kumar", "yes", "not sure", "55", "yes", "I am a farmer, I have 2 acres, income is low", "Tamil Nadu", "1", "Madurai", "yes", "9876543210", "yes"]) await send(page, t);
+  await page.waitForSelector(".paper", { timeout: 60000 });
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem("kv-history")));
+  assert.equal(stored.length, 1, "one sheet saved");
+  assert.equal(stored[0].form.name, "Ravi Kumar");
+  assert.equal(stored[0].form.mobile, "9876543210");
+  await page.click("button:has-text('Start over')");
+  await page.waitForSelector(".menu");
+  assert.match(await page.textContent(".menu-hist"), /· 1/, "the menu shows how many are saved");
+  await page.click(".menu-hist");
+  await page.waitForSelector(".list .row");
+  assert.match(await page.textContent(".list .row"), /Ravi Kumar/);
+  await page.click(".list .row");
+  await page.waitForSelector(".paper");
+  assert.match(await page.textContent(".paper"), /9876543210/, "the saved sheet shows the details");
+  await page.click("button:has-text('Delete')");
+  await page.waitForSelector("text=No help sheet yet");
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("kv-history")).length), 0);
+  await page.context().close();
+});
+
+await run("AI-use page says what is sent and what is kept", async () => {
+  const page = await newPage(noRecognition, BASE + "?lang=en");
+  await page.click('button[aria-label="Settings"]');
+  await page.click("button.row:has-text('Legal')");
+  await page.click("button.row:has-text('How AI is used')");
+  const t = await page.textContent(".doc");
+  for (const want of ["Sarvam AI", "Our server keeps nothing", "AI never decides for you", "Before a public launch"]) assert.ok(t.includes(want), want);
   await page.context().close();
 });
 
