@@ -100,7 +100,7 @@ Important: relative imports inside `api/` must end in `.js` (for example `./_cor
 
 Why the phone voice speaks: Sarvam TTS took 1.7 to 2.8 s per sentence in measurements. The phone voice is instant. Sarvam listening is far better than the phone's for Tamil accents and mixed speech, so it is used for listening only.
 
-Sarvam recording stops when: 1.2 s of quiet after speech (RMS below 0.02), or 8 s in total, or 7 s with no speech at all (`src/engine.ts`, `record`). Any Sarvam failure switches the session back to the phone engine (`this.off = true`).
+Sarvam recording stops when: 1.2 s of quiet after speech (level below an adaptive gate, 0.02 to 0.15), or 8 s in total, or 7 s with no speech at all (`src/engine.ts`, `record`). Any Sarvam failure switches the session back to the phone engine (`this.off = true`).
 
 ---
 
@@ -231,3 +231,21 @@ Live demo script (2 minutes):
 Backup: if the network fails, use `?demo=1` (demo mode replays a full conversation) or type answers in the box.
 
 Known limits to state honestly: real-voice accuracy depends on the phone and noise; Sarvam needs a network; scheme data is a verified sample, not every scheme in India.
+
+---
+
+## 11. Finale facts (from the official FAQ email)
+
+- Sunday 13 December 2026, Scaler's new campus, Electronic City, Bengaluru. Check-in opens 7:30 AM, event ends 8:00 PM. A specific check-in slot is emailed 1 to 2 days before.
+- 500 teams were shortlisted. All get Wispr Flow Pro, Emergent AI credits, merch, mentor feedback and a chance at interviews and a Singapore trip. The 30 lakh rupee prize pool goes to the top 15 teams.
+- Round 3 continues Round 2: keep building on the submitted prototype. Detailed instructions come later. The rules on API keys and Docker for this round are not stated: ask wispr.support@scaler.com.
+- Bring: laptop and charger, government photo ID, the acknowledgement email (due by end of Wednesday 9 December). A headset with a built-in mic is recommended.
+- Food is provided. Travel and stay are not covered. Teams are locked.
+
+Finale checklist:
+
+1. Laptop charged, charger, ID, acknowledgement email saved offline.
+2. Headset with mic. In a noisy hall the app's listening gate adapts, but a close mic helps most.
+3. Run `npm run check` and `npm run android:apk` the night before; keep the APK on the phone and the website open on the laptop.
+4. Backups: typed box, `?demo=1` replay, the Docker keyless build.
+5. Phone: Tamil text-to-speech voice installed, mic permission granted, data on.
