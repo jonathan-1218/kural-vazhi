@@ -259,12 +259,22 @@ const AGE_KW = ["வயது", "வயசு", "year", "yr", "साल", "व�
 const CLASS_AFTER = ["th", "st", "nd", "rd", "வது", "ஆம்", "वीं", "वी", "standard", "std"];
 const CLASS_BEFORE = ["class", "standard", "std", "வகுப்பு", "கிளாஸ்", "कक्षा", "क्लास"];
 
+const LAND_WORD = ["land", "நிலம", "நெலம", "காணி", "வயல்", "nilam", "nelam", "kaani", "जमीन", "ज़मीन", "zameen", "khet", "खेत"];
+const NEG_WORD = ["இல்ல", "இல்லை", "இல்லீங்க", "illa", "illai", "ilai", "illeenga", "no", "not", "nahi", "nahin", "नहीं", "नही", "without"];
+
 function findLand(toks: string[]): number | undefined {
   for (let i = 0; i < toks.length; i++) {
     if (startsAny(toks[i], ACRE)) {
       const n = numberBefore(toks, i);
       if (n !== undefined) return n;
     }
+  }
+  // "no land": a land word within two tokens of a negation ("நிலம் இல்ல", "illai enakku nilam illai", "no land", "zameen nahi")
+  for (let i = 0; i < toks.length; i++) {
+    if (toks[i] === "landless") return 0;
+    if (!startsAny(toks[i], LAND_WORD)) continue;
+    const near = toks.slice(Math.max(0, i - 2), i).concat(toks.slice(i + 1, i + 3));
+    if (near.some((t) => NEG_WORD.includes(t))) return 0;
   }
   return undefined;
 }
@@ -334,7 +344,7 @@ function findClassDigits(toks: string[]): number | undefined {
 // ----------------------------------------------------------- keyword groups
 
 const FARMER = ["விவசாய", "உழவ", "பயிர்", "நெல்", "தோட்ட", "farmer", "farm", "cultivat", "agricultur", "crop", "paddy", "kheti", "kisaan", "किसान", "खेती", "किसानी", "फसल", "धान", "kisan", "किसान", "खेत", "खेती", "khet", "kheti"];
-const WORKER = ["கூலி", "தினக்கூலி", "கட்டட", "சித்தாள்", "கொத்தனார்", "தொழிலாளி", "வேலைக்கு", "construction", "mason", "mistri", "मिस्त्री", "मज़दूरी", "मजदूरी", "दिहाड़ी", "dihadi", "labour", "labor", "worker", "wage", "मजदूर", "मज़दूर", "mazdoor", "daily"];
+const WORKER = ["கூலி", "தினக்கூலி", "கட்டட", "சித்தாள்", "கொத்தனார்", "தொழிலாளி", "வேலைக்கு", "construction", "mason", "mistri", "मिस्त्री", "मज़दूरी", "मजदूरी", "दिहाड़ी", "dihadi", "labour", "labor", "worker", "wage", "मजदूर", "मज़दूर", "mazdoor", "daily", "veetu", "veettu", "kooli", "coolie", "maid", "watchman", "வீட்டுவேலை"];
 const STUDENT = ["படிக்க", "படிக்கிற", "படிக்கும்", "படிப்ப", "மாணவ", "student", "school", "college", "padh", "पढ़", "पढ", "स्कूल", "विद्यार्थी"];
 const GIRL = ["பொண்ணு", "பெண்", "மகள", "பொண்", "daughter", "girl", "daughter", "girl", "बेटी", "लड़की", "beti", "ladki"];
 const WIDOW = ["விதவை", "widow", "विधवा", "vidhwa"];
