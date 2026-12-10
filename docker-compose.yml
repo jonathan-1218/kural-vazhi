@@ -1,7 +1,15 @@
 # One command:  docker compose up --build   then open http://localhost:8080
-# (the microphone works on localhost without HTTPS)
+# Keyless by default. To enable the optional AI helper, copy .env.example to .env and fill ONLY the placeholders
+# you need; the file is read at run time and is never copied into the image.
 services:
   app:
-    build: .
+    build:
+      context: .
+      args:
+        SPEECH_ENGINE: ${VITE_SPEECH_ENGINE:-}
     ports:
-      - "8080:80"
+      - "8080:8080"
+    env_file:
+      - path: .env
+        required: false
+    restart: unless-stopped

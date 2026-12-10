@@ -141,7 +141,7 @@ npm run android:apk  # Sarvam build, cap sync, Gradle debug APK
 
 APK output: `android/app/build/outputs/apk/debug/app-debug.apk`. Install on a phone with USB debugging: `adb install -r android/app/build/outputs/apk/debug/app-debug.apk`.
 
-Docker (keyless, for judges): `docker build -t kural-vazhi . && docker run -p 8080:80 kural-vazhi`, then open http://localhost:8080. The image never contains `.env` files or the `android/` folder (`.dockerignore`).
+Docker (keyless, for judges): `docker build -t kural-vazhi . && docker run -p 8080:8080 kural-vazhi`, then open http://localhost:8080. The image never contains `.env` files or the `android/` folder (`.dockerignore`).
 
 Vercel production deploy: `vercel deploy --prod --yes`. Environment variables in the Vercel project:
 

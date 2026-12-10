@@ -15,7 +15,7 @@ Live: https://kural-vazhi.vercel.app · Repo: https://github.com/jonathan-1218/k
 
 ## No keys needed
 
-By default speech uses only the browser's built-in Web Speech API, and understanding uses built-in multilingual rules. No API keys, paid services or environment variables are needed. `docker compose up --build` works with no `.env` file.
+By default speech uses only the browser's built-in Web Speech API, and understanding uses built-in multilingual rules. No API keys, paid services or environment variables are needed. `docker compose up --build` works with no `.env` file. The container also serves the three API routes: to turn the optional AI helper on, copy `.env.example` to `.env` and fill only the placeholders you need. Keys are read at run time and are never in the image.
 
 ## Optional upgrades with a key (server-side only)
 

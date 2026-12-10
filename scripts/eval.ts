@@ -34,6 +34,16 @@ const R: Row[] = [
   { kind: "ta-roman", say: "en ponnu school la padikkiraa", app: "en", lang: null, facts: { girlChild: true, studentChild: true } },
   { kind: "ta-roman", say: "naan kooli vela seiren", app: "en", lang: null, facts: { occupation: "worker" } },
   { kind: "ta-roman", say: "illai enakku nilam illai", app: "en", lang: "ta", facts: { landAcres: 0 } },
+  // Keyless hardening: slang, Tanglish, no-land, mixed speech
+  { kind: "ta-slang", say: "எனக்கு நெலம் இல்ல தம்பி", app: "ta", lang: null, facts: { landAcres: 0 } },
+  { kind: "ta-slang", say: "என் புருஷன் போயிட்டாரு நான் தனியா இருக்கேன்", app: "ta", lang: null, facts: { widow: true } },
+  { kind: "ta-slang", say: "எனக்கு எம்பது வயசு ஆச்சு", app: "ta", lang: null, facts: { age: 80 } },
+  { kind: "ta-slang", say: "வருமானம் ரொம்ப கம்மிங்க", app: "ta", lang: null, facts: { income: "low" } },
+  { kind: "ta-slang", say: "பையன் பன்னெண்டாவது படிக்கறான்", app: "ta", lang: null, facts: { studentChild: true, childClass: 12 } },
+  { kind: "tanglish", say: "enakku nalupathu vayasu", app: "en", lang: "ta", facts: { age: 40 } },
+  { kind: "tanglish", say: "naan veetu velai pannuren", app: "en", lang: "ta", facts: { occupation: "worker" } },
+  { kind: "tanglish", say: "no land only farming work", app: "en", lang: null, facts: { landAcres: 0 } },
+  { kind: "hi", say: "मेरे पास ज़मीन नहीं है", app: "hi", lang: null, facts: { landAcres: 0 } },
   // Hindi, Devanagari
   { kind: "hi", say: "मेरी उम्र पचपन साल है और मैं किसान हूँ", app: "en", lang: "hi", facts: { age: 55, occupation: "farmer" } },
   { kind: "hi", say: "मेरे पास ढाई एकड़ ज़मीन है", app: "en", lang: "hi", facts: { landAcres: 2.5 } },
