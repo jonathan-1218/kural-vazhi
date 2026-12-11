@@ -430,3 +430,37 @@ button.big.yes,button.big.no,.buttons>button.big.option{clip-path:none;padding-r
 .paper h3{margin-top:var(--s5)}
 .fb{display:flex;flex-direction:column;gap:var(--s3)}
 .app.paged{background:var(--bg)}
+
+/* ===== v4.2 motion: one easing, springy presses, staggered arrivals. All of it off for reduced motion. ===== */
+@media (prefers-reduced-motion:no-preference){
+  :root{--ease:cubic-bezier(.2,.9,.2,1);--spring:cubic-bezier(.34,1.56,.64,1)}
+  @keyframes kv-lift{0%{transform:translateY(12px)}100%{transform:none}}
+  @keyframes kv-slash{0%{transform:scaleX(0)}100%{transform:scaleX(1)}}
+  @keyframes kv-logo{0%{transform:translateX(-14px) skewX(-10deg)}100%{transform:none}}
+  .page,.doc{animation:kv-fade .25s ease both,kv-lift .4s var(--ease) both}
+    .pagebar h1{animation:kv-lift .4s .05s var(--ease) both}
+  .list>.row,.points li,.sec,.help .points li{animation:kv-lift .45s var(--ease) both}
+  .list>.row:nth-child(2),.points li:nth-child(2),.sec:nth-child(2){animation-delay:.06s}
+  .list>.row:nth-child(3),.points li:nth-child(3),.sec:nth-child(3){animation-delay:.12s}
+  .list>.row:nth-child(4),.points li:nth-child(4),.sec:nth-child(4){animation-delay:.18s}
+  .list>.row:nth-child(n+5),.points li:nth-child(n+5),.sec:nth-child(n+5){animation-delay:.24s}
+  .group{animation:kv-lift .45s var(--ease) both}
+  .group:nth-of-type(2){animation-delay:.05s}.group:nth-of-type(3){animation-delay:.1s}.group:nth-of-type(n+4){animation-delay:.15s}
+  .paper li{animation:kv-lift .4s var(--ease) both}
+  .paper li:nth-child(2){animation-delay:.06s}.paper li:nth-child(3){animation-delay:.12s}.paper li:nth-child(4){animation-delay:.18s}.paper li:nth-child(n+5){animation-delay:.24s}
+  .paper h2::after{transform-origin:left;animation:kv-slash .6s .25s var(--ease) both}
+  .brand .logo{animation:kv-logo .6s .1s var(--ease) both}
+  .brand h1{animation:kv-lift .5s .2s var(--ease) both}
+  .top-actions>*{animation:kv-lift .45s .25s var(--ease) both}.top-actions>*:last-child{animation-delay:.32s}
+  .hero{transition:background-color .5s var(--ease),color .3s ease}
+  button.big,.row,.scheme,.chip,.seg button,.langs button,.iconbtn,.langbtn,.mic{transition:transform .22s var(--spring),background-color .25s ease,color .25s ease,border-color .25s ease}
+  .row:active,.scheme:active{transform:scale(.985)}
+  .iconbtn:active,.seg button:active,.langs button:active{transform:scale(.94)}
+  @media (hover:hover){.row:hover{transform:translateX(3px)}.iconbtn:hover,.langbtn:hover{transform:translateY(-2px)}.seg button:hover:not(.sel),.langs button:hover:not(.sel){transform:translateY(-2px)}}
+  .dialog{animation:kv-pop-card .4s var(--spring) both}
+  @keyframes kv-pop-card{0%{transform:translateY(24px) scale(.94)}100%{transform:none}}
+  .progress .bar i{transition:background-color .35s ease,transform .35s var(--spring)}
+  .progress .bar i.cur{transform:skewX(-14deg) scaleY(1.35)}
+}
+
+.app{overflow-x:clip}
