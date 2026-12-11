@@ -232,13 +232,17 @@ export default function App() {
             </>
           )}
           {view === "history" && <HistoryPage saved={saved} openId={openId} onOpen={setOpenId} onDelete={(id) => { removeHistory(id); setSaved(listHistory()); setOpenId(undefined); }} ui={ui} T={T} M={M} />}
-          {view === "ai" && <div className="doc">{M.aiDoc.map(([h, body]) => <DocSection key={h} title={h}>{body}</DocSection>)}</div>}
+          {view === "ai" && (<><div className="doc">{M.aiDoc.map(([h, body]) => <DocSection key={h} title={h}>{body}</DocSection>)}</div>
+            <button className="big ghost end" onClick={() => go("privacy")}><Icon name="lock" size={26} /><span>{T.privacy}</span></button></>)}
           {view === "legal" && (
+            <>
             <Group title={T.legal}>
               <Row tile icon="shield" title={T.privacy} onClick={() => go("privacy")} />
               <Row tile icon="lock" title={M.aiLink} onClick={() => go("ai")} />
               <Row tile icon="doc" title={T.terms} onClick={() => go("terms")} />
             </Group>
+            <div className="legal-foot"><img src="./logo-192.png" width="48" height="48" alt="" aria-hidden="true" /><div><b>குரல் வழி</b><span>{T.protoNote}</span></div></div>
+            </>
           )}
           {view === "feedback" && <FeedbackPage T={T} lang={k.lang} />}
           {view === "help" && (
@@ -250,9 +254,12 @@ export default function App() {
             </div>
           )}
           {(view === "privacy" || view === "terms") && (
-            <div className="doc">
-              {(view === "privacy" ? T.privacyDoc : T.termsDoc).map(([h, body]) => <DocSection key={h} title={h}>{body}</DocSection>)}
-            </div>
+            <>
+              <div className="doc">
+                {(view === "privacy" ? T.privacyDoc : T.termsDoc).map(([h, body]) => <DocSection key={h} title={h}>{body}</DocSection>)}
+              </div>
+              <button className="big go end" onClick={goBack}><Icon name="check" size={26} sw={3} /><span>{T.gotIt}</span></button>
+            </>
           )}
         </Page>
         {dialog}

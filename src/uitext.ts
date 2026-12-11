@@ -9,7 +9,7 @@ export interface UiText {
   voiceSpeed: string; slow: string; normal: string; fast: string;
   textSize: string; sizeNormal: string; sizeLarge: string; sizeXL: string;
   legal: string; privacy: string; terms: string; profile: string; profileEmpty: string;
-  deleteData: string; deleteTitle: string; deleteBody: string; deleteYes: string; deleteNo: string;
+  deleteData: string; deleteTitle: string; deleteBody: string; deleteYes: string; deleteNo: string; gotIt: string; protoNote: string;
   savedOnPhone: string; settingsLabel: string; back: string;
   trust: string; trustOk: string; offline: string; share: string;
   help: string; helpLabel: string; helpHow: string; helpSayTitle: string; helpSay: string[];
@@ -29,7 +29,7 @@ const en: UiText = {
   legal: "Legal", privacy: "Privacy policy", terms: "Terms of use", profile: "My details", profileEmpty: "Nothing is saved yet.",
   deleteData: "Delete my data", deleteTitle: "Delete my data?",
   deleteBody: "This removes everything saved on this phone. It cannot be undone.",
-  deleteYes: "Delete", deleteNo: "Keep my data",
+  deleteYes: "Delete", deleteNo: "Keep my data", gotIt: "Got it", protoNote: "This is a prototype.",
   savedOnPhone: "Saved only on this phone", settingsLabel: "Settings", back: "Back",
   trust: "I ask only your name, age, work and a few simple facts. I never ask for Aadhaar, bank details or OTP. Your answers stay on this phone.",
   trustOk: "OK, got it", offline: "You are offline. Voice needs a network, but typing still works.", share: "Share",
@@ -68,7 +68,7 @@ const ta: UiText = {
   legal: "சட்டம்", privacy: "தனியுரிமைக் கொள்கை", terms: "பயன்பாட்டு விதிகள்", profile: "என் விவரங்கள்", profileEmpty: "இன்னும் எதுவும் சேமிக்கப்படவில்லை.",
   deleteData: "என் தகவலை அழி", deleteTitle: "என் தகவலை அழிக்கவா?",
   deleteBody: "இந்த போனில் சேமித்த அனைத்தும் அழிக்கப்படும். மீட்க முடியாது.",
-  deleteYes: "அழி", deleteNo: "வைத்துக்கொள்",
+  deleteYes: "அழி", deleteNo: "வைத்துக்கொள்", gotIt: "புரிந்தது", protoNote: "இது ஒரு முன்மாதிரி.",
   savedOnPhone: "இந்த போனில் மட்டும் சேமிக்கப்படுகிறது", settingsLabel: "அமைப்புகள்", back: "பின்",
   trust: "நான் உங்கள் பெயர், வயது, தொழில் மற்றும் சில எளிய தகவல்களை மட்டுமே கேட்கிறேன். ஆதார், வங்கி விவரம், OTP எதையும் கேட்க மாட்டேன். உங்கள் பதில்கள் இந்த போனிலேயே இருக்கும்.",
   trustOk: "சரி, புரிந்தது", offline: "இணையம் இல்லை. குரலுக்கு இணையம் தேவை, ஆனால் தட்டச்சு செய்யலாம்.", share: "பகிர்",
@@ -107,7 +107,7 @@ const hi: UiText = {
   legal: "कानूनी", privacy: "गोपनीयता नीति", terms: "उपयोग की शर्तें", profile: "मेरी जानकारी", profileEmpty: "अभी कुछ सहेजा नहीं गया।",
   deleteData: "मेरा डेटा मिटाएँ", deleteTitle: "मेरा डेटा मिटाएँ?",
   deleteBody: "इस फ़ोन में सहेजा सब कुछ मिट जाएगा। इसे वापस नहीं लाया जा सकता।",
-  deleteYes: "मिटाएँ", deleteNo: "रहने दें",
+  deleteYes: "मिटाएँ", deleteNo: "रहने दें", gotIt: "समझ गया", protoNote: "यह एक प्रोटोटाइप है।",
   savedOnPhone: "सिर्फ़ इस फ़ोन में सहेजा गया", settingsLabel: "सेटिंग", back: "पीछे",
   trust: "मैं सिर्फ़ आपका नाम, उम्र, काम और कुछ आसान बातें पूछता हूँ। आधार, बैंक की जानकारी या OTP मैं कभी नहीं पूछता। आपके जवाब इसी फ़ोन में रहते हैं।",
   trustOk: "ठीक है", offline: "आप ऑफ़लाइन हैं। आवाज़ के लिए इंटरनेट चाहिए, पर लिखकर जवाब दे सकते हैं।", share: "साझा करें",
