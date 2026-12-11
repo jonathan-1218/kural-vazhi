@@ -34,7 +34,7 @@
     <style>
       /* Loading screen. Inline on purpose: it must paint before any script or stylesheet has loaded. */
       html,body{margin:0}
-      #splash{--sp-bg:#F5A524;--sp-fg:#1E2733;position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:var(--sp-bg);color:var(--sp-fg);font-family:'Inter','Noto Sans Tamil','Noto Sans Devanagari',system-ui,'Nirmala UI','Latha',sans-serif;font-synthesis:none;text-align:center;padding:24px;pointer-events:none;transition:opacity .4s ease,transform .4s ease}
+      #splash{--sp-bg:#F5A524;--sp-fg:#1E2733;position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:var(--sp-bg);color:var(--sp-fg);font-family:'Inter','KV Tamil Display','Noto Sans Tamil','Noto Sans Devanagari',system-ui,'Nirmala UI','Latha',sans-serif;font-synthesis:none;text-align:center;padding:24px;pointer-events:none;transition:opacity .4s ease,transform .4s ease}
       #splash.out{opacity:0;transform:scale(1.03)}
       @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #splash{--sp-bg:#A8680C;--sp-fg:#FFFFFF}}
       :root[data-theme="dark"] #splash{--sp-bg:#A8680C;--sp-fg:#FFFFFF}
