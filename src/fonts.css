@@ -5,3 +5,8 @@
 @font-face{font-family:'Noto Sans Tamil';font-style:normal;font-display:swap;font-weight:600;src:url(../node_modules/@fontsource/noto-sans-tamil/files/noto-sans-tamil-tamil-600-normal.woff2) format('woff2')}
 @font-face{font-family:'Noto Sans Devanagari';font-style:normal;font-display:swap;font-weight:400;src:url(../node_modules/@fontsource/noto-sans-devanagari/files/noto-sans-devanagari-devanagari-400-normal.woff2) format('woff2')}
 @font-face{font-family:'Noto Sans Devanagari';font-style:normal;font-display:swap;font-weight:600;src:url(../node_modules/@fontsource/noto-sans-devanagari/files/noto-sans-devanagari-devanagari-600-normal.woff2) format('woff2')}
+/* KV Tamil (own font, derived from Noto Sans Tamil, SIL OFL 1.1: src/fonts/kv-tamil/OFL.txt). Used for all Tamil text; Noto Sans Tamil stays as the fallback. */
+@font-face{font-family:'KV Tamil Text';font-style:normal;font-display:swap;font-weight:400;src:url(./fonts/kv-tamil/KVTamilText-Regular.woff2) format('woff2')}
+@font-face{font-family:'KV Tamil Text';font-style:normal;font-display:swap;font-weight:600;src:url(./fonts/kv-tamil/KVTamilText-SemiBold.woff2) format('woff2')}
+@font-face{font-family:'KV Tamil Display';font-style:normal;font-display:swap;font-weight:600;src:url(./fonts/kv-tamil/KVTamilDisplay-SemiBold.woff2) format('woff2')}
+@font-face{font-family:'KV Tamil Display';font-style:normal;font-display:swap;font-weight:700;src:url(./fonts/kv-tamil/KVTamilDisplay-Bold.woff2) format('woff2')}
