@@ -467,7 +467,14 @@ function HistoryPage({ saved, openId, onOpen, onDelete, ui, T, M }: { saved: Sav
     <div className="list">
       {saved.map((x) => {
         const s = SCHEMES.find((y) => y.id === x.schemeId);
-        return s ? <Row key={x.id} icon="doc" title={s.name[ui]} sub={`${M.savedOn} ${when(x.ts)}${x.form.name ? ` · ${x.form.name}` : ""}`} onClick={() => onOpen(x.id)} /> : null;
+        const d = new Date(x.ts);
+        return s ? (
+          <button key={x.id} className="row saved" onClick={() => onOpen(x.id)}>
+            <span className="date" aria-hidden="true"><b>{d.getDate()}</b><i>{d.toLocaleDateString("en-IN", { month: "short" }).toUpperCase()}</i></span>
+            <span className="rt">{s.name[ui]}<small>{`${M.savedOn} ${when(x.ts)}${x.form.name ? ` · ${x.form.name}` : ""}`}</small></span>
+            <Icon name="chevr" size={24} />
+          </button>
+        ) : null;
       })}
     </div>
   );
