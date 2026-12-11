@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#F5A524" />
+    <meta name="theme-color" content="#111111" />
     <meta name="description" content="Speak to find government schemes you may qualify for, in Tamil, Hindi or English. Free, private, nothing is submitted for you." />
     <link rel="canonical" href="https://kural-vazhi.vercel.app/" />
     <meta name="robots" content="index, follow" />
@@ -34,12 +34,12 @@
     <style>
       /* Loading screen. Inline on purpose: it must paint before any script or stylesheet has loaded. */
       html,body{margin:0}
-      #splash{--sp-bg:#F5A524;--sp-fg:#1E2733;position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:var(--sp-bg);color:var(--sp-fg);font-family:'Inter','KV Tamil Display','Noto Sans Tamil','Noto Sans Devanagari',system-ui,'Nirmala UI','Latha',sans-serif;font-synthesis:none;text-align:center;padding:24px;pointer-events:none;transition:opacity .4s ease,transform .4s ease}
+      #splash{--sp-bg:#111111;--sp-fg:#FFFFFF;position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:var(--sp-bg);color:var(--sp-fg);font-family:'Inter','KV Tamil Display','Noto Sans Tamil','Noto Sans Devanagari',system-ui,'Nirmala UI','Latha',sans-serif;font-synthesis:none;text-align:center;padding:24px;pointer-events:none;transition:opacity .4s ease,transform .4s ease}
       #splash.out{opacity:0;transform:scale(1.03)}
-      @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #splash{--sp-bg:#A8680C;--sp-fg:#FFFFFF}}
-      :root[data-theme="dark"] #splash{--sp-bg:#A8680C;--sp-fg:#FFFFFF}
+      @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #splash{--sp-bg:#111111;--sp-fg:#FFFFFF}}
+      :root[data-theme="dark"] #splash{--sp-bg:#111111;--sp-fg:#FFFFFF}
       :root[data-theme="contrast"] #splash{--sp-bg:#000000;--sp-fg:#FFE600}
-      #splash .sp-logo{display:block;border-radius:26px;box-shadow:0 8px 24px rgba(0,0,0,.28);animation:sp-pop .7s cubic-bezier(.2,1.4,.4,1) both}
+      #splash .sp-logo{display:block;border-radius:0;box-shadow:none;animation:sp-pop .7s cubic-bezier(.2,1.4,.4,1) both}
       #splash .sp-name{margin:4px 0 0;font-size:40px;font-weight:600;line-height:1.4;animation:sp-rise .6s .15s ease both}
       #splash .sp-sub{margin:-8px 0 0;font-size:20px;font-weight:600;opacity:.8;line-height:1.4;animation:sp-rise .6s .25s ease both}
       #splash .sp-wave{display:flex;align-items:center;justify-content:center;gap:7px;height:52px;margin-top:12px}
