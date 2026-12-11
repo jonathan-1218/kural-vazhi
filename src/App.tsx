@@ -235,19 +235,19 @@ export default function App() {
           {view === "ai" && <div className="doc">{M.aiDoc.map(([h, body]) => <DocSection key={h} title={h}>{body}</DocSection>)}</div>}
           {view === "legal" && (
             <Group title={T.legal}>
-              <Row icon="shield" title={T.privacy} onClick={() => go("privacy")} />
-              <Row icon="lock" title={M.aiLink} onClick={() => go("ai")} />
-              <Row icon="doc" title={T.terms} onClick={() => go("terms")} />
+              <Row tile icon="shield" title={T.privacy} onClick={() => go("privacy")} />
+              <Row tile icon="lock" title={M.aiLink} onClick={() => go("ai")} />
+              <Row tile icon="doc" title={T.terms} onClick={() => go("terms")} />
             </Group>
           )}
           {view === "feedback" && <FeedbackPage T={T} lang={k.lang} />}
           {view === "help" && (
-            <>
+            <div className="help">
               <p className="hint"><Icon name="mic" size={26} /><span>{T.helpHow}</span></p>
               <section className="group"><h2>{T.helpSayTitle}</h2><Points items={T.helpSay.map((text) => ({ icon: "wave", text }))} /></section>
               <section className="group"><h2>{T.helpCmdTitle}</h2><Points items={T.helpCmd.map((text, i) => ({ icon: ["repeat", "back", "arrow", "x"][i], text }))} /></section>
               <p className="hint"><Icon name="keyboard" size={26} /><span>{T.helpType}</span></p>
-            </>
+            </div>
           )}
           {(view === "privacy" || view === "terms") && (
             <div className="doc">

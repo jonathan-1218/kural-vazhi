@@ -226,10 +226,10 @@ export const Page = ({ children }: { children?: React.ReactNode }) => <div class
 export const Group = ({ title, children }: { title: string; children?: React.ReactNode }) => (
   <section className="group"><h2>{title}</h2><div className="list">{children}</div></section>
 );
-export const Row = ({ icon, title, sub, value, onClick, children, lang }: {
-  icon?: string; title: string; sub?: string; value?: string; onClick?: () => void; children?: React.ReactNode; lang?: string;
+export const Row = ({ icon, title, sub, value, onClick, children, lang, tile }: {
+  icon?: string; title: string; sub?: string; value?: string; onClick?: () => void; children?: React.ReactNode; lang?: string; tile?: boolean;
 }) => (
-  <button className="row" onClick={onClick} lang={lang}>
+  <button className={tile ? "row tile" : "row"} onClick={onClick} lang={lang}>
     {icon && <span className="rico"><Icon name={icon} size={26} /></span>}
     <span className="rt">{title}{sub && <small>{sub}</small>}</span>
     {value && <span className="rv">{value}</span>}{children ?? <Icon name="chevr" size={24} />}
