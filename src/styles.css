@@ -397,3 +397,36 @@ button.big.yes,button.big.no,.buttons>button.big.option{clip-path:none;padding-r
 .row .date{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;width:56px;height:56px;background:var(--text);color:var(--bg);clip-path:polygon(16% 0,100% 0,84% 100%,0 100%);font-family:var(--display);line-height:1.1;text-align:center}
 .row .date b{font-size:20px;font-weight:700}.row .date i{font-style:normal;font-size:12px;font-weight:600;letter-spacing:.06em;opacity:.8}
 @media (min-width:700px){.app{border-radius:0}}
+
+/* ===== v4.1 refinement: roomier pages, each page its own shape ===== */
+.page{gap:var(--s6);padding:var(--s5) var(--s5) var(--s7)}
+.group{gap:var(--s3)}
+.group>h2{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-2);border:0;padding:0;margin:0}
+.list{background:transparent;border:0;display:flex;flex-direction:column;gap:var(--s3);overflow:visible}
+.list>.row,.list>.row:last-child{background:var(--fill);border:0;min-height:72px;padding:var(--s3) var(--s4)}
+.list>.row.col{padding:var(--s4)}
+.row:focus-visible{outline-offset:2px}
+/* legal: big tiles, first one black */
+.row.tile{min-height:96px;gap:var(--s4);padding:var(--s5) var(--s5) var(--s5) var(--s4);clip-path:polygon(0 0,100% 0,calc(100% - 20px) 100%,0 100%)}
+.row.tile .rico{background:transparent;clip-path:none;color:inherit;width:36px;height:36px}
+.list>.row.tile:first-child{background:var(--text);color:var(--bg)}
+.list>.row.tile:first-child .rt small,.list>.row.tile:first-child .chev{color:inherit}
+/* help: big numerals */
+.help{display:flex;flex-direction:column;gap:var(--s5);counter-reset:h}
+.help .points{counter-reset:h;gap:var(--s5)}
+.help .points li{counter-increment:h;background:none;border:0;border-top:3px solid var(--text);border-radius:0;padding:var(--s3) 0 0 56px;position:relative;font-weight:600}
+.help .points li::before{content:counter(h);position:absolute;left:0;top:6px;font:700 44px/1 var(--display)}
+.help .points .pi{display:none}
+.help .group>h2{margin-bottom:var(--s1)}
+/* documents (privacy, terms, AI): rule above each section, more air */
+.doc{display:flex;flex-direction:column;gap:var(--s5)}
+.sec{border-top:3px solid var(--text);padding:var(--s3) 0 0}
+.sec h2{font-size:var(--t-btn);margin-bottom:var(--s2)}
+.sec p{color:var(--text-2);line-height:1.65}
+/* profile and sheet */
+.page>.hint{padding:var(--s4)}
+.sheet{gap:var(--s5)}
+.paper{padding:var(--s5) var(--s5) var(--s6)}
+.paper h3{margin-top:var(--s5)}
+.fb{display:flex;flex-direction:column;gap:var(--s3)}
+.app.paged{background:var(--bg)}
