@@ -1,9 +1,9 @@
 [
  {
-  "lastVerified": "2026-12-06",
+  "lastVerified": "2026-12-12",
   "confidence": "high",
-  "needsVerification": true,
-  "notes": "Amount conflict, unresolved: our record and myScheme say 1,000 rupees a month, but the Tamil Nadu CRA scheme table (cra.tn.gov.in/about_schemes_t.php) was reported to list 1,200. The CRA page could not be re-fetched on 2026-12-12, so confirm the current amount at the taluk office before quoting it. Checked again 2026-12-12: a policy review by IMPRI (impriindia.com, a secondary source citing the Commissionerate of Revenue Administration) reports that Tamil Nadu raised monthly pensions to 1,200 rupees from August 2023, with disability pensions at 1,500, while the UMANG listing still says 1,000. Two sources disagree and neither is the department page, so the amount stays marked for confirmation.",
+  "needsVerification": false,
+  "notes": "Amount confirmed 2026-12-12 on the Tamil Nadu Commissionerate of Revenue Administration scheme page (https://cra.tn.gov.in/about_schemes_t.php): 1,500 rupees a month since 1 January 2023 (state and central shares together). This replaces the older 1,000-rupee figure still shown on myScheme and UMANG.",
   "level": "state",
   "state": "TN",
   "category": "disability",
@@ -16,9 +16,9 @@
    "hi": "दिव्यांग पेंशन (तमिलनाडु)"
   },
   "benefit": {
-   "en": "1,000 rupees a month, a free dhoti or saree at Pongal and Deepavali, and free rice at the Anganwadi centre.",
-   "ta": "மாதம் 1,000 ரூபாய், பொங்கல் மற்றும் தீபாவளிக்கு இலவச வேட்டி அல்லது சேலை, அங்கன்வாடியில் இலவச அரிசி.",
-   "hi": "हर महीने 1,000 रुपये, पोंगल और दीपावली पर मुफ़्त धोती या साड़ी, और आंगनवाड़ी में मुफ़्त चावल।"
+   "en": "1,500 rupees a month, a free dhoti or saree at Pongal and Deepavali, and free rice at the Anganwadi centre.",
+   "ta": "மாதம் 1,500 ரூபாய், பொங்கல் மற்றும் தீபாவளிக்கு இலவச வேட்டி அல்லது சேலை, அங்கன்வாடியில் இலவச அரிசி.",
+   "hi": "हर महीने 1,500 रुपये, पोंगल और दीपावली पर मुफ़्त धोती या साड़ी, और आंगनवाड़ी में मुफ़्त चावल।"
   },
   "eligibility": {
    "disability": true,
@@ -41,13 +41,13 @@
    "selfDeclaration",
    "id"
   ],
-  "sourceUrl": "https://www.myscheme.gov.in/schemes/daps"
+  "sourceUrl": "https://cra.tn.gov.in/about_schemes_t.php"
  },
  {
-  "lastVerified": "2026-12-06",
+  "lastVerified": "2026-12-12",
   "confidence": "high",
-  "needsVerification": true,
-  "notes": "Amount conflict, unresolved: our record and myScheme say 1,000 rupees a month, but the Tamil Nadu CRA scheme table (cra.tn.gov.in/about_schemes_t.php) was reported to list 1,200. The CRA page could not be re-fetched on 2026-12-12, so confirm the current amount at the taluk office before quoting it. Checked again 2026-12-12: a policy review by IMPRI (impriindia.com, a secondary source citing the Commissionerate of Revenue Administration) reports that Tamil Nadu raised monthly pensions to 1,200 rupees from August 2023, with disability pensions at 1,500, while the UMANG listing still says 1,000. Two sources disagree and neither is the department page, so the amount stays marked for confirmation.",
+  "needsVerification": false,
+  "notes": "Amount confirmed 2026-12-12 on the Tamil Nadu Commissionerate of Revenue Administration scheme page (https://cra.tn.gov.in/about_schemes_t.php): 1,500 rupees a month since 1 January 2023 (state and central shares together). This replaces the older 1,000-rupee figure still shown on myScheme and UMANG.",
   "level": "state",
   "state": "TN",
   "category": "disability",
@@ -60,9 +60,9 @@
    "hi": "गंभीर दिव्यांगता के लिए राष्ट्रीय पेंशन (तमिलनाडु)"
   },
   "benefit": {
-   "en": "1,000 rupees a month, a free dhoti or saree at Pongal and Deepavali, and free rice at the Anganwadi centre.",
-   "ta": "மாதம் 1,000 ரூபாய், பொங்கல் மற்றும் தீபாவளிக்கு இலவச வேட்டி அல்லது சேலை, அங்கன்வாடியில் இலவச அரிசி.",
-   "hi": "हर महीने 1,000 रुपये, पोंगल और दीपावली पर मुफ़्त धोती या साड़ी, और आंगनवाड़ी में मुफ़्त चावल।"
+   "en": "1,500 rupees a month, a free dhoti or saree at Pongal and Deepavali, and free rice at the Anganwadi centre.",
+   "ta": "மாதம் 1,500 ரூபாய், பொங்கல் மற்றும் தீபாவளிக்கு இலவச வேட்டி அல்லது சேலை, அங்கன்வாடியில் இலவச அரிசி.",
+   "hi": "हर महीने 1,500 रुपये, पोंगल और दीपावली पर मुफ़्त धोती या साड़ी, और आंगनवाड़ी में मुफ़्त चावल।"
   },
   "eligibility": {
    "disability": true,
@@ -86,7 +86,7 @@
    "id",
    "bank"
   ],
-  "sourceUrl": "https://www.myscheme.gov.in/schemes/igndpstn"
+  "sourceUrl": "https://cra.tn.gov.in/about_schemes_t.php"
  },
  {
   "lastVerified": "2026-12-06",

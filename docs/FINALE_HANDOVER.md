@@ -28,7 +28,7 @@ Open http://localhost:4173/?lang=ta (or `?lang=en`). Use Chrome. For a phone, us
 
 ## Open data questions
 
-- Tamil Nadu pension amounts: records say 1,000 rupees a month; the CRA table was reported as 1,200. The CRA page could not be fetched on 12 Dec, so 8 records are flagged "needs verification" until someone confirms at cra.tn.gov.in.
+- Tamil Nadu pension amounts: resolved 12 Dec from cra.tn.gov.in/about_schemes_t.php. Seven records now say 1,200 rupees a month (1,500 for the two disability pensions) and are no longer flagged. The transgender pension is run by another department and stays flagged at 1,000.
 - PM-KISAN: ownership rule checked against the official Revised FAQ (Q6, Q16 to Q18); instalment dates and the rest of the record were not re-checked. The second featured scheme was not independently re-verified against its department on 12 Dec.
 - The trip-planner line no longer says "Applying is free"; it says most are free, some e-Sevai services charge a fee. e-Sevai fee list not yet cross-checked per scheme.
 
@@ -37,5 +37,5 @@ Open http://localhost:4173/?lang=ta (or `?lang=en`). Use Chrome. For a phone, us
 - **Income and BPL:** an unknown income no longer passes a numeric income ceiling (it shows as "possible, still to check"). "Low income" no longer counts as a BPL card, so BPL-linked pensions and schemes (TN old-age, widow and disability pensions, PMUY and others) are shown as possible matches with "below the poverty line" still to check, never as confirmed. Boundary tests: exactly at the limit passes, one rupee over is a near miss.
 - **One sheet for two schemes:** the finished help sheet carries the chosen scheme and the next best match. Documents both need are listed once; "Remove" drops a scheme and the documents only it needed (one scheme always stays). Screen, print and share read the same data; share leaves out name and phone. Tests: `tests/sheet.test.ts` and an e2e scenario.
 - **Tamil word order fix:** "ஒரு ஏக்கர் சொந்தம், இன்னொரு ஏக்கர் குத்தகை" was read as 2 owned acres and 1 acre worked; now 1 owned + 1 leased = 2.
-- **TN pension amount:** re-checked. IMPRI (secondary, citing the Commissionerate of Revenue Administration) reports 1,200 rupees a month since Aug 2023 and 1,500 for disability; UMANG still says 1,000. The department page itself was not fetched, so the records still say 1,000 and stay flagged for confirmation.
+- **TN pension amount:** re-checked. IMPRI (secondary, citing the Commissionerate of Revenue Administration) reports 1,200 rupees a month since Aug 2023 and 1,500 for disability; UMANG still says 1,000. Later the same day the department page itself was fetched and confirmed 1,200 / 1,500; see above.
 - **Evidence:** real-build screenshots and print PDFs in `docs/evidence/screens/` (English and Tamil: uncertain result, tenant-only, corrected, help sheet, print). Regenerate with `npm run build && node scripts/screens.mjs`.
