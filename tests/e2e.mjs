@@ -444,7 +444,7 @@ await run("demo replays after Start over; XL Tamil never overflows at 320 px (re
     await page.waitForTimeout(500);
   }
   assert.ok(worst <= 0, `page scrolls sideways by ${worst}px`);
-  await page.click(".sheet .no-print button:last-child"); // Start over
+  await page.click(".sheet .buttons > button:last-child"); // Start over (the Remove buttons sit in their own group)
   await page.click(".demo-link");
   await page.waitForFunction(() => document.querySelector(".typebox input")?.value.length > 0, null, { timeout: 30000 });
   await page.context().close();
@@ -513,6 +513,44 @@ await run("first run: language picker, agreement, two-choice menu, then the conv
   await page.context().close();
 });
 
+await run("one sheet for two schemes: shared documents once, removing a scheme drops its own, print and share match the screen, share leaves out phone and name", async () => {
+  const page = await newPage(noRecognition, BASE + "?lang=en");
+  await page.addInitScript(() => { window.__shared = null; navigator.share = (d) => { window.__shared = d; return Promise.resolve(); }; });
+  await page.goto(BASE + "?lang=en");
+  await page.click("button.mic");
+  await send(page, "fine, thank you");
+  for (const t of ["Ravi Kumar", "yes", "not sure", "55", "yes", "I am a farmer, I have 2 acres, income is low", "we own it", "Tamil Nadu"]) await send(page, t);
+  await waitReady(page);
+  await send(page, "1");
+  for (const t of ["Madurai", "yes", "9876543210", "yes"]) await send(page, t);
+  await page.waitForSelector(".paper", { timeout: 60000 });
+  const docs = () => page.$$eval(".paper h3 + ul li, .paper ul li", (l) => l.map((x) => x.textContent));
+  const names = await page.textContent(".paper dl dd");
+  assert.match(names, / \+ /, "two schemes are on the sheet: " + names);
+  const first = (await docs()).filter((d, i, a) => a.indexOf(d) === i);
+  assert.equal(first.length, (await docs()).length, "no document is listed twice");
+  assert.equal(await page.locator(".also button").count(), 2, "each scheme can be removed");
+  assert.ok(/Source and date/.test(await page.textContent(".paper")) && /checked/.test(await page.textContent(".paper")), "source and check date are on the sheet");
+  // print view shows the same lists as the screen
+  const screen = await page.textContent(".paper");
+  await page.emulateMedia({ media: "print" });
+  assert.equal(await page.textContent(".paper"), screen, "print shows the screen's text");
+  assert.equal(await page.locator(".also").isVisible(), false, "remove buttons never print");
+  await page.emulateMedia({ media: "screen" });
+  // share: same documents, no phone number or name
+  await page.click("button:has-text('Share')");
+  const shared = await page.evaluate(() => window.__shared);
+  assert.ok(shared && shared.text.includes(names.split(" + ")[0]), "share carries the scheme names");
+  assert.ok(!shared.text.includes("9876543210") && !shared.text.includes("Ravi"), "share leaves out phone and name");
+  // remove the second scheme: one scheme, its exclusive documents gone, shared ones kept
+  const before = await docs();
+  await page.click(".also button >> nth=1");
+  const after = await docs();
+  assert.ok(after.length <= before.length && !/ \+ /.test(await page.textContent(".paper dl dd")), "one scheme remains");
+  assert.equal(await page.locator(".also button").count(), 0, "the last scheme cannot be removed");
+  await page.context().close();
+});
+
 await run("a finished help sheet is saved, opened again from the menu, and deleted with the data", async () => {
   const page = await newPage(noRecognition, BASE + "?lang=en");
   assert.equal(await page.evaluate(() => localStorage.getItem("kv-history")), null);
@@ -578,7 +616,7 @@ await run("ownership: tenant-only is not offered PM-KISAN; a spoken correction b
   await waitReady(page);
   assert.ok(!(await schemeNames(page)).some((t) => /PM-KISAN/.test(t)), "a tenant-only farmer is not offered PM-KISAN");
   await send(page, "Correction. Our family owns one acre and leases another");
-  await page.waitForFunction(() => [...document.querySelectorAll(".scheme")].some((e) => /PM-KISAN/.test(e.textContent || "")), null, { timeout: 60000 }).catch(async (e) => { console.log("DEBUG", (await page.textContent("body")).slice(0, 1500)); throw e; });
+  await page.waitForFunction(() => [...document.querySelectorAll(".scheme")].some((e) => /PM-KISAN/.test(e.textContent || "")), null, { timeout: 60000 });
   await waitReady(page);
   assert.ok((await page.textContent(".chips")).match(/owned and leased|both/i), "the corrected fact is an editable chip");
   await send(page, "Correction: actually we only lease, we own nothing");

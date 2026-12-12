@@ -9,7 +9,7 @@
     "build": "tsc --noEmit && vite build",
     "build:sarvam": "tsc --noEmit && VITE_SPEECH_ENGINE=sarvam vite build",
     "preview": "vite preview",
-    "test": "tsx tests/parser.test.ts && tsx tests/corpus.test.ts && tsx tests/ux.test.ts && tsx tests/dialog.test.ts && tsx tests/lang.test.ts && tsx tests/matcher.test.ts && tsx tests/llm.test.ts && tsx tests/units.test.ts && tsx tests/ownership.test.ts && tsx tests/consent.test.ts && tsx tests/security.test.ts && tsx tests/meta.test.ts",
+    "test": "tsx tests/parser.test.ts && tsx tests/corpus.test.ts && tsx tests/ux.test.ts && tsx tests/dialog.test.ts && tsx tests/lang.test.ts && tsx tests/matcher.test.ts && tsx tests/llm.test.ts && tsx tests/units.test.ts && tsx tests/ownership.test.ts && tsx tests/consent.test.ts && tsx tests/sheet.test.ts && tsx tests/security.test.ts && tsx tests/meta.test.ts",
     "e2e": "npm run build && node tests/e2e.mjs",
     "shots": "npm run build && node tests/screenshots.mjs",
     "validate:schemes": "tsx scripts/validate-schemes.ts",

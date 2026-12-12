@@ -428,6 +428,8 @@ export function parseTenure(text: string, answering = false): Tenure {
     (k === "o" ? owned : leased).push(n);
     used.add(i);
   };
+  // 0) "ஒரு ஏக்கர் சொந்தம்" (Tamil/Hindi word order): an acre directly before a tenure word belongs to it
+  for (const [ws, k] of [[own, "o"], [lease, "l"]] as const) for (const w of ws) if (toks[w - 1] !== undefined && startsAny(toks[w - 1], ACRE) && !used.has(w - 1)) take(w - 1, k);
   // 1) "owns one acre": the acre that follows a tenure word directly belongs to it
   for (const [ws, k] of [[own, "o"], [lease, "l"]] as const) for (const w of ws) {
     const a = [w + 1, w + 2, w + 3].find((i) => toks[i] !== undefined && startsAny(toks[i], ACRE));

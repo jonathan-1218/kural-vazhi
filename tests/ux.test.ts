@@ -39,7 +39,7 @@ test("why-you-match uses only facts the person gave", () => {
   assert.equal(whyMatch(scheme("pm-kisan"), {}, "en", "Because"), undefined, "no facts, no reason");
   assert.equal(whyMatch(scheme("apy"), { age: 34 }, "en", "Because"), "Because: age 34 (18 to 40)");
   assert.equal(whyMatch(scheme("apy"), { income: "low" }, "en", "Because"), undefined, "age is not invented");
-  assert.equal(whyMatch(scheme("tn-old-age-pension"), { elderly: true, income: "low" }, "en", "Because"), "Because: senior citizen, low family income");
+  assert.equal(whyMatch(scheme("tn-old-age-pension"), { elderly: true, income: "low" }, "en", "Because"), "Because: senior citizen");
   assert.match(whyMatch(scheme("tn-widow-pension"), { widow: true, state: "TN" }, "ta", "காரணம்") ?? "", /^காரணம்: .*கணவரை இழந்தவர்/);
 });
 

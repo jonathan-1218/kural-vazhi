@@ -91,3 +91,8 @@ test("non-farming sentences never produce a tenure", () => {
 });
 
 console.log(`${n} ownership tests passed`);
+
+test("Tamil word order: 'ஒரு ஏக்கர் சொந்தம், இன்னொரு ஏக்கர் குத்தகை' is one owned + one leased = two acres", () => {
+  const p = parseProfile("ஒரு திருத்தம். ஒரு ஏக்கர் சொந்தம், இன்னொரு ஏக்கர் குத்தகை");
+  assert.deepEqual([p.landTenure, p.ownedAcres, p.leasedAcres, p.landAcres], ["both", 1, 1, 2]);
+});
