@@ -345,6 +345,11 @@ export function useKural() {
         needPrompt = true;
         continue;
       }
+      if (d.intent === "smalltalk" && d.reply) { // a side question ("is this free?", "who are you?"): a short answer, then the same question again
+        await say(tok, d.reply);
+        needPrompt = true;
+        continue;
+      }
       if (d.form) {
         const extra = Object.fromEntries(Object.entries(d.form).filter(([k]) => `form:${k}` !== opts.asking && !formRef.current[k as keyof FormValues]));
         if (Object.keys(extra).length) setForm({ ...formRef.current, ...extra });
