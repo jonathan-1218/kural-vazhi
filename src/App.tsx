@@ -7,9 +7,9 @@ import { useKural } from "./useKural";
 import { setSpeechRate } from "./speech";
 import { UI_TEXT, type UiText } from "./uitext";
 import { addFeedback, exportJson, hasConsent, listFeedback, setConsent } from "./feedback";
-import { whyMatch } from "./matcher";
+import { evaluate, whyMatch } from "./matcher";
 import { TRIP, tripPlan } from "./plan";
-import type { FormValues, LangCode, Profile, Slot, UiLang } from "./types";
+import type { FormValues, L3, LangCode, Profile, Scheme, Slot, UiLang } from "./types";
 import {
   App as Shell, Chips, DeleteDialog, DemoLink, Dock, DocSection, Digits, Group, Hero, Icon, Notice, Options, Page, PageBar,
   Points, Row, SampleHint, Schemes, Segmented, Sheet, Stage, Tools, Top, TypeBox, YesNo, useTheme,
@@ -17,7 +17,8 @@ import {
 import type { ThemeMode } from "./components";
 import type { MicPhase } from "./components";
 
-type View = "home" | "settings" | "profile" | "legal" | "privacy" | "terms" | "help" | "feedback" | "history" | "ai";
+import { aiAllowed, setAiAllowed } from "./consent";
+type View = "home" | "settings" | "profile" | "legal" | "privacy" | "terms" | "help" | "feedback" | "history" | "ai" | "notices";
 const SPEEDS = { slow: 0.75, normal: 0.9, fast: 1.05 } as const;
 type Speed = keyof typeof SPEEDS;
 type Size = "normal" | "large" | "xl";
@@ -26,11 +27,27 @@ const PREFS_KEY = "kv-prefs";
 const TRUST_KEY = "kv-trust";
 const LANG_SET_KEY = "kv-langset"; // the person has picked a language once, so the picker is skipped next time
 
+const SRC: L3 = { en: "Source and date", ta: "ஆதாரமும் தேதியும்", hi: "स्रोत और तारीख" };
+const SRC_NOTE: L3 = { en: "Not fully verified. Confirm the details at the office.", ta: "முழுமையாக உறுதி செய்யப்படவில்லை. அலுவலகத்தில் உறுதி செய்யுங்கள்.", hi: "पूरी तरह पुष्ट नहीं। दफ़्तर में पुष्टि करें।" };
+const FEES: L3 = { en: "Fees", ta: "கட்டணம்", hi: "फ़ीस" };
+const CHECKED: L3 = { en: "checked", ta: "சரிபார்த்த தேதி", hi: "जाँचा गया" };
+const SHARE_NOTE: L3 = { en: "Sharing sends this sheet's text (scheme, documents, where to go) through the app you pick. Your phone number and name are not included.", ta: "பகிர்தல் நீங்கள் தேர்ந்தெடுக்கும் செயலி வழியாக இந்தத் தாளின் உரையை (திட்டம், ஆவணங்கள், எங்கே செல்வது) அனுப்பும். உங்கள் எண்ணும் பெயரும் சேராது.", hi: "साझा करने पर इस शीट का पाठ (योजना, दस्तावेज़, कहाँ जाना है) आपके चुने ऐप से जाएगा। आपका नंबर और नाम शामिल नहीं हैं।" };
+/** What is still open and where the facts came from: the same lines on screen, on paper and when shared. */
+function sheetExtras(sc: Scheme, pr: Profile, u: UiLang): Array<{ title: string; lines: string[] }> {
+  const open = [...evaluate(sc, pr).missing.map((m) => m[u]), ...sc.conditions.map((c) => c[u])];
+  const out: Array<{ title: string; lines: string[] }> = [];
+  if (open.length) out.push({ title: STRINGS[u].stillCheck, lines: open });
+  out.push({ title: SRC[u], lines: [`${sc.source} · ${CHECKED[u]} ${sc.verified}`, ...(sc.needsVerification ? [SRC_NOTE[u]] : [])] });
+  out.push({ title: FEES[u], lines: [TRIP.shield[u]] });
+  return out;
+}
+
 /** The rows of a help sheet, in one language. Used for the live sheet and for saved ones. */
 function sheetRows(pr: Profile, fm: FormValues, u: UiLang): Array<[string, string]> {
   const s = STRINGS[u];
   const r: Array<[string, string]> = [[s.fName, fm.name ?? ""], [s.fAge, pr.age !== undefined ? String(pr.age) : ""], [s.fOccupation, occupationLabel(u, pr)]];
   if (pr.landAcres !== undefined) r.push([s.fLand, `${pr.landAcres} ${s.acres}`]);
+  if (pr.landTenure) r.push([s.fTenure, s.tenureValue[pr.landTenure] + (pr.ownedAcres !== undefined || pr.leasedAcres !== undefined ? ` (${[pr.ownedAcres !== undefined ? `${pr.ownedAcres} ${s.acres} ${s.tenureValue.owned}` : "", pr.leasedAcres !== undefined ? `${pr.leasedAcres} ${s.acres} ${s.tenureValue.leased}` : ""].filter(Boolean).join(", ")})` : "")]);
   if (pr.income) r.push([s.fIncome, incomeLabel(u, pr.income)]);
   if (pr.state) r.push([s.fState, pr.state === "TN" ? s.stateTN : s.stateOther]);
   r.push([s.fDistrict, fm.district ?? ""], [s.fMobile, fm.mobile ?? ""]);
@@ -65,6 +82,7 @@ export default function App() {
   const M = MENU_TEXT[ui];
   const theme = useTheme();
   const [view, setView] = useState<View>("home");
+  const [aiOn, setAiOn] = useState(aiAllowed);
   const [typed, setTyped] = useState("");
   const [prefs, setPrefs] = useState(loadPrefs);
   const [stage, setStage] = useState<"lang" | "menu">(() => (pickedBefore() ? "menu" : "lang"));
@@ -162,6 +180,7 @@ export default function App() {
   if (p.occupation) chips.push({ id: "occupation", label: S.fOccupation, value: k.occupationLabel(p) });
   if (p.age !== undefined) chips.push({ id: "age", label: S.fAge, value: String(p.age) });
   if (p.landAcres !== undefined) chips.push({ id: "land", label: S.fLand, value: `${p.landAcres} ${S.acres}` });
+  if (p.landTenure) chips.push({ id: "tenure", label: S.fTenure, value: S.tenureValue[p.landTenure] });
   if (p.income) chips.push({ id: "income", label: S.fIncome, value: k.incomeLabel(p.income) });
   if (p.state) chips.push({ id: "state", label: S.fState, value: p.state === "TN" ? S.stateTN : S.stateOther });
 
@@ -176,7 +195,7 @@ export default function App() {
 
   // ================================================================ other pages
   if (view !== "home") {
-    const title = { settings: T.settings, profile: T.profile, legal: T.legal, privacy: T.privacy, terms: T.terms, help: T.help, feedback: T.feedback, history: M.historyTitle, ai: M.ai }[view];
+    const title = { settings: T.settings, profile: T.profile, legal: T.legal, privacy: T.privacy, terms: T.terms, help: T.help, feedback: T.feedback, history: M.historyTitle, ai: M.ai, notices: M.notices }[view];
     return (
       <Shell className={`paged ${confirmDelete ? "dialogged" : ""}`}>
         <PageBar title={title} onBack={goBack} backLabel={T.back} />
@@ -232,14 +251,16 @@ export default function App() {
             </>
           )}
           {view === "history" && <HistoryPage saved={saved} openId={openId} onOpen={setOpenId} onDelete={(id) => { removeHistory(id); setSaved(listHistory()); setOpenId(undefined); }} ui={ui} T={T} M={M} />}
-          {view === "ai" && (<><div className="doc">{M.aiDoc.map(([h, body]) => <DocSection key={h} title={h}>{body}</DocSection>)}</div>
+          {view === "ai" && (<><section className="group"><Row icon="lock" title={aiOn ? M.aiToggleOn : M.aiToggleOff} sub={M.aiToggleNote} onClick={() => { setAiAllowed(!aiOn); setAiOn(!aiOn); }}>{aiOn ? <Icon name="check" size={26} sw={3} /> : <span style={{ width: 26 }} />}</Row></section><div className="doc">{M.aiDoc.map(([h, body]) => <DocSection key={h} title={h}>{body}</DocSection>)}</div>
             <button className="big ghost end" onClick={() => go("privacy")}><Icon name="lock" size={26} /><span>{T.privacy}</span></button></>)}
+          {view === "notices" && <div className="doc">{M.noticesDoc.map(([h, body]) => <DocSection key={h} title={h}>{body}</DocSection>)}</div>}
           {view === "legal" && (
             <>
             <Group title={T.legal}>
               <Row tile icon="shield" title={T.privacy} onClick={() => go("privacy")} />
               <Row tile icon="lock" title={M.aiLink} onClick={() => go("ai")} />
               <Row tile icon="doc" title={T.terms} onClick={() => go("terms")} />
+              <Row tile icon="info" title={M.notices} onClick={() => go("notices")} />
             </Group>
             <div className="legal-foot"><img src="./logo-192.png" width="48" height="48" alt="" aria-hidden="true" /><div><b>குரல் வழி</b><span>{T.protoNote}</span></div></div>
             </>
@@ -282,7 +303,7 @@ export default function App() {
   const share = () => {
     const sc = k.selected;
     if (!sc) return;
-    const text = [sc.name[ui], "", `${S.docsTitle}:`, ...sc.docs.map((d) => `- ${d[ui]}`), "", `${S.applyAt}: ${sc.apply[ui]}`, "", S.sampleNote].join("\n");
+    const text = [sc.name[ui], "", `${S.docsTitle}:`, ...sc.docs.map((d) => `- ${d[ui]}`), "", `${S.applyAt}: ${sc.apply[ui]}`, ...sheetExtras(sc, p, ui).flatMap((x) => ["", `${x.title}:`, ...x.lines.map((l) => `- ${l}`)]), "", S.sampleNote].join("\n");
     navigator.share({ title: sc.name[ui], text }).catch(() => { /* cancelled */ });
   };
 
@@ -368,6 +389,15 @@ export default function App() {
           </section>
         )}
 
+        {k.nearMiss.length > 0 && k.phase !== "done" && (
+          <section className="group possible" aria-label={S.possibleTitle}>
+            <h2>{S.possibleTitle}</h2>
+            <ul className="points">
+              {k.nearMiss.map((m) => <li key={m.id}><b>{m.name[ui]}</b><span className="check"> · {m.reason[ui]}</span></li>)}
+            </ul>
+          </section>
+        )}
+
         {k.schemes.length > 1 && k.phase !== "done" && (
           <section className="group trip">
             <h2>{TRIP.title(k.schemes.length)[ui]}</h2>
@@ -383,7 +413,7 @@ export default function App() {
             title={S.formTitle}
             scheme={{ label: S.fScheme, name: k.selected.name[ui] }}
             rows={sheetRows(p, k.form, ui)}
-            docsTitle={S.docsTitle} docs={k.selected.docs.map((d) => d[ui])} applyLabel={S.applyAt} apply={k.selected.apply[ui]} foot={S.sampleNote}
+            docsTitle={S.docsTitle} docs={k.selected.docs.map((d) => d[ui])} applyLabel={S.applyAt} apply={k.selected.apply[ui]} extras={sheetExtras(k.selected, p, ui)} shareNote={SHARE_NOTE[ui]} foot={S.sampleNote}
             printLabel={S.printPdf} startLabel={S.startOver} onStart={k.startOver}
             shareLabel={T.share} onShare={canShare ? share : undefined}
           />

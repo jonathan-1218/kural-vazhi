@@ -56,7 +56,7 @@ Tamil and Hindi spoken replies need a Tamil or Hindi voice installed on the devi
 - Languages: Tamil, Hindi, Hinglish and English are fully written (prompts, on-screen text, spoken replies). Telugu, Kannada, Malayalam, Bengali, Marathi, Gujarati, Punjabi, Assamese and Urdu are listed as beta: speech recognition uses that language but prompts are English.
 - Conversation: name, age, then work (options are read out; any other work is accepted), then land (farmers), income and state. One sentence can fill several details, in any order and in mixed languages ("எனக்கு டூ ஏக்கர் லேண்ட் இருக்கு"). Questions asked mid-flow are answered from the data, then the flow resumes. Corrections ("no, I am 50") update the fact. Optional questions can be skipped ("skip", "I don't know").
 - Language per turn: a whole sentence in another language switches the replies and the recogniser; a single word or a state name does not.
-- 106 schemes in 11 categories (central and Tamil Nadu), each with an official source link, a check date and a confidence level; 9 are marked "needs verification" and the app says to confirm them at the office. See [docs/SCHEMES.md](docs/SCHEMES.md).
+- 106 schemes in 11 categories (central and Tamil Nadu), each with an official source link, a check date and a confidence level; 17 are marked "needs verification" and the app says to confirm them at the office. See [docs/SCHEMES.md](docs/SCHEMES.md).
 - Near misses: "Almost eligible" explains why a scheme does not apply yet (age, income, class). Each match shows a one-line "why you match".
 - Mishear handling: up to 5 recognizer guesses are parsed, spelling-tolerant matching for Tamil, Hindi and Roman text, capped retries, tap-to-correct chips, "repeat" and "stop".
 - Accessibility: buttons at least 56 px with labels for screen readers, three text sizes, a high-contrast theme (plus light, dark and phone setting), Back button history, step progress.
@@ -111,7 +111,7 @@ docs/             documentation, pitch deck, research
 
 - It is a prototype, not official advice. Income is only low, medium or high, whereas real schemes use exact limits or BPL lists.
 - Tamil and Hindi wording still needs native-speaker review.
-- 9 of the 106 schemes have details we could not fully confirm; they are marked and the app says to confirm at the office.
+- 17 of the 106 schemes have details we could not fully confirm; they are marked and the app says to confirm at the office.
 - Only Tamil Nadu has state schemes. Other states see the central ones.
 - Interrupting is by tapping the mic, not voice barge-in.
 - The Android APK has been checked on an emulator only; speech inside it needs a real-phone test.

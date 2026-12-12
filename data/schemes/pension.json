@@ -38,8 +38,8 @@
   "sourceUrl": "https://www.myscheme.gov.in/schemes/ignoapstn",
   "lastVerified": "2026-12-06",
   "confidence": "high",
-  "needsVerification": false,
-  "notes": "Tamil Nadu top-up of the central NSAP old age pension."
+  "needsVerification": true,
+  "notes": "Tamil Nadu top-up of the central NSAP old age pension. Amount conflict, unresolved: our record and myScheme say 1,000 rupees a month, but the Tamil Nadu CRA scheme table (cra.tn.gov.in/about_schemes_t.php) was reported to list 1,200. The CRA page could not be re-fetched on 2026-12-12, so confirm the current amount at the taluk office before quoting it."
  },
  {
   "id": "tn-widow-pension",
@@ -81,8 +81,8 @@
   "sourceUrl": "https://www.myscheme.gov.in/schemes/ignwpstn",
   "lastVerified": "2026-12-06",
   "confidence": "high",
-  "needsVerification": false,
-  "notes": ""
+  "needsVerification": true,
+  "notes": "Amount conflict, unresolved: our record and myScheme say 1,000 rupees a month, but the Tamil Nadu CRA scheme table (cra.tn.gov.in/about_schemes_t.php) was reported to list 1,200. The CRA page could not be re-fetched on 2026-12-12, so confirm the current amount at the taluk office before quoting it."
  },
  {
   "id": "tn-deserted-wives-pension",
@@ -132,8 +132,8 @@
   "sourceUrl": "https://www.myscheme.gov.in/schemes/ddwps",
   "lastVerified": "2026-12-06",
   "confidence": "high",
-  "needsVerification": false,
-  "notes": ""
+  "needsVerification": true,
+  "notes": "Amount conflict, unresolved: our record and myScheme say 1,000 rupees a month, but the Tamil Nadu CRA scheme table (cra.tn.gov.in/about_schemes_t.php) was reported to list 1,200. The CRA page could not be re-fetched on 2026-12-12, so confirm the current amount at the taluk office before quoting it."
  },
  {
   "id": "nsap-old-age",
@@ -305,8 +305,8 @@
   "officialPortal": "https://www.tnsocialwelfare.tn.gov.in",
   "lastVerified": "2026-12-06",
   "confidence": "high",
-  "needsVerification": false,
-  "notes": "",
+  "needsVerification": true,
+  "notes": "Amount conflict, unresolved: our record and myScheme say 1,000 rupees a month, but the Tamil Nadu CRA scheme table (cra.tn.gov.in/about_schemes_t.php) was reported to list 1,200. The CRA page could not be re-fetched on 2026-12-12, so confirm the current amount at the taluk office before quoting it.",
   "id": "tn-agri-labourer-pension",
   "name": {
    "en": "Pension for destitute agricultural labourers (Tamil Nadu)",
@@ -352,8 +352,8 @@
   "officialPortal": "https://www.tnsocialwelfare.tn.gov.in",
   "lastVerified": "2026-12-06",
   "confidence": "high",
-  "needsVerification": false,
-  "notes": "",
+  "needsVerification": true,
+  "notes": "Amount conflict, unresolved: our record and myScheme say 1,000 rupees a month, but the Tamil Nadu CRA scheme table (cra.tn.gov.in/about_schemes_t.php) was reported to list 1,200. The CRA page could not be re-fetched on 2026-12-12, so confirm the current amount at the taluk office before quoting it.",
   "id": "tn-unmarried-women-pension",
   "name": {
    "en": "Pension for poor unmarried women aged 50 and above (Tamil Nadu)",
@@ -400,8 +400,8 @@
   "officialPortal": "https://www.tnsocialwelfare.tn.gov.in",
   "lastVerified": "2026-12-06",
   "confidence": "high",
-  "needsVerification": false,
-  "notes": "",
+  "needsVerification": true,
+  "notes": "Amount conflict, unresolved: our record and myScheme say 1,000 rupees a month, but the Tamil Nadu CRA scheme table (cra.tn.gov.in/about_schemes_t.php) was reported to list 1,200. The CRA page could not be re-fetched on 2026-12-12, so confirm the current amount at the taluk office before quoting it.",
   "id": "tn-transgender-pension",
   "name": {
    "en": "Pension for destitute transgender persons (Tamil Nadu)",

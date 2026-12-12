@@ -14,7 +14,12 @@ export interface Profile {
   jobText?: string;
   age?: number;
   occupation?: "farmer" | "worker" | "other";
+  /** Land worked, whoever holds it. Says nothing about ownership. */
   landAcres?: number;
+  /** Who holds it. Only "owned" or "both" meets a family-ownership rule; absent or "unsure" is unknown, not a no. */
+  landTenure?: "owned" | "leased" | "both" | "unsure";
+  ownedAcres?: number;
+  leasedAcres?: number;
   income?: "low" | "medium" | "high";
   widow?: boolean;
   elderly?: boolean;
@@ -34,7 +39,7 @@ export interface Profile {
   skipped?: Slot[];
 }
 
-export type Slot = "name" | "need" | "occupation" | "age" | "land" | "income" | "state";
+export type Slot = "name" | "need" | "occupation" | "age" | "land" | "tenure" | "income" | "state";
 
 export interface L3 {
   en: string;

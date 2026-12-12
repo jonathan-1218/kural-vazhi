@@ -42,6 +42,16 @@ export interface Strings {
   nice: (name: string) => string;
   askAge: string;
   askLand: string;
+  askTenure: string;
+  tOwn: string; tLease: string; tBoth: string; tUnsure: string;
+  fTenure: string;
+  tenureValue: Record<"owned" | "leased" | "both" | "unsure", string>;
+  changedLine: (name: string, why: string) => string;
+  checkLine: (name: string, what: string) => string;
+  nowAlsoLine: (name: string) => string;
+  notFitLine: (name: string, why: string) => string;
+  possibleTitle: string;
+  stillCheck: string;
   askIncome: string;
   askState: string;
   confirmAge: (n: number) => string;
@@ -147,6 +157,16 @@ const en: Strings = {
   nice: (name) => `Nice to meet you, ${name}.`,
   askAge: "How old are you?",
   askLand: "How many acres of land do you have?",
+  askTenure: "Does your family own that land, lease it, or both?",
+  tOwn: "Own", tLease: "Lease", tBoth: "Both", tUnsure: "Not sure",
+  fTenure: "Land held",
+  tenureValue: { owned: "owned", leased: "leased", both: "owned and leased", unsure: "not sure" },
+  changedLine: (name, why) => `${name} no longer fits. ${why}.`,
+  checkLine: (name, what) => `${name} is still possible. Still to check: ${what}.`,
+  nowAlsoLine: (name) => `This now also fits: ${name}.`,
+  notFitLine: (name, why) => `${name} does not fit what you told me. ${why}.`,
+  possibleTitle: "Possible, still to check",
+  stillCheck: "Still to check",
   askIncome: "Is your family income low or medium?",
   askState: "Which state do you live in?",
   confirmAge: (n) => `Your age is ${n}. Is that correct?`,
@@ -247,6 +267,16 @@ const ta: Strings = {
   nice: (name) => `வணக்கம் ${name}, உங்களைச் சந்தித்ததில் மகிழ்ச்சி.`,
   askAge: "உங்கள் வயது என்ன?",
   askLand: "உங்களிடம் எத்தனை ஏக்கர் நிலம் உள்ளது?",
+  askTenure: "அந்த நிலம் உங்கள் குடும்பத்துக்குச் சொந்தமா, குத்தகையா, இல்ல இரண்டுமா?",
+  tOwn: "சொந்தம்", tLease: "குத்தகை", tBoth: "இரண்டும்", tUnsure: "தெரியாது",
+  fTenure: "நிலம் யாருடையது",
+  tenureValue: { owned: "சொந்தம்", leased: "குத்தகை", both: "சொந்தம் மற்றும் குத்தகை", unsure: "தெரியாது" },
+  changedLine: (name, why) => `${name} இப்போது பொருந்தவில்லை. ${why}.`,
+  checkLine: (name, what) => `${name} இன்னும் பொருந்தலாம். பார்க்க வேண்டியது: ${what}.`,
+  nowAlsoLine: (name) => `இது இப்போது பொருந்துகிறது: ${name}.`,
+  notFitLine: (name, why) => `${name} நீங்கள் சொன்னதற்குப் பொருந்தவில்லை. ${why}.`,
+  possibleTitle: "பொருந்தலாம், பார்க்க வேண்டியவை",
+  stillCheck: "பார்க்க வேண்டியது",
   askIncome: "உங்கள் குடும்ப வருமானம் குறைவா அல்லது நடுத்தரமா?",
   askState: "நீங்கள் எந்த மாநிலத்தில் வசிக்கிறீர்கள்?",
   confirmAge: (n) => `உங்கள் வயது ${n}. சரியா?`,
@@ -347,6 +377,16 @@ const hi: Strings = {
   nice: (name) => `${name} जी, आपसे मिलकर अच्छा लगा।`,
   askAge: "आपकी उम्र कितनी है?",
   askLand: "आपके पास कितने एकड़ ज़मीन है?",
+  askTenure: "क्या वह ज़मीन आपके परिवार की अपनी है, पट्टे पर है, या दोनों?",
+  tOwn: "अपनी", tLease: "पट्टे पर", tBoth: "दोनों", tUnsure: "पता नहीं",
+  fTenure: "ज़मीन किसकी",
+  tenureValue: { owned: "अपनी", leased: "पट्टे पर", both: "अपनी और पट्टे की", unsure: "पता नहीं" },
+  changedLine: (name, why) => `${name} अब लागू नहीं होती। ${why}।`,
+  checkLine: (name, what) => `${name} अब भी संभव है। जाँचना बाकी: ${what}।`,
+  nowAlsoLine: (name) => `अब यह भी लागू होती है: ${name}।`,
+  notFitLine: (name, why) => `${name} आपकी बताई बातों से मेल नहीं खाती। ${why}।`,
+  possibleTitle: "संभव, जाँचना बाकी",
+  stillCheck: "जाँचना बाकी",
   askIncome: "आपके परिवार की आमदनी कम है या मध्यम?",
   askState: "आप किस राज्य में रहते हैं?",
   confirmAge: (n) => `आपकी उम्र ${n} है। सही है?`,
@@ -464,6 +504,7 @@ export function describeProfile(ui: UiLang, p: Profile): string {
   if (p.widow) parts.push(t.widow);
   if (p.age !== undefined) parts.push(t.age(p.age));
   if (p.landAcres !== undefined && p.landAcres > 0) parts.push(t.land(p.landAcres));
+  if (p.landTenure) parts.push(STRINGS[ui].tenureValue[p.landTenure]);
   if (p.studentChild) parts.push(t.student(p.childClass));
   if (p.girlChild) parts.push(t.girl);
   if (p.income) parts.push(t.income[p.income]);
@@ -489,14 +530,14 @@ export const incomeLabel = (ui: UiLang, income: Profile["income"]): string => {
 
 /** Demo mode: the whole conversation, answered automatically in the typed box. */
 export const DEMO_FLOW: Record<UiLang, string[]> = {
-  en: ["fine, thank you", "Ravi Kumar", "yes", "farming", "55", "yes", "I am a farmer, I have two acres of land, my daughter studies in class 10, income is low", "Tamil Nadu", "1", "Madurai", "yes", "9876543210", "yes"],
-  ta: ["நல்லா இருக்கேன்", "முருகன்", "ஆமா", "விவசாயம்", "55", "ஆமா", "எனக்கு 2 ஏக்கர் நிலம் இருக்கு, பொண்ணு 10th படிக்கிறா, வருமானம் கம்மி", "தமிழ்நாடு", "1", "மதுரை", "ஆமா", "9876543210", "ஆமா"],
-  hi: ["मैं ठीक हूँ", "राम कुमार", "हाँ", "खेती", "55", "हाँ", "मैं किसान हूँ, दो एकड़ ज़मीन है, बेटी 10वीं में पढ़ती है, आमदनी कम है", "तमिलनाडु", "1", "मदुरै", "हाँ", "9876543210", "हाँ"],
+  en: ["fine, thank you", "Ravi Kumar", "yes", "farming", "55", "yes", "I am a farmer, I have two acres of land that our family owns, my daughter studies in class 10, income is low", "Tamil Nadu", "1", "Madurai", "yes", "9876543210", "yes"],
+  ta: ["நல்லா இருக்கேன்", "முருகன்", "ஆமா", "விவசாயம்", "55", "ஆமா", "எங்க குடும்பத்துக்குச் சொந்தமா 2 ஏக்கர் நிலம் இருக்கு, பொண்ணு 10th படிக்கிறா, வருமானம் கம்மி", "தமிழ்நாடு", "1", "மதுரை", "ஆமா", "9876543210", "ஆமா"],
+  hi: ["मैं ठीक हूँ", "राम कुमार", "हाँ", "खेती", "55", "हाँ", "मैं किसान हूँ, अपनी दो एकड़ ज़मीन है, बेटी 10वीं में पढ़ती है, आमदनी कम है", "तमिलनाडु", "1", "मदुरै", "हाँ", "9876543210", "हाँ"],
 };
 
 /** Demo mode (?demo=1): this sentence is typed into the box automatically. */
 export const DEMO_SENTENCE: Record<UiLang, string> = {
-  ta: "எனக்கு 2 ஏக்கர் நிலம் இருக்கு, பொண்ணு 10th படிக்கிறா, வருமானம் கம்மி",
-  hi: "मैं किसान हूँ, दो एकड़ ज़मीन है, बेटी 10वीं में पढ़ती है, आमदनी कम है",
-  en: "I am a farmer, I have two acres of land, my daughter studies in class 10, income is low",
+  ta: "எங்க குடும்பத்துக்குச் சொந்தமா 2 ஏக்கர் நிலம் இருக்கு, பொண்ணு 10th படிக்கிறா, வருமானம் கம்மி",
+  hi: "मैं किसान हूँ, अपनी दो एकड़ ज़मीन है, बेटी 10वीं में पढ़ती है, आमदनी कम है",
+  en: "I am a farmer, I have two acres of land that our family owns, my daughter studies in class 10, income is low",
 };

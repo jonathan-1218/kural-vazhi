@@ -16,7 +16,7 @@ const SCHEMA = {
       type: "object", additionalProperties: false,
       properties: {
         name: { type: "string" }, age: { type: "integer" }, occupation: { type: "string", enum: ["farmer", "worker", "other"] },
-        landAcres: { type: "number" }, income: { type: "string", enum: ["low", "medium", "high"] }, incomeAmount: { type: "integer" },
+        landAcres: { type: "number" }, landTenure: { type: "string", enum: ["owned", "leased", "both", "unsure"] }, ownedAcres: { type: "number" }, leasedAcres: { type: "number" }, income: { type: "string", enum: ["low", "medium", "high"] }, incomeAmount: { type: "integer" },
         widow: { type: "boolean" }, elderly: { type: "boolean" }, studentChild: { type: "boolean" }, childClass: { type: "integer" },
         girlChild: { type: "boolean" }, state: { type: "string", enum: ["TN", "other"] }, gender: { type: "string", enum: ["female", "male", "transgender"] },
         disability: { type: "boolean" }, disabilityPercent: { type: "integer" }, pregnant: { type: "boolean" },
@@ -34,6 +34,7 @@ const SYSTEM = `You help a voice assistant for Indian government schemes underst
 The person may speak Tamil, Hindi, English or a mix, in any script, with speech-recognition errors.
 Return only JSON matching the schema.
 - facts: only what the person actually said in this turn. Never guess. Leave a key out when it was not said: never null, never false, never an empty string. Never infer gender, state or occupation from a relative or a name. Never ask for or record Aadhaar or any ID number.
+- landTenure: only when they said who holds the farmland: owned (the family owns it), leased (rented or on lease, family owns none), both, or unsure ("I do not know whose name it is in"). Never guess it from acres alone.
 - normalized: what they said, restated in plain English words with numbers as digits (e.g. "I am 45 years old, I have 2 acres").
 - intent: what they are doing. "correction" if they change something said before.
 - schemeId: only an id from the candidates list, and only if they named or asked about it.

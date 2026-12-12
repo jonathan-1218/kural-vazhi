@@ -2,7 +2,7 @@ import { matchByName, parseChoice, parseCommand, parseMobile, parseProfile, pars
 import type { Facts, TurnRequest, TurnResponse } from "./types";
 
 const QUESTION = /\?|^(what|how|where|when|which|who|why|can|is|does|do)\b|என்ன|எப்படி|எங்கே|எவ்வளவு|யார்|ஏன்|enna|eppadi|evlo|क्या|कैसे|कहाँ|कितना|कितने|कौन|क्यों|kya|kaise|kitna/i;
-const CORRECTION = /^(no|nope|wait|sorry|actually|correction|not)\b|^(இல்ல|இல்லை|illa|தப்பு|மன்னிக்க)|^(नहीं|नही|गलत|ग़लत|nahi)|\b(i mean|i meant|actually)\b/i;
+const CORRECTION = /^(no|nope|wait|sorry|actually|correction|not)\b|^(இல்ல|இல்லை|illa|தப்பு|மன்னிக்க)|^(नहीं|नही|गलत|ग़लत|nahi)|\b(i mean|i meant|actually|correction)\b|திருத்தம்|thiruttham|thirutham|सुधार/i;
 
 /** Deterministic turn: the same shape the model returns, so the app works the same with or without a key. */
 export function ruleTurn(req: TurnRequest): TurnResponse {
@@ -15,7 +15,9 @@ export function ruleTurn(req: TurnRequest): TurnResponse {
   // "பிஎம் கிசான் என்ன" is short and contains "என்ன" (a repeat word), but it names a scheme: it is a question about it
   if (cmd === "repeat" && !(named && QUESTION.test(t))) return { ...base, intent: "repeat" };
   if (named && QUESTION.test(t)) return { ...base, intent: "ask_about_scheme", schemeId: req.candidates[named - 1].id };
-  if (req.asking === "choose") {
+  // a correction while choosing ("one acre owned…") changes the facts first; its number is not a choice
+  const restates = CORRECTION.test(t) && Object.keys(parseProfile(t)).length > 0;
+  if (req.asking === "choose" && !restates) {
     const k = parseChoice(t, req.candidates.length) ?? named;
     if (k) return { ...base, intent: "choose_scheme", schemeId: req.candidates[k - 1].id };
   }

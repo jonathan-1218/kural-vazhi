@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+// the AI helper is off until the person switches it on; these tests are about the client once they have
+Object.assign(globalThis, { localStorage: { getItem: () => "1", setItem() {}, removeItem() {} } });
 import { ServerLLM, validateTurn, type TurnRequest } from "../src/dialog";
 
 let passed = 0;

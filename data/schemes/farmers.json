@@ -9,12 +9,13 @@
     },
     "eligibility": { "occupations": ["farmer"], "landOwner": true },
     "conditions": [
+      { "en": "The cultivable land must be in the name of you, your spouse or your minor children in the land records. Land you only lease, or that is still in a parent's name, does not count", "ta": "நிலம் உங்கள், உங்கள் துணைவர் அல்லது மைனர் குழந்தைகள் பெயரில் நில ஆவணத்தில் இருக்க வேண்டும். குத்தகை நிலம், அல்லது இன்னும் பெற்றோர் பெயரில் உள்ள நிலம் கணக்கில் வராது", "hi": "खेती की ज़मीन ज़मीन के रिकॉर्ड में आपके, आपके जीवनसाथी या नाबालिग बच्चों के नाम होनी चाहिए। सिर्फ़ पट्टे की ज़मीन या माता-पिता के नाम की ज़मीन नहीं गिनी जाती" },
       { "en": "No one in the family paid income tax last year, holds a constitutional post, or is a government employee (Group D excepted)", "ta": "குடும்பத்தில் யாரும் கடந்த ஆண்டு வருமான வரி கட்டியிருக்கக் கூடாது, அரசு ஊழியராக (D பிரிவு தவிர) இருக்கக் கூடாது", "hi": "परिवार में किसी ने पिछले साल आयकर न भरा हो, न कोई सरकारी कर्मचारी हो (ग्रुप डी छोड़कर)" }
     ],
     "documents": ["aadhaar", "land", "bank"],
     "howToApply": "csc",
-    "officialPortal": "https://pmkisan.gov.in", "sourceUrl": "https://www.myscheme.gov.in/schemes/pm-kisan",
-    "lastVerified": "2026-12-06", "confidence": "high", "needsVerification": false, "notes": ""
+    "officialPortal": "https://pmkisan.gov.in", "sourceUrl": "https://pmkisan.gov.in/Documents/RevisedFAQ.pdf",
+    "lastVerified": "2026-12-12", "confidence": "high", "needsVerification": false, "notes": "Checked against the PM-KISAN Revised FAQ (Department of Agriculture & Farmers Welfare): Q6 eligible = landholding families with cultivable land in their names; Q16 family = husband, wife and minor children who own land per state land records; Q17 land in a father's name does not count unless transferred by succession; Q18 tenant farmers are not eligible, landholding is the sole criterion; Q7 exclusions include income-tax payers and government employees (Group D excepted). Instalment amounts and dates were not re-checked."
   },
   {
     "id": "pmfby", "category": "farmers", "level": "central", "state": null,

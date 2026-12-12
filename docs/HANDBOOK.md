@@ -160,7 +160,7 @@ Local keys go only in `.env.local` (git-ignored). Never commit a key, never put 
 | Command | Covers |
 |---|---|
 | `npm test` | Unit tests: parser, corpus of real utterances, UX order, dialog rules, language switching, matcher, LLM client, per-module edges, API security, meta tags |
-| `npm run eval` | 69 mixed-language sentences, must stay at or above 90% (currently 97%) |
+| `npm run eval` | 78 authored mixed-language cases, must stay at or above 90% (currently 100%; a regression baseline, not a field accuracy claim) |
 | `npm run validate:schemes` | Scheme data checks |
 | `node tests/e2e.mjs` | Real browser (Playwright, Chromium): full flows in 3 languages, retries, noise, corrections, taps during speech, mic blocked, no voices, themes, overflow 320 to 1280 px, demo |
 | `node tests/a11y.mjs` | axe accessibility on every page, 44 px targets, no sideways scroll |

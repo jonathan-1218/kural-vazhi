@@ -34,3 +34,19 @@ Sources were read on 29 Nov 2026. Claims about other products come from their ow
 - 25 schemes versus 4500+ on myScheme. We are a first stop, not a database.
 - Chrome's Tamil speech recognition is inconsistent; our parser compensates but cannot fix a bad transcript.
 - No official data feed yet; eligibility rules are hand-checked against sources and dated.
+
+## Evidence table (finale revision)
+
+Inspection revision of Kural Vazhi: branch `finale/ownership-correction` from `5cbec3e`, 12 Dec 2026. Competitor facts were **not re-fetched on 12 Dec**: they are the 29 Nov page reads above. Evidence classes: **documented** (their own page or README says so), **inspected** (we read their code or ran their app), **observed** (we saw it work), **planned/simulated** (not real yet). We have *inspected* and *observed* none of the products below. Nothing here is a claim of superiority, because no comparable task has been run on both sides.
+
+| Product | Participation evidence | Documented capability | Kural Vazhi behaviour | Demonstrating test | Evidence class |
+|---|---|---|---|---|---|
+| myScheme (official) | Not a hackathon entrant; the official source we draw facts from | Search and eligibility check by demographic inputs; assistant and voice bot per its page | Asks one question at a time by voice, accepts spoken corrections, separates passed / failed / unknown conditions | `tests/ownership.test.ts`, `docs/evidence/ownership-*.md` (ours only) | Documented |
+| Sarkari Saathi | Open question: not confirmed that it is a finale team | README/page claims not re-read on 12 Dec | Tenant vs owner handled; correction re-ranks | none run against it | Open question |
+| Pension Saathi | Open question | Not re-read | As above | none | Open question |
+| YojanaVaani / Hakdaar | Open question | Not re-read | As above | none | Open question |
+| Vazhikaatti / Sahayak Voice | Open question | Not re-read | As above | none | Open question |
+| Arzi / Munshi / ManaOoru | Open question | Not re-read | As above | none | Open question |
+| Yojana Sahayak (open source) | Source of six adapted entries (see NOTICE.md) | Offline Hindi/English voice assistant, 25 schemes | Adds Tamil, ownership question, source dates on the sheet | n/a | Documented |
+
+**Before any "better than" claim**: run the same task (tenant-only Tamil farmer who corrects to mixed ownership) on the other product, record completion, time and correctness, and add the row here. Until then the jury answer is: "here is what ours did on this phone; I have not run the same task elsewhere."

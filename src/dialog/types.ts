@@ -4,7 +4,7 @@ export const INTENTS = ["describe_situation", "ask_about_scheme", "choose_scheme
 export type Intent = (typeof INTENTS)[number];
 
 /** Facts the dialog layer may set. Never eligibility, never Aadhaar. */
-export type Facts = Pick<Profile, "name" | "age" | "occupation" | "jobId" | "landAcres" | "income" | "incomeAmount" | "widow" | "elderly" | "studentChild" | "childClass" | "girlChild" | "state" | "gender" | "disability" | "disabilityPercent" | "pregnant" | "community">;
+export type Facts = Pick<Profile, "name" | "age" | "occupation" | "jobId" | "landAcres" | "landTenure" | "ownedAcres" | "leasedAcres" | "income" | "incomeAmount" | "widow" | "elderly" | "studentChild" | "childClass" | "girlChild" | "state" | "gender" | "disability" | "disabilityPercent" | "pregnant" | "community">;
 export interface FormFacts { name?: string; district?: string; mobile?: string }
 
 export interface Candidate { id: string; name: string; benefit: string; /** the name in the other languages, so "PM Kisan" is found in a Tamil conversation */ aliases?: string[] }

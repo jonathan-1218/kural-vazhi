@@ -146,6 +146,7 @@ await run("English typed flow fills the printable form", async () => {
   await send(page, "55"); // then age
   await send(page, "yes");
   await send(page, "I am a farmer, I have 2 acres, my daughter studies in class 10, income is low"); // then work, with extra facts
+  await send(page, "we own it"); // who holds the land: PM-KISAN needs family-owned land
   await send(page, "Tamil Nadu"); // state
   await waitReady(page);
   assert.match(await page.textContent(".scheme .why"), /^Because: farmer/, "each match says why, from the profile");
@@ -477,7 +478,7 @@ await run("a tap on a scheme card while the app is still speaking is not dropped
   const page = await newPage(noRecognition, BASE + "?lang=en");
   await page.click("button.mic");
   await send(page, "fine, thank you");
-  for (const t of ["Ravi Kumar", "yes", "not sure", "55", "yes", "I am a farmer, I have 2 acres, income is low", "Tamil Nadu"]) await send(page, t);
+  for (const t of ["Ravi Kumar", "yes", "not sure", "55", "yes", "I am a farmer, I have 2 acres, income is low", "we own it", "Tamil Nadu"]) await send(page, t);
   await page.waitForSelector(".scheme");
   assert.equal(await page.locator('.typebox[data-waiting="true"]').count(), 0, "test needs the app to be speaking");
   await page.click(".scheme >> nth=0"); // tap during speech
@@ -517,7 +518,7 @@ await run("a finished help sheet is saved, opened again from the menu, and delet
   assert.equal(await page.evaluate(() => localStorage.getItem("kv-history")), null);
   await page.click("button.mic");
   await send(page, "fine, thank you");
-  for (const t of ["Ravi Kumar", "yes", "not sure", "55", "yes", "I am a farmer, I have 2 acres, income is low", "Tamil Nadu", "1", "Madurai", "yes", "9876543210", "yes"]) await send(page, t);
+  for (const t of ["Ravi Kumar", "yes", "not sure", "55", "yes", "I am a farmer, I have 2 acres, income is low", "we own it", "Tamil Nadu", "1", "Madurai", "yes", "9876543210", "yes"]) await send(page, t);
   await page.waitForSelector(".paper", { timeout: 60000 });
   const stored = await page.evaluate(() => JSON.parse(localStorage.getItem("kv-history")));
   assert.equal(stored.length, 1, "one sheet saved");
@@ -544,7 +545,7 @@ await run("AI-use page says what is sent and what is kept", async () => {
   await page.click("button.row:has-text('Legal')");
   await page.click("button.row:has-text('How AI is used')");
   const t = await page.textContent(".doc");
-  for (const want of ["Sarvam AI", "Our server keeps nothing", "AI never decides for you", "Before a public launch"]) assert.ok(t.includes(want), want);
+  for (const want of ["Sarvam AI", "Our own server code does not store", "AI never decides for you", "Before a public launch"]) assert.ok(t.includes(want), want);
   await page.context().close();
 });
 
@@ -557,6 +558,62 @@ await run("name: 'en peru Raghavan' is read back as just the name", async () => 
   const said = await page.textContent(".stage, .hero");
   assert.ok(said.includes("ராகவன்"), "the name is read back");
   assert.ok(!said.includes("பேரு ராகவன்"), "the words around the name are not part of it: " + said);
+  await page.context().close();
+});
+
+const schemeNames = (page) => page.$$eval(".scheme", (els) => els.map((e) => e.textContent || ""));
+const gotoTenure = async (page) => {
+  await page.click("button.mic");
+  await send(page, "fine, thank you");
+  for (const t of ["Ravi Kumar", "yes", "not sure", "55", "yes", "I am a farmer, I have 2 acres, income is low"]) await send(page, t);
+};
+
+await run("ownership: tenant-only is not offered PM-KISAN; a spoken correction brings it back, and the reverse removes it", async () => {
+  const page = await newPage(noRecognition, BASE + "?lang=en");
+  await gotoTenure(page);
+  assert.match(await page.textContent(".stage, .hero"), /own, lease|owned|lease/i, "the ownership question is asked");
+  await send(page, "we only lease, our family owns no land");
+  await send(page, "Tamil Nadu");
+  await page.waitForSelector(".scheme", { timeout: 60000 });
+  await waitReady(page);
+  assert.ok(!(await schemeNames(page)).some((t) => /PM-KISAN/.test(t)), "a tenant-only farmer is not offered PM-KISAN");
+  await send(page, "Correction. Our family owns one acre and leases another");
+  await page.waitForFunction(() => [...document.querySelectorAll(".scheme")].some((e) => /PM-KISAN/.test(e.textContent || "")), null, { timeout: 60000 }).catch(async (e) => { console.log("DEBUG", (await page.textContent("body")).slice(0, 1500)); throw e; });
+  await waitReady(page);
+  assert.ok((await page.textContent(".chips")).match(/owned and leased|both/i), "the corrected fact is an editable chip");
+  await send(page, "Correction: actually we only lease, we own nothing");
+  await page.waitForFunction(() => ![...document.querySelectorAll(".scheme")].some((e) => /PM-KISAN/.test(e.textContent || "")), null, { timeout: 60000 });
+  await page.context().close();
+});
+
+await run("ownership: 'not sure whose name' keeps PM-KISAN out of the confirmed list and says what is still to check", async () => {
+  const page = await newPage(noRecognition, BASE + "?lang=en");
+  await gotoTenure(page);
+  await send(page, "I'm not sure whose name is on the record");
+  await send(page, "Tamil Nadu");
+  await page.waitForSelector(".possible", { timeout: 60000 });
+  assert.ok(!(await schemeNames(page)).some((t) => /PM-KISAN/.test(t)), "unknown is not promoted to confirmed");
+  assert.match(await page.textContent(".possible"), /PM-KISAN[\s\S]*(owns|owned)/i, "listed as possible, with the check named");
+  await page.context().close();
+});
+
+await run("ownership: a non-farmer is never asked who holds the land", async () => {
+  const page = await newPage(noRecognition, BASE + "?lang=en");
+  await page.click("button.mic");
+  await send(page, "fine, thank you");
+  for (const t of ["Asha", "yes", "not sure", "40", "yes", "I am a teacher, income is medium", "Tamil Nadu"]) await send(page, t);
+  await page.waitForSelector(".scheme, .possible, .typebox", { timeout: 60000 });
+  assert.ok(!/lease/i.test(await page.textContent(".stage, .hero")), "no land question for a teacher");
+  await page.context().close();
+});
+
+await run("consent: no request to /api/turn leaves the phone before the AI helper is switched on", async () => {
+  const page = await newPage(noRecognition, BASE + "?lang=en");
+  const hits = [];
+  await page.route("**/api/turn", (r) => { hits.push(r.request().postData()); r.fulfill({ status: 501, body: "" }); });
+  await gotoTenure(page);
+  await send(page, "we own it");
+  assert.equal(hits.length, 0, "no remote request without consent: " + hits.join(" | "));
   await page.context().close();
 });
 
