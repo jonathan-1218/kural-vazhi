@@ -83,7 +83,8 @@ class SarvamEngine implements SpeechEngine {
     if (this.off || !sarvamLang(lang) || typeof MediaRecorder === "undefined") return this.fallback.listen(lang, onInterim);
     const code = "unknown"; // Sarvam works out the language from the audio; guessing one made Tamil come back as Hindi or English
     let stream: MediaStream;
-    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+    // The browser's own noise suppression, echo cancellation (our voice from the speaker) and gain for a far voice
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: { noiseSuppression: true, echoCancellation: true, autoGainControl: true, channelCount: 1 } }); }
     catch { return { text: "", confidence: 0, error: "not-allowed" }; }
     const blob = await this.record(stream);
     stream.getTracks().forEach((t) => t.stop());
@@ -103,6 +104,8 @@ class SarvamEngine implements SpeechEngine {
   /**
    * Record one utterance: stop 1.2 s after speech ends, after 8 s at most, or after 7 s of silence.
    * The speech threshold adapts to the room: it sits above the quietest level heard so far (a noisy hall raises it).
+   * In a loud room the room never goes quiet, so speech also ends when the level falls well below the
+   * person's own voice (they are close to the mic, the crowd is not): a crowd cannot hold the recording open.
    */
   private record(stream: MediaStream): Promise<Blob | "aborted" | undefined> {
     return new Promise((resolve) => {
@@ -113,7 +116,7 @@ class SarvamEngine implements SpeechEngine {
       ctx.createMediaStreamSource(stream).connect(an);
       const buf = new Float32Array(an.fftSize);
       const t0 = performance.now();
-      let spoke = 0, quietSince = 0, use = true, timer = 0, floor = 1;
+      let spoke = 0, quietSince = 0, use = true, timer = 0, floor = 1, peak = 0;
       const finish = (u: boolean) => { use = u; window.clearInterval(timer); if (mr.state !== "inactive") mr.stop(); };
       this.rec = { stop: finish };
       mr.ondataavailable = (e) => chunks.push(e.data);
@@ -128,7 +131,9 @@ class SarvamEngine implements SpeechEngine {
         const now = performance.now();
         if (!spoke) floor = Math.min(floor, rms); // background level, learned before the person speaks
         const gate = Math.min(0.15, Math.max(0.02, floor * 2.5 + 0.01));
-        if (rms > gate) { spoke ||= now; quietSince = 0; } else if (spoke && !quietSince) quietSince = now;
+        if (spoke) peak = Math.max(peak * 0.995, rms); // the speaker's own level, decaying slowly
+        const voiced = rms > gate && (!spoke || rms > Math.max(gate, peak * 0.3)); // ponytail: 30 % of the voice peak; tune if far speakers get cut
+        if (voiced) { spoke ||= now; quietSince = 0; } else if (spoke && !quietSince) quietSince = now;
         if ((quietSince && now - quietSince > 1200) || now - t0 > 8000 || (!spoke && now - t0 > 7000)) finish(true);
       }, 100);
       mr.start();

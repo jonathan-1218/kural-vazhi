@@ -41,6 +41,8 @@ Object.assign(FULL, {
   "பதினொன்று": 11, "பதினொன்னு": 11, "பதினொண்ணு": 11, "பன்னிரண்டு": 12, "பன்னெண்டு": 12, "பன்னண்டு": 12,
   "பதின்மூன்று": 13, "பதிமூணு": 13, "பதினான்கு": 14, "பதினாலு": 14, "பதினைந்து": 15, "பதினஞ்சு": 15, "பதினைஞ்சு": 15,
   "பதினாறு": 16, "பதினேழு": 17, "பதினெட்டு": 18, "பத்தொன்பது": 19, "பத்தொம்பது": 19, "நூறு": 100,
+  "இருநூறு": 200, "முன்னூறு": 300, "நானூறு": 400, "நாநூறு": 400, "ஐநூறு": 500, "அஞ்சுநூறு": 500, "அறுநூறு": 600, "எழுநூறு": 700, "எண்ணூறு": 800, "தொள்ளாயிரம்": 900,
+  "irunooru": 200, "munnooru": 300, "naanooru": 400, "ainooru": 500, "arunooru": 600, "ezhunooru": 700, "ennooru": 800,
   "arai": 0.5, "onnarai": 1.5, "rendarai": 2.5, "moonarai": 3.5,
   "அரை": 0.5, "ஒன்றரை": 1.5, "ஒண்ணரை": 1.5, "ஒன்னரை": 1.5, "இரண்டரை": 2.5, "ரெண்டரை": 2.5, "மூன்றரை": 3.5, "மூணரை": 3.5,
 });
@@ -230,7 +232,17 @@ export function numberFromTokens(toks: string[]): number | undefined {
     if (prefix !== undefined) return prefix + nextUnit;
     const unit = look(UNITS, t);
     if (unit !== undefined) return unit + halfAfter(toks, i);
+    const base = taBase(t);
+    if (base) { const r = numberFromTokens([base]); if (r !== undefined) return r; }
   }
+  return undefined;
+}
+/** "அறுபதுக்கு" -> "அறுபது", "ஐம்பதை" -> "ஐம்பது", "அம்பதுங்க" -> "அம்பது": a Tamil number with a case ending. */
+function taBase(t: string): string | undefined {
+  if (!/[\u0B80-\u0BFF]/.test(t) || t.length < 4) return undefined;
+  const m = t.match(/^(.+?)(க்கு|கு|ங்க|ல|லே|தான்|ஆ)$/);
+  if (m && m[1].length >= 3) return m[1];
+  if (t.endsWith("ை")) return t.slice(0, -1) + "ு";
   return undefined;
 }
 
@@ -244,7 +256,7 @@ function startsWord(t: string, p: string, fuzzy = true): boolean {
   if (p.length < 4 || t.length < 3) return false; // very short words stay exact: too easy to match by accident
   const ft = fold(t), fp = fold(p);
   if (ft.startsWith(fp)) return true;
-  if (!fuzzy || isAscii(p) || fp.length < 5) return false;
+  if (!fuzzy || isAscii(p) || fp.length < 5 || ft[0] !== fp[0]) return false; // the first letter must agree: "டிக்கெட்" (ticket) is not "படிக்க" (study)
   // allow one letter missing, extra or wrong: compare the word's start at three lengths
   return [fp.length - 1, fp.length, fp.length + 1].some((k) => within1(ft.slice(0, k), fp));
 }
@@ -252,6 +264,26 @@ const startsAny = (t: string, list: string[], fuzzy = true) => list.some((p) => 
 const sameWord = (t: string, e: string) => t === e || (t.length >= 4 && fold(t) === fold(e));
 const anyToken = (toks: string[], starts: string[], exact: string[] = [], fuzzy = true) =>
   toks.some((t) => exact.some((e) => sameWord(t, e)) || startsAny(t, starts, fuzzy));
+
+// ---- negation: a fact word said with "not" is not that fact
+const NEG_AFTER = ["இல்ல", "இல்லை", "இல்லீங்க", "இல்லைங்க", "இல்லங்க", "கிடையாது", "இல்லாம", "இல்லாத", "illa", "illai", "illainga", "kidaiyathu", "kidaiyadhu", "नहीं", "नही", "नाहीं", "नहि", "nahi", "nahin", "not"];
+const NEG_SKIP = ["எதுவும்", "ஒண்ணும்", "ஒன்னும்", "ஏதும்", "கூட", "இப்போ", "இப்ப", "தான்", "எல்லாம்", "யாரும்", "कोई", "भी", "अभी", "कुछ", "हूँ", "हूं", "है", "हैं", "था", "थी", "any", "really", "now", "at", "all"];
+const NEG_BEFORE = ["not", "no", "never", "t", "nor", "non", "neither"]; // "not a farmer", "no disability", "isn't" (normalised to "isn t")
+const NEG_VERB = /(க்கல|கல|கலை|கல்ல|வில்லை|வில்ல|றதில்ல|றதில்லை|றதில்லே)$/; // "படிக்கல": did not / does not
+/** Is the word at i said with a negation ("விவசாயி இல்ல", "किसान नहीं", "not a farmer")? */
+export function negatedAt(toks: string[], i: number): boolean {
+  let j = i + 1;
+  if (NEG_SKIP.includes(toks[j] ?? "")) j++;
+  if (NEG_AFTER.includes(toks[j] ?? "") || /^(இல்ல|கிடையா)/.test(toks[j] ?? "")) return true;
+  let k = i - 1;
+  if (["a", "an", "the", "any", "really", "very", "a", "ek", "koi"].includes(toks[k] ?? "")) k--;
+  if (NEG_BEFORE.includes(toks[k] ?? "")) return true;
+  if (["नहीं", "नही", "ना", "न"].includes(toks[i - 1] ?? "") && /(ता|ती|ते)$/.test(toks[i])) return true; // "नहीं पढ़ती"
+  return /[\u0B80-\u0BFF]/.test(toks[i]) && NEG_VERB.test(toks[i]);
+}
+/** A fact word that is said, and not said with "not". */
+const hasFact = (toks: string[], starts: string[], exact: string[] = [], fuzzy = true) =>
+  toks.some((t, i) => (exact.some((e) => sameWord(t, e)) || startsAny(t, starts, fuzzy)) && !negatedAt(toks, i));
 
 /** Number found just before token i (up to two tokens back). */
 function numberBefore(toks: string[], i: number): number | undefined {
@@ -278,6 +310,7 @@ const LAND_WORD = ["land", "நிலம", "நெலம", "காணி", "வ�
 const NEG_WORD = ["இல்ல", "இல்லை", "இல்லீங்க", "illa", "illai", "ilai", "illeenga", "no", "not", "nahi", "nahin", "नहीं", "नही", "नाहीं", "नाही", "नइखे", "कोनी", "कोन्या", "naahi", "naikhe", "without"];
 
 const CENT = ["சென்ட்", "செண்ட்", "cent", "cents"];
+const HECTARE = ["hectare", "hectares", "ஹெக்டேர்", "ஹெக்டர்", "हेक्टेयर", "hektar"];
 // ---- "not this, that" corrections: keep the value the person meant
 const NEG_LOCAL = ["இல்ல", "இல்லை", "illa", "illai", "नहीं", "नही", "nahi", "nahin"]; // "A இல்ல B", "A नहीं B": A is the slip
 const isNumTok = (t: string | undefined) => !!t && numberFromTokens([t]) !== undefined;
@@ -303,8 +336,17 @@ function findLand(toks: string[]): number | undefined {
       if (n !== undefined && n > 0 && n < 1000) return Math.round(n) / 100;
     }
     if (startsAny(toks[i], ACRE)) {
+      const n = numberBefore(toks, i) ?? (isNumTok(toks[i + 1]) ? numberFromTokens([toks[i + 1]]) : undefined); // "ஏக்கர் ஒண்ணு"
+      if (n !== undefined) {
+        // "ரெண்டு ஏக்கர் முப்பது சென்ட்": the cents add to the acres
+        const c = toks.slice(i + 1, i + 4).findIndex((t) => CENT.includes(t) || /^(சென்ட|செண்ட)/.test(t));
+        const cents = c >= 0 ? numberBefore(toks, i + 1 + c) : undefined;
+        return cents !== undefined && cents > 0 && cents < 100 && cents !== n ? Math.round((n + cents / 100) * 100) / 100 : n;
+      }
+    }
+    if (HECTARE.includes(toks[i]) || /^(ஹெக்டே|ஹெக்ட|हेक्टे|hectare)/.test(toks[i])) { // 1 hectare = 2.47 acres
       const n = numberBefore(toks, i);
-      if (n !== undefined) return n;
+      if (n !== undefined) return Math.round(n * 247) / 100;
     }
   }
   // "no land": a land word within two tokens of a negation ("நிலம் இல்ல", "illai enakku nilam illai", "no land", "zameen nahi")
@@ -326,6 +368,35 @@ function childAge(toks: string[], i: number): boolean {
   const kid = w.map(isKid).lastIndexOf(true), self = w.map((t) => SELF_W.includes(t)).lastIndexOf(true);
   return kid >= 0 && kid > self;
 }
+// "அறுபதுக்கு மேல ஆச்சு", "ஐம்பதை தாண்டிட்டேன்", "அம்பது ஆகப் போகுது", "sixty plus", "साठ का हो गया"
+const AGE_VERB = ["ஆச்சு", "ஆகுது", "ஆகப்", "ஆக", "ஆயிடுச்சு", "ஆயிருச்சு", "மேல", "மேலே", "தாண்டி", "தாண்டிட்", "தாண்டியாச்", "aachu", "aagudhu", "aaguthu", "mela", "thaandi", "plus", "above", "का", "की", "पार", "ऊपर", "के"];
+const NOT_AGE_UNIT = ["ரூபா", "ரூபாய்", "மணி", "நிமிஷ", "நாள்", "மாச", "வருஷ", "rupee", "rs", "minute", "hour", "day", "month", "रुपये", "रुपए", "बजे", "मिनट", "दिन", "महीने"];
+function verbAge(toks: string[]): number | undefined {
+  for (let i = 0; i < toks.length; i++) {
+    if (!isNumTok(toks[i])) continue;
+    const n = numberFromTokens([toks[i]]);
+    const next = toks[i + 1] ?? "";
+    if (n === undefined || !Number.isInteger(n) || n < 18 || n > 110) continue;
+    if (!AGE_VERB.some((v) => next.startsWith(v))) continue;
+    if (startsAny(next, [...ACRE, ...NOT_AGE_UNIT], false) || isMagnitude(next)) continue;
+    if ((next === "का" || next === "की") && !/^(हूँ|हूं|हो|हुआ|हुई|है)/.test(toks[i + 2] ?? "")) continue;
+    if (next === "के" && !/^(ऊपर|पार)/.test(toks[i + 2] ?? "")) continue; // "साठ के ऊपर", not "साठ के नोट" // "साठ का हूँ", not "साठ की दवाई"
+    return n;
+  }
+  return undefined;
+}
+const BORN = /பொறந்த|பிறந்த|poranth|piranth|born|पैदा|जन्म|janam|paida/;
+function birthYearAge(toks: string[]): number | undefined {
+  if (!BORN.test(toks.join(" "))) return undefined;
+  let y = toks.map((t) => (/^(19|20)\d\d$/.test(t) ? +t : 0)).find((v) => v > 0);
+  for (let i = 0; !y && i + 2 < toks.length; i++) { // "उन्नीस सौ साठ", "nineteen hundred sixty"
+    const c = numberFromTokens([toks[i]]), r = numberFromTokens([toks[i + 2]]);
+    if ((c === 19 || c === 20) && ["सौ", "sau", "hundred"].includes(toks[i + 1]) && r !== undefined && r < 100) y = c * 100 + r;
+  }
+  const now = new Date().getFullYear();
+  return y && y < now && now - y <= 110 ? now - y : undefined;
+}
+
 /** "எனக்கு நாப்பது", "मेरी चालीस": the speaker's own age said with no age word, once an age word is in the sentence. */
 function selfAge(toks: string[]): number | undefined {
   if (!toks.some((t) => startsAny(t, AGE_KW))) return undefined;
@@ -360,7 +431,7 @@ function findAge(toks: string[]): number | undefined {
     const n = /^\d+$/.test(toks[j] ?? "") ? +toks[j] : numberFromTokens([toks[j] ?? ""]) !== undefined ? numberFromTokens(toks.slice(j, j + 2)) : undefined; // "i am 60", "i am sixty five"
     if (n !== undefined && n >= 10 && n <= 110 && !startsAny(toks[j + 1] ?? "", ["acre", "ஏக்க", "एकड़", "bigha", "class", "std"])) return n;
   }
-  return selfAge(toks);
+  return selfAge(toks) ?? verbAge(toks) ?? birthYearAge(toks);
 }
 
 const ORDINAL: Record<string, number> = {};
@@ -407,42 +478,48 @@ function findClassDigits(toks: string[]): number | undefined {
 
 // ----------------------------------------------------------- keyword groups
 
-const FARMER = ["வெள்ளாம", "வேளாண்", "மாடு", "கால்நடை", "cattle", "dairy", "livestock", "पशुपालन", "गाय", "भैंस", "விவசாய", "உழவ", "பயிர்", "நெல்", "தோட்ட", "farmer", "farm", "cultivat", "agricultur", "crop", "paddy", "kheti", "kisaan", "किसान", "खेती", "किसानी", "फसल", "धान", "kisan", "किसान", "खेत", "खेती", "khet", "kheti"];
+const FARMER_STRICT = ["தோட்ட", "தோப்பு", "गन्ना", "गेहूँ", "गेहूं"]; // no one-letter tolerance: "போட்டிருக்கேன்" (I have set up) is one letter from "தோட்ட"
+const FARMER = ["வெள்ளாம", "வேளாண்", "மாடு", "கால்நடை", "cattle", "dairy", "livestock", "पशुपालन", "गाय", "भैंस", "விவசாய", "உழவ", "பயிர்", "நெல்", "கரும்பு", "பருத்தி", "farmer", "farm", "cultivat", "agricultur", "crop", "paddy", "kheti", "kisaan", "किसान", "खेती", "किसानी", "फसल", "धान", "kisan", "किसान", "खेत", "खेती", "khet", "kheti"];
 const WORKER = ["கூலி", "தினக்கூலி", "கட்டட", "சித்தாள்", "கொத்தனார்", "தொழிலாளி", "construction", "mason", "mistri", "मिस्त्री", "मज़दूरी", "मजदूरी", "दिहाड़ी", "dihadi", "labour", "labor", "worker", "wage", "मजदूर", "मज़दूर", "mazdoor", "daily", "kooli", "coolie", "maid", "watchman", "வீட்டுவேலை", "மீனவ", "மீன்பிடி", "ஆட்டோ", "டிரைவர்", "ட்ரைவர்", "ஓட்டுநர்", "தையல்", "டெய்லர்", "நெசவ", "தறி", "வியாபாரி", "தள்ளுவண்டி", "fisher", "driver", "tailor", "weaver", "vendor", "hawker", "rickshaw", "porter", "रिक्शा", "ड्राइवर", "दर्जी", "बुनकर", "मछुआ", "मछुआरा", "ठेला", "रेहड़ी", "फेरीवाला", "कुली", "भट्ठ", "भट्टे", "बोझा", "पल्लेदार", "हम्माल", "चौकीदार", "मनरेगा", "नरेगा", "कामवाली", "சூளை", "சுமைதூக்", "லோடுமேன்", "narega", "manrega"];
 const WORKER_EXACT = ["auto", "cab", "taxi"];
+// a shop of one's own, and selling in the street ("பெட்டிக்கடை", "இட்லி கடை போட்டிருக்கேன்", "सब्ज़ी का ठेला", "मछली बेचती हूँ")
+const SHOP_PHRASE = /பெட்டிக்கடை|பெட்டி\s*கடை|டீக்கடை|டீ\s*கடை|மளிகை\s*கடை|(கடை|ஹோட்டல்|மெஸ்)\s*(வச்சி|வைச்சி|வெச்சி|போட்டி|நடத்த|வச்சிருக்)|(दुकान|ढाबा|होटल|किराना)\s*(है|चला|लगा|रख)|(have|run|own)\s+a\s+(small\s+)?(\w+\s+)?(shop|stall|hotel|store|dhaba|kirana)|petti\s*kadai|kadai\s*vach/;
+const VENDOR_PHRASE = /(மீன்|பூ|பூவு|காய்கறி|பழம்|கீரை|டீ|துணி|வளையல்)\s*(\S+\s+)?(விக்க|விற்க|வியாபார)|(सब्ज़ी|सब्जी|फल|मछली|चाय|फूल)\s*(\S+\s+)?(बेच|का\s*ठेला)|\bsell\w*\s+(fish|flowers|vegetables|fruits|tea)|meen\s*vikk|poo\s*vikk/;
 const WORKER_PHRASE = /வீட்டு\s*வேலை|veett?u\s*vela|கொத்து\s*வேலை|கட்டட?\s*வேலை|சுமை\s*தூக்க|மூட்டை\s*தூக்க|கல்லு?\s*உடை|(நூறு|100)\s*நாள்\s*வேலை|kothu\s*vela|बर्तन\s*(माँज|मांज|धो)|(लोगों|दूसरों)\s*के\s*घर|बोझा\s*ढो|ईंट\s*भट्ठ|kooli\s*vela/; // "வீட்டு வேலை" (house work for others) is said as two words
 const STUDENT = ["படிக்க", "படிக்கிற", "படிக்கும்", "படிப்ப", "மாணவ", "student", "school", "college", "padh", "पढ़", "पढ", "स्कूल", "विद्यार्थी"];
-const GIRL = ["பொண்ணு", "பெண்", "மகள", "பொண்", "பேத்தி", "daughter", "girl", "granddaughter", "बेटी", "लड़की", "बिटिया", "बच्ची", "छोरी", "पोती", "beti", "ladki", "bitiya", "chhori"];
-const GIRL_EXACT = ["மக", "மவ", "maga", "magal"]; // spoken "மக" = daughter; exact only, since it starts many words
+const GIRL = ["பொண்ணு", "பெண்", "மகள", "பொண்", "daughter", "girl", "granddaughter", "बेटी", "लड़की", "बिटिया", "बच्ची", "छोरी", "पोती", "beti", "ladki", "bitiya", "chhori"];
+const GIRL_EXACT = ["பேத்தி", "பேத்திக்கு", "மக", "மவ", "maga", "magal"]; // spoken "மக" = daughter; exact only, since it starts many words
 // husband word ... death or "no more" word (Tamil dialects, Tanglish, Hindi, Bhojpuri, English)
 const HUSBAND_GONE = [
-  /(கணவ|புருஷ|புருச|வீட்டுக்காரர|வீட்டுகாரர|வீட்டுக்காரு|வூட்டுக்காரர|வீட்டு\s*ஆளு|வீட்டுக்கார\s*ஆளு).*(இறந்|இழந்|இறப்|போயிட்|போய்ட்|செத்து|காலமா|தவறி|தவறிட்|மண்டைய?\s*போட்|போயிட்டாங்க)/,
+  /(கணவ|ஹஸ்பண்ட்|ஹஸ்பெண்ட்|husband|புருஷ|புருச|வீட்டுக்காரர|வீட்டுகாரர|வீட்டுக்காரு|வூட்டுக்காரர|வீட்டு\s*ஆளு|வீட்டுக்கார\s*ஆளு).*(இறந்|இழந்|இறப்|போயிட்|போய்ட்|செத்து|காலமா|தவறி|தவறிட்|மண்டைய?\s*போட்|போயிட்டாங்க)/,
   /(கணவ|புருஷ|புருச|வீட்டுக்காரர)\S*\s+(இல்ல|இல்லை)/,
-  /(पति|pati|husband|आदमी|मरद|मर्द|मरदवा|घरवाले|घरवाला|मालिक|सुहाग)\S*\s.*(नहीं रहे|नहीं रहा|नाहीं रहलन|गुज़र|गुजर|स्वर्गवास|देहांत|देहान्त|मर ग|चल बस|गइलन|गुजरि|मौत हो|nahi rahe|guzar|mar gaye|dehant)/,
+  /(पति|pati|husband|हस्बैंड|आदमी|मरद|मर्द|मरदवा|घरवाले|घरवाला|मालिक|सुहाग)\S*\s.*(नहीं रहे|नहीं रहा|नाहीं रहलन|गुज़र|गुजर|स्वर्गवास|देहांत|देहान्त|मर ग|चल बस|गइलन|गुजरि|मौत हो|nahi rahe|guzar|mar gaye|dehant)/,
   /\b(husband|purushan|purusan|kanavar|kanavan|veet?t?u?k+aa?r\w*|vittukkarar)\b.*\b(illa|illai|ilai|poi\w*|poyi\w*|pochu|iranth\w*|irandh\w*|died|expired|passed|dead|death|seth\w*|thavari\w*)\b/,
   /\b(died|expired|passed away)\b.*\bhusband\b/,
+  /(पति|husband|हस्बैंड|கணவர்?|புருஷன்)\S*\s.*(दुनिया\s+में\s+नहीं|is\s+no\s+more|no\s+longer\s+alive|உயிரோட\s*இல்ல|உசுரோட\s*இல்ல)/,
 ];
 const WIDOW = ["விதவை", "बेवा", "bewa", "கைம்பெண்", "widow", "विधवा", "vidhwa"];
 const ELDERLY = ["pensioner", "retired", "old age", "senior citizen", "बूढ़े", "बूढ़ा", "बुढ़ापा", "budha", "ரிட்டயர்","முதியவ", "பெரியவங்க", "senior", "elderly", "बुज़ुर्ग", "बुजुर्ग", "वृद्ध"];
-const FEMALE = ["woman", "women", "lady", "female", "mother", "housewife", "பெண்", "அம்மா", "இல்லத்தரசி", "महिला", "औरत", "माँ", "गृहिणी", "aurat", "mahila"];
-const MALE = ["father", "ஆண்", "அப்பா", "पुरुष", "आदमी", "पिता", "aadmi"];
+const FEMALE = ["woman", "women", "lady", "female", "housewife", "பெண்", "இல்லத்தரசி", "महिला", "औरत", "गृहिणी", "aurat", "mahila"]; // not "mother", "அம்மா": a relative, or how people address the clerk
+const MALE = ["ஆண்", "पुरुष", "आदमी", "aadmi"]; // not "father", "அப்பா": a relative
 const TRANS = ["transgender", "திருநங்கை", "திருநம்பி", "किन्नर", "ट्रांसजेंडर", "thirunangai"];
 const DISABLED = ["disab", "handicap", "blind", "deaf", "wheelchair", "ஊமை", "செவிட", "குருட", "முடம்", "நொண்டி", "अपंग", "अंधा", "अंधी", "बहरा", "बहरी", "गूंगा", "गूँगा", "लंगड़", "विकलांग", "மாற்றுத்திறன", "ஊனம", "ஊனமுற்ற", "பார்வையற்ற", "दिव्यांग", "विकलांग", "viklang", "divyang"];
 // disability said as what the body cannot do
-const DISABLED_PHRASE = /(கண்ணு?\s*(\S+\s+)?(தெரியாது|தெரியல|தெரியாத)|பார்வை\s*(இல்ல|கிடையாது|போச்சு)|காது\s*(\S+\s+)?(கேக்காது|கேட்காது|கேக்கல)|(கை|கால்)\S*\s*(\S+\s+){0,2}(இல்ல|வெளங்காது|விளங்காது|செயல்படாது|வராது|முடியாது)|நடக்க முடியாது|பேச முடியாது|kann?u\s*(\S+\s+)?theriy|(दिखाई|दिखता|सुनाई|सुनता)\s*(\S+\s+)?नहीं|देख नहीं|सुन नहीं|चल नहीं|बोल नहीं|(पैर|पाँव|हाथ|आँख|कान)\S*\s*(\S+\s+){0,2}(लाचार|खराब|बेकार|काम नहीं)|cannot see|can'?t see|cannot walk|can'?t walk|cannot hear|can'?t hear)/;
+const DISABLED_PHRASE = /(கண்ணு?\s*(\S+\s+)?(தெரியாது|தெரியல|தெரியாத)|பார்வை\s*(இல்ல|கிடையாது|போச்சு)|காது\s*(\S+\s+)?(கேக்காது|கேட்காது|கேக்கல)|(கை|கால்)\S*\s*(\S+\s+){0,2}(இல்ல|வெளங்காது|விளங்காது|செயல்படாது|வராது|முடியாது)|நடக்க முடியாது|பேச முடியாது|kann?u\s*(\S+\s+)?theriy|(दिखाई|दिखता|सुनाई|सुनता)\s*(\S+\s+)?नहीं|देख नहीं|सुन नहीं|चल नहीं|बोल नहीं|(पैर|पाँव|हाथ|आँख|कान)\S*\s*(\S+\s+){0,2}(लाचार|खराब|बेकार|काम नहीं)|(பிசிக்கலி|ஃபிசிக்கலி|physically|फिजिकली)\s*(சேலஞ்ச்|ஹேண்டிகேப்|challenged|handicap|disabled|चैलेंज|हैंडीकैप)|differently\s*abled|specially\s*abled|cannot see|can'?t see|cannot walk|can'?t walk|cannot hear|can'?t hear)/;
 const PREGNANT_PHRASE = /மாசமா\s*(இருக்|இருக்கா|இருக்கேன்)|வயித்துல\s*(புள்ள|குழந்த)|உண்டாகி|maasama\s*irukk|पेट\s*से|उम्मीद\s*से|(पैर|पाँव|पांव)\s*भारी|बच्चा\s*होने\s*वाला|pet\s*se|umm?eed\s*se/;
 const RELATIVE = /மருமக|மனைவி|பொண்டாட்டி|சம்சாரம்|wife|daughter.in.law|बहू|पत्नी|घरवाली|बीवी|वाइफ|बेटी|बिटिया|bahu|patni|biwi|gharwali/;
 const PREGNANT = ["pregnan", "expecting", "கர்ப்ப", "கர்ப்பிணி", "முழுகாம", "गर्भवती", "प्रेग्नेंट", "garbhvati"];
 const COMMUNITY: Array<[NonNullable<Profile["community"]>, string[], string[]]> = [
-  ["SC", ["ஆதிதிராவிட", "dalit", "दलित", "scheduled caste", "अनुसूचित जाति"], ["sc", "எஸ்சி", "எஸ்ஸி", "एससी"]],
-  ["ST", ["பழங்குடி", "tribal", "adivasi", "आदिवासी", "scheduled tribe", "अनुसूचित जनजाति"], ["st", "எஸ்டி", "एसटी"]],
+  ["SC", ["ஆதிதிராவிட", "அருந்ததிய", "தேவேந்திர", "आदि द्रविड़", "dalit", "दलित", "scheduled caste", "अनुसूचित जाति"], ["sc", "எஸ்சி", "எஸ்ஸி", "एससी", "अनुसूचित"]],
+  ["ST", ["பழங்குடி", "இருளர்", "தோடர்", "குறும்பர்", "காணிக்கார", "பளியர்", "भील", "गोंड", "संथाल", "मुंडा", "उरांव", "सहरिया", "tribal", "adivasi", "आदिवासी", "scheduled tribe", "अनुसूचित जनजाति"], ["st", "எஸ்டி", "एसटी"]],
   ["MBC", ["மிகப் பிற்படுத்த", "மிகப்பிற்படுத்த", "most backward"], ["mbc", "எம்பிசி"]],
   ["DNC", ["சீர்மரபின", "denotified"], ["dnc"]],
-  ["BC", ["பிற்படுத்த", "backward", "पिछड़ा", "ओबीसी"], ["bc", "obc"]],
+  ["BC", ["பிற்படுத்த", "backward", "पिछड़ा", "ओबीसी"], ["bc", "obc", "பிசி", "ஓபிசி", "बीसी", "ओबीसी"]],
   ["minority", ["minority", "சிறுபான்மை", "अल्पसंख्यक", "muslim", "christian", "முஸ்லிம்", "கிறிஸ்தவ", "मुस्लिम", "ईसाई"], []],
 ];
 const OTHER = ["வேறு", "other", "housewife", "homemaker", "இல்லத்தரசி", "गृहिणी", "unemployed"];
 
+const ORDINAL_CLASS: Record<string, number> = { first: 1, second: 2, third: 3, fourth: 4, fifth: 5, sixth: 6, seventh: 7, eighth: 8, ninth: 9, tenth: 10, eleventh: 11, twelfth: 12 };
 const LITTLE = ["கொஞ்ச", "குறைச்ச"]; // "கொஞ்சம் மெதுவா பேசுங்க" is "a bit slower", not income
 const LOW_START = ["கஷ்ட", "kashta", "तंगी", "गरीबी", "बीपीएल", "कंगाल", "bpl", "tangi", "थोड़ी", "thodi", "kamzor", "कमज़ोर", "கம்மி", "குறைவ", "குறைந்த", "ஏழை", "வறுமை", "little", "hardly", "meagre", "meager", "poor", "गरीब", "garib", "gareeb"];
 const LOW_EXACT = ["low", "कम", "kam", "less"];
@@ -451,7 +528,7 @@ const MED_EXACT = ["ठीक", "theek", "okay"];
 const HIGH_EXACT = ["good", "well", "high"];
 // money word ... "not enough / none" (Tamil), and Hindi ways of saying it is hard to get by
 const LOW_PHRASE2 = /(வருமான\S*|சம்பள\S*|காசு|பணம்|varumanam|sambalam|kaasu|panam)[\s,]+(\S+[\s,]+){0,2}(பெருசா[\s,]+)?(இல்ல|இல்லை|பத்தல|பத்தாது|பத்தலை|pathala|pathathu|illa)|(ரூபா|காசு)\s*கூட\s*இல்ல|गुज़?ारा\s*(\S+\s+){0,2}(मुश्किल|नहीं)|रोटी\s*(\S+\s+){0,2}मुश्किल|पैस[ाे]\s*(\S+\s+){0,2}(नहीं|नही|कम|तंगी)|guzara\s*(\S+\s+){0,2}mushkil|paise\s*(nahi|kam)/i;
-const LOW_PHRASE = /(not much|not enough|not good|very little|so little|very less|bahut kam|बहुत कम|no income|வருமானம்\s*(இல்ல|இல்லை)|varumanam\s*(illa|illai)|आमदनी\s*नहीं|कमाई\s*नहीं)/i;
+const LOW_PHRASE = /(below\s+poverty|गरीबी\s+रेखा\s+से\s+नीचे|வறுமைக்?\s*கோட்டுக்கு\s*கீழ|not much|not enough|not good|very little|so little|very less|bahut kam|बहुत कम|no income|வருமானம்\s*(இல்ல|இல்லை)|varumanam\s*(illa|illai)|आमदनी\s*नहीं|कमाई\s*नहीं)/i;
 const HIGH_START = ["ज़्यादा", "अच्छी", "अच्छा", "நல்ல", "அதிக", "நிறைய", "ஜாஸ்தி", "rich", "comfortable", "decent", "high", "ज़्यादा", "ज्यादा", "zyada"];
 
 // ---- income said as an amount: "மாசம் பத்தாயிரம்", "साल में पचास हज़ार", "8000 a month", "1.5 lakh a year"
@@ -470,14 +547,25 @@ const INCOME_CTX = ["வருமான", "சம்பள", "சம்பாத
 const EARN_W = ["வருமான", "சம்பள", "சம்பாதி", "varumanam", "sambalam", "income", "salary", "earn", "आमदनी", "आमदन", "कमाई", "कमाते", "कमाता", "कमाती", "तनख्वाह", "वेतन", "aamdani", "kamai", "kamate", "pagar", "पगार"];
 const WANT_W = ["கிடைக்", "வேணும்", "வேண்டும்", "கடன்", "பென்ஷன்", "ஓய்வூதிய", "உதவித்தொகை", "kidaikk", "venum", "loan", "pension", "want", "need", "चाहिए", "मिलेग", "मिलता", "कर्ज़", "कर्ज", "लोन", "पेंशन", "chahiye", "milega", "karz"];
 const WANT_EXACT = ["get", "loan"];
-const DAY_W = ["தினமும்", "தினம்", "நாளைக்கு", "நாளுக்கு", "dhinamum", "thinamum", "naalaikku", "daily", "day", "रोज़", "रोज", "रोज़ाना", "रोजाना", "प्रतिदिन", "roz", "rozana", "dihadi"];
+// "per day" said clearly: "நாளைக்கு" alone is also "tomorrow", and "one day" is a story, not a wage
+const PER_DAY = /தினமும்|தினசரி|ஒரு\s+நாளைக்கு|நாளுக்கு|dhinamum|thinamum|oru\s+naalaikku|\bdaily\b|per\s+day|a\s+day|रोज़|रोज|रोज़ाना|रोजाना|प्रतिदिन|\broz\b|rozana|dihadi|दिहाड़ी/;
 const MONTH_W = ["மாசம்", "மாதம்", "மாசத்", "மாதத்", "மாசத்துக்கு", "maasam", "masam", "maasathukku", "month", "monthly", "महीने", "महीना", "माह", "मासिक", "mahine", "mahina"];
 const YEAR_W = ["வருஷ", "வருட", "ஆண்டு", "varusham", "varusa", "year", "yearly", "annual", "annually", "साल", "सालाना", "वार्षिक", "saal", "salana"];
 const MAGNITUDE = [...THOUSAND, ...LAKH];
 const isMagnitude = (t: string | undefined) => !!t && (THOUSAND.includes(t) || LAKH.includes(t) || startsAny(t, ["ஆயிர", "லட்ச", "हज़ार", "हजार", "लाख"], false) || FUSED_THOUSAND.some(([, w]) => startsAny(t, w, false)));
 
 /** Yearly family income in rupees, when it is said as an amount; undefined otherwise. */
-export function findIncomeAmount(toks: string[]): number | undefined {
+export function findIncomeAmount(input: string[]): number | undefined {
+  // "तीन सौ", "three hundred", "மூணு நூறு": a number times a hundred, as one token
+  const toks: string[] = [];
+  for (let i = 0; i < input.length; i++) {
+    const h = ["सौ", "sau", "hundred", "நூறு"].includes(input[i + 1] ?? "") && isNumTok(input[i]) ? numberFromTokens([input[i]]) : undefined;
+    if (h !== undefined && h < 10) { toks.push(String(h * 100)); i++; } else toks.push(input[i]);
+  }
+  if (PER_DAY.test(toks.join(" "))) { // "ஒரு நாளைக்கு முன்னூறு ரூபா", "रोज़ तीन सौ": a day's wage, about 300 working days a year
+    const d = toks.map((t) => (isNumTok(t) ? numberFromTokens([t]) : undefined)).find((n) => n !== undefined && n >= 100 && n <= 3000);
+    if (d !== undefined && !toks.some(isMagnitude)) return d * 300;
+  }
   let amount: number | undefined;
   for (let i = 0; i < toks.length && amount === undefined; i++) {
     const t = toks[i];
@@ -486,7 +574,7 @@ export function findIncomeAmount(toks: string[]): number | undefined {
     const mag = THOUSAND.includes(t) || startsAny(t, ["ஆயிர", "हज़ार", "हजार"], false) ? 1000 : LAKH.includes(t) || startsAny(t, ["லட்ச", "लाख"], false) ? 100000 : 0;
     if (mag && !(t === "k" && !/^\d/.test(toks[i - 1] ?? ""))) { const n = numberBefore(toks, i); amount = (n ?? 1) * mag; break; } // "ஒரு லட்சம்", or "லட்சம்" alone = one lakh
     if (/^\d{4,7}$/.test(t) && !/^(19|20)\d\d$/.test(t)) amount = +t; // "8000", "72000"; not a year like "2019"
-    else if (/^\d{3}$/.test(t) && anyToken(toks, DAY_W, [], false)) { const d = +t; return d >= 100 && d <= 3000 ? d * 300 : undefined; } // "தினமும் 400": a day's wage, about 300 working days a year
+    else if (/^\d{3}$/.test(t) && PER_DAY.test(toks.join(" "))) { const d = +t; return d >= 100 && d <= 3000 ? d * 300 : undefined; } // "தினமும் 400": a day's wage, about 300 working days a year
     else if (/^\d+(\.\d+)?k$/.test(t)) amount = parseFloat(t) * 1000; // "8k"
   }
   if (amount === undefined || amount < 500) return undefined;
@@ -506,17 +594,21 @@ export function parseIncome(text: string, inSentence = false): Profile["income"]
   // Inside a longer sentence, "okay", "well", "good" are filler, not an income answer.
   const medExact = inSentence ? [] : MED_EXACT, highExact = inSentence ? HIGH_EXACT.filter((w) => w === "high") : HIGH_EXACT;
   // No one-letter tolerance here: after spelling folding, "வருமானம்" (income) is one letter from "வறுமை" (poverty).
-  if (LOW_PHRASE.test(text) || LOW_PHRASE2.test(text) || anyToken(toks, LOW_START, LOW_EXACT, false)) return "low";
+  const notLow = /(கம்மி|குறைவு?|குறைச்சல்|kammi|कम|low)\s+(இல்ல|இல்லை|illa|illai|नहीं|नही|not)/.test(normalize(text)); // "வருமானம் கம்மி இல்ல": not low
+  if (!notLow && (LOW_PHRASE.test(text) || LOW_PHRASE2.test(text) || hasFact(toks, LOW_START, LOW_EXACT, false))) return "low";
   if (anyToken(toks, LITTLE, [], false) && (!inSentence || anyToken(toks, EARN_W, ["காசு", "பணம்", "kaasu", "panam"], false))) return "low";
-  if (anyToken(toks, MED_START, medExact, false)) return "medium";
-  if (anyToken(toks, HIGH_START, highExact, false)) return "high";
+  // in a sentence "நல்லா இருக்கேன்" (I am fine) and "अच्छा, ..." (okay, ...) are not about money
+  const aboutMoney = !inSentence || anyToken(toks, [...EARN_W, ...INCOME_CTX], ["காசு", "பணம்", "kaasu", "panam", "पैसा", "पैसे"], false);
+  if (aboutMoney && anyToken(toks, MED_START, medExact, false)) return "medium";
+  if (aboutMoney && anyToken(toks, HIGH_START, highExact, false)) return "high";
   const amount = findIncomeAmount(toks);
   return amount !== undefined ? incomeBand(amount) : undefined;
 }
 
 // ---- land tenure: does the family OWN farmland, lease it, both, or is it not known? (PM-KISAN needs owned land) ----
 const OWN_W = ["சொந்த", "sontha", "sondha", "sontham", "sondham", "own", "अपनी", "अपना", "अपने", "मालिक", "malik", "apni", "apna", "பட்டா", "patta"];
-const LEASE_W = ["குத்தகை", "kuthagai", "kuthakai", "kuththagai", "kuthgai", "lease", "rent", "tenant", "kiraye", "kiraya", "किराए", "किराये", "किराया", "पट्टे", "पट्टा", "batai", "बटाई", "sharecrop"];
+const NO_LAND_IDIOM = /(ज़मीन|जमीन|खेत)\s+के\s+नाम\s+पर\s+(कुछ\s+)?(भी\s+)?(नहीं|नही)|(நிலம்|நெலம்)\s*(\S+\s+)?(ஒண்ணும்|ஒன்னும்|எதுவும்)\s*(இல்ல|கிடையாது)|no\s+land\s+at\s+all/;
+const LEASE_W = ["ठेके", "ठेका", "बटाई", "अधिया", "साझे", "bataai", "theke", "குத்தகை", "kuthagai", "kuthakai", "kuththagai", "kuthgai", "lease", "rent", "tenant", "kiraye", "kiraya", "किराए", "किराये", "किराया", "पट्टे", "पट्टा", "batai", "बटाई", "sharecrop"];
 const BOTH_W = ["both", "இரண்டும்", "irandum", "rendum", "ரெண்டும்", "दोनों", "donon", "dono"];
 const NEG_TENURE = [...NEG_WORD, "dont", "doesnt", "didnt", "dont't", "never", "nothing", "zero", "illaama", "இல்லாத", "bina", "बिना", "naa", "இல்லாம"];
 const ANOTHER = ["another", "other", "இன்னொரு", "இன்னொன்று", "மற்றொரு", "dusra", "dusri", "दूसरा", "दूसरी", "ek aur", "एक और"];
@@ -593,9 +685,12 @@ export function parseProfile(text: string): Profile {
   const str = normalize(text);
   const p: Profile = {};
 
-  let land = findLand(toks);
+  const noLand = NO_LAND_IDIOM.test(str); // "जमीन के नाम पर कुछ नहीं": nothing by way of land
+  let land = noLand ? 0 : findLand(toks);
   const farmTalk = anyToken(toks, [...LAND_WORD, ...ACRE, ...FARMER, "பட்டா", "patta", "बीघ", "bigha"]);
-  const ten = !farmTalk && /மகான|मकान|घर|कमरा|दुकान|\b(house|room|flat|shop)\b|வீடு|வீட்ட|கடை|ரூம்/.test(str) ? {} as Tenure : parseTenure(text); // "किराए के मकान", "வாடகை வீடு": a home, not farmland
+  const ten = noLand ? {} as Tenure : !farmTalk && /மகான|मकान|घर|कमरा|दुकान|\b(house|room|flat|shop)\b|வீடு|வீட்ட|கடை|ரூம்/.test(str) ? {} as Tenure : parseTenure(text); // "किराए के मकान", "வாடகை வீடு": a home, not farmland
+  if (!ten.landTenure && farmTalk && /(பேர்ல|பேருல|பேரில்|பெயரில்|பேர்லதான்|perla|perula|(पिता|पिताजी|बाप|पापा|बाबूजी|माँ|मां|माता|पति|ससुर|दादा|दादाजी|मेरे|हमारे|अपने)\s*(जी\s*)?के\s*नाम|naam\s*(pe|par|se)|in\s+(my\s+|our\s+|his\s+|her\s+)?((father|mother|husband|wife|son|grandfather)\s*s?\s+)?name)/.test(str))
+    ten.landTenure = "owned"; // "அப்பா பேர்ல தான் நிலம்", "पिताजी के नाम ज़मीन": the family owns it
   if (land === 0 && ten.landTenure) land = undefined; // "no land of our own" says who holds it, not that nothing is farmed
   if (land !== undefined) p.landAcres = land;
   Object.assign(p, ten);
@@ -605,36 +700,39 @@ export function parseProfile(text: string): Profile {
   const bigha = toks.findIndex((t) => /^(बीघ|बिस्वा|कट्ठ|गुंठ|bigha|katth|guntha)/.test(t));
   const bighaCount = bigha >= 0 ? numberBefore(toks, bigha) : undefined; // ponytail: a bigha differs by state, so it says "farmer", not an acre figure
   const tenureOnLand = !!ten.landTenure && anyToken(toks, [...LAND_WORD, ...ACRE]); // "குத்தகைக்கு எடுத்து பண்றேன்" about land, not a rented house
-  if (anyToken(toks, FARMER) || (p.landAcres !== undefined && p.landAcres > 0) || (bighaCount !== undefined && bighaCount > 0) || (tenureOnLand && p.landAcres !== 0)) p.occupation = "farmer";
-  else if (anyToken(toks, WORKER, WORKER_EXACT) || WORKER_PHRASE.test(str)) p.occupation = "worker";
+  const shop = SHOP_PHRASE.test(str), vendor = VENDOR_PHRASE.test(str);
+  if (vendor) { p.occupation = "worker"; p.jobId = "vendor"; }
+  else if (shop) { p.occupation = "other"; p.jobId = "shop"; }
+  else if (hasFact(toks, FARMER) || hasFact(toks, FARMER_STRICT, [], false) || (p.landAcres !== undefined && p.landAcres > 0) || (bighaCount !== undefined && bighaCount > 0) || (tenureOnLand && p.landAcres !== 0)) p.occupation = "farmer";
+  else if (hasFact(toks, WORKER, WORKER_EXACT) || WORKER_PHRASE.test(str)) p.occupation = "worker";
 
   const age = findAge(toks);
   if (age !== undefined) p.age = age;
 
-  if (anyToken(toks, WIDOW) || HUSBAND_GONE.some((r) => r.test(str))) p.widow = true;
-  if (anyToken(toks, ELDERLY) || /மூத்த\s*குடிம|வயோதிக|வயசான|வயதான/.test(str)) p.elderly = true;
+  if (hasFact(toks, WIDOW) || HUSBAND_GONE.some((r) => r.test(str))) p.widow = true;
+  if (hasFact(toks, ELDERLY) || /மூத்த\s*குடிம|வயோதிக|வயசான|வயதான/.test(str)) p.elderly = true;
 
-  const cls = findClass(toks) ?? (/(பிளஸ்|ப்ளஸ்|plus|प्लस)\s*(டூ|two|2|टू)|\+\s*2|इंटर(मीडिएट)?(\s|$)|\binter\b/.test(str) ? 12 : /(பிளஸ்|ப்ளஸ்|plus|प्लस)\s*(ஒன்|one|1|वन)|\+\s*1(\s|$)/.test(str) ? 11 : /हाई\s*स्कूल|\bsslc\b|எஸ்எஸ்எல்சி/.test(str) ? 10 : undefined); // "பிளஸ் டூ", "इंटर" = class 12
-  if (cls !== undefined || anyToken(toks, STUDENT)) {
+  const cls = findClass(toks) ?? ORDINAL_CLASS[toks.find((t) => ORDINAL_CLASS[t]) ?? ""] ?? (/(பிளஸ்|ப்ளஸ்|plus|प्लस)\s*(டூ|two|2|टू)|\+\s*2|इंटर(मीडिएट)?(\s|$)|\binter\b/.test(str) ? 12 : /(பிளஸ்|ப்ளஸ்|plus|प्लस)\s*(ஒன்|one|1|वन)|\+\s*1(\s|$)/.test(str) ? 11 : /हाई\s*स्कूल|\bsslc\b|எஸ்எஸ்எல்சி/.test(str) ? 10 : undefined); // "பிளஸ் டூ", "इंटर" = class 12
+  if (cls !== undefined || hasFact(toks, STUDENT)) {
     p.studentChild = true;
     if (cls !== undefined) p.childClass = cls;
   }
   const selfWoman = /(நான்|naan)\s+(ஒரு\s+|oru\s+)?(பெண்|ponnu|pen)(\s|$)/.test(str) && !anyToken(toks, ["மகள", "பொண்ணு", "daughter", "बेटी", "beti"], GIRL_EXACT);
   if (selfWoman) p.gender = "female";
-  else if (anyToken(toks, GIRL, GIRL_EXACT)) p.girlChild = true;
+  else if (hasFact(toks, GIRL, GIRL_EXACT)) p.girlChild = true;
 
   if (anyToken(toks, TRANS, undefined, false)) p.gender = "transgender";
   else if (selfWoman || (anyToken(toks, FEMALE, undefined, false) && !anyToken(toks, GIRL, undefined, false))) p.gender = "female";
   else if (anyToken(toks, MALE, ["man", "male"], false)) p.gender = "male";
   if (p.widow) p.gender = "female";
-  if (anyToken(toks, DISABLED, undefined, false) || DISABLED_PHRASE.test(str)) {
+  if (hasFact(toks, DISABLED, undefined, false) || DISABLED_PHRASE.test(str)) {
     p.disability = true;
     const pc = str.match(/(\d{2,3})\s*(%|percent|சதவீத|प्रतिशत)/);
     if (pc && +pc[1] <= 100) p.disabilityPercent = +pc[1];
     const pi = toks.findIndex((t) => /^(சதவீத|percent|प्रतिशत)/.test(t)); // "நாப்பது சதவீதம்": the number is said in words
     if (!pc && pi > 0) { const n = numberFromTokens(toks.slice(Math.max(0, pi - 3), pi)); if (n !== undefined && n <= 100) p.disabilityPercent = n; }
   }
-  if (anyToken(toks, PREGNANT, undefined, false) || PREGNANT_PHRASE.test(str)) {
+  if (hasFact(toks, PREGNANT, undefined, false) || PREGNANT_PHRASE.test(str)) {
     p.pregnant = true;
     if (!RELATIVE.test(str)) p.gender = "female"; // "மருமக மாசமா இருக்கா", "बहू पेट से है": someone else is expecting
   }
@@ -670,6 +768,7 @@ export function parseAge(text: string): number | undefined {
 export function parseLand(text: string): number | undefined {
   const toks = dropCorrected(tokenize(text));
   const n = findLand(toks) ?? numberFromTokens(toks);
+  if (NO_LAND_IDIOM.test(normalize(text))) return 0;
   const none = anyToken(toks, ["இல்ல", "nahi", "नहीं", "नही", "none"], ["no", "zero"]);
   if (none && (n === undefined || n === 0)) return 0; // "இல்ல, மூணு ஏக்கர்" is a correction to three, not "none"
   return n !== undefined && n >= 0 && n <= 1000 ? n : undefined;
@@ -689,11 +788,12 @@ export function parseOccupationAnswer(text: string): Profile | undefined {
 // ------------------------------------------------------------ yes/no, commands
 
 const YES_START = [
+  "அதே", "அப்படித்தான்", "அப்படியே", "சரிதான்",
   "aama", "aamam", "aamaam", "ama", "ஆம", "ஆமா", "அம்ம", "அமா", "ஆமாம", "சரி", "ஹா", "யெஸ்", "யேஸ்", "ஓகே", "ஒகே", "கரெக்ட", "ரைட்", "சூப்பர்", "கண்டிப்பா", "sariya", "romba", "यस", "येस", "ओके", "ओकै", "seri", "sari", "aam", "amam",
   "haan", "hanji", "haa", "हाँ", "हां", "हा", "सही", "ठीक", "बिल्कुल", "बिलकुल", "जी",
   "sahi", "theek", "thik", "bilkul", "bilkool",
 ];
-const YES_EXACT = ["correctu", "correcta", "rightu", "super", "sema", "exactly", "kandippa", "kandipa", "yes", "yeah", "yep", "yup", "ok", "okay", "correct", "right", "sure", "ha", "han", "ji", "hmm", "haa"];
+const YES_EXACT = ["हओ", "हौ", "हव", "absolutely", "definitely", "sure", "ofcourse", "ம்ம்", "ம்", "ஊம்", "ஓம்", "அதான்", "correctu", "correcta", "rightu", "super", "sema", "exactly", "kandippa", "kandipa", "yes", "yeah", "yep", "yup", "ok", "okay", "correct", "right", "sure", "ha", "han", "ji", "hmm", "haa"];
 const NO_START = [
   "sariyill", "sariyila", "thappu", "thappa", "tappu", "maathunga", "mathunga", "நோ", "नो", "இல்ல", "இல்லை", "வேண்டாம", "வேணாம", "வேணா", "தவறு", "தப்பு", "சரியில்ல", "illa", "vendam", "venda", "incorrect",
   "nahi", "nahin", "नहीं", "नही", "नहि", "galat", "गलत", "wrong", "mat",
@@ -702,6 +802,7 @@ const NO_EXACT = ["venam", "venaam", "venaa", "no", "nope", "na", "naa", "nai", 
 
 export function parseYesNo(text: string): boolean | undefined {
   const toks = tokenize(text).map((t) => t.replace(/(.)\1+$/u, "$1")); // "correctuu" -> "correctu", "okayyy" -> "okay"
+  if (/पता\s*(नहीं|नही)|मालूम\s*(नहीं|नही)|\b(don\s*t|do\s+not)\s+know\b/.test(normalize(text))) return undefined; // "I don't know" is not "no"
   const no = anyToken(toks, NO_START, NO_EXACT);
   const yes = anyToken(toks, YES_START, YES_EXACT);
   if (no) return false;
@@ -715,8 +816,8 @@ export type Command = "repeat" | "stop" | "back";
 export function parseCommand(text: string): Command | undefined {
   const toks = tokenize(text);
   if (toks.length === 0 || toks.length > 3) return undefined;
-  if (anyToken(toks, ["மீண்டும்", "மறுபடி", "திரும்ப", "marupadi", "marubadi", "thirumba", "thirumbi", "once more", "one more", "என்னது", "புரியல", "புரியவில்லை", "repeat", "again", "pardon", "sorry", "huh", "enna", "दोबारा", "फिर", "क्या", "समझ", "मतलब"], ["what", "kya", "என்ன", "help"])) return "repeat";
-  if (anyToken(toks, ["நிறுத்த", "நில்லுங்க", "நில்லு", "nillunga", "nillu", "niruthu", "nirutha", "stop", "रुक", "बंद"], ["bas", "बस"])) return "stop";
+  if (anyToken(toks, ["மீண்டும்", "மறுபடி", "திரும்ப", "marupadi", "marubadi", "thirumba", "thirumbi", "once more", "one more", "என்னது", "புரியல", "புரியவில்லை", "repeat", "again", "pardon", "sorry", "huh", "enna", "दोबारा", "फिर", "क्या", "समझ", "मतलब", "தடவ", "தடவை", "மெதுவா", "slowly", "धीरे", "dheere", "come again"], ["what", "kya", "என்ன", "help"])) return "repeat";
+  if (anyToken(toks, ["நிறுத்த", "நில்லுங்க", "நில்லு", "nillunga", "nillu", "niruthu", "nirutha", "stop", "रुक", "बंद"], ["bas", "बस"]) || (toks.length <= 2 && anyToken(toks, ["போதும்", "pothum", "podhum"]))) return "stop";
   if (anyToken(toks, ["பின்னால", "பின்னாடி", "pinnaadi", "pinnadi", "pinnala", "previous", "back", "पीछे", "pichhe"])) return "back";
   return undefined;
 }

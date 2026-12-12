@@ -14,6 +14,7 @@ import { NEEDS, needById, needSpoken, parseNeed } from "./needs";
 import { nextSlot } from "./slots";
 import { hasVoice, isNativeApp, meter, meterEnabled, speechSupported } from "./speech";
 import { engine } from "./engine";
+import { isEcho, stripFillers } from "./noise";
 import type { Button, FormValues, L3, LangCode, Msg, Phase, Profile, Scheme, Slot, UiLang } from "./types";
 
 // -------------------------------------------------------------------- control flow
@@ -92,6 +93,7 @@ export function useKural() {
   const selectedRef = useRef<Scheme | undefined>();
   const tokenRef = useRef(0);
   const injectRef = useRef<((t: string) => void) | null>(null);
+  const lastSpokenRef = useRef(""); // what the app said last, so its own voice caught by the mic is not taken as an answer
   const pendingTap = useRef<string | null>(null); // a tap made while the app was still speaking: it cuts the speech short and runs next
   const resultsSpokenRef = useRef(false);
   const shownRef = useRef<{ eligible: string[]; possible: string[] } | undefined>();
@@ -176,6 +178,7 @@ export function useKural() {
     if (pendingTap.current) return; // the person already tapped: do not read this out
     setCaption(text);
     pushLog("app", text);
+    lastSpokenRef.current = spoken ?? text; // to recognise our own voice if the mic catches it
     const started = Date.now();
     // The speaking animation starts with the sound and ends with it: no animation while a voice loads.
     const played = await engine.speak(spoken ?? text, speechLang(), () => { if (tok === tokenRef.current) setSpeaking(true); });
@@ -248,6 +251,7 @@ export function useKural() {
     // (Tamil, Hindi, English) and, when that one works, carry on in it.
     let probe = 0;
     let blanks = 0;
+    let echoes = 0;
     const canProbe = () => langInfo(langRef.current).core && !profileRef.current.name; // only while the language is still being found; once the name is in, the conversation stays in its language
     const probeOrder = (): LangCode[] => { const cur = langRef.current; return [cur, ...(["ta", "hi", "en"] as LangCode[]).filter((c) => c !== cur && !(cur === "hinglish" && c === "en"))]; };
     let needPrompt = true;
@@ -267,8 +271,12 @@ export function useKural() {
       const listenedFrom = Date.now();
       const order = probeOrder();
       const recLang = probe > 0 && canProbe() && engine.name !== "sarvam" ? order[probe % order.length] : undefined;
-      const inp = await getInput(tok, auto, recLang);
+      const raw = await getInput(tok, auto, recLang);
       check(tok);
+      // Loud rooms: the app's own question coming back through the mic is not an answer; listen again, quietly.
+      if (raw.source === "voice" && !raw.error && isEcho(raw.text, lastSpokenRef.current) && echoes < 2) { echoes++; await sleep(300); continue; }
+      // Hesitation sounds ("ம்ம்", "அது வந்து", "उम्म", "uh") are not part of the answer.
+      const inp: Input = raw.source === "voice" && !raw.error ? { ...raw, text: stripFillers(raw.text), alts: raw.alts.map(stripFillers) } : raw;
 
       if (inp.text === "__retry__") {
         failures = 0;
