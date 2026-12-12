@@ -51,12 +51,13 @@ function rules(e: Eligibility, s: Scheme, p: Profile): Rule[] {
   if (e.minDisability !== undefined) r.push({ key: "minDisability", ok: p.disabilityPercent === undefined ? (p.disability === false ? false : undefined) : p.disabilityPercent >= e.minDisability,
     fact: L(`disability ${p.disabilityPercent}%`, `மாற்றுத்திறன் ${p.disabilityPercent}%`, `दिव्यांगता ${p.disabilityPercent}%`),
     miss: L(`Disability of at least ${e.minDisability}%`, `குறைந்தது ${e.minDisability}% மாற்றுத்திறன்`, `कम से कम ${e.minDisability}% दिव्यांगता`) });
-  if (e.bpl) r.push({ key: "bpl", ok: p.income === undefined && p.incomeAmount === undefined ? undefined : p.income === "low" || (p.incomeAmount !== undefined && p.incomeAmount <= 100000),
-    fact: L("low family income", "குறைந்த குடும்ப வருமானம்", "कम पारिवारिक आमदनी"), miss: L("For families below the poverty line", "வறுமைக் கோட்டுக்குக் கீழுள்ள குடும்பங்களுக்கு", "गरीबी रेखा से नीचे के परिवारों के लिए") });
+  if (e.bpl) r.push({ key: "bpl", ok: (p.incomeAmount !== undefined && p.incomeAmount > 100000) || p.income === "medium" || p.income === "high" ? false : undefined, // ponytail: "low income" is not a BPL card; only a card or list proves BPL, so it stays "to check"
+    fact: undefined, miss: L("For families below the poverty line", "வறுமைக் கோட்டுக்குக் கீழுள்ள குடும்பங்களுக்கு", "गरीबी रेखा से नीचे के परिवारों के लिए") });
   if (e.maxIncome !== undefined) {
-    const ok = p.incomeAmount !== undefined ? p.incomeAmount <= e.maxIncome : p.income === "high" ? (e.maxIncome >= 800000 ? undefined : false) : true;
+    // Unknown income never passes a numeric ceiling; only a figure or a stated band does.
+    const ok = p.incomeAmount !== undefined ? p.incomeAmount <= e.maxIncome : p.income === "high" ? (e.maxIncome >= 800000 ? undefined : false) : p.income === "low" ? true : undefined;
     const lim = e.maxIncome.toLocaleString("en-IN");
-    r.push({ key: "income", ok: ok ?? true, fact: p.income === "low" || p.incomeAmount !== undefined ? L("family income within the limit", "குடும்ப வருமானம் வரம்புக்குள்", "पारिवारिक आमदनी सीमा के अंदर") : undefined,
+    r.push({ key: "income", ok, fact: p.income === "low" || p.incomeAmount !== undefined ? L("family income within the limit", "குடும்ப வருமானம் வரம்புக்குள்", "पारिवारिक आमदनी सीमा के अंदर") : undefined,
       miss: L(`Family income must be up to ${lim} rupees a year`, `குடும்ப ஆண்டு வருமானம் ${lim} ரூபாய்க்குள் இருக்க வேண்டும்`, `पारिवारिक सालाना आमदनी ${lim} रुपये तक होनी चाहिए`) });
   }
   if (e.occupations) {

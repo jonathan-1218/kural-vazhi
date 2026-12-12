@@ -3,6 +3,7 @@ import {
   cleanDistrict, cleanName, detectLanguage, detectSpokenLanguage, parseState, parseJob, parseNameAnswer, matchByName, parseAge, parseChoice, parseCommand, parseDigits,
   parseIncome, parseLand, parseNumber, parseOccupationAnswer, parseProfile, parseYesNo,
 } from "../src/parser";
+import type { Profile } from "../src/types";
 import { explainMisses, matchSchemes } from "../src/matcher";
 import { SCHEMES } from "../src/schemes";
 
@@ -140,23 +141,28 @@ test("matcher: demo farmer sees farmer schemes and the child's scholarship, noth
 
 test("matcher: eligibility edges are respected", () => {
   const all = (p: Parameters<typeof matchSchemes>[0]) => matchSchemes(p, 99).map((s) => s.id);
+  // BPL-linked schemes: "low income" shows them as possible matches, never confirmed.
+  const seen = (p: Parameters<typeof matchSchemes>[0]) => [...all(p), ...explainMisses(p, 99).map((m) => m.scheme.id)];
   assert.ok(!all({ occupation: "farmer", landAcres: 0 }).includes("pm-kisan"), "PM-KISAN needs own land");
   assert.ok(all({ age: 45, income: "low" }).includes("pmjjby") && !all({ age: 55, income: "low" }).includes("pmjjby"), "life cover is 18 to 50");
   assert.ok(all({ age: 35, income: "low" }).includes("apy") && !all({ age: 41, income: "low" }).includes("apy"), "APY is 18 to 40");
-  assert.ok(all({ age: 61, income: "low", state: "TN" }).includes("tn-old-age-pension") && !all({ age: 59, income: "low", state: "TN" }).includes("tn-old-age-pension"), "old age pension is 60+");
-  assert.ok(all({ widow: true, age: 45, income: "low", state: "TN" }).includes("tn-widow-pension"));
+  // "low income" is not a BPL card, so the pension is a possible match to check, never a confirmed one.
+  const poss = (p: Profile) => explainMisses(p, 50).map((m) => m.scheme.id);
+  assert.ok(!all({ age: 61, income: "low", state: "TN" }).includes("tn-old-age-pension"), "low income alone does not confirm a BPL pension");
+  assert.ok(poss({ age: 61, income: "low", state: "TN" }).includes("tn-old-age-pension") && !poss({ age: 40, income: "low", state: "TN" }).includes("tn-old-age-pension"), "old age pension is 60+");
+  assert.ok(poss({ widow: true, age: 45, income: "low", state: "TN" }).includes("tn-widow-pension") && !all({ widow: true, age: 45, income: "low", state: "TN" }).includes("tn-widow-pension"), "widow pension needs the BPL check");
   assert.ok(!all({ occupation: "other", income: "high", age: 30 }).includes("pm-kisan"), "never invents a farmer scheme");
-  assert.ok(!all({ age: 30, income: "low", gender: "male" }).includes("pmuy") && all({ age: 30, income: "low", gender: "female", need: "girl" }).includes("pmuy"), "gender rule");
-  assert.ok(all({ disability: true, disabilityPercent: 50, state: "TN", income: "low" }).includes("tn-disability-pension"));
-  assert.ok(!all({ disability: true, disabilityPercent: 30, state: "TN", income: "low" }).includes("tn-disability-pension"), "40% minimum");
+  assert.ok(!seen({ age: 30, income: "low", gender: "male" }).includes("pmuy") && seen({ age: 30, income: "low", gender: "female", need: "girl" }).includes("pmuy"), "gender rule");
+  assert.ok(seen({ disability: true, disabilityPercent: 50, state: "TN", income: "low" }).includes("tn-disability-pension"));
+  assert.ok(!seen({ disability: true, disabilityPercent: 30, state: "TN", income: "low" }).includes("tn-disability-pension"), "40% minimum");
   assert.ok(all({ community: "SC", state: "TN", studentChild: true }).includes("tn-adtw-free-education"));
   assert.ok(!all({ community: "BC", state: "TN", studentChild: true }).includes("tn-adtw-free-education"), "community rule");
-  assert.ok(all({ age: 30, pregnant: true, income: "low" }).includes("jsy"), "pregnancy implies woman");
+  assert.ok(seen({ age: 30, pregnant: true, income: "low" }).includes("jsy"), "pregnancy implies woman");
   assert.ok(!all({ age: 30, income: "low" }).includes("nikshay-poshan") && all({ age: 30, need: "health" }).includes("nikshay-poshan"), "TB support only when health is asked");
 });
 
 test("matcher: elderly low-income in Tamil Nadu gets the old age pensions", () => {
-  const ids = matchSchemes({ age: 72, income: "low", state: "TN" }).map((s) => s.id);
+  const ids = explainMisses({ age: 72, income: "low", state: "TN" }, 50).map((m) => m.scheme.id);
   assert.ok(ids.includes("tn-old-age-pension") && ids.includes("nsap-old-age"), ids.join());
 });
 

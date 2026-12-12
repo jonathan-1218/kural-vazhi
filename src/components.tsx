@@ -162,8 +162,8 @@ export const Digits = ({ value = "", length = 10 }: { value?: string; length?: n
       <span className={value[i] ? "" : "blank"}>{value[i] ?? "0"}</span></React.Fragment>))}</div>
 );
 
-export const Sheet = ({ title, rows, scheme, docsTitle, docs, applyLabel, apply, extras, shareNote, foot, printLabel, startLabel, onPrint, onStart, shareLabel, onShare }: {
-  title: string; rows: Array<[string, string]>; scheme: { label: string; name: string }; docsTitle: string; docs: string[]; applyLabel: string; apply: string; extras?: Array<{ title: string; lines: string[] }>; shareNote?: string; foot: string;
+export const Sheet = ({ title, rows, scheme, docsTitle, docs, applyLabel, apply, extras, removable, onRemove, alsoLabel, shareNote, foot, printLabel, startLabel, onPrint, onStart, shareLabel, onShare }: {
+  title: string; rows: Array<[string, string]>; scheme: { label: string; name: string }; docsTitle: string; docs: string[]; applyLabel: string; apply: string; extras?: Array<{ title: string; lines: string[] }>; removable?: Array<{ id: string; label: string }>; onRemove?: (id: string) => void; alsoLabel?: string; shareNote?: string; foot: string;
   printLabel: string; startLabel: string; onPrint?: () => void; onStart: () => void; shareLabel?: string; onShare?: () => void;
 }) => (
   <section className="sheet">
@@ -171,11 +171,12 @@ export const Sheet = ({ title, rows, scheme, docsTitle, docs, applyLabel, apply,
       <h2 tabIndex={-1}>{title}</h2>
       <dl><dt>{scheme.label}</dt><dd>{scheme.name}</dd>{rows.map((r) => (<React.Fragment key={r[0]}><dt>{r[0]}</dt><dd>{r[1]}</dd></React.Fragment>))}</dl>
       <h3>{docsTitle}</h3><ul>{docs.map((d) => <li key={d}>{d}</li>)}</ul>
-      <h3>{applyLabel}</h3><p className="apply">{apply}</p>
+      <h3>{applyLabel}</h3><p className="apply" style={{ whiteSpace: "pre-line" }}>{apply}</p>
       {extras?.map((x) => <React.Fragment key={x.title}><h3>{x.title}</h3><ul>{x.lines.map((l) => <li key={l}>{l}</li>)}</ul></React.Fragment>)}
       <p className="foot">{foot}</p>
     </article>
     <div className="buttons one no-print">
+      {removable && removable.length > 0 && <div className="also" role="group" aria-label={alsoLabel}>{removable.map((x) => <button key={x.id} className="big ghost" onClick={() => onRemove?.(x.id)}><span>{x.label}</span></button>)}</div>}
       <button className="big go" onClick={onPrint ?? (() => window.print())}><Icon name="printer" size={34} /><span>{printLabel}</span></button>
       {onShare && <><p className="hint"><Icon name="info" size={26} /><span>{shareNote}</span></p><button className="big ghost" onClick={onShare}><Icon name="share" size={30} /><span>{shareLabel}</span></button></>}
       <button className="big ghost" onClick={onStart}><Icon name="restart" size={30} /><span>{startLabel}</span></button>

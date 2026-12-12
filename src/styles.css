@@ -475,3 +475,6 @@ button.big.yes,button.big.no,.buttons>button.big.option{clip-path:none;padding-r
 .legal-foot b{display:block;font-family:var(--display);font-size:var(--t-btn)}
 .legal-foot span{display:block;font-size:var(--t-body);opacity:.8}
 .help .points{gap:var(--s6)}
+
+/* long source links wrap instead of running off the sheet */
+.paper li, .paper dd, .paper .apply { overflow-wrap: anywhere; }

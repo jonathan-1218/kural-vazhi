@@ -1,3 +1,4 @@
+import { combine } from "./sheet";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LANGS, STRINGS, incomeLabel, langInfo, occupationLabel } from "./lang";
 import { MENU_TEXT } from "./menutext";
@@ -32,15 +33,11 @@ const SRC_NOTE: L3 = { en: "Not fully verified. Confirm the details at the offic
 const FEES: L3 = { en: "Fees", ta: "கட்டணம்", hi: "फ़ीस" };
 const CHECKED: L3 = { en: "checked", ta: "சரிபார்த்த தேதி", hi: "जाँचा गया" };
 const SHARE_NOTE: L3 = { en: "Sharing sends this sheet's text (scheme, documents, where to go) through the app you pick. Your phone number and name are not included.", ta: "பகிர்தல் நீங்கள் தேர்ந்தெடுக்கும் செயலி வழியாக இந்தத் தாளின் உரையை (திட்டம், ஆவணங்கள், எங்கே செல்வது) அனுப்பும். உங்கள் எண்ணும் பெயரும் சேராது.", hi: "साझा करने पर इस शीट का पाठ (योजना, दस्तावेज़, कहाँ जाना है) आपके चुने ऐप से जाएगा। आपका नंबर और नाम शामिल नहीं हैं।" };
-/** What is still open and where the facts came from: the same lines on screen, on paper and when shared. */
-function sheetExtras(sc: Scheme, pr: Profile, u: UiLang): Array<{ title: string; lines: string[] }> {
-  const open = [...evaluate(sc, pr).missing.map((m) => m[u]), ...sc.conditions.map((c) => c[u])];
-  const out: Array<{ title: string; lines: string[] }> = [];
-  if (open.length) out.push({ title: STRINGS[u].stillCheck, lines: open });
-  out.push({ title: SRC[u], lines: [`${sc.source} · ${CHECKED[u]} ${sc.verified}`, ...(sc.needsVerification ? [SRC_NOTE[u]] : [])] });
-  out.push({ title: FEES[u], lines: [TRIP.shield[u]] });
-  return out;
-}
+const REMOVE: L3 = { en: "Remove", ta: "நீக்கு", hi: "हटाएँ" };
+const ALSO: L3 = { en: "On this sheet", ta: "இந்தத் தாளில்", hi: "इस शीट में" };
+/** What is still open, where the facts came from and the fee note: the same lines on screen, on paper and when shared. */
+const sheetLabels = (u: UiLang) => ({ still: STRINGS[u].stillCheck, src: SRC[u], fees: FEES[u], checked: CHECKED[u], unverified: SRC_NOTE[u], shield: TRIP.shield[u] });
+const sheetFor = (list: Scheme[], pr: Profile, u: UiLang) => combine(list, pr, u, sheetLabels(u));
 
 /** The rows of a help sheet, in one language. Used for the live sheet and for saved ones. */
 function sheetRows(pr: Profile, fm: FormValues, u: UiLang): Array<[string, string]> {
@@ -83,6 +80,7 @@ export default function App() {
   const theme = useTheme();
   const [view, setView] = useState<View>("home");
   const [aiOn, setAiOn] = useState(aiAllowed);
+  const [dropped, setDropped] = useState<string[]>([]); // schemes the person removed from the shared sheet
   const [typed, setTyped] = useState("");
   const [prefs, setPrefs] = useState(loadPrefs);
   const [stage, setStage] = useState<"lang" | "menu">(() => (pickedBefore() ? "menu" : "lang"));
@@ -300,11 +298,13 @@ export default function App() {
   const coreLangs = LANGS.filter((l) => l.core);
   const top = <Top name="குரல் வழி" settingsLabel={T.settingsLabel} onSettings={() => go("settings")} helpLabel={T.helpLabel} onHelp={() => go("help")} />;
   const canShare = typeof navigator.share === "function"; // hidden where the browser cannot share
+  // up to two featured schemes share one sheet; the person can remove either, but one always stays
+  const featured = k.selected ? [k.selected, ...k.schemes.filter((x) => x.id !== k.selected!.id)].slice(0, 2).filter((x) => !dropped.includes(x.id)) : [];
+  const combo = featured.length ? sheetFor(featured, p, ui) : undefined;
   const share = () => {
-    const sc = k.selected;
-    if (!sc) return;
-    const text = [sc.name[ui], "", `${S.docsTitle}:`, ...sc.docs.map((d) => `- ${d[ui]}`), "", `${S.applyAt}: ${sc.apply[ui]}`, ...sheetExtras(sc, p, ui).flatMap((x) => ["", `${x.title}:`, ...x.lines.map((l) => `- ${l}`)]), "", S.sampleNote].join("\n");
-    navigator.share({ title: sc.name[ui], text }).catch(() => { /* cancelled */ });
+    if (!combo) return;
+    const text = [combo.names.join(" + "), "", `${S.docsTitle}:`, ...combo.docs.map((d) => `- ${d}`), "", `${S.applyAt}:`, ...combo.apply.map((l) => `- ${l}`), ...combo.extras.flatMap((x) => ["", `${x.title}:`, ...x.lines.map((l) => `- ${l}`)]), "", S.sampleNote].join("\n");
+    navigator.share({ title: combo.names.join(" + "), text }).catch(() => { /* cancelled */ });
   };
 
   return (
@@ -408,13 +408,14 @@ export default function App() {
           </section>
         )}
 
-        {k.phase === "done" && k.selected && (
+        {k.phase === "done" && k.selected && combo && (
           <Sheet
             title={S.formTitle}
-            scheme={{ label: S.fScheme, name: k.selected.name[ui] }}
+            scheme={{ label: S.fScheme, name: combo.names.join(" + ") }}
             rows={sheetRows(p, k.form, ui)}
-            docsTitle={S.docsTitle} docs={k.selected.docs.map((d) => d[ui])} applyLabel={S.applyAt} apply={k.selected.apply[ui]} extras={sheetExtras(k.selected, p, ui)} shareNote={SHARE_NOTE[ui]} foot={S.sampleNote}
-            printLabel={S.printPdf} startLabel={S.startOver} onStart={k.startOver}
+            docsTitle={S.docsTitle} docs={combo.docs} applyLabel={S.applyAt} apply={combo.apply.join("\n")} extras={combo.extras}
+            removable={featured.length > 1 ? featured.map((x) => ({ id: x.id, label: `${REMOVE[ui]}: ${x.name[ui]}` })) : []} onRemove={(id) => setDropped((d) => [...d, id])} alsoLabel={ALSO[ui]} shareNote={SHARE_NOTE[ui]} foot={S.sampleNote}
+            printLabel={S.printPdf} startLabel={S.startOver} onStart={() => { setDropped([]); k.startOver(); }}
             shareLabel={T.share} onShare={canShare ? share : undefined}
           />
         )}
