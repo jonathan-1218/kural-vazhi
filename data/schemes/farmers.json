@@ -55,9 +55,9 @@
     "id": "smam", "category": "farmers", "level": "central", "state": null,
     "name": { "en": "Farm machinery subsidy (Sub-Mission on Agricultural Mechanization)", "ta": "வேளாண் இயந்திர மானியம் (SMAM)", "hi": "कृषि यंत्र सब्सिडी (कृषि यंत्रीकरण उप-मिशन)" },
     "benefit": {
-      "en": "A subsidy of 50 to 80 percent on buying farm machines and tools, with priority for small, marginal and women farmers.",
-      "ta": "விவசாய இயந்திரங்கள், கருவிகள் வாங்க 50 முதல் 80 சதவீதம் வரை மானியம்; சிறு, குறு, பெண் விவசாயிகளுக்கு முன்னுரிமை.",
-      "hi": "खेती की मशीन और औज़ार खरीदने पर 50 से 80 प्रतिशत तक सब्सिडी; छोटे, सीमांत और महिला किसानों को प्राथमिकता।"
+      "en": "A subsidy on buying farm machines and tools: 50 percent for small, marginal, women, SC and ST farmers, 40 percent for other farmers, up to a set limit for each machine.",
+      "ta": "விவசாய இயந்திரங்கள், கருவிகள் வாங்க மானியம்: சிறு, குறு, பெண், SC, ST விவசாயிகளுக்கு 50 சதவீதம், மற்றவர்களுக்கு 40 சதவீதம், ஒவ்வொரு இயந்திரத்துக்கும் ஒரு உச்ச வரம்பு வரை.",
+      "hi": "खेती की मशीन और औज़ार खरीदने पर सब्सिडी: छोटे, सीमांत, महिला, SC और ST किसानों को 50 प्रतिशत, बाकी किसानों को 40 प्रतिशत, हर मशीन की तय सीमा तक।"
     },
     "eligibility": { "occupations": ["farmer"], "landOwner": true },
     "conditions": [
@@ -65,8 +65,8 @@
     ],
     "documents": ["aadhaar", "photo", "land", "bank", "id", { "en": "Caste certificate (only for SC / ST / OBC)", "ta": "சாதிச் சான்றிதழ் (SC / ST / OBC மட்டும்)", "hi": "जाति प्रमाण पत्र (केवल SC / ST / OBC)" }],
     "howToApply": { "en": "Register as a farmer on agrimachinery.nic.in and apply for the machine; a Common Service Centre can help.", "ta": "agrimachinery.nic.in இல் விவசாயியாகப் பதிவு செய்து இயந்திரத்துக்கு விண்ணப்பியுங்கள்; பொது சேவை மையம் உதவும்.", "hi": "agrimachinery.nic.in पर किसान के रूप में पंजीकरण कर मशीन के लिए आवेदन करें; कॉमन सर्विस सेंटर मदद करेगा।" },
-    "officialPortal": "https://agrimachinery.nic.in", "sourceUrl": "https://www.myscheme.gov.in/schemes/smam",
-    "lastVerified": "2026-12-06", "confidence": "medium", "needsVerification": false, "notes": "Exact subsidy % depends on machine, farmer category and state."
+    "officialPortal": "https://agrimachinery.nic.in", "sourceUrl": "https://agrimachinery.nic.in/Files/Guidelines/smam1819.pdf",
+    "lastVerified": "2026-12-12", "confidence": "medium", "needsVerification": false, "notes": "Checked 2026-12-12 against the SMAM operational guidelines on agrimachinery.nic.in (cost norms table): individual farmers get 50% (SC, ST, small and marginal, women, North-East) or 40% (others), capped per machine. The earlier 50-80% figure was wrong for individuals. A news item reports an October 2026 guideline with the same 50% rate; that newest PDF was not read, so state rates may differ."
   },
   {
     "id": "pm-kusum", "category": "farmers", "level": "central", "state": null,
