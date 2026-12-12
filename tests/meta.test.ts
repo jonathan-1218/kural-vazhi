@@ -31,3 +31,10 @@ const robots = readFileSync("public/robots.txt", "utf8");
 assert.match(robots, /Sitemap: https:\/\/kural-vazhi\.vercel\.app\/sitemap\.xml/);
 assert.match(readFileSync("public/sitemap.xml", "utf8"), /<loc>https:\/\/kural-vazhi\.vercel\.app\/<\/loc>/);
 console.log("meta ok");
+
+// Licence notices must survive regeneration of docs/SCHEMES.md.
+const notice = readFileSync("NOTICE.md", "utf8");
+assert.match(notice, /Yojana Sahayak/); assert.match(notice, /Apache/); assert.match(notice, /OFL|Open Font License/);
+assert.match(readFileSync("docs/SCHEMES.md", "utf8"), /NOTICE\.md/, "SCHEMES.md must link the notice after regeneration");
+assert.match(readFileSync("LICENSE", "utf8"), /NOTICE\.md/);
+assert.ok(existsSync("src/fonts/kv-tamil/OFL.txt"));

@@ -2,12 +2,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { DEMO_FLOW, STRINGS, incomeLabel, langInfo, occupationLabel } from "./lang";
 import { JOB_OPTIONS, jobById } from "./jobs";
 import type { Strings } from "./lang";
-import { explainMisses, matchSchemes } from "./matcher";
+import { evaluate, explainMisses, matchSchemes } from "./matcher";
 import { SCHEMES } from "./schemes";
 import { ServerLLM, answerFromData, dialogTurn, type Facts } from "./dialog";
 import {
   cleanDistrict, cleanName, detectLanguage, turnLanguage, parseAge, parseChoice, parseCommand, parseJob, parseNameAnswer,
-  matchByName, parseDigits, parseIncome, parseMobile, parseLand, parseSkip, parseState, parseYesNo,
+  matchByName, parseTenureAnswer, type Tenure, parseDigits, parseIncome, parseMobile, parseLand, parseSkip, parseState, parseYesNo,
 } from "./parser";
 import { jobSpoken } from "./jobs";
 import { NEEDS, needById, needSpoken, parseNeed } from "./needs";
@@ -21,6 +21,8 @@ import type { Button, FormValues, L3, LangCode, Msg, Phase, Profile, Scheme, Slo
 class Cancelled extends Error {}
 class Stopped extends Error {}
 class GoBack extends Error {}
+/** A spoken correction changed the list: go back and re-rank before reading or choosing anything. */
+class Rerank extends Error {}
 
 const NOISY_LEVEL = 0.05;
 /** How long to keep listening in silence before saying "take your time". */
@@ -31,6 +33,7 @@ const SKIP = "skip" as const;
 const skippable = <T,>(parse: (text: string) => T | undefined) => (text: string): T | typeof SKIP | undefined => (parseSkip(text) ? SKIP : parse(text));
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 /** The first sentence of a scheme's benefit: enough to decide, short enough to follow by ear. The card shows the rest. */
+const listSignature = (p: Profile) => matchSchemes(p).map((x) => x.id).join(",") + "|" + explainMisses(p, 8).map((m) => m.scheme.id).join(",");
 const brief = (t: string) => { const m = t.match(/^.+?[.।](?=\s|$)/u); return m ? m[0] : t; };
 
 interface Input {
@@ -89,6 +92,7 @@ export function useKural() {
   const injectRef = useRef<((t: string) => void) | null>(null);
   const pendingTap = useRef<string | null>(null); // a tap made while the app was still speaking: it cuts the speech short and runs next
   const resultsSpokenRef = useRef(false);
+  const shownRef = useRef<{ eligible: string[]; possible: string[] } | undefined>();
   const formIntroRef = useRef(false);
   const historyRef = useRef<HistoryItem[]>([]);
   const textModeRef = useRef(!speechSupported);
@@ -114,8 +118,25 @@ export function useKural() {
     profileRef.current = p;
     setProfileState(p);
     persist();
+    rederive(p);
   };
-  const mergeProfile = (p: Profile) => setProfile({ ...profileRef.current, ...p });
+  /** One profile, one list: when a fact changes, the recommendations, near misses and the chosen scheme follow at once. */
+  const rederive = (p: Profile) => {
+    if (!resultsSpokenRef.current) return; // nothing has been shown yet
+    let list = matchSchemes(p);
+    if (!list.length && p.need && p.need !== "any") list = matchSchemes(p, 5, true);
+    setSchemes(list);
+    setNearMiss(explainMisses(p).map((m) => ({ id: m.scheme.id, name: m.scheme.name, reason: m.reason })));
+    if (selectedRef.current && !list.some((x) => x.id === selectedRef.current!.id)) {
+      setSelected(undefined); // a scheme that no longer fits leaves the sheet too
+      formIntroRef.current = false;
+    }
+  };
+  const mergeProfile = (p: Profile) => {
+    const base = { ...profileRef.current };
+    if (p.landTenure !== undefined) { delete base.ownedAcres; delete base.leasedAcres; } // a new statement about who holds the land replaces the old one
+    setProfile({ ...base, ...p });
+  };
   const setForm = (f: FormValues) => {
     formRef.current = f;
     setFormState(f);
@@ -323,8 +344,18 @@ export function useKural() {
         if (Object.keys(extra).length) setForm({ ...formRef.current, ...extra });
       }
       const sentence = inp.text.trim().split(/\s+/).length >= 3; // a one-word answer belongs to the question asked, not to other slots
-      const fresh = d.intent === "correction" ? d.facts : !sentence ? {} : Object.fromEntries(Object.entries(d.facts).filter(([k]) => profileRef.current[k as keyof Profile] === undefined));
-      if (Object.keys(fresh).length && opts.asking !== "name") mergeProfile(fresh as Profile);
+      const baseFresh = d.intent === "correction" ? d.facts : !sentence ? {} : Object.fromEntries(Object.entries(d.facts).filter(([k]) => profileRef.current[k as keyof Profile] === undefined));
+      // Who holds the land is an explicit statement: it replaces what was said before, in either direction.
+      const tenureFacts = d.facts.landTenure && (sentence || d.intent === "correction") ? Object.fromEntries((["landTenure", "ownedAcres", "leasedAcres", "landAcres"] as const).filter((k) => d.facts[k] !== undefined).map((k) => [k, d.facts[k]])) : {};
+      const fresh = { ...baseFresh, ...tenureFacts };
+      if (Object.keys(fresh).length && opts.asking !== "name") {
+        const hadSelected = !!selectedRef.current;
+        const before = listSignature(profileRef.current);
+        mergeProfile(fresh as Profile);
+        const changed = before !== listSignature(profileRef.current);
+        // a correction while choosing (or filling a form) re-ranks first; nothing is read as a numbered choice from a stale list
+        if (resultsSpokenRef.current && changed && (opts.asking === "choose" || (hadSelected && !selectedRef.current))) throw new Rerank();
+      }
       const corrected = d.intent === "correction" && Object.keys(fresh).length > 0;
 
       // The engine often has the right words in its 2nd to 5th guess. Try them all and keep the best parse.
@@ -477,6 +508,14 @@ export function useKural() {
       if (!ok) return;
       historyRef.current.push({ kind: "slot", slot });
       mergeProfile({ landAcres: land });
+    } else if (slot === "tenure") {
+      const buttons: Button[] = [
+        { label: S().tOwn, send: "own", kind: "option" }, { label: S().tLease, send: "lease", kind: "option" },
+        { label: S().tBoth, send: "both", kind: "option" }, { label: S().tUnsure, send: "not sure", kind: "option" },
+      ];
+      const r = await ask(tok, () => S().askTenure, { asking: "tenure", parse: (t) => parseTenureAnswer(t) ?? (parseSkip(t) ? ({ landTenure: "unsure" } as Tenure) : undefined), buttons });
+      historyRef.current.push({ kind: "slot", slot });
+      mergeProfile({ ...r, ...(r.ownedAcres !== undefined && r.leasedAcres !== undefined ? { landAcres: r.ownedAcres + r.leasedAcres } : {}) });
     } else if (slot === "state") {
       const buttons: Button[] = [
         { label: S().stateTN, send: "tamil nadu", kind: "option" },
@@ -512,11 +551,32 @@ export function useKural() {
     let list = matchSchemes(profileRef.current);
     const needNote = list.length === 0 && profileRef.current.need && profileRef.current.need !== "any" ? needById(profileRef.current.need) : undefined;
     if (needNote) list = matchSchemes(profileRef.current, 5, true); // nothing for that need: show what else they qualify for
+    const near = explainMisses(profileRef.current);
     setSchemes(list);
-    setNearMiss(explainMisses(profileRef.current).map((m) => ({ id: m.scheme.id, name: m.scheme.name, reason: m.reason })));
+    setNearMiss(near.map((m) => ({ id: m.scheme.id, name: m.scheme.name, reason: m.reason })));
+    const prev = shownRef.current;
+    shownRef.current = { eligible: list.map((x) => x.id), possible: near.map((m) => m.scheme.id) };
     if (!resultsSpokenRef.current) {
       resultsSpokenRef.current = true;
+      const p = profileRef.current;
+      // what changed because of a correction: which scheme dropped out or became uncertain, and why
+      if (prev) {
+        for (const id of [...prev.eligible, ...prev.possible]) {
+          if (list.some((x) => x.id === id)) continue;
+          const sc = SCHEMES.find((x) => x.id === id)!;
+          const ev = evaluate(sc, p);
+          const stillPossible = near.find((m) => m.scheme.id === id);
+          if (stillPossible) await say(tok, S().checkLine(sc.name[ui()], (ev.missing[0] ?? ev.failed[0])?.[ui()] ?? ""));
+          else await say(tok, S().changedLine(sc.name[ui()], (ev.failed[0] ?? ev.missing[0])?.[ui()] ?? ""));
+        }
+        for (const x of list) if (!prev.eligible.includes(x.id)) await say(tok, S().nowAlsoLine(x.name[ui()]));
+      } else if (p.occupation === "farmer") {
+        // first time: say plainly when a land-owner scheme does not fit what they told us
+        const miss = SCHEMES.filter((x) => x.elig.landOwner).map((x) => evaluate(x, p)).find((r) => r.failed.length > 0);
+        if (miss) await say(tok, S().notFitLine(miss.scheme.name[ui()], miss.failed[0][ui()]));
+      }
       if (list.length === 0) {
+        if (near.length) await say(tok, S().checkLine(near[0].scheme.name[ui()], near[0].reason[ui()]));
         await say(tok, S().resultsNone);
         setPhase("done");
         return undefined;
@@ -528,6 +588,7 @@ export function useKural() {
         await say(tok, S().schemeSpoken(i + 1, list[i].name[ui()], brief(list[i].benefit[ui()])));
         if (!pendingTap.current) await sleep(300);
       }
+      if (near.length) await say(tok, S().checkLine(near[0].scheme.name[ui()], near[0].reason[ui()]));
     }
     if (list.length === 0) return undefined;
     if (selectedRef.current) return selectedRef.current;
@@ -616,6 +677,7 @@ export function useKural() {
     if (item.slot === "name") delete p.name;
     else if (item.slot === "age") delete p.age;
     else if (item.slot === "land") delete p.landAcres;
+    else if (item.slot === "tenure") { delete p.landTenure; delete p.ownedAcres; delete p.leasedAcres; }
     else if (item.slot === "income") delete p.income;
     else if (item.slot === "state") delete p.state;
     else {
@@ -648,6 +710,11 @@ export function useKural() {
         } catch (e) {
           if (e instanceof GoBack) {
             undoLast();
+            continue;
+          }
+          if (e instanceof Rerank) { // a correction changed the recommendations: read what changed, then the new list
+            resultsSpokenRef.current = false;
+            formIntroRef.current = false;
             continue;
           }
           throw e;
@@ -823,6 +890,7 @@ export function useKural() {
     const p = { ...profileRef.current };
     if (slot === "age") { delete p.age; delete p.elderly; }
     if (slot === "land") delete p.landAcres;
+    if (slot === "tenure") { delete p.landTenure; delete p.ownedAcres; delete p.leasedAcres; }
     if (slot === "income") delete p.income;
     if (slot === "state") delete p.state;
     if (slot === "occupation") { delete p.occupation; delete p.jobId; delete p.jobText; }

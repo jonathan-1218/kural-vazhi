@@ -19,6 +19,14 @@ const COMM: Record<string, L3> = {
   DNC: L("DNC", "சீர்மரபினர் (DNC)", "विमुक्त जाति"), minority: L("minority", "சிறுபான்மையினர்", "अल्पसंख्यक"),
 };
 
+/** true: the family owns farmland (owned or mixed). false: leased only, or no land. undefined: not known. Acres alone never prove ownership. */
+export function familyOwnsLand(p: Profile): boolean | undefined {
+  if (p.landTenure === "owned" || p.landTenure === "both") return true;
+  if (p.landTenure === "leased" || p.landAcres === 0) return false;
+  if (p.landTenure === "unsure") return undefined;
+  return p.occupation === "farmer" || p.landAcres !== undefined ? undefined : p.occupation ? false : undefined;
+}
+
 function rules(e: Eligibility, s: Scheme, p: Profile): Rule[] {
   const r: Rule[] = [];
   if (e.minAge !== undefined || e.maxAge !== undefined) {
@@ -58,8 +66,11 @@ function rules(e: Eligibility, s: Scheme, p: Profile): Rule[] {
     const lab = jobById(job)?.label;
     r.push({ key: "occupation", ok, fact: lab && { ...lab, en: lab.en.toLowerCase() }, miss: L(`For: ${e.occupations.map((o) => jobById(o)?.label.en ?? o).join(", ")}`, `இவர்களுக்கு: ${e.occupations.map((o) => jobById(o)?.label.ta ?? o).join(", ")}`, `इनके लिए: ${e.occupations.map((o) => jobById(o)?.label.hi ?? o).join(", ")}`) });
   }
-  if (e.landOwner) r.push({ key: "land", ok: p.landAcres === undefined ? (p.occupation === "farmer" ? undefined : p.occupation ? false : undefined) : p.landAcres > 0,
-    fact: L("owns farmland", "சொந்த நிலம் உள்ளவர்", "खेती की ज़मीन वाले"), miss: L("For farmers who own land", "சொந்த நிலம் உள்ள விவசாயிகளுக்கு", "ज़मीन वाले किसानों के लिए") });
+  if (e.landOwner) r.push({ key: "land", ok: familyOwnsLand(p),
+    fact: L("family owns farmland", "குடும்பத்துக்குச் சொந்த நிலம் உள்ளது", "परिवार के नाम खेती की ज़मीन है"),
+    miss: p.landTenure === "leased" || p.landAcres === 0
+      ? L("Needs farmland owned by the family (in your, your spouse's or minor children's name); leased land alone does not count", "குடும்பத்துக்குச் சொந்த நிலம் வேண்டும் (உங்கள், துணைவர் அல்லது மைனர் குழந்தைகள் பெயரில்); குத்தகை நிலம் மட்டும் போதாது", "परिवार की अपनी ज़मीन चाहिए (आपके, जीवनसाथी या नाबालिग बच्चों के नाम); सिर्फ़ पट्टे की ज़मीन काफ़ी नहीं")
+      : L("Check whether the family owns the farmland (whose name is on the land record)", "நிலம் குடும்பத்துக்குச் சொந்தமா என்று பார்க்க வேண்டும் (நில ஆவணத்தில் யார் பெயர்)", "जाँचना है कि ज़मीन परिवार की अपनी है या नहीं (ज़मीन के काग़ज़ में किसका नाम)") });
   if (e.community) r.push({ key: "community", ok: p.community === undefined ? undefined : e.community.includes(p.community),
     fact: p.community ? COMM[p.community] : undefined,
     miss: L(`For ${e.community.map((c) => COMM[c]?.en ?? c).join(", ")} communities`, `${e.community.map((c) => COMM[c]?.ta ?? c).join(", ")} சமூகத்தினருக்கு`, `${e.community.map((c) => COMM[c]?.hi ?? c).join(", ")} समुदाय के लिए`) });
@@ -89,7 +100,7 @@ export function evaluate(s: Scheme, p: Profile): Result {
   const passed = rs.filter((x) => x.ok === true && x.fact);
   const nearAge = failed.length === 1 && ["age", "oldAge"].includes(failed[0].key) && p.age !== undefined && Math.min(Math.abs(p.age - (s.elig.minAge ?? -99)), Math.abs(p.age - (s.elig.maxAge ?? 999))) <= 5;
   const nearIncome = failed.length === 1 && failed[0].key === "income";
-  const askable = missing.every((x) => !TARGET.has(x.key) || x.key === "oldAge" || x.key === "community");
+  const askable = missing.every((x) => !TARGET.has(x.key) || x.key === "oldAge" || x.key === "community" || (x.key === "land" && p.occupation === "farmer"));
   const status: Status = failed.length === 0 && missing.length === 0 ? "eligible"
     : askable && (failed.length === 0 || nearAge || nearIncome) ? "almost" : "no";
   return { scheme: s, status, reasons: passed.map((x) => x.fact!), missing: missing.map((x) => x.miss!), failed: failed.map((x) => x.miss!),

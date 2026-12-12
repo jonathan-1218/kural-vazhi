@@ -383,6 +383,73 @@ export function parseIncome(text: string, inSentence = false): Profile["income"]
   return undefined;
 }
 
+// ---- land tenure: does the family OWN farmland, lease it, both, or is it not known? (PM-KISAN needs owned land) ----
+const OWN_W = ["சொந்த", "sontha", "sondha", "sontham", "sondham", "own", "अपनी", "अपना", "अपने", "मालिक", "malik", "apni", "apna", "பட்டா", "patta"];
+const LEASE_W = ["குத்தகை", "kuthagai", "kuthakai", "kuththagai", "kuthgai", "lease", "rent", "tenant", "kiraye", "kiraya", "किराए", "किराये", "किराया", "पट्टे", "पट्टा", "batai", "बटाई", "sharecrop"];
+const BOTH_W = ["both", "இரண்டும்", "irandum", "rendum", "ரெண்டும்", "दोनों", "donon", "dono"];
+const NEG_TENURE = [...NEG_WORD, "dont", "doesnt", "didnt", "dont't", "never", "nothing", "zero", "illaama", "இல்லாத", "bina", "बिना", "naa", "இல்லாம"];
+const ANOTHER = ["another", "other", "இன்னொரு", "இன்னொன்று", "மற்றொரு", "dusra", "dusri", "दूसरा", "दूसरी", "ek aur", "एक और"];
+const UNSURE_RE = /not sure|don'?t know|do not know|no idea|unsure|not certain|theriyaadhu|theriyadhu|theriyala|theriyaathu|தெரியாது|தெரியல|தெரியவில்லை|पता नहीं|पता नही|nahi pata|maloom nahi/;
+const RECORD_RE = /whose name|record|patta|பட்டா|பெயரில்|யார் பெயர்|name is on|किसके नाम|नाम पर|नाम है/;
+const hasW = (t: string, list: string[]) => list.some((w) => t.startsWith(w));
+
+export interface Tenure { landTenure?: "owned" | "leased" | "both" | "unsure"; ownedAcres?: number; leasedAcres?: number }
+
+/**
+ * Who holds the land: "we rent two acres", "சொந்தமா ஒரு ஏக்கர், இன்னொரு ஏக்கர் குத்தகை", "no land of our own".
+ * Owning and leasing are compatible (both). `answering` is true when the person is answering the ownership question,
+ * so a bare "I don't know" means "not sure whose land it is".
+ */
+export function parseTenure(text: string, answering = false): Tenure {
+  const toks = tokenize(text);
+  const str = normalize(text);
+  const negated = (j: number) => toks.slice(Math.max(0, j - 5), j).concat(toks.slice(j + 1, j + 4)).some((t) => NEG_TENURE.includes(t));
+  const own: number[] = [], lease: number[] = [];
+  let ownNeg = false;
+  toks.forEach((t, j) => {
+    if (hasW(t, LEASE_W) && !hasW(t, OWN_W)) { if (!negated(j)) lease.push(j); }
+    else if (hasW(t, OWN_W)) { if (negated(j)) ownNeg = true; else own.push(j); }
+  });
+  const both = answering && toks.some((t) => hasW(t, BOTH_W));
+  const out: Tenure = {};
+  if ((own.length && lease.length) || both) out.landTenure = "both";
+  else if (own.length) out.landTenure = "owned";
+  else if (lease.length || ownNeg) out.landTenure = "leased";
+  else if (UNSURE_RE.test(str) && (answering || RECORD_RE.test(str))) out.landTenure = "unsure";
+  if (!own.length && !lease.length) return out;
+  // acres for each kind: the nearest tenure word to every "<n> acres" (either order), or a number right after the word
+  const owned: number[] = [], leased: number[] = [];
+  const near = (i: number) => { let best: { k: "o" | "l"; d: number } | undefined; for (const [k, ws] of [["o", own], ["l", lease]] as const) for (const w of ws) { const d = Math.abs(w - i); if (d <= 4 && (!best || d < best.d || (d === best.d && w > i))) best = { k, d }; } return best?.k; };
+  const used = new Set<number>();
+  const take = (i: number, k: "o" | "l") => {
+    const prev = toks[i - 1];
+    const n = prev !== undefined && ANOTHER.includes(prev) ? 1 : numberBefore(toks, i);
+    if (n === undefined) return;
+    (k === "o" ? owned : leased).push(n);
+    used.add(i);
+  };
+  // 1) "owns one acre": the acre that follows a tenure word directly belongs to it
+  for (const [ws, k] of [[own, "o"], [lease, "l"]] as const) for (const w of ws) {
+    const a = [w + 1, w + 2, w + 3].find((i) => toks[i] !== undefined && startsAny(toks[i], ACRE));
+    if (a !== undefined && !used.has(a)) take(a, k);
+  }
+  // 2) "one acre on lease": the nearest tenure word to what is left
+  toks.forEach((t, i) => { if (startsAny(t, ACRE) && !used.has(i)) { const k = near(i); if (k) take(i, k); } });
+  for (const [ws, bucket] of [[own, owned], [lease, leased]] as const) for (const w of ws) {
+    if (bucket.length) continue;
+    const nx = toks[w + 1];
+    const n = nx !== undefined && ANOTHER.includes(nx) ? 1 : numberFromTokens(toks.slice(w + 1, w + 3));
+    if (n !== undefined && !toks.slice(w + 1, w + 4).some((t) => startsAny(t, ACRE))) bucket.push(n);
+  }
+  if (owned.length) out.ownedAcres = owned.reduce((a, b) => a + b, 0);
+  if (leased.length) out.leasedAcres = leased.reduce((a, b) => a + b, 0);
+  return out;
+}
+
+/** The answer to "do you own it, lease it, or both?": undefined when it says none of these. */
+export const parseTenureAnswer = (text: string): Tenure | undefined => { const t = parseTenure(text, true); return t.landTenure ? t : undefined; };
+
+
 /**
  * Extract everything we can from one spoken sentence.
  * Example: "எனக்கு 2 ஏக்கர் நிலம் இருக்கு, பொண்ணு 10th படிக்கிறா, வருமானம் கம்மி"
@@ -393,10 +460,15 @@ export function parseProfile(text: string): Profile {
   const str = normalize(text);
   const p: Profile = {};
 
-  const land = findLand(toks);
+  let land = findLand(toks);
+  const ten = parseTenure(text);
+  if (land === 0 && ten.landTenure) land = undefined; // "no land of our own" says who holds it, not that nothing is farmed
   if (land !== undefined) p.landAcres = land;
+  Object.assign(p, ten);
+  if (ten.ownedAcres !== undefined && ten.leasedAcres !== undefined) p.landAcres = ten.ownedAcres + ten.leasedAcres; // "one owned, one leased" is two acres in all
+  else if (p.landAcres === undefined && (ten.ownedAcres ?? ten.leasedAcres) !== undefined) p.landAcres = ten.ownedAcres ?? ten.leasedAcres;
 
-  if (anyToken(toks, FARMER) || (land !== undefined && land > 0)) p.occupation = "farmer";
+  if (anyToken(toks, FARMER) || (p.landAcres !== undefined && p.landAcres > 0)) p.occupation = "farmer";
   else if (anyToken(toks, WORKER)) p.occupation = "worker";
 
   const age = findAge(toks);

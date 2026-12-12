@@ -132,7 +132,7 @@ test("free text cleaning", () => {
 });
 
 test("matcher: demo farmer sees farmer schemes and the child's scholarship, nothing invented", () => {
-  const ids = matchSchemes({ occupation: "farmer", landAcres: 2, income: "low", studentChild: true, girlChild: true, childClass: 10 }, 8).map((s) => s.id);
+  const ids = matchSchemes({ occupation: "farmer", landAcres: 2, landTenure: "owned", income: "low", studentChild: true, girlChild: true, childClass: 10 }, 8).map((s) => s.id);
   assert.equal(ids[0], "pm-kisan");
   for (const id of ["pmfby", "kcc", "nmmss"]) assert.ok(ids.includes(id), id + " in " + ids.join());
   assert.ok(!ids.some((id) => SCHEMES.find((s) => s.id === id)!.state), "no Tamil Nadu scheme without the state");

@@ -70,8 +70,10 @@ await test("rules: varied phrasing of the same fact", () => {
 });
 
 await test("no repeated questions: answered facts and skipped slots are not asked again", () => {
-  assert.equal(nextSlot({ name: "A", need: "any", age: 40, occupation: "farmer", landAcres: 2 }), "income");
-  assert.equal(nextSlot({ name: "A", need: "any", age: 40, occupation: "farmer", landAcres: 2, income: "low", state: "TN" }), undefined);
+  assert.equal(nextSlot({ name: "A", need: "any", age: 40, occupation: "farmer", landAcres: 2 }), "tenure");
+  assert.equal(nextSlot({ name: "A", need: "any", age: 40, occupation: "farmer", landAcres: 2, landTenure: "owned" }), "income");
+  assert.equal(nextSlot({ name: "A", need: "any", age: 40, occupation: "farmer", landAcres: 2, landTenure: "owned", income: "low", state: "TN" }), undefined);
+  assert.equal(nextSlot({ name: "A", need: "any", age: 40, occupation: "worker", income: "low", state: "TN" }), undefined); // a non-farmer is never asked who holds land
 });
 
 await test("grounding: unknown scheme names and numbers are rejected, replies trimmed to two sentences", () => {

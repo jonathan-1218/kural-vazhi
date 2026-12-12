@@ -1,12 +1,13 @@
+import { aiAllowed } from "../consent";
 import { INTENTS, type Facts, type LLMClient, type TurnRequest, type TurnResponse } from "./types";
 
 const FACT_TYPES: Record<keyof Facts, string> = {
-  name: "string", age: "number", occupation: "string", jobId: "string", landAcres: "number", income: "string", incomeAmount: "number",
+  name: "string", age: "number", occupation: "string", jobId: "string", landAcres: "number", landTenure: "string", ownedAcres: "number", leasedAcres: "number", income: "string", incomeAmount: "number",
   widow: "boolean", elderly: "boolean", studentChild: "boolean", childClass: "number", girlChild: "boolean", state: "string",
   gender: "string", disability: "boolean", disabilityPercent: "number", pregnant: "boolean", community: "string",
 };
 const ENUMS: Partial<Record<keyof Facts, string[]>> = {
-  occupation: ["farmer", "worker", "other"], income: ["low", "medium", "high"], state: ["TN", "other"],
+  landTenure: ["owned", "leased", "both", "unsure"], occupation: ["farmer", "worker", "other"], income: ["low", "medium", "high"], state: ["TN", "other"],
   gender: ["female", "male", "transgender"], community: ["BC", "MBC", "DNC", "SC", "ST", "minority", "general"],
 };
 
@@ -38,18 +39,21 @@ export function validateTurn(raw: unknown, req: TurnRequest): TurnResponse | und
   };
 }
 
+/** What leaves the phone: the words, the language, what was asked, the scheme names, and the facts already given. Never the person\'s name. */
+const minimal = (req: TurnRequest): TurnRequest => { const { name: _name, ...facts } = req.facts; return { ...req, facts }; };
+
 /**
- * Calls the optional server route. No key on the server = 501 = this client switches itself off for the session.
+ * Calls the optional server route, only after the person has switched the AI helper on. No key on the server = 501 = this client switches itself off for the session.
  * Short timeout and one retry; any failure returns undefined and the rules take over.
  */
 export class ServerLLM implements LLMClient {
   private off = false;
   constructor(private url = "/api/turn", private timeoutMs = 4500) {}
   async turn(req: TurnRequest): Promise<TurnResponse | undefined> {
-    if (this.off || (typeof navigator !== "undefined" && navigator.onLine === false)) return undefined;
+    if (this.off || !aiAllowed() || (typeof navigator !== "undefined" && navigator.onLine === false)) return undefined;
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
-        const res = await fetch(this.url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(req), signal: AbortSignal.timeout(this.timeoutMs) });
+        const res = await fetch(this.url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(minimal(req)), signal: AbortSignal.timeout(this.timeoutMs) });
         if (res.status === 501 || res.status === 404) { this.off = true; return undefined; }
         if (!res.ok) continue;
         const v = validateTurn(await res.json(), req);

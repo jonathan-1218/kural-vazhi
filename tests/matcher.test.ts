@@ -67,9 +67,13 @@ const ROWS: Row[] = [
   ["generic worker matches worker scheme", { occupations: ["worker", "construction"] }, { occupation: "worker" }, "eligible"],
   ["generic worker not in construction-only", { occupations: ["construction"] }, { occupation: "worker" }, "no"],
   ["specific job matches", { occupations: ["tailor"] }, { jobId: "tailor" }, "eligible"],
-  ["land owner with acres", { landOwner: true }, { landAcres: 2 }, "eligible"],
+  ["land owner: family owns the acres", { landOwner: true }, { occupation: "farmer", landAcres: 2, landTenure: "owned" }, "eligible"],
+  ["land owner: owned and leased together still qualifies", { landOwner: true }, { occupation: "farmer", landAcres: 2, landTenure: "both", ownedAcres: 1, leasedAcres: 1 }, "eligible"],
+  ["land owner: tenant-only fails, whatever the acres", { landOwner: true }, { occupation: "farmer", landAcres: 2, landTenure: "leased", leasedAcres: 2 }, "no"],
+  ["land owner: acres alone are no evidence of ownership", { landOwner: true }, { occupation: "farmer", landAcres: 2 }, "almost"],
+  ["land owner: 'not sure whose name' stays uncertain", { landOwner: true }, { occupation: "farmer", landAcres: 2, landTenure: "unsure" }, "almost"],
   ["zero acres fails", { landOwner: true }, { landAcres: 0 }, "no"],
-  ["farmer, acres unknown", { landOwner: true }, { occupation: "farmer" }, "no"],
+  ["farmer, land and holding unknown: a possible match, to check", { landOwner: true }, { occupation: "farmer" }, "almost"],
   ["non-farmer, acres unknown, fails", { landOwner: true }, { occupation: "worker" }, "no"],
   ["nothing known, land unknown", { landOwner: true }, {}, "no"],
   ["community match", { community: ["SC", "ST"] }, { community: "SC" }, "eligible"],
@@ -112,7 +116,7 @@ test("evaluate: an unknown occupation code is shown as is", () => {
 });
 
 // ranking, relevance, caps
-const farmer: Profile = { occupation: "farmer", landAcres: 2, age: 40, income: "low", state: "TN" };
+const farmer: Profile = { occupation: "farmer", landAcres: 2, landTenure: "owned", age: 40, income: "low", state: "TN" };
 const ids = (xs: Scheme[]) => xs.map((s) => s.id);
 
 test("matchSchemes: farmer gets pm-kisan, capped at 5", () => {

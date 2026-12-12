@@ -2,8 +2,8 @@
  {
   "lastVerified": "2026-12-06",
   "confidence": "high",
-  "needsVerification": false,
-  "notes": "",
+  "needsVerification": true,
+  "notes": "Amount conflict, unresolved: our record and myScheme say 1,000 rupees a month, but the Tamil Nadu CRA scheme table (cra.tn.gov.in/about_schemes_t.php) was reported to list 1,200. The CRA page could not be re-fetched on 2026-12-12, so confirm the current amount at the taluk office before quoting it.",
   "level": "state",
   "state": "TN",
   "category": "disability",
@@ -46,8 +46,8 @@
  {
   "lastVerified": "2026-12-06",
   "confidence": "high",
-  "needsVerification": false,
-  "notes": "",
+  "needsVerification": true,
+  "notes": "Amount conflict, unresolved: our record and myScheme say 1,000 rupees a month, but the Tamil Nadu CRA scheme table (cra.tn.gov.in/about_schemes_t.php) was reported to list 1,200. The CRA page could not be re-fetched on 2026-12-12, so confirm the current amount at the taluk office before quoting it.",
   "level": "state",
   "state": "TN",
   "category": "disability",

@@ -7,12 +7,13 @@ const filled = (p: Profile, s: Slot): boolean => {
   if (s === "age") return p.age !== undefined;
   if (s === "occupation") return !!p.occupation;
   if (s === "land") return p.landAcres !== undefined;
+  if (s === "tenure") return p.landTenure !== undefined;
   if (s === "income") return p.income !== undefined;
   return p.state !== undefined;
 };
 
 /** Questions in the order they are asked. Land is only asked of farmers. */
-const slotsFor = (p: Profile): Slot[] => ["name", "need", "age", "occupation", ...(p.occupation === "farmer" ? (["land"] as Slot[]) : []), "income", "state"];
+const slotsFor = (p: Profile): Slot[] => ["name", "need", "age", "occupation", ...(p.occupation === "farmer" ? (p.landAcres === 0 ? (["land"] as Slot[]) : (["land", "tenure"] as Slot[])) : []), "income", "state"];
 
 /** What to ask next. Anything the person already said (in any order), or skipped, is not asked again. */
 export const nextSlot = (p: Profile): Slot | undefined => slotsFor(p).find((s) => !filled(p, s));
@@ -29,4 +30,4 @@ export function interviewSteps(p: Profile): { n: number; total: string } {
 }
 
 /** Questions the person may skip: nothing in the matching depends on them being answered. */
-export const OPTIONAL: Slot[] = ["need", "land", "income", "state"];
+export const OPTIONAL: Slot[] = ["need", "land", "tenure", "income", "state"];

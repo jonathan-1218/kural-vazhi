@@ -20,21 +20,22 @@ test("skip is understood in three languages, and never inside a long sentence", 
 test("a skipped question is not asked again, and the interview moves on", () => {
   const p = { name: "A", need: "any", age: 40, occupation: "farmer" as const };
   assert.equal(nextSlot(p), "land");
-  assert.equal(nextSlot({ ...p, skipped: ["land"] }), "income");
-  assert.equal(nextSlot({ ...p, skipped: ["land", "income", "state"] }), undefined);
+  assert.equal(nextSlot({ ...p, skipped: ["land"] }), "tenure"); // who holds the land is still worth one question
+  assert.equal(nextSlot({ ...p, skipped: ["land", "tenure"] }), "income");
+  assert.equal(nextSlot({ ...p, skipped: ["land", "tenure", "income", "state"] }), undefined);
 });
 
 test("step count comes from what is still needed", () => {
   assert.deepEqual(interviewSteps({}), { n: 1, total: "6–7" }); // work unknown: land may or may not be asked
   assert.deepEqual(interviewSteps({ name: "A", need: "any", age: 30, occupation: "worker" }), { n: 5, total: "6" });
-  assert.deepEqual(interviewSteps({ name: "A", need: "any", age: 30, occupation: "farmer" }), { n: 5, total: "7" });
-  assert.deepEqual(interviewSteps({ name: "A", need: "any", age: 30, occupation: "farmer", skipped: ["land"] }), { n: 6, total: "7" });
+  assert.deepEqual(interviewSteps({ name: "A", need: "any", age: 30, occupation: "farmer" }), { n: 5, total: "8" });
+  assert.deepEqual(interviewSteps({ name: "A", need: "any", age: 30, occupation: "farmer", skipped: ["land"] }), { n: 6, total: "8" });
   assert.deepEqual(interviewSteps({ name: "A", need: "any", age: 30, occupation: "worker", income: "low", state: "TN" }), { n: 6, total: "6" });
 });
 
 test("why-you-match uses only facts the person gave", () => {
-  const farmer = { occupation: "farmer" as const, income: "low" as const, landAcres: 2 };
-  assert.equal(whyMatch(scheme("pm-kisan"), farmer, "en", "Because"), "Because: farmer, owns farmland");
+  const farmer = { occupation: "farmer" as const, income: "low" as const, landAcres: 2, landTenure: "owned" as const };
+  assert.equal(whyMatch(scheme("pm-kisan"), farmer, "en", "Because"), "Because: farmer, family owns farmland");
   assert.equal(whyMatch(scheme("pm-kisan"), {}, "en", "Because"), undefined, "no facts, no reason");
   assert.equal(whyMatch(scheme("apy"), { age: 34 }, "en", "Because"), "Because: age 34 (18 to 40)");
   assert.equal(whyMatch(scheme("apy"), { income: "low" }, "en", "Because"), undefined, "age is not invented");
@@ -62,7 +63,7 @@ test("what they are looking for: spoken in three languages, and results only sho
   assert.equal(parseNeed("blah"), undefined);
   assert.equal(parseNeed("number three"), "health");
   assert.equal(parseNeed("5"), "education");
-  const farmer = { name: "A", age: 50, occupation: "farmer" as const, landAcres: 2, income: "low" as const, state: "other" as const };
+  const farmer = { name: "A", age: 50, occupation: "farmer" as const, landAcres: 2, landTenure: "owned" as const, income: "low" as const, state: "other" as const };
   const farm = matchSchemes({ ...farmer, need: "farm" }, 99);
   assert.ok(farm.some((x) => x.id === "pm-kisan") && farm.every((x) => x.category === "farmers" || ["tn-pcard-animal-husbandry", "pmmsy"].includes(x.id)), farm.map((x) => x.id).join());
   assert.ok(matchSchemes({ ...farmer, need: "any" }, 99).length >= farm.length);
