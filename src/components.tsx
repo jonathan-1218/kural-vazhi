@@ -80,7 +80,7 @@ export const Stage = ({ caption, phase, interim, heard, row, onMic, micLabel, st
       <section className="stage row">
         <Mic phase={phase} small onPress={onMic} label={micLabel} />
         <div className="grow">
-          <p className="caption" aria-live="polite">{caption}</p>
+          <p className="caption" key={caption} aria-live="polite">{caption}</p>
           <Status phase={phase} label={statusLabel} retry={retry} />
           {heardLine}
           {extras}

@@ -74,6 +74,8 @@ export function useKural() {
   const [buttons, setButtons] = useState<Button[]>([]);
   const [buttonsOnly, setButtonsOnly] = useState(false);
   const [notice, setNotice] = useState("");
+  const ackNext = useRef(false);
+  const ackIdx = useRef(0);
   const [noticeRetry, setNoticeRetry] = useState(false); // the notice is about voice: offer a Try again button
   const [log, setLog] = useState<Msg[]>([]);
   const [textMode, setTextModeState] = useState(!speechSupported);
@@ -249,9 +251,13 @@ export function useKural() {
     const canProbe = () => langInfo(langRef.current).core && !profileRef.current.name; // only while the language is still being found; once the name is in, the conversation stays in its language
     const probeOrder = (): LangCode[] => { const cur = langRef.current; return [cur, ...(["ta", "hi", "en"] as LangCode[]).filter((c) => c !== cur && !(cur === "hinglish" && c === "en"))]; };
     let needPrompt = true;
+    let lead: string | undefined;
     let askedAt = Date.now();
     for (;;) {
-      if (needPrompt) { await say(tok, getPrompt(), opts.spoken?.()); askedAt = Date.now(); }
+      if (needPrompt) {
+        if (lead === undefined) { lead = ackNext.current ? S().acks[ackIdx.current++ % S().acks.length] + " " : ""; ackNext.current = false; } // a short thank-you before the question; a repeat says exactly the same words
+        await say(tok, lead + getPrompt(), opts.spoken ? lead + opts.spoken() : undefined); askedAt = Date.now();
+      }
       needPrompt = false;
       setButtons(opts.buttons ?? []);
 
@@ -406,6 +412,7 @@ export function useKural() {
       }
       setButtons([]);
       setButtonsOnly(false);
+      ackNext.current = true;
       return value;
     }
   }
