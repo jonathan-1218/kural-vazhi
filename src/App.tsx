@@ -326,7 +326,7 @@ export default function App() {
 
         {!started && stage === "lang" && (
           <>
-            <p className="lang-note">{S.chooseLanguage}</p>
+            <p className="lang-note"><span lang="ta">உங்கள் மொழியைத் தேர்ந்தெடுங்கள்</span><span lang="hi">अपनी भाषा चुनें</span><span lang="en">Choose your language</span></p>
             <section className="langs" aria-label={S.chooseLanguage}>
               {coreLangs.map((l) => (
                 <button key={l.code} className={l.code === k.lang ? "sel" : ""} lang={l.speech.slice(0, 2)} onClick={() => pick(l.code as LangCode)}>

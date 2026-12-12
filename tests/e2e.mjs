@@ -347,8 +347,9 @@ await run("work: 'teacher' is recognised without any retry, and the options are 
   await toWork(page);
   await waitReady(page);
   const ask = await page.textContent(".caption");
-  for (const word of ["farmer", "worker", "shop", "teacher", "homemaker", "student", "retired", "something else"]) assert.match(ask, new RegExp(word, "i"), `the question lists ${word}`);
-  assert.ok((await page.$$(".buttons button")).length >= 8, "the options are also buttons");
+  assert.ok(ask.length < 60, `on screen the question stays short: "${ask}"`); // the voice reads every option (jobSpoken, unit-tested)
+  const labels = (await page.$$eval(".buttons button", (b) => b.map((x) => x.textContent))).join(" ");
+  for (const word of ["farmer", "worker", "shop", "teacher", "homemaker", "student", "retired", "other"]) assert.match(labels, new RegExp(word, "i"), `a button for ${word}`);
   await send(page, "I am a teacher");
   await page.waitForFunction(() => /Teacher/.test(document.querySelector(".chips")?.textContent || ""), null, { timeout: 30000 });
   await waitReady(page);
