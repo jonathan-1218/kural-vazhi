@@ -1,0 +1,24 @@
+import type { UiLang } from "../types";
+
+type L3 = Record<UiLang, string>;
+/**
+ * Side questions people ask a helper, answered without a key from fixed, checked sentences (Tamil and Hindi are draft copy
+ * for native review). Each needs a question shape or an unmistakable keyword, so an ordinary answer never triggers one.
+ */
+const FAQ: Array<{ re: RegExp; needsQuestion: boolean; a: L3 }> = [
+  { re: /\botp\b|ஓடிபி|ओटीपी|aadhaa?r\s*(number|no|num)|ஆதார்\s*(எண்|நம்பர்)|आधार\s*(नंबर|संख्या)|bank\s*(details|account number|password)|pin\s*number|வங்கி\s*(கணக்கு எண்|பாஸ்வேர்ட்)|बैंक\s*(खाता|डिटेल)/i, needsQuestion: false,
+    a: { en: "I never ask for an Aadhaar number, an OTP or bank details. Please do not share them with anyone who calls you.", ta: "நான் ஆதார் எண், OTP, வங்கி விவரம் எதையும் கேட்க மாட்டேன். போனில் கேட்பவர்களிடம் அவற்றைச் சொல்லாதீர்கள்.", hi: "मैं कभी आधार नंबर, OTP या बैंक की जानकारी नहीं माँगता। फ़ोन पर माँगने वाले किसी को भी ये न बताएँ।" } },
+  { re: /who are you|what are you|your name|நீங்க(ள்)? யாரு?|நீ யாரு|நீங்கள் யார்|nee yaaru|neenga yaaru|आप कौन|तुम कौन|aap kaun/i, needsQuestion: false,
+    a: { en: "I am Kural Vazhi. I help you find government schemes and prepare a sheet to take to the office. I never apply for you.", ta: "நான் குரல் வழி. உங்களுக்கு ஏற்ற அரசுத் திட்டங்களைக் கண்டுபிடித்து, அலுவலகத்துக்குக் கொண்டு செல்ல ஒரு தாள் தயார் செய்வேன். நானே விண்ணப்பிக்க மாட்டேன்.", hi: "मैं कुरल वाझी हूँ। मैं सरकारी योजनाएँ ढूँढने और दफ़्तर ले जाने के लिए एक शीट बनाने में मदद करता हूँ। मैं खुद आवेदन नहीं करता।" } },
+  { re: /\b(apply|submit)\b.*\b(for me|on my behalf)\b|நீங்களே விண்ணப்ப|நீங்களே அப்ளை|apply panni|अप्लाई कर दो|आवेदन कर दो|आप ही आवेदन/i, needsQuestion: false,
+    a: { en: "I do not submit applications. I prepare a sheet with the documents and the office, so the application is in your hands.", ta: "நான் விண்ணப்பம் அனுப்ப மாட்டேன். ஆவணங்களும் அலுவலகமும் உள்ள ஒரு தாள் தருவேன்; விண்ணப்பம் உங்கள் கையில்.", hi: "मैं आवेदन जमा नहीं करता। दस्तावेज़ों और दफ़्तर वाली एक शीट बना देता हूँ, आवेदन आपके हाथ में रहता है।" } },
+  { re: /\b(free|cost|charge|fee|pay)\b|இலவச|காசு|கட்டணம்|பணம் கட்ட|फ्री|मुफ़्त|मुफ्त|पैसा लगेगा|फीस|शुल्क/i, needsQuestion: true,
+    a: { en: "Using Kural Vazhi is free. Most scheme applications are free too, but some e-Sevai services charge a small fee, so ask for a receipt.", ta: "குரல் வழியைப் பயன்படுத்த கட்டணம் இல்லை. பெரும்பாலான திட்ட விண்ணப்பங்களும் இலவசம்; சில இ-சேவை சேவைகளுக்குச் சிறு கட்டணம் உண்டு, ரசீது கேளுங்கள்.", hi: "कुरल वाझी इस्तेमाल करना मुफ़्त है। ज़्यादातर योजना आवेदन भी मुफ़्त हैं, पर कुछ ई-सेवा केंद्र थोड़ी फ़ीस लेते हैं, रसीद ज़रूर लें।" } },
+  { re: /\bgovernment\b.*\b(app|service|site)\b|\bofficial\b|அரசு (செயலி|ஆப்|சேவை)|அரசாங்க|सरकारी (ऐप|सेवा)|sarkari app/i, needsQuestion: true,
+    a: { en: "No, I am not a government service. I use official information, and the office always has the final word.", ta: "இல்லை, இது அரசுச் சேவை அல்ல. அரசுத் தகவல்களைப் பயன்படுத்துகிறேன்; இறுதி முடிவு அலுவலகத்திடம்.", hi: "नहीं, मैं सरकारी सेवा नहीं हूँ। मैं आधिकारिक जानकारी इस्तेमाल करता हूँ, आख़िरी फ़ैसला दफ़्तर का होता है।" } },
+];
+
+export function faqReply(text: string, ui: UiLang, isQuestion: boolean): string | undefined {
+  for (const f of FAQ) if (f.re.test(text) && (isQuestion || !f.needsQuestion)) return f.a[ui];
+  return undefined;
+}

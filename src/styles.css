@@ -496,3 +496,27 @@ button.big.yes,button.big.no,.buttons>button.big.option{clip-path:none;padding-r
   .status{transition:background-color .3s ease,color .3s ease}
   .logo{animation:kv-logo .7s var(--ease) both}
 }
+
+/* vector K/V mark (header, legal footer): white tile, ink #171717, the fold under the K arm keeps its gradient */
+.logo{display:grid;place-items:center;background:#fff;flex:none}
+.logo .mark{width:84%;height:auto;display:block;overflow:visible}
+.logo .mark path:not(.m-fold){fill:#171717}
+.legal-foot .logo{padding:0}
+
+/* Motion, final pass: one easing for everything, and the header mark draws itself the way the splash does,
+   so the hand-off from the entry screen to the app reads as one continuous logo. */
+@media (prefers-reduced-motion:no-preference){
+  .dock>*,.sheet .paper,.notice,.field,.heard,.interim{animation-timing-function:var(--ease)}
+  .logo{animation:none}
+  .logo .mark path{transform-box:fill-box;animation:kv-in .6s var(--ease) both}
+  .logo .mark .m-stem{animation-name:kv-stem}
+  .logo .mark .m-arm{animation-name:kv-arm;animation-delay:.12s}
+  .logo .mark .m-v{animation-name:kv-v;animation-delay:.28s}
+  .logo .mark .m-acc{animation-name:kv-acc;animation-delay:.42s}
+  .logo .mark .m-fold{animation:kv-fade .4s .55s ease both}
+  @keyframes kv-stem{0%{clip-path:inset(0 0 100% 0)}100%{clip-path:inset(0)}}
+  @keyframes kv-arm{0%{clip-path:inset(100% 100% 0 0)}100%{clip-path:inset(0)}}
+  @keyframes kv-v{0%{clip-path:inset(0 100% 0 0)}100%{clip-path:inset(0)}}
+  @keyframes kv-acc{0%{opacity:0;transform:translate(-30%,34%)}100%{opacity:1;transform:none}}
+  @keyframes kv-in{0%{opacity:0}100%{opacity:1}}
+}

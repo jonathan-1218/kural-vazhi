@@ -1,7 +1,8 @@
 import { matchByName, parseChoice, parseCommand, parseMobile, parseProfile, parseSkip, tokenize } from "../parser";
 import type { Facts, TurnRequest, TurnResponse } from "./types";
+import { faqReply } from "./faq";
 
-const QUESTION = /\?|^(what|how|where|when|which|who|why|can|is|does|do)\b|என்ன|எப்படி|எங்கே|எவ்வளவு|யார்|ஏன்|enna|eppadi|evlo|क्या|कैसे|कहाँ|कितना|कितने|कौन|क्यों|kya|kaise|kitna/i;
+const QUESTION = /\?|^(what|how|where|when|which|who|why|can|is|does|do)\b|என்ன|எப்படி|எங்கே|எவ்வளவு|யார்|ஏன்|enna|eppadi|evlo|क्या|कैसे|कहाँ|कितना|कितने|कौन|क्यों|kya|kaise|kitna|சொல்லுங்க|சொல்லு|பத்தி|பற்றி|sollunga|pathi|patthi|बताइए|बताओ|बताएं|बारे में|batao|bataiye|tell me|explain|what about/i;
 const CORRECTION = /^(no|nope|wait|sorry|actually|correction|not)\b|^(இல்ல|இல்லை|illa|தப்பு|மன்னிக்க)|^(नहीं|नही|गलत|ग़लत|nahi)|\b(i mean|i meant|actually|correction)\b|திருத்தம்|thiruttham|thirutham|सुधार/i;
 
 /** Deterministic turn: the same shape the model returns, so the app works the same with or without a key. */
@@ -27,5 +28,6 @@ export function ruleTurn(req: TurnRequest): TurnResponse {
   const facts = parseProfile(t) as Facts;
   const any = Object.keys(facts).length > 0;
   if (any && CORRECTION.test(t)) return { ...base, intent: "correction", facts };
+  if (!any) { const reply = faqReply(t, req.lang, QUESTION.test(t)); if (reply) return { ...base, intent: "smalltalk", facts, reply }; }
   return { ...base, intent: any ? "describe_situation" : "smalltalk", facts };
 }

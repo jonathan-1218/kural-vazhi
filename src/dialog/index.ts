@@ -28,7 +28,7 @@ export async function dialogTurn(req: TurnRequest, llm?: LLMClient, alwaysAsk = 
     form: rules.form ?? m.form,
     normalized: m.normalized,
     schemeId: rules.schemeId ?? m.schemeId,
-    reply: grounded(m.reply, req),
+    reply: grounded(m.reply, req) || rules.reply,
     source: useModel ? "llm" : "rules",
   };
 }

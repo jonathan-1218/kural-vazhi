@@ -12,7 +12,7 @@ import { evaluate, whyMatch } from "./matcher";
 import { TRIP, tripPlan } from "./plan";
 import type { FormValues, L3, LangCode, Profile, Scheme, Slot, UiLang } from "./types";
 import {
-  App as Shell, Chips, DeleteDialog, DemoLink, Dock, DocSection, Digits, Group, Hero, Icon, Notice, Options, Page, PageBar,
+  App as Shell, Chips, DeleteDialog, DemoLink, Dock, DocSection, Digits, Group, Hero, Icon, Logo, Notice, Options, Page, PageBar,
   Points, Row, SampleHint, Schemes, Segmented, Sheet, Stage, Tools, Top, TypeBox, YesNo, useTheme,
 } from "./components";
 import type { ThemeMode } from "./components";
@@ -260,7 +260,7 @@ export default function App() {
               <Row tile icon="doc" title={T.terms} onClick={() => go("terms")} />
               <Row tile icon="info" title={M.notices} onClick={() => go("notices")} />
             </Group>
-            <div className="legal-foot"><img src="./logo-192.png" width="48" height="48" alt="" aria-hidden="true" /><div><b>குரல் வழி</b><span>{T.protoNote}</span></div></div>
+            <div className="legal-foot"><Logo size={48} /><div><b>குரல் வழி</b><span>{T.protoNote}</span></div></div>
             </>
           )}
           {view === "feedback" && <FeedbackPage T={T} lang={k.lang} />}
