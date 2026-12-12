@@ -1,6 +1,6 @@
 import { matchByName, parseChoice, parseCommand, parseMobile, parseProfile, parseSkip, tokenize } from "../parser";
 import type { Facts, TurnRequest, TurnResponse } from "./types";
-import { faqReply } from "./faq";
+import { asksAboutGroup, faqReply, GROUP_REPLY } from "./faq";
 
 const QUESTION = /\?|^(what|how|where|when|which|who|why|can|is|does|do)\b|என்ன|எப்படி|எங்கே|எவ்வளவு|யார்|ஏன்|enna|eppadi|evlo|क्या|कैसे|कहाँ|कितना|कितने|कौन|क्यों|kya|kaise|kitna|சொல்லுங்க|சொல்லு|பத்தி|பற்றி|sollunga|pathi|patthi|बताइए|बताओ|बताएं|बारे में|batao|bataiye|tell me|explain|what about/i;
 const CORRECTION = /^(no|nope|wait|sorry|actually|correction|not)\b|^(இல்ல|இல்லை|illa|தப்பு|மன்னிக்க)|^(नहीं|नही|गलत|ग़लत|nahi)|\b(i mean|i meant|actually|correction)\b|திருத்தம்|thiruttham|thirutham|सुधार/i;
@@ -25,6 +25,7 @@ export function ruleTurn(req: TurnRequest): TurnResponse {
   const mobile = req.asking !== "form:mobile" && tokenize(t).join("").match(/\d{10}/) ? parseMobile(t) : undefined;
   if (mobile) return { ...base, intent: "give_form_detail", form: { mobile } };
   if (parseSkip(t)) return { ...base, intent: "describe_situation" };
+  if (asksAboutGroup(t)) return { ...base, intent: "smalltalk", reply: GROUP_REPLY[req.lang] }; // a question about a group is not a fact about the speaker
   const facts = parseProfile(t) as Facts;
   const any = Object.keys(facts).length > 0;
   if (any && CORRECTION.test(t)) return { ...base, intent: "correction", facts };

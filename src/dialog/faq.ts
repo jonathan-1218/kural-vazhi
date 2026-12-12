@@ -22,3 +22,15 @@ export function faqReply(text: string, ui: UiLang, isQuestion: boolean): string 
   for (const f of FAQ) if (f.re.test(text) && (isQuestion || !f.needsQuestion)) return f.a[ui];
   return undefined;
 }
+
+// "is there a scheme for widows?", "விதவைகளுக்கு திட்டம் இருக்கா?", "विधवाओं के लिए योजना है?": a question about a group,
+// not a fact about the speaker (they may be asking for their mother). With "I / my / எனக்கு / मेरे" it is about them.
+const SCHEME_W = /scheme|yojana|pension|योजना|पेंशन|திட்டம்|திட்டங்|பென்ஷன்|thittam|thitam/i;
+const ASKS = /\?|\b(is there|are there|any|what about|tell me about)\b|இருக்கா|இருக்குதா|உண்டா|சொல்லுங்க|பத்தி|பற்றி|बारे\s*में|ஏதாவது|ஏதும்|irukka|है\s*क्या|हैं\s*क्या|कोई|मिलती\s*है\s*क्या|बताइए|बताओ/i;
+const SELF = /(^|\s)(i|i'm|im|my|me|we|our|நான்|நாங்க|எனக்கு|என்|என்னோட|எங்க|எங்களுக்கு|मैं|मेरी|मेरा|मेरे|मुझे|हम|हमें|हमारा|हमारी|हमारे|naan|enakku|main|mera|meri|mujhe)(?=\s|$|[,.?!])/i;
+export const asksAboutGroup = (text: string): boolean => SCHEME_W.test(text) && ASKS.test(text) && !SELF.test(text.toLowerCase());
+export const GROUP_REPLY: L3 = {
+  en: "Yes, there are schemes like that. Tell me a little about the person they are for, and I will check which ones fit.",
+  ta: "ஆம், அப்படிப்பட்ட திட்டங்கள் உள்ளன. யாருக்காகக் கேட்கிறீர்களோ அவரைப் பற்றி கொஞ்சம் சொல்லுங்கள், எது பொருந்தும் என்று பார்க்கிறேன்.",
+  hi: "हाँ, ऐसी योजनाएँ हैं। जिनके लिए पूछ रहे हैं उनके बारे में थोड़ा बताइए, मैं देखता हूँ कौन-सी योजना लागू होती है।",
+};
