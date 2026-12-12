@@ -502,7 +502,7 @@ export function useKural() {
       mergeProfile({ need });
     } else if (slot === "occupation") {
       const numberedJob = (t: string) => { const n = parseChoice(t, JOB_OPTIONS.length + 1); return n ? parseJob(n > JOB_OPTIONS.length ? "other" : JOB_OPTIONS[n - 1].send) : undefined; };
-      let r = await ask(tok, () => S().askJob, { asking: "job", parse: (t) => parseJob(t) ?? numberedJob(t), buttons: jobButtons(), spoken: () => jobSpoken(ui(), S().btnOther) });
+      let r = await ask(tok, () => S().askOccupation, { asking: "job", parse: (t) => parseJob(t) ?? numberedJob(t), buttons: jobButtons(), spoken: () => jobSpoken(ui(), S().btnOther) });
       if (r.generic) {
         // only "other" was said: ask what it is, and take whatever they say
         r = await ask(tok, () => S().askJobOther, { parse: (t) => { const a = parseJob(t); return a && !a.generic ? a : undefined; } });
@@ -605,7 +605,8 @@ export function useKural() {
       await say(tok, S().resultsIntro(list.length));
       // One scheme at a time, name and the first sentence of its benefit, with a short breath between them.
       for (let i = 0; i < Math.min(3, list.length); i++) {
-        await say(tok, S().schemeSpoken(i + 1, list[i].name[ui()], brief(list[i].benefit[ui()])));
+        // on screen just the number and name (the card below has the benefit); the voice reads both
+        await say(tok, `${i + 1}. ${list[i].name[ui()]}`, S().schemeSpoken(i + 1, list[i].name[ui()], brief(list[i].benefit[ui()])));
         if (!pendingTap.current) await sleep(300);
       }
       if (near.length) await say(tok, S().checkLine(near[0].scheme.name[ui()], near[0].reason[ui()]));

@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { parseCommand, parseProfile, parseYesNo } from "../src/parser";
 import { ruleTurn } from "../src/dialog/rules";
 import { isEcho, stripFillers } from "../src/noise";
+import { jobSpoken } from "../src/jobs";
 
 // birth years are checked against the current year, so this file states the year it assumes
 const born = (y: number) => new Date().getFullYear() - y;
@@ -94,5 +95,7 @@ assert.equal(isEcho("how old are you", "How old are you? You can say a number.")
 assert.equal(isEcho("உங்களுக்கு எத்தனை வயது", "உங்களுக்கு எத்தனை வயது ஆகிறது?"), true);
 assert.equal(isEcho("I am sixty years old", "How old are you?"), false);
 assert.equal(isEcho("sixty", "How old are you? sixty"), false, "short answers are never echoes");
-passed += 9;
-console.log(`angles: ${passed} passed (${FACTS.length} facts, ${YES_NO.length} yes/no, ${COMMANDS.length} commands, ${NO_FACTS.length} no-fact, ${GROUP_Q.length + SELF_Q.length} questions, 9 noise)`);
+// the work question: short on screen, every option said aloud
+for (const w of ["Farmer", "Teacher", "Homemaker", "Student", "Retired", "Other"]) assert.match(jobSpoken("en", "Other"), new RegExp(w), `spoken options include ${w}`);
+passed += 10;
+console.log(`angles: ${passed} passed (${FACTS.length} facts, ${YES_NO.length} yes/no, ${COMMANDS.length} commands, ${NO_FACTS.length} no-fact, ${GROUP_Q.length + SELF_Q.length} questions, 9 noise, 1 spoken options)`);

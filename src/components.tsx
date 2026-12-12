@@ -52,7 +52,7 @@ const MIC_ICON: Record<MicPhase, string> = { idle: "mic", speaking: "volume", li
 export function Mic({ phase = "idle", small, onPress, label }: { phase?: MicPhase; small?: boolean; onPress?: () => void; label: string }) {
   return (
     <button className={`mic ${MIC_CLASS[phase][0]} ${small ? "sm" : ""}`} onClick={onPress} disabled={phase === "disabled"} aria-label={label}>
-      <Icon name={phase === "listening" ? "mic" : MIC_ICON[phase]} size={small ? 52 : 84} sw={2.2} />
+      <Icon key={phase} name={phase === "listening" ? "mic" : MIC_ICON[phase]} size={small ? 52 : 84} sw={2.2} />
     </button>
   );
 }
@@ -90,7 +90,7 @@ export const Stage = ({ caption, phase, interim, heard, row, onMic, micLabel, st
   }
   return (
     <section className="stage">
-      <p className={`caption ${live ? "sm" : ""}`} aria-live="polite">{caption}</p>
+      <p className={`caption ${live ? "sm" : ""}`} key={caption} aria-live="polite">{caption}</p>
       <Mic phase={phase} onPress={onMic} label={micLabel} />
       <Status phase={phase} label={statusLabel} retry={retry} />
       {heardLine}
@@ -180,9 +180,9 @@ export const Sheet = ({ title, rows, scheme, docsTitle, docs, applyLabel, apply,
       <p className="foot">{foot}</p>
     </article>
     <div className="buttons one no-print">
-      {removable && removable.length > 0 && <div className="also" role="group" aria-label={alsoLabel}>{removable.map((x) => <button key={x.id} className="big ghost" onClick={() => onRemove?.(x.id)}><span>{x.label}</span></button>)}</div>}
       <button className="big go" onClick={onPrint ?? (() => window.print())}><Icon name="printer" size={34} /><span>{printLabel}</span></button>
       {onShare && <><p className="hint"><Icon name="info" size={26} /><span>{shareNote}</span></p><button className="big ghost" onClick={onShare}><Icon name="share" size={30} /><span>{shareLabel}</span></button></>}
+      {removable && removable.length > 0 && <div className="also" role="group" aria-label={alsoLabel}>{removable.map((x) => <button key={x.id} className="big ghost" onClick={() => onRemove?.(x.id)}><Icon name="x" size={22} /><span>{x.label}</span></button>)}</div>}
       <button className="big ghost" onClick={onStart}><Icon name="restart" size={30} /><span>{startLabel}</span></button>
     </div>
   </section>
