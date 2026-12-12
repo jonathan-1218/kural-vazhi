@@ -312,13 +312,12 @@ await run("language probing: English recogniser hears only '.', so the next lang
   const page = await newPage(() => {
     window.__langs = [];
     window.__spoken = [];
-    let tamilCalls = 0;
     window.SpeechRecognition = class {
       start() {
         window.__langs.push(this.lang);
         setTimeout(() => {
           this.onstart && this.onstart();
-          const text = this.lang.startsWith("ta") ? (tamilCalls++ === 0 ? "என் பெயர் ஜொனாதன்" : "ஆமா") : ".";
+          const text = this.lang.startsWith("ta") ? (/பெயர் என்ன/.test(window.__spoken.at(-1) || "") ? "என் பெயர் ஜொனாதன்" : "ஆமா") : "."; // answer the question actually asked, so the test does not race the greeting
           const res = Object.assign([{ transcript: text, confidence: 0.9 }], { isFinal: true });
           this.onresult && this.onresult({ resultIndex: 0, results: [res] });
           this.onend && this.onend();

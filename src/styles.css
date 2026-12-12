@@ -478,3 +478,21 @@ button.big.yes,button.big.no,.buttons>button.big.option{clip-path:none;padding-r
 
 /* long source links wrap instead of running off the sheet */
 .paper li, .paper dd, .paper .apply { overflow-wrap: anywhere; }
+/* ===== v4.4 gentler motion for the voice screen ===== */
+@media (prefers-reduced-motion:no-preference){
+  @keyframes kv-words{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:none}}
+  @keyframes kv-chipin{0%{transform:scale(.7) translateY(6px)}60%{transform:scale(1.05)}100%{transform:none}}
+  @keyframes kv-ring{0%{transform:scale(1);opacity:.5}100%{transform:scale(1.6);opacity:0}}
+  @keyframes kv-tick{0%{transform:scale(.3) rotate(-30deg)}70%{transform:scale(1.2)}100%{transform:none}}
+  .caption{animation:kv-words .35s var(--ease) both}
+  .heard,.interim{animation:kv-words .3s ease both}
+  .chip{animation:kv-chipin .5s var(--spring) both}
+  .chips .chip:nth-child(2){animation-delay:.06s}.chips .chip:nth-child(3){animation-delay:.12s}.chips .chip:nth-child(4){animation-delay:.18s}.chips .chip:nth-child(n+5){animation-delay:.24s}
+  .mic.on::before{content:"";position:absolute;inset:-14px;border-radius:50%;border:3px solid currentColor;opacity:0;animation:kv-ring 2.2s ease-out .7s infinite}
+  .wave i{animation-duration:1.3s;animation-timing-function:cubic-bezier(.45,0,.55,1)}
+  .scheme{animation:kv-lift .45s var(--ease) both}
+  .scheme:nth-child(2){animation-delay:.07s}.scheme:nth-child(3){animation-delay:.14s}.scheme:nth-child(n+4){animation-delay:.2s}
+  .scheme.sel .tick{animation:kv-tick .4s var(--spring)}
+  .status{transition:background-color .3s ease,color .3s ease}
+  .logo{animation:kv-logo .7s var(--ease) both}
+}
