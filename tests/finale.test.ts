@@ -1,7 +1,7 @@
 // The ownership correction, as a decision: owner, tenant, mixed (either order), unknown and the reversals,
 // plus the exclusions that must stop PM-KISAN. Draft phrasing, for native review.
 import assert from "node:assert/strict";
-import { parseProfile } from "../src/parser";
+import { parseProfile, parseUnknownSlots } from "../src/parser";
 import { evaluate, matchSchemes } from "../src/matcher";
 import { SCHEMES } from "../src/schemes";
 import { combine } from "../src/sheet";
@@ -72,5 +72,20 @@ t("while choosing, a restated fact re-ranks first; it is never read as a numbere
   const cands = [{ id: "a", name: "Plant protection subsidy" }, { id: "b", name: "PM-KISAN" }] as never;
   for (const say of ["we own one acre and lease one", "correction, our family owns one acre and leases one", "I'm not sure whose name is on the land record"]) assert.notEqual(ruleTurn({ transcript: say, lang: "en", asking: "choose", facts: {}, candidates: cands } as never).intent, "choose_scheme", say);
   assert.equal(ruleTurn({ transcript: "one", lang: "en", asking: "choose", facts: {}, candidates: cands } as never).intent, "choose_scheme");
+});
+t("short corrections at the selection screen are facts, in three languages", () => {
+  const cands = [{ id: "a", name: "Plant protection subsidy" }, { id: "b", name: "PM-KISAN" }] as never;
+  for (const [say, tenure] of [["owned", "owned"], ["leased only", "leased"], ["சொந்தம்", "owned"], ["குத்தகை தான்", "leased"], ["இல்லை, குத்தகை", "leased"], ["ஒரு ஏக்கர் சொந்தம்", "owned"], ["हमारी अपनी ज़मीन है", "owned"], ["ठेके की है", "leased"], ["एक एकड़ अपनी", "owned"]] as const) {
+    const r = ruleTurn({ transcript: say, lang: "en", asking: "choose", facts: {}, candidates: cands } as never);
+    assert.notEqual(r.intent, "choose_scheme", say); assert.equal(r.facts.landTenure, tenure, say);
+  }
+  for (const say of ["one", "1", "number one", "ஒன்று", "एक", "पहला"]) assert.equal(ruleTurn({ transcript: say, lang: "en", asking: "choose", facts: {}, candidates: cands } as never).intent, "choose_scheme", say);
+});
+t("Tanglish: leased land kept, only the income is unknown", () => {
+  const text = "rendu acre kuthagai nilam, varumanam theriyala.";
+  const p = parseProfile(text);
+  assert.equal(p.landTenure, "leased"); assert.equal(p.landAcres, 2); assert.equal(p.leasedAcres, 2); assert.equal(p.income, undefined);
+  assert.deepEqual(parseUnknownSlots(text), ["income"]);
+  assert.deepEqual(parseUnknownSlots("we own two acres, I don't know my age"), ["age"]);
 });
 console.log(`finale: ${n} passed`);
