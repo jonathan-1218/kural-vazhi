@@ -227,15 +227,8 @@ export function useKural() {
   }
 
   /** If the person speaks Tamil or Hindi while the app is in another language, switch to theirs. */
-  function adoptSpokenLanguage(text: string) {
-    if (!langInfo(langRef.current).core) return; // explicit choice of a language we only read out, keep it
-    // Once under way (we have a name) a stray word or a state name never switches; a whole sentence does.
-    const spoken = turnLanguage(text, langRef.current, !!profileRef.current.name);
-    if (!spoken || spoken === ui()) return;
-    langRef.current = spoken;
-    setLangState(spoken);
-    persist();
-    showNotice("");
+  function adoptSpokenLanguage(_text: string) {
+    // The language is the one picked on the first screen (or "change language"); speech never switches it.
   }
 
   /**
@@ -253,7 +246,7 @@ export function useKural() {
     let probe = 0;
     let blanks = 0;
     let echoes = 0;
-    const canProbe = () => langInfo(langRef.current).core && !profileRef.current.name; // only while the language is still being found; once the name is in, the conversation stays in its language
+    const canProbe = () => false; // the person chose the language on the first screen: never guess another one (an English phrase heard by a Hindi recogniser comes back in Devanagari and flipped the whole app) // only while the language is still being found; once the name is in, the conversation stays in its language
     const probeOrder = (): LangCode[] => { const cur = langRef.current; return [cur, ...(["ta", "hi", "en"] as LangCode[]).filter((c) => c !== cur && !(cur === "hinglish" && c === "en"))]; };
     let needPrompt = true;
     let lead: string | undefined;
