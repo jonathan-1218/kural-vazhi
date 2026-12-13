@@ -163,8 +163,15 @@ export default function App() {
 
   const pick = (code: LangCode) => {
     try { localStorage.setItem(LANG_SET_KEY, "1"); } catch { /* storage may be unavailable */ }
-    k.pickLanguage(code, MENU_TEXT[langInfo(code).ui].menuAsk); // sets the language and says the first question in it
     setStage("menu");
+    void askMenu(code);
+  };
+
+  /** Greet, ask "what would you like to do?", listen; "saved sheets" opens them, anything else starts the conversation. */
+  const askMenu = async (code: LangCode) => {
+    const r = await k.greetAndListenMenu(code, MENU_TEXT[langInfo(code).ui].menuAsk, trusted);
+    if (r === "saved") go("history");
+    else if (r === "find") k.start();
   };
 
   const submit = (text: string) => {
@@ -320,7 +327,7 @@ export default function App() {
           ? <p className="sr-only" aria-live="polite">{k.caption}</p>
           : <Stage
               caption={k.caption || (stage === "lang" ? S.chooseLanguage : M.menuAsk)} phase={micPhase} interim={k.interim} heard={k.heard ? `${S.heard}: “${k.heard}”` : ""} row={compact}
-              onMic={started ? k.micTap : stage === "lang" ? () => { void k.listenForLanguage().then((c) => { if (c) pick(c); }); } : trusted ? k.micTap : () => undefined} micLabel={statusLabel} statusLabel={statusLabel} retry={retry}
+              onMic={started ? k.micTap : stage === "lang" ? () => { void k.listenForLanguage().then((c) => { if (c) pick(c); }); } : trusted ? () => { void askMenu(k.lang); } : () => undefined} micLabel={statusLabel} statusLabel={statusLabel} retry={retry}
             />}
       </Hero>
 

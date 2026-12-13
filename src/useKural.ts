@@ -829,6 +829,27 @@ export function useKural() {
     void engine.speak(line, speechLang()).catch(() => { /* silent: the screen shows the same words */ });
   };
 
+  /** After the language is picked: greet, ask what they want, and listen. Returns "saved" for past sheets, "find" for anything else heard. */
+  const greetAndListenMenu = async (code: LangCode, line: string, listen: boolean): Promise<"find" | "saved" | undefined> => {
+    const hello = { ta: "வணக்கம்!", hi: "नमस्ते!", en: "Hello!" }[langInfo(code).ui] ?? "Hello!";
+    langRef.current = code;
+    setLangState(code);
+    persist();
+    engine.cancel();
+    setSpeaking(true);
+    await engine.speak(`${hello} ${line}`, langInfo(code).speech).catch(() => false);
+    setSpeaking(false);
+    if (!listen || !speechSupported) return undefined;
+    setListening(true);
+    const r = await engine.listen(langInfo(code).speech, setInterim);
+    setListening(false);
+    setInterim("");
+    const t = (r.text || "").trim();
+    if (!t) return undefined;
+    setHeard(t);
+    return /saved|sheet|past|old|history|சேமித்த|பழைய|தாள்|सेव|पुरानी|शीट|पहले/i.test(t) ? "saved" : "find";
+  };
+
   /** Language screen, mic tapped: ask in all three, listen, and return the language the person spoke (or named).
    * Tamil recogniser first; a silent turn retries in Hindi, then English. */
   const listenForLanguage = async (): Promise<LangCode | undefined> => {
@@ -980,7 +1001,7 @@ export function useKural() {
   return {
     lang, phase, caption, interim, listening, speaking, profile, schemes, selected, form, buttons,
     buttonsOnly, notice, noticeRetry, log, textMode, hasSaved, waiting, demoAnswers, heard, nearMiss,
-    startIn, pickLanguage, listenForLanguage, startDemo,
+    startIn, pickLanguage, listenForLanguage, greetAndListenMenu, startDemo,
     ui: ui(), S: S(),
     start, resume, retryVoice, startOver, clearData, micTap, inject, tap, changeLanguage, editSlot, selectScheme,
     occupationLabel: (p: Profile) => occupationLabel(ui(), p),
