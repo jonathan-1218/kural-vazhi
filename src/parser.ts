@@ -885,7 +885,7 @@ export function parseCommand(text: string): Command | undefined {
 export function parseSkip(text: string): boolean {
   const toks = tokenize(text);
   if (toks.length === 0 || toks.length > 4) return false;
-  return anyToken(toks, ["skip", "தவிர்", "छोड़", "छोड", "chhod", "chod"], ["pass", "next"], false)
+  return anyToken(toks, ["skip", "ஸ்கிப்", "ஸ்கிப", "स्किप", "தவிர்", "छोड़", "छोड", "chhod", "chod"], ["pass", "next", "நெக்ஸ்ட்", "அடுத்து", "அடுத்தது", "அடுத்த", "अगला", "आगे", "agla", "aage", "adutha", "aduthu"], false)
     || /\b(?:don t|dont|do not) know\b|\bno idea\b|\bnot sure\b|தெரியாது|தெரியல|theriyadhu|theriyala|therila|teriyala|theriyaathu|theriyadu|पता नहीं|पता नही/.test(normalize(text));
 }
 

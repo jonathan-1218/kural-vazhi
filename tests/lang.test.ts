@@ -81,3 +81,8 @@ console.log(`${passed} language and feedback tests passed`);
   }
   if (parseProfile("my son is a student").jobId) { console.error("FAIL child student is not the person"); process.exitCode = 1; }
 }
+
+// "skip" in the other scripts and next/forward words skip an optional question
+import { parseSkip as _ps } from "../src/parser";
+for (const s of ["skip", "ஸ்கிப்", "स्किप", "अगला", "அடுத்தது", "next", "aduthu"]) if (!_ps(s)) { console.error("FAIL parseSkip", s); process.exitCode = 1; }
+if (_ps("my name is skipper and I am a farmer from Salem")) { console.error("FAIL long sentence read as skip"); process.exitCode = 1; }

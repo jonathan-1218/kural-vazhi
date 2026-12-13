@@ -623,7 +623,9 @@ export function useKural() {
     if (needNote) list = matchSchemes(profileRef.current, 5, true); // nothing for that need: show what else they qualify for
     const near = explainMisses(profileRef.current);
     setSchemes(list);
-    setNearMiss(near.map((m) => ({ id: m.scheme.id, name: m.scheme.name, reason: m.reason })));
+    // With no sure match, the "possible" cards are the choices: same list and order as the numbered question below, so a tap on card N is the answer N
+    const nearShown = list.length === 0 ? near.filter((m) => evaluate(m.scheme, profileRef.current).failed.length === 0) : near;
+    setNearMiss(nearShown.map((m) => ({ id: m.scheme.id, name: m.scheme.name, reason: m.reason })));
     const prev = shownRef.current;
     shownRef.current = { eligible: list.map((x) => x.id), possible: near.map((m) => m.scheme.id) };
     if (!resultsSpokenRef.current) {
@@ -664,7 +666,7 @@ export function useKural() {
     if (list.length === 0 && near.length) {
       const possible = near.filter(m => evaluate(m.scheme, profileRef.current).failed.length === 0).map(m => m.scheme);
       if (!possible.length) return undefined;
-      const labels = {en:"Prepare a checklist to check at the office",ta:"அலுவலகத்தில் சரிபார்க்கப் பட்டியல் தயாரிக்கலாம்",hi:"कार्यालय में जाँच के लिए सूची तैयार करें"};
+      const labels = {en:"I can prepare a checklist to take to the office. Tap one, or say its number.",ta:"அலுவலகத்துக்கு எடுத்துச் செல்ல ஒரு பட்டியல் தயாரிக்கலாம். ஒன்றைத் தட்டுங்கள், அல்லது அதன் எண்ணைச் சொல்லுங்கள்.",hi:"मैं दफ़्तर ले जाने के लिए एक सूची बना सकता हूँ। एक पर टैप करें, या उसका नंबर बोलें।"};
       const choice = await ask(tok, () => labels[ui()], {asking:"choose",buttons:possible.map((s,i)=>({label:`${i+1}. ${s.name[ui()]}`,send:String(i+1),kind:"option" as const})),parse:t=>parseChoice(t,possible.length) ?? matchByName(t,possible.map(s=>[s.name.en,s.name.ta,s.name.hi]))});
       setSelected(possible[choice-1]);
       return possible[choice-1];

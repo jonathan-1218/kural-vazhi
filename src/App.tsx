@@ -408,7 +408,9 @@ export default function App() {
           <section className="group possible" aria-label={S.possibleTitle}>
             <h2>{S.possibleTitle}</h2>
             <ul className="points">
-              {k.nearMiss.map((m) => <li key={m.id}><b>{m.name[ui]}</b><span className="check"> · {m.reason[ui]}</span></li>)}
+              {k.nearMiss.map((m, i) => k.schemes.length === 0 && k.phase === "results"
+                ? <li key={m.id}><button className="scheme" onClick={() => k.tap(String(i + 1))}><span className="rank">{i + 1}</span><span className="txt"><span className="name">{m.name[ui]}</span><span className="check">{m.reason[ui]}</span></span></button></li>
+                : <li key={m.id}><b>{m.name[ui]}</b><span className="check"> · {m.reason[ui]}</span></li>)}
             </ul>
           </section>
         )}
