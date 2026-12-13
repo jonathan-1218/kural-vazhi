@@ -56,6 +56,18 @@ export class Listener {
         if (this.rec === rec) { this.rec = null; this.finish = null; }
         resolve(r);
       };
+      // Chrome can end with a final result for the first part of a phrase while the
+      // last words are still marked interim. Keep both pieces instead of silently
+      // dropping the interim half (which makes the conversation repeat its question).
+      const heardText = () => {
+        const final = finalText.trim();
+        const interim = lastInterim.trim();
+        if (!final) return interim;
+        if (!interim || final === interim) return final;
+        if (interim.startsWith(final)) return interim;
+        if (final.endsWith(interim)) return final;
+        return `${final} ${interim}`;
+      };
       this.finish = finish;
       // Some engines never fire onend/onerror (permission prompt ignored, audio focus lost).
       // After `ms`, ask the engine to stop; if it still says nothing 3 s later, give up.
@@ -64,7 +76,7 @@ export class Listener {
         watchdog = window.setTimeout(() => {
           try { rec.stop(); } catch { /* ignore */ }
           watchdog = window.setTimeout(
-            () => finish((finalText || lastInterim) ? { text: (finalText || lastInterim).trim(), confidence: confidence || 0.6, alts: altTexts } : { text: "", confidence: 0, error: "no-speech" }), 3000);
+            () => finish(heardText() ? { text: heardText(), confidence: confidence || 0.6, alts: altTexts } : { text: "", confidence: 0, error: "no-speech" }), 3000);
         }, ms);
       };
       arm(30000);
@@ -93,13 +105,13 @@ export class Listener {
           const joined = done.map((a) => (a[j] ?? a[0]).t).join("").trim();
           if (joined && joined !== finalText.trim() && !altTexts.includes(joined)) altTexts.push(joined);
         }
-        if (interim.trim()) lastInterim = interim.trim();
+        lastInterim = interim.trim();
         onInterim((finalText + " " + interim).trim());
       };
-      rec.onerror = (e: any) => finish({ text: finalText, confidence, error: e.error || "error" });
+      rec.onerror = (e: any) => finish({ text: heardText(), confidence, alts: altTexts, error: e.error || "error" });
       rec.onend = () => {
-        if (finalText) finish({ text: finalText.trim(), confidence: confidence || 0.8, alts: altTexts });
-        else if (lastInterim) finish({ text: lastInterim, confidence: 0.6, alts: [] }); // better than discarding what was heard
+        const heard = heardText();
+        if (heard) finish({ text: heard, confidence: confidence || (finalText ? 0.8 : 0.6), alts: altTexts }); // keep the trailing interim too
         else finish({ text: "", confidence: 0, error: "no-speech" });
       };
 

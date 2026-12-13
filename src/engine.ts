@@ -102,7 +102,7 @@ class SarvamEngine implements SpeechEngine {
   }
 
   /**
-   * Record one utterance: stop 1.2 s after speech ends, after 8 s at most, or after 7 s of silence.
+   * Record one utterance: stop after a natural pause, after 15 s at most, or after 7 s of silence.
    * The speech threshold adapts to the room: it sits above the quietest level heard so far (a noisy hall raises it).
    * In a loud room the room never goes quiet, so speech also ends when the level falls well below the
    * person's own voice (they are close to the mic, the crowd is not): a crowd cannot hold the recording open.
@@ -134,7 +134,7 @@ class SarvamEngine implements SpeechEngine {
         if (spoke) peak = Math.max(peak * 0.995, rms); // the speaker's own level, decaying slowly
         const voiced = rms > gate && (!spoke || rms > Math.max(gate, peak * 0.3)); // ponytail: 30 % of the voice peak; tune if far speakers get cut
         if (voiced) { spoke ||= now; quietSince = 0; } else if (spoke && !quietSince) quietSince = now;
-        if ((quietSince && now - quietSince > 1200) || now - t0 > 8000 || (!spoke && now - t0 > 7000)) finish(true);
+        if ((quietSince && now - quietSince > 2200) || now - t0 > 15000 || (!spoke && now - t0 > 7000)) finish(true);
       }, 100);
       mr.start();
     });
