@@ -578,3 +578,6 @@ button.big.yes,button.big.no,.buttons>button.big.option{clip-path:none;padding-r
   .buttons>*:nth-child(5){animation-delay:.2s}.buttons>*:nth-child(6){animation-delay:.25s}.buttons>*:nth-child(n+7){animation-delay:.3s}
   .stage.row .status,.stage>.status{transition:background-color .3s ease,color .3s ease,border-color .3s ease}
 }
+/* portal links on the help sheet: links, not tick boxes; ink colour with an amber underline, readable when printed */
+.paper .links li::before{content:none}
+.paper .links a{color:#000;font-weight:600;text-decoration:underline;text-decoration-color:var(--amber,#F5A524);text-decoration-thickness:3px;text-underline-offset:4px}
