@@ -58,3 +58,10 @@ test("feedback: withdrawing consent deletes everything", () => {
 });
 
 console.log(`${passed} language and feedback tests passed`);
+
+{ // Hindi in Latin letters spelled "hei": the name is Ramkumar, the language stays Hindi
+  const { parseNameAnswer, detectSpokenLanguage } = await import("../src/parser");
+  const a = parseNameAnswer("mera nam ramkumar hei");
+  if (a?.name !== "ramkumar" || a.switchTo !== "hi") { console.error("FAIL hei name", a); process.exitCode = 1; }
+  if (detectSpokenLanguage("mera nam ramkumar hei") !== "hi") { console.error("FAIL hei language"); process.exitCode = 1; }
+}

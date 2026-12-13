@@ -6,7 +6,7 @@ import { evaluate, explainMisses, matchSchemes } from "./matcher";
 import { SCHEMES } from "./schemes";
 import { ServerLLM, answerFromData, dialogTurn, type Facts } from "./dialog";
 import {
-  cleanDistrict, cleanName, detectLanguage, turnLanguage, parseAge, parseChoice, parseCommand, parseJob, parseNameAnswer,
+  cleanDistrict, cleanName, detectLanguage, spokenLanguage, turnLanguage, parseAge, parseChoice, parseCommand, parseJob, parseNameAnswer,
   matchByName, parseTenureAnswer, type Tenure, parseDigits, parseIncome, parseIncomeAnswer, parseUnknownSlots, parseMobile, parseLand, parseSkip, parseState, parseYesNo,
 } from "./parser";
 import { jobSpoken } from "./jobs";
@@ -419,7 +419,8 @@ export function useKural() {
         continue;
       }
       if (used !== inp.text) { setHeard(used); pushLog("user", used); adoptSpokenLanguage(used); }
-      if (inp.source === "voice" && recLang && recLang !== langRef.current) { // it worked in another language: carry on in it
+      const inScript = recLang === "ta" ? /[\u0B80-\u0BFF]/.test(used) : recLang === "hi" ? /[\u0900-\u097F]/.test(used) : recLang === "en";
+      if (inp.source === "voice" && recLang && recLang !== langRef.current && inScript) { // it worked in another language (the words are in its script): carry on in it
         langRef.current = recLang;
         setLangState(recLang);
         persist();
@@ -828,6 +829,28 @@ export function useKural() {
     void engine.speak(line, speechLang()).catch(() => { /* silent: the screen shows the same words */ });
   };
 
+  /** Language screen, mic tapped: ask in all three, listen, and return the language the person spoke (or named).
+   * Tamil recogniser first; a silent turn retries in Hindi, then English. */
+  const listenForLanguage = async (): Promise<LangCode | undefined> => {
+    if (!speechSupported) return undefined;
+    engine.cancel();
+    setSpeaking(true);
+    for (const [line, code] of [["எந்த மொழியில் பேசலாம்?", "ta"], ["Which language?", "en"], ["कौन सी भाषा?", "hi"]] as const)
+      await engine.speak(line, langInfo(code).speech).catch(() => false);
+    setSpeaking(false);
+    for (const code of ["ta", "hi", "en"] as const) {
+      setListening(true);
+      const r = await engine.listen(langInfo(code).speech, setInterim);
+      setListening(false);
+      setInterim("");
+      const t = (r.text || "").trim();
+      if (!t) continue;
+      setHeard(t);
+      return spokenLanguage(t);
+    }
+    return undefined;
+  };
+
   const resume = () => {
     try {
       const saved = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
@@ -957,7 +980,7 @@ export function useKural() {
   return {
     lang, phase, caption, interim, listening, speaking, profile, schemes, selected, form, buttons,
     buttonsOnly, notice, noticeRetry, log, textMode, hasSaved, waiting, demoAnswers, heard, nearMiss,
-    startIn, pickLanguage, startDemo,
+    startIn, pickLanguage, listenForLanguage, startDemo,
     ui: ui(), S: S(),
     start, resume, retryVoice, startOver, clearData, micTap, inject, tap, changeLanguage, editSlot, selectScheme,
     occupationLabel: (p: Profile) => occupationLabel(ui(), p),

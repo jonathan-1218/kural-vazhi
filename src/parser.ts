@@ -884,7 +884,7 @@ export function parseSkip(text: string): boolean {
 
 const LANG_NAMES: Array<[LangCode, string[]]> = [
   ["hinglish", ["hinglish"]],
-  ["ta", ["தமிழ்", "tamil", "தமிழில்"]],
+  ["ta", ["தமிழ்", "tamil", "தமிழில்", "तमिल"]],
   ["hi", ["हिन्दी", "हिंदी", "hindi", "ஹிந்தி", "இந்தி"]],
   ["en", ["english", "இங்கிலீஷ்", "ஆங்கிலம்", "अंग्रेज़ी", "अंग्रेजी", "angrezi"]],
   ["te", ["తెలుగు", "telugu", "தெலுங்கு"]],
@@ -905,6 +905,17 @@ export function detectLanguage(text: string): LangCode | undefined {
   if (toks.length > 3 && hasFacts(parseProfile(text))) return undefined;
   for (const [code, names] of LANG_NAMES) if (anyToken(toks, names)) return code;
   return undefined;
+}
+
+/** Language screen: which of Tamil, Hindi, English the person spoke. A named language wins ("Hindi", "தமிழ்"); else the script; else Hindi words in Latin letters; else English. */
+export function spokenLanguage(text: string): "ta" | "hi" | "en" {
+  const named = detectLanguage(text);
+  if (named === "ta" || named === "hi" || named === "en") return named;
+  if (/[\u0B80-\u0BFF]/.test(text)) return "ta";
+  if (/[\u0900-\u097F]/.test(text)) return "hi";
+  if (/\b(namaste|namaskar|haan|haa|nahi|main|mera|meri|hai|hoon|kya|aap|bhai|ji)\b/i.test(text)) return "hi";
+  if (/\b(vanakkam|naan|enna|illa|aamaa|amma|appa|seri|sari)\b/i.test(text)) return "ta";
+  return "en";
 }
 
 // ------------------------------------------------------------------ state
@@ -928,8 +939,8 @@ export function parseState(text: string): "TN" | "other" | undefined {
 
 // ------------------------------------------------- language of what was said
 
-const HI_WORDS = ["mera", "meri", "mere", "mujhe", "hai", "hain", "hoon", "main", "kisan", "zameen", "jameen", "khet", "beti", "beta", "paisa", "kam", "bahut", "ghar", "kya", "aap", "aapka", "chahiye", "madad", "nahi", "nahin", "haan", "hanji", "theek", "bilkul", "ek", "do", "teen", "char", "paanch"];
-const HI_STRONG = ["nahi", "nahin", "haan", "hanji", "bilkul", "mujhe", "chahiye", "zameen", "kisan", "beti"];
+const HI_WORDS = ["hei", "naam", "mera", "meri", "mere", "mujhe", "hai", "hain", "hoon", "main", "kisan", "zameen", "jameen", "khet", "beti", "beta", "paisa", "kam", "bahut", "ghar", "kya", "aap", "aapka", "chahiye", "madad", "nahi", "nahin", "haan", "hanji", "theek", "bilkul", "ek", "do", "teen", "char", "paanch"];
+const HI_STRONG = ["hei", "naam", "nahi", "nahin", "haan", "hanji", "bilkul", "mujhe", "chahiye", "zameen", "kisan", "beti"];
 const TA_WORDS = ["sambalam", "maasam", "varusham", "enakku", "irukku", "irukkiradhu", "naan", "nan", "illai", "illa", "ilai", "nilam", "varumanam", "vayasu", "podhum", "aamam", "seri", "vendam", "pondatti", "ponnu", "payan", "vivasayi", "vivasaayi", "ungal", "sollunga", "romba", "konjam", "pannuren", "pannren", "irukken", "venum", "kammi", "aachu", "velai", "paiyan", "kuzhandhai", "thaan", "correctu"];
 const TA_STRONG = ["sambalam", "maasam", "pannuren", "irukken", "venum", "kammi", "aachu", "enakku", "irukku", "aamam", "illai", "vendam", "vivasayi", "vivasaayi", "nilam", "varumanam"];
 
@@ -1030,7 +1041,7 @@ const NAME_NOISE = new Set((
   // Tamil: greetings, address, "I / my / our", "name", particles, "yes", "speaking", "is called"
   "வணக்கம் வணக்கங்க வணக்கமுங்க ஐயா அய்யா அம்மா சார் மேடம் தம்பி அண்ணா அண்ணே அக்கா தங்கச்சி நான் நா நானு நானுங்க என் எம் எனது என்னோட என்னுடைய எங்க உங்க பேரு பேர் பெயர் பெயரு பேரை பெயரை பேருங்க தான் தானுங்க தானே ஆமா ஆம் ஆமாங்க சரி சரிங்க ஓகே ஹலோ ஹாய் இது என்று என்பது ஆகும் ஆச்சு ங்க ங்கோ ஆனா நல்லா இருக்கேன் இருக்கேங்க இருக்கிறேன் இருக்கோம் சொல்றேன் சொல்லுறேன் சொல்கிறேன் பேசுறேன் பேசுகிறேன் பேசுறேங்க கூப்பிடுவாங்க கூப்பிடுவார்கள் கூப்பிடுவாங்கங்க அழைப்பாங்க " +
   // Tanglish and English
-  "vanakkam vanakam naan nan na naa nanu en yen em yam yaam ennoda enna peru peyar pair per pere pear payar name naam nam my is i am im i'm iam hello hi hey sir madam mam ji ayya amma anna akka thambi yes yeah ok okay haan seri sari hai hoon hain mera meri the this it its it's me call called calling speaking talking here pesuren pesuren irukken irukkan iruken please sollren sollren ga nu " +
+  "vanakkam vanakam naan nan na naa nanu en yen em yam yaam ennoda enna peru peyar pair per pere pear payar name naam nam my is i am im i'm iam hello hi hey sir madam mam ji ayya amma anna akka thambi yes yeah ok okay haan seri sari hai hei hoon hain mera meri the this it its it's me call called calling speaking talking here pesuren pesuren irukken irukkan iruken please sollren sollren ga nu " +
   // Hindi
   "नमस्ते नमस्कार मेरा मेरी नाम है हूँ हूं मैं जी सर मैडम भैया भाई आपका आपकी जी हाँ हां ठीक बोल रहा बोल रही"
 ).split(/\s+/));

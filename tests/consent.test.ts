@@ -12,13 +12,20 @@ const req = { transcript: "I farm two acres", lang: "en" as const, facts: { name
 let n = 0;
 const test = async (name: string, fn: () => Promise<void>) => { try { await fn(); n++; } catch (e) { console.error("  FAIL", name, e); process.exitCode = 1; } };
 
-await test("no remote request is made before the person switches the AI helper on", async () => {
-  assert.equal(aiAllowed(), false);
+await test("the AI helper is on by default, and a request goes out; offline it makes none", async () => {
+  assert.equal(aiAllowed(), true);
+  await new ServerLLM().turn(req);
+  assert.equal(calls.length, 1);
+  Object.defineProperty(globalThis, "navigator", { value: { onLine: false }, configurable: true });
+  calls.length = 0;
   assert.equal(await new ServerLLM().turn(req), undefined);
   assert.equal(calls.length, 0);
+  Object.defineProperty(globalThis, "navigator", { value: { onLine: true }, configurable: true });
+  calls.length = 0;
 });
-await test("after consent only the needed fields go out: never the name", async () => {
+await test("only the needed fields go out: never the name", async () => {
   setAiAllowed(true);
+  calls.length = 0;
   await new ServerLLM().turn(req);
   assert.equal(calls.length, 1);
   const sent = JSON.parse(calls[0].body);

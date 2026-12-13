@@ -55,7 +55,7 @@ function sheetRows(pr: Profile, fm: FormValues, u: UiLang): Array<[string, strin
   return r;
 }
 const pickedBefore = () => {
-  try { const q = new URLSearchParams(window.location.search); return q.has("lang") || q.has("demo") || localStorage.getItem(LANG_SET_KEY) === "1"; } catch { return false; }
+  try { const q = new URLSearchParams(window.location.search); return q.has("lang") || q.has("demo"); } catch { return false; } // the language is asked on every visit; the last one is pre-selected
 };
 
 function loadPrefs(): { speed: Speed; size: Size } {
@@ -320,7 +320,7 @@ export default function App() {
           ? <p className="sr-only" aria-live="polite">{k.caption}</p>
           : <Stage
               caption={k.caption || (stage === "lang" ? S.chooseLanguage : M.menuAsk)} phase={micPhase} interim={k.interim} heard={k.heard ? `${S.heard}: “${k.heard}”` : ""} row={compact}
-              onMic={started ? k.micTap : stage === "lang" ? () => pick(k.lang) : trusted ? k.micTap : () => undefined} micLabel={statusLabel} statusLabel={statusLabel} retry={retry}
+              onMic={started ? k.micTap : stage === "lang" ? () => { void k.listenForLanguage().then((c) => { if (c) pick(c); }); } : trusted ? k.micTap : () => undefined} micLabel={statusLabel} statusLabel={statusLabel} retry={retry}
             />}
       </Hero>
 

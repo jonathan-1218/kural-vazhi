@@ -1,7 +1,7 @@
 // The ownership correction, as a decision: owner, tenant, mixed (either order), unknown and the reversals,
 // plus the exclusions that must stop PM-KISAN. Draft phrasing, for native review.
 import assert from "node:assert/strict";
-import { parseProfile, parseUnknownSlots } from "../src/parser";
+import { parseProfile, parseUnknownSlots, spokenLanguage } from "../src/parser";
 import { evaluate, matchSchemes } from "../src/matcher";
 import { SCHEMES } from "../src/schemes";
 import { combine } from "../src/sheet";
@@ -87,5 +87,8 @@ t("Tanglish: leased land kept, only the income is unknown", () => {
   assert.equal(p.landTenure, "leased"); assert.equal(p.landAcres, 2); assert.equal(p.leasedAcres, 2); assert.equal(p.income, undefined);
   assert.deepEqual(parseUnknownSlots(text), ["income"]);
   assert.deepEqual(parseUnknownSlots("we own two acres, I don't know my age"), ["age"]);
+});
+t("language screen: the spoken language, or the one named, is picked", () => {
+  for (const [say, code] of [["வணக்கம்", "ta"], ["नमस्ते", "hi"], ["hello", "en"], ["hindi", "hi"], ["ஹிந்தி", "hi"], ["मुझे तमिल चाहिए", "ta"], ["vanakkam", "ta"], ["namaste ji", "hi"]] as const) assert.equal(spokenLanguage(say), code, say);
 });
 console.log(`finale: ${n} passed`);
