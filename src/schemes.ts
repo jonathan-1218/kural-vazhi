@@ -56,6 +56,7 @@ export const SCHEMES: Scheme[] = RAW.map((r, i) => ({
   elig: r.eligibility,
   state: r.state === "TN" ? "TN" : undefined,
   source: r.sourceUrl,
+  portal: r.officialPortal || r.sourceUrl,
   verified: r.lastVerified,
   needsVerification: r.needsVerification,
 }));

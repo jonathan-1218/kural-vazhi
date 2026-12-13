@@ -1,4 +1,4 @@
-import { combine } from "./sheet";
+import { combine, type Combined } from "./sheet";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LANGS, STRINGS, incomeLabel, langInfo, occupationLabel } from "./lang";
 import { MENU_TEXT } from "./menutext";
@@ -35,6 +35,14 @@ const CHECKED: L3 = { en: "checked", ta: "சரிபார்த்த தே�
 const SHARE_NOTE: L3 = { en: "Sharing sends this sheet's text (scheme, documents, where to go) through the app you pick. Your phone number and name are not included.", ta: "பகிர்தல் நீங்கள் தேர்ந்தெடுக்கும் செயலி வழியாக இந்தத் தாளின் உரையை (திட்டம், ஆவணங்கள், எங்கே செல்வது) அனுப்பும். உங்கள் எண்ணும் பெயரும் சேராது.", hi: "साझा करने पर इस शीट का पाठ (योजना, दस्तावेज़, कहाँ जाना है) आपके चुने ऐप से जाएगा। आपका नंबर और नाम शामिल नहीं हैं।" };
 const SNAPSHOT: L3 = { en: "A saved copy as it was on", ta: "சேமித்த நகல், இந்தத் தேதியில் இருந்தபடி:", hi: "सहेजी हुई प्रति, इस तारीख़ की स्थिति:" };
 const REMOVE: L3 = { en: "Remove", ta: "நீக்கு", hi: "हटाएँ" };
+const LINKS: L3 = { en: "Apply online (official site)", ta: "இணையத்தில் விண்ணப்பிக்க (அரசுத் தளம்)", hi: "ऑनलाइन आवेदन (सरकारी साइट)" };
+const WA: L3 = { en: "Send on WhatsApp", ta: "வாட்ஸ்அப்பில் அனுப்பு", hi: "WhatsApp पर भेजें" };
+/** WhatsApp chat with the number given on the form (or a contact picker without one), prefilled with the sheet: no name or number in the text. */
+const sendWhatsApp = (c: Combined, mobile: string | undefined, docsTitle: string, applyAt: string, u: UiLang) => {
+  const text = [c.names.join(" + "), "", `${docsTitle}:`, ...c.docs.map((d) => `- ${d}`), "", `${applyAt}:`, ...c.apply.map((l) => `- ${l}`), "", `${LINKS[u]}:`, ...c.links.map((l) => `- ${c.links.length > 1 ? `${l.name}: ` : ""}${l.url}`)].join("\n");
+  const to = (mobile ?? "").replace(/\D/g, "").slice(-10);
+  window.open(`https://wa.me/${to.length === 10 ? "91" + to : ""}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+};
 const ALSO: L3 = { en: "On this sheet", ta: "இந்தத் தாளில்", hi: "इस शीट में" };
 /** What is still open, where the facts came from and the fee note: the same lines on screen, on paper and when shared. */
 const sheetLabels = (u: UiLang) => ({ still: STRINGS[u].stillCheck, src: SRC[u], fees: FEES[u], checked: CHECKED[u], unverified: SRC_NOTE[u], shield: TRIP.shield[u] });
@@ -436,6 +444,7 @@ export default function App() {
             removable={featured.length > 1 ? featured.map((x) => ({ id: x.id, label: `${REMOVE[ui]}: ${x.name[ui]}` })) : []} onRemove={(id) => setDropped((d) => [...d, id])} alsoLabel={ALSO[ui]} shareNote={SHARE_NOTE[ui]} foot={S.sampleNote}
             printLabel={S.printPdf} startLabel={S.startOver} onStart={() => { setDropped([]); k.startOver(); }}
             shareLabel={T.share} onShare={canShare ? share : undefined}
+            linksTitle={LINKS[ui]} links={combo.links} waLabel={WA[ui]} onWhatsApp={() => sendWhatsApp(combo, k.form.mobile, S.docsTitle, S.applyAt, ui)}
           />
         )}
 
@@ -516,6 +525,7 @@ function HistoryPage({ saved, openId, onOpen, onDelete, ui, T, M }: { saved: Sav
           title={S.formTitle} scheme={{ label: S.fScheme, name: combo.names.join(" + ") }} rows={sheetRows(open.profile, open.form, ui)}
           docsTitle={S.docsTitle} docs={combo.docs} applyLabel={S.applyAt} apply={combo.apply.join("\n")} extras={combo.extras} foot={S.sampleNote}
           printLabel={S.printPdf} startLabel={T.back} onStart={() => onOpen(undefined)}
+          linksTitle={LINKS[ui]} links={combo.links} waLabel={WA[ui]} onWhatsApp={() => sendWhatsApp(combo, open.form.mobile, S.docsTitle, S.applyAt, ui)}
         />
         {open.matched.length > chosen.length && <p className="hint no-print"><Icon name="info" size={26} /><span>{M.alsoMatched}: {open.matched.filter((id) => !chosen.some((c) => c.id === id)).map((id) => SCHEMES.find((x) => x.id === id)?.name[ui]).filter(Boolean).join(", ")}</span></p>}
         <button className="big danger no-print" onClick={() => onDelete(open.id)}><Icon name="trash" size={26} /><span>{M.deleteSheet}</span></button>

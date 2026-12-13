@@ -853,6 +853,11 @@ await run("smart planner: multiple student facts, unknown deciding answers and a
   const rows = await page.locator(".paper").textContent();
   assert.match(rows,/Ravi/);
   assert.doesNotMatch(rows,/9876543210/);
+  assert.match(await page.locator(".paper .links a").first().getAttribute("href"), /^https:\/\//, "the sheet links to the official site");
+  const wa = page.locator(".sheet button", { hasText: "WhatsApp" });
+  assert.equal(await wa.count(), 1, "a Send on WhatsApp button");
+  const [pop] = await Promise.all([page.context().waitForEvent("page"), wa.click()]);
+  assert.match(pop.url(), /whatsapp|wa\.me/, "opens a WhatsApp chat: " + pop.url());
   assert.equal(await page.locator(".paper").isVisible(),true);
   await page.context().close();
 });

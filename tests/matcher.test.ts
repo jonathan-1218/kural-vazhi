@@ -8,7 +8,7 @@ const test = (name: string, fn: () => void) => { fn(); passed++; console.log("  
 const L = (en: string) => ({ en, ta: en, hi: en });
 const mk = (elig: Eligibility, extra: Partial<Scheme> = {}): Scheme => ({
   id: "t", order: 0, category: "farmers", name: L("T"), benefit: L("b"), docs: [], apply: L("a"), conditions: [], elig,
-  source: "x", verified: "2025-01-01", needsVerification: false, ...extra,
+  source: "x", portal: "x", verified: "2025-01-01", needsVerification: false, ...extra,
 });
 type Row = [string, Eligibility, Profile, string, Partial<Scheme>?];
 

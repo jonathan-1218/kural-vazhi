@@ -90,3 +90,10 @@ if (_ps("my name is skipper and I am a farmer from Salem")) { console.error("FAI
 import { parseYesNo as _yn } from "../src/parser";
 for (const s of ["yea", "yeah", "yep", "yup", "ya", "yah", "yeh", "mhm", "alright", "yeahh", "Yea."]) if (_yn(s) !== true) { console.error("FAIL yes:", s); process.exitCode = 1; }
 for (const s of ["nope", "nah", "no", "nah nope"]) if (_yn(s) !== false) { console.error("FAIL no:", s); process.exitCode = 1; }
+
+// every scheme has an https link to apply or read more, and the sheet carries it
+import { SCHEMES as _S } from "../src/schemes";
+import { combine as _combine } from "../src/sheet";
+for (const s of _S) if (!/^https:\/\//.test(s.portal)) { console.error("FAIL portal link", s.id, s.portal); process.exitCode = 1; }
+{ const c = _combine([_S[0]], {}, "en", { still: "", src: "", fees: "", checked: "", unverified: "", shield: "" });
+  if (c.links[0]?.url !== _S[0].portal) { console.error("FAIL sheet link"); process.exitCode = 1; } }

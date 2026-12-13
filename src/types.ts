@@ -105,6 +105,8 @@ export interface Scheme {
   state?: "TN";
   /** Official page the facts were checked against, and the date of that check. */
   source: string;
+  /** Where to apply online: the official portal, else the page the facts were checked against. */
+  portal: string;
   verified: string;
   needsVerification: boolean;
 }
