@@ -224,8 +224,8 @@ export function useKural() {
       setHeard("");
       engine.cancel(); // hard guarantee: no TTS audio while the mic is open
       meter.resetStats();
-      setListening(true);
-      engine.listen(recLang ? langInfo(recLang).speech : speechLang(), setInterim).then((r) =>
+      setListening(false); // show Listening only after the browser has actually opened the mic
+      engine.listen(recLang ? langInfo(recLang).speech : speechLang(), setInterim, () => setListening(true)).then((r) =>
         done({ text: r.text, alts: r.alts ?? [], confidence: r.confidence, source: "voice", error: r.error }),
       );
     });
@@ -906,8 +906,10 @@ export function useKural() {
       setSpeaking(false);
     }
     if (!listen || !speechSupported) return undefined;
-    setListening(true);
-    const r = await engine.listen(langInfo(code).speech, setInterim);
+    setWaiting(true);
+    setListening(false);
+    const r = await engine.listen(langInfo(code).speech, setInterim, () => setListening(true));
+    setWaiting(false);
     setListening(false);
     setInterim("");
     const t = (r.text || "").trim();
@@ -927,8 +929,10 @@ export function useKural() {
     await engine.speak("Which language? Tamil, Hindi or English?", langInfo("en").speech).catch(() => false); // English voice always exists; Tamil/Hindi voices often do not, and then nothing is heard
     setSpeaking(false);
     for (const code of ["ta", "hi", "en"] as const) {
-      setListening(true);
-      const r = await engine.listen(langInfo(code).speech, setInterim);
+      setWaiting(true);
+      setListening(false);
+      const r = await engine.listen(langInfo(code).speech, setInterim, () => setListening(true));
+      setWaiting(false);
       setListening(false);
       setInterim("");
       const t = (r.text || "").trim();

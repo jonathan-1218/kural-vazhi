@@ -196,7 +196,7 @@ export default function App() {
   const micPhase: MicPhase = k.speaking ? "speaking" : k.listening ? "listening" : "idle";
   const retry = !k.speaking && !k.listening && k.buttonsOnly;
   const heroState = k.phase === "done" ? "ok" : retry ? "off" : k.listening ? "on" : k.speaking ? "talk" : "";
-  const statusLabel = k.speaking ? S.speaking : k.listening ? S.listening : retry ? S.tapToRetry : S.tapToStart;
+  const statusLabel = k.speaking ? S.speaking : k.listening ? S.listening : k.waiting && !k.textMode && !k.buttonsOnly ? S.micStarting : retry ? S.tapToRetry : S.tapToStart;
   const compact = started && ["results", "form", "done"].includes(k.phase);
 
   const chips: { id: Slot; label: string; value: string }[] = [];

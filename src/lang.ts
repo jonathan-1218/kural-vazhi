@@ -81,6 +81,7 @@ export interface Strings {
   bye: string;
   // screen text
   tapToStart: string;
+  micStarting: string;
   listening: string;
   speaking: string;
   tapToRetry: string;
@@ -195,6 +196,7 @@ const en: Strings = {
   acks: ["Thank you,", "Okay,", "Got it,", "Alright,"],
   bye: "Okay, stopping. Tap the microphone to start again.",
   tapToStart: "Tap to speak",
+  micStarting: "Getting the mic ready… speak when Listening appears",
   listening: "Listening…",
   speaking: "Speaking… tap to interrupt",
   tapToRetry: "Tap the mic to try speaking again",
@@ -305,6 +307,7 @@ const ta: Strings = {
   acks: ["நன்றி,", "சரி,", "புரிந்தது,", "நல்லது,"],
   bye: "சரி, நிறுத்துகிறேன். மீண்டும் தொடங்க மைக்கைத் தொடுங்கள்.",
   tapToStart: "பேச தொடுங்கள்",
+  micStarting: "மைக் தயாராகிறது… “கேட்கிறேன்” வந்ததும் பேசுங்கள்",
   listening: "கேட்கிறேன்…",
   speaking: "பேசுகிறேன்… நிறுத்த தொடுங்கள்",
   tapToRetry: "மீண்டும் பேச மைக்கைத் தொடுங்கள்",
@@ -415,6 +418,7 @@ const hi: Strings = {
   acks: ["धन्यवाद,", "ठीक है,", "समझ गया,", "अच्छा,"],
   bye: "ठीक है, रुक रहा हूँ। दोबारा शुरू करने के लिए माइक दबाइए।",
   tapToStart: "बोलने के लिए दबाइए",
+  micStarting: "माइक तैयार हो रहा है… “सुन रहा हूँ” दिखे, तब बोलें",
   listening: "सुन रहा हूँ…",
   speaking: "बोल रहा हूँ… रोकने के लिए दबाइए",
   tapToRetry: "फिर से बोलने के लिए माइक दबाइए",

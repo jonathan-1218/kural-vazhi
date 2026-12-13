@@ -10,7 +10,7 @@ import { Listener, cancelSpeech, ensureVoices, hasVoice, isNativeApp, speak as b
 
 export interface SpeechEngine {
   readonly name: "browser" | "sarvam" | "native";
-  listen(lang: string, onInterim: (t: string) => void): Promise<RecResult>;
+  listen(lang: string, onInterim: (t: string) => void, onReady?: () => void): Promise<RecResult>;
   /** Finish listening now and use what was heard. */
   stop(): void;
   /** Throw away the current listen. */
@@ -23,7 +23,7 @@ export interface SpeechEngine {
 class BrowserEngine implements SpeechEngine {
   readonly name = "browser" as const;
   private l = new Listener();
-  listen(lang: string, onInterim: (t: string) => void) { return this.l.start(lang, onInterim); }
+  listen(lang: string, onInterim: (t: string) => void, onReady?: () => void) { return this.l.start(lang, onInterim, onReady); }
   stop() { this.l.stop(); }
   abort() { this.l.abort(); }
   speak(text: string, lang: string, onStart?: () => void) { return browserSpeak(text, lang, onStart); }
@@ -79,14 +79,14 @@ class SarvamEngine implements SpeechEngine {
     this.fallback.cancel();
   }
 
-  async listen(lang: string, onInterim: (t: string) => void): Promise<RecResult> {
-    if (this.off || !sarvamLang(lang) || typeof MediaRecorder === "undefined") return this.fallback.listen(lang, onInterim);
+  async listen(lang: string, onInterim: (t: string) => void, onReady?: () => void): Promise<RecResult> {
+    if (this.off || !sarvamLang(lang) || typeof MediaRecorder === "undefined") return this.fallback.listen(lang, onInterim, onReady);
     const code = "unknown"; // Sarvam works out the language from the audio; guessing one made Tamil come back as Hindi or English
     let stream: MediaStream;
     // The browser's own noise suppression, echo cancellation (our voice from the speaker) and gain for a far voice
     try { stream = await navigator.mediaDevices.getUserMedia({ audio: { noiseSuppression: true, echoCancellation: true, autoGainControl: true, channelCount: 1 } }); }
     catch { return { text: "", confidence: 0, error: "not-allowed" }; }
-    const blob = await this.record(stream);
+    const blob = await this.record(stream, onReady);
     stream.getTracks().forEach((t) => t.stop());
     if (!blob) return { text: "", confidence: 0, error: "no-speech" };
     if (blob === "aborted") return { text: "", confidence: 0, error: "aborted" };
@@ -98,7 +98,7 @@ class SarvamEngine implements SpeechEngine {
       }
     } catch { /* fall through */ }
     this.off = true; // the route is missing or failing: this answer and the rest go to the browser
-    return this.fallback.listen(lang, onInterim);
+    return this.fallback.listen(lang, onInterim, onReady);
   }
 
   /**
@@ -107,7 +107,7 @@ class SarvamEngine implements SpeechEngine {
    * In a loud room the room never goes quiet, so speech also ends when the level falls well below the
    * person's own voice (they are close to the mic, the crowd is not): a crowd cannot hold the recording open.
    */
-  private record(stream: MediaStream): Promise<Blob | "aborted" | undefined> {
+  private record(stream: MediaStream, onReady?: () => void): Promise<Blob | "aborted" | undefined> {
     return new Promise((resolve) => {
       const mr = new MediaRecorder(stream);
       const chunks: Blob[] = [];
@@ -136,7 +136,10 @@ class SarvamEngine implements SpeechEngine {
         if (voiced) { spoke ||= now; quietSince = 0; } else if (spoke && !quietSince) quietSince = now;
         if ((quietSince && now - quietSince > 2200) || now - t0 > 15000 || (!spoke && now - t0 > 7000)) finish(true);
       }, 100);
-      mr.start();
+      // Start the actual recorder before telling the UI that the mic is ready.
+      // Timesliced chunks also avoid Chrome buffering the entire utterance until stop.
+      try { mr.start(250); onReady?.(); }
+      catch { window.clearInterval(timer); this.rec = null; ctx.close().catch(() => {}); resolve(undefined); }
     });
   }
 
@@ -148,12 +151,13 @@ class SarvamEngine implements SpeechEngine {
 class NativeEngine implements SpeechEngine {
   readonly name = "native" as const;
   private aborted = false;
-  async listen(lang: string): Promise<RecResult> {
+  async listen(lang: string, _onInterim: (t: string) => void, onReady?: () => void): Promise<RecResult> {
     this.aborted = false;
     try {
       const p = await SpeechRecognition.checkPermissions();
       if (p.speechRecognition !== "granted" && (await SpeechRecognition.requestPermissions()).speechRecognition !== "granted")
         return { text: "", confidence: 0, error: "not-allowed" };
+      onReady?.();
       const r = await SpeechRecognition.start({ language: lang, maxResults: 5, partialResults: false, popup: false });
       if (this.aborted) return { text: "", confidence: 0, error: "aborted" };
       const [text = "", ...alts] = r.matches ?? [];

@@ -30,7 +30,7 @@ export class Listener {
   private finish: ((r: RecResult) => void) | null = null;
 
   /** Listen for one utterance. Resolves with the final text, or an error code. */
-  start(lang: string, onInterim: (t: string) => void): Promise<RecResult> {
+  start(lang: string, onInterim: (t: string) => void, onReady?: () => void): Promise<RecResult> {
     return new Promise<RecResult>((resolve) => {
       if (!SR) return resolve({ text: "", confidence: 0, error: "unsupported" });
       this.abort();
@@ -80,7 +80,7 @@ export class Listener {
         }, ms);
       };
       arm(30000);
-      rec.onstart = () => arm(15000);
+      rec.onstart = () => { arm(15000); onReady?.(); };
 
       // Keep every alternative of every final segment, so the caller can choose between them.
       const segments: Array<Array<{ t: string; c: number }>> = [];
