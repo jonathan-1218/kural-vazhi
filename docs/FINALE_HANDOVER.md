@@ -39,3 +39,9 @@ Open http://localhost:4173/?lang=ta (or `?lang=en`). Use Chrome. For a phone, us
 - **Tamil word order fix:** "ஒரு ஏக்கர் சொந்தம், இன்னொரு ஏக்கர் குத்தகை" was read as 2 owned acres and 1 acre worked; now 1 owned + 1 leased = 2.
 - **TN pension amount:** re-checked. IMPRI (secondary, citing the Commissionerate of Revenue Administration) reports 1,200 rupees a month since Aug 2023 and 1,500 for disability; UMANG still says 1,000. Later the same day the department page itself was fetched and confirmed 1,200 / 1,500; see above.
 - **Evidence:** real-build screenshots and print PDFs in `docs/evidence/screens/` (English and Tamil: uncertain result, tenant-only, corrected, help sheet, print). Regenerate with `npm run build && node scripts/screens.mjs`.
+
+## Source check, 13 Dec 2026 (what could and could not be confirmed)
+
+- PM-KISAN registration: the official portal (pmkisan.gov.in) shows Aadhaar-authenticated self-registration and registration through a CSC; the pages read state no fee for either. A CSC service charge is therefore **not confirmed either way**. The sheet keeps the general line (some e-Sevai/CSC services charge a small fee; ask for a receipt) rather than claiming "free". Operational guidelines PDF not read in full.
+- Not done: independent department check of the second featured scheme, and of the Tamil and Hindi text of either. These need the department pages and a native reader.
+

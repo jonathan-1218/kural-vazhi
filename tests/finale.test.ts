@@ -58,4 +58,19 @@ t("BPL needs a card; low income alone does not make it", () => {
 });
 t("a non-farmer is never asked about land", () => assert.equal(familyIsAsked(parseProfile("I am a widow, 62 years old")), false));
 function familyIsAsked(p: Profile) { return p.occupation === "farmer" || p.landAcres !== undefined; }
+import { ruleTurn } from "../src/dialog/rules";
+const two = [{ id: "pm-kisan", name: "PM-KISAN" }, { id: "smam", name: "Farm machinery subsidy" }] as never;
+const turn = (transcript: string, candidates: unknown) => ruleTurn({ transcript, lang: "en", asking: "income", facts: {}, candidates } as never);
+t("a document question in the middle: asks which scheme when several, names it when said, defers when none", () => {
+  assert.match(turn("what documents do I need?", two).reply ?? "", /Which scheme/);
+  assert.equal(turn("what documents for PM Kisan", two).schemeId, "pm-kisan");
+  assert.equal(turn("what documents do I need?", [{ id: "pm-kisan", name: "PM-KISAN" }]).schemeId, "pm-kisan");
+  assert.match(turn("what documents do I need?", []).reply ?? "", /depend on the scheme/);
+  assert.equal(turn("I have my documents ready at home", []).reply, undefined, "a statement is not a question");
+});
+t("while choosing, a restated fact re-ranks first; it is never read as a numbered choice", () => {
+  const cands = [{ id: "a", name: "Plant protection subsidy" }, { id: "b", name: "PM-KISAN" }] as never;
+  for (const say of ["we own one acre and lease one", "correction, our family owns one acre and leases one", "I'm not sure whose name is on the land record"]) assert.notEqual(ruleTurn({ transcript: say, lang: "en", asking: "choose", facts: {}, candidates: cands } as never).intent, "choose_scheme", say);
+  assert.equal(ruleTurn({ transcript: "one", lang: "en", asking: "choose", facts: {}, candidates: cands } as never).intent, "choose_scheme");
+});
 console.log(`finale: ${n} passed`);

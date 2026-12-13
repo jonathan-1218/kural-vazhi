@@ -34,3 +34,17 @@ export const GROUP_REPLY: L3 = {
   ta: "ஆம், அப்படிப்பட்ட திட்டங்கள் உள்ளன. யாருக்காகக் கேட்கிறீர்களோ அவரைப் பற்றி கொஞ்சம் சொல்லுங்கள், எது பொருந்தும் என்று பார்க்கிறேன்.",
   hi: "हाँ, ऐसी योजनाएँ हैं। जिनके लिए पूछ रहे हैं उनके बारे में थोड़ा बताइए, मैं देखता हूँ कौन-सी योजना लागू होती है।",
 };
+
+// "What documents do I need?" in the middle of a conversation: answered from a scheme when one is named or the only one on offer;
+// otherwise the helper says which scheme it needs, or that the list comes once a scheme fits. Then the pending question resumes.
+export const asksAboutDocs = (text: string): boolean => /documents?|\bpapers?\b|ஆவணம|ஆவணங்க|டாக்குமெண்ட|டாக்குமென்ட|दस्तावेज़?|दस्तावेज|कागज़?|कागज|\bdocs\b/i.test(text);
+export const DOCS_WHICH: L3 = {
+  en: "Which scheme do you mean? Say its number or its name, and I will tell you the papers.",
+  ta: "எந்தத் திட்டம்? அதன் எண்ணையோ பெயரையோ சொல்லுங்கள், ஆவணங்களைச் சொல்கிறேன்.",
+  hi: "कौन-सी योजना? उसका नंबर या नाम बताइए, मैं काग़ज़ बताता हूँ।",
+};
+export const DOCS_LATER: L3 = {
+  en: "The papers depend on the scheme. Once I know which one fits you, I will list them. First, a couple more questions.",
+  ta: "ஆவணங்கள் திட்டத்தைப் பொறுத்தது. உங்களுக்கு எது பொருந்தும் என்று தெரிந்ததும் சொல்கிறேன். முதலில் இன்னும் ஒன்றிரண்டு கேள்விகள்.",
+  hi: "काग़ज़ योजना पर निर्भर करते हैं। कौन-सी योजना लागू होती है यह पता चलते ही बताऊँगा। पहले दो-एक सवाल।",
+};
