@@ -21,6 +21,7 @@ import type { Button, FormValues, L3, LangCode, Msg, Phase, Profile, Scheme, Slo
 
 class Cancelled extends Error {}
 class Stopped extends Error {}
+class Restart extends Error {}
 class GoBack extends Error {}
 /** A spoken correction changed the list: go back and re-rank before reading or choosing anything. */
 class Rerank extends Error {}
@@ -334,6 +335,7 @@ export function useKural() {
         needPrompt = true;
         continue;
       }
+      if (cmd === "restart") throw new Restart();
       if (cmd === "stop") throw new Stopped();
       if (cmd === "back") throw new GoBack();
 
@@ -750,6 +752,7 @@ export function useKural() {
       }
     } catch (e) {
       if (e instanceof Cancelled) return;
+      if (e instanceof Restart) { startOver(); return; } // "restart": wipe the conversation, back to the start screen
       if (e instanceof Stopped) {
         cancelAll();
         setSpeaking(false);
@@ -830,15 +833,17 @@ export function useKural() {
   };
 
   /** After the language is picked: greet, ask what they want, and listen. Returns "saved" for past sheets, "find" for anything else heard. */
-  const greetAndListenMenu = async (code: LangCode, line: string, listen: boolean): Promise<"find" | "saved" | undefined> => {
+  const greetAndListenMenu = async (code: LangCode, line: string, listen: boolean, greet = true): Promise<"find" | "saved" | undefined> => {
     const hello = { ta: "வணக்கம்!", hi: "नमस्ते!", en: "Hello!" }[langInfo(code).ui] ?? "Hello!";
     langRef.current = code;
     setLangState(code);
     persist();
     engine.cancel();
-    setSpeaking(true);
-    await engine.speak(`${hello} ${line}`, langInfo(code).speech).catch(() => false);
-    setSpeaking(false);
+    if (greet) {
+      setSpeaking(true);
+      await engine.speak(`${hello} ${line}`, langInfo(code).speech).catch(() => false);
+      setSpeaking(false);
+    }
     if (!listen || !speechSupported) return undefined;
     setListening(true);
     const r = await engine.listen(langInfo(code).speech, setInterim);

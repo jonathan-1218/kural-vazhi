@@ -238,6 +238,7 @@ export async function speak(text: string, lang: string, onStart?: () => void): P
       timer = window.setTimeout(giveUp, Math.max(500, deadline - Date.now()));
     });
   }
+  if (alive) await sleep(300); // Chrome can report the end a moment early; do not cut the last word
   return alive;
 }
 

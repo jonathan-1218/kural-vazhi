@@ -860,12 +860,13 @@ export function parseYesNo(text: string): boolean | undefined {
   return undefined;
 }
 
-export type Command = "repeat" | "stop" | "back";
+export type Command = "repeat" | "stop" | "back" | "restart";
 
 /** Only short utterances count as commands, so a long sentence containing "again" is not misread. */
 export function parseCommand(text: string): Command | undefined {
   const toks = tokenize(text);
   if (toks.length === 0 || toks.length > 3) return undefined;
+  if (toks.includes("restart") || (toks.includes("start") && toks.includes("over")) || toks.some((t) => /^(முதலிலிருந்து|ஆரம்பத்திலிருந்து|தொடக்கத்திலிருந்து|ஆரம்பம்|தொடக்கம்|शुरू|शुरुआत|shuru|shuruat)$/i.test(t))) return "restart";
   if (anyToken(toks, ["மீண்டும்", "மறுபடி", "திரும்ப", "marupadi", "marubadi", "thirumba", "thirumbi", "once more", "one more", "என்னது", "புரியல", "புரியவில்லை", "repeat", "again", "pardon", "sorry", "huh", "enna", "दोबारा", "फिर", "क्या", "समझ", "मतलब", "தடவ", "தடவை", "மெதுவா", "slowly", "धीरे", "dheere", "come again"], ["what", "kya", "என்ன", "help"])) return "repeat";
   if (anyToken(toks, ["நிறுத்த", "நில்லுங்க", "நில்லு", "nillunga", "nillu", "niruthu", "nirutha", "stop", "रुक", "बंद"], ["bas", "बस"]) || (toks.length <= 2 && anyToken(toks, ["போதும்", "pothum", "podhum"]))) return "stop";
   if (anyToken(toks, ["பின்னால", "பின்னாடி", "pinnaadi", "pinnadi", "pinnala", "previous", "back", "पीछे", "pichhe"])) return "back";

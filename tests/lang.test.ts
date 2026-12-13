@@ -65,3 +65,9 @@ console.log(`${passed} language and feedback tests passed`);
   if (a?.name !== "ramkumar" || a.switchTo !== "hi") { console.error("FAIL hei name", a); process.exitCode = 1; }
   if (detectSpokenLanguage("mera nam ramkumar hei") !== "hi") { console.error("FAIL hei language"); process.exitCode = 1; }
 }
+
+{ // voice commands: restart wipes the conversation; repeat and back stay as they were
+  const { parseCommand } = await import("../src/parser");
+  for (const [t, c] of [["restart", "restart"], ["start over", "restart"], ["शुरू", "restart"], ["repeat", "repeat"], ["back", "back"], ["go back", "back"]] as const)
+    if (parseCommand(t) !== c) { console.error("FAIL command", t, parseCommand(t)); process.exitCode = 1; }
+}
