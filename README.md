@@ -109,7 +109,7 @@ docs/             documentation, pitch deck, research
 
 ## Limits
 
-- It is a prototype, not official advice. Income is only low, medium or high, whereas real schemes use exact limits or BPL lists.
+- It is a prototype, not official advice. Income is asked as a yearly figure and compared with each scheme's recorded ceiling; BPL status is only accepted when a card is mentioned, and each ceiling is only as current as that scheme's check date.
 - Tamil and Hindi wording still needs native-speaker review.
 - 17 of the 106 schemes have details we could not fully confirm; they are marked and the app says to confirm at the office.
 - Only Tamil Nadu has state schemes. Other states see the central ones.

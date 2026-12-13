@@ -605,6 +605,14 @@ export function parseIncome(text: string, inSentence = false): Profile["income"]
   return amount !== undefined ? incomeBand(amount) : undefined;
 }
 
+/** The answer to "what is your family income in a year?": a rupee figure when one was said (kept, because schemes have exact ceilings), else a spoken band. */
+export function parseIncomeAnswer(text: string): { income: NonNullable<Profile["income"]>; incomeAmount?: number } | undefined {
+  const amount = findIncomeAmount([...mapLoanwords(tokenize(text)), "income"]); // answering the income question supplies the context a bare "3 lakh" lacks
+  if (amount !== undefined) return { income: incomeBand(amount)!, incomeAmount: amount };
+  const band = parseIncome(text);
+  return band ? { income: band } : undefined;
+}
+
 /** Does anyone in the family pay income tax? true / false / undefined (not said). PM-KISAN excludes income-tax payers. */
 export function parseTaxpayer(str: string): boolean | undefined {
   if (/(don[ ']?t|do not|doesn[ ']?t|never|nobody|no one|not)\s+(\w+\s+)?(pay|paid|file|filed)\w*\s+(any\s+)?(income\s*tax|itr)|no\s+income\s*tax|income\s*tax\s*(kattala|kattalai|illa|nahi|nahin)|வருமான\s*வரி\s*(கட்டுவதில்லை|கட்டல|கட்டவில்லை|இல்ல)|आयकर\s*(नहीं|नही)\s*(भरत|देत)?|इनकम\s*टैक्स\s*(नहीं|नही)/.test(str)) return false;

@@ -40,13 +40,16 @@ const ALSO: L3 = { en: "On this sheet", ta: "இந்தத் தாளில�
 const sheetLabels = (u: UiLang) => ({ still: STRINGS[u].stillCheck, src: SRC[u], fees: FEES[u], checked: CHECKED[u], unverified: SRC_NOTE[u], shield: TRIP.shield[u] });
 const sheetFor = (list: Scheme[], pr: Profile, u: UiLang) => combine(list, pr, u, sheetLabels(u));
 
+/** A stated yearly figure when there is one ("₹3,00,000 a year"), else the band. */
+const incomeText = (u: UiLang, pr: Profile): string => pr.incomeAmount ? `₹${pr.incomeAmount.toLocaleString("en-IN")} ${{ en: "a year", ta: "ஆண்டுக்கு", hi: "सालाना" }[u]}` : incomeLabel(u, pr.income);
+
 /** The rows of a help sheet, in one language. Used for the live sheet and for saved ones. */
 function sheetRows(pr: Profile, fm: FormValues, u: UiLang): Array<[string, string]> {
   const s = STRINGS[u];
   const r: Array<[string, string]> = [[s.fName, fm.name ?? ""], [s.fAge, pr.age !== undefined ? String(pr.age) : ""], [s.fOccupation, occupationLabel(u, pr)]];
   if (pr.landAcres !== undefined) r.push([s.fLand, `${pr.landAcres} ${s.acres}`]);
   if (pr.landTenure) r.push([s.fTenure, s.tenureValue[pr.landTenure] + (pr.ownedAcres !== undefined || pr.leasedAcres !== undefined ? ` (${[pr.ownedAcres !== undefined ? `${pr.ownedAcres} ${s.acres} ${s.tenureValue.owned}` : "", pr.leasedAcres !== undefined ? `${pr.leasedAcres} ${s.acres} ${s.tenureValue.leased}` : ""].filter(Boolean).join(", ")})` : "")]);
-  if (pr.income) r.push([s.fIncome, incomeLabel(u, pr.income)]);
+  if (pr.income) r.push([s.fIncome, incomeText(u, pr)]);
   if (pr.state) r.push([s.fState, pr.state === "TN" ? s.stateTN : s.stateOther]);
   r.push([s.fDistrict, fm.district ?? ""], [s.fMobile, fm.mobile ?? ""]);
   return r;
@@ -182,7 +185,7 @@ export default function App() {
   if (p.age !== undefined) chips.push({ id: "age", label: S.fAge, value: String(p.age) });
   if (p.landAcres !== undefined) chips.push({ id: "land", label: S.fLand, value: `${p.landAcres} ${S.acres}` });
   if (p.landTenure) chips.push({ id: "tenure", label: S.fTenure, value: S.tenureValue[p.landTenure] });
-  if (p.income) chips.push({ id: "income", label: S.fIncome, value: k.incomeLabel(p.income) });
+  if (p.income) chips.push({ id: "income", label: S.fIncome, value: incomeText(ui, p) });
   if (p.state) chips.push({ id: "state", label: S.fState, value: p.state === "TN" ? S.stateTN : S.stateOther });
 
   const askDelete = () => setConfirmDelete(true);

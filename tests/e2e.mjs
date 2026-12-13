@@ -655,6 +655,52 @@ await run("consent: no request to /api/turn leaves the phone before the AI helpe
   await page.context().close();
 });
 
+
+const GREET = ["Ravi Kumar", "yes", "not sure", "55", "yes"];
+const toSheet = async (page, answers) => { for (const t of answers) await send(page, t); await page.waitForSelector(".paper", { timeout: 60000 }); };
+
+await run("income: asked as a yearly rupee figure and kept as said", async () => {
+  const page = await newPage(noRecognition, BASE + "?lang=en");
+  await page.click("button.mic");
+  await send(page, "fine, thank you");
+  for (const t of [...GREET, "I am a farmer, I have 2 acres", "we own it"]) await send(page, t);
+  await waitReady(page);
+  assert.match(await page.textContent(".caption"), /income in a year/i, "asks the yearly amount");
+  const ranges = (await page.$$eval(".buttons button", (b) => b.map((x) => x.textContent))).join(" | ");
+  assert.match(ranges, /8 lakh/i, "ranges stop at the 8 lakh scholarship limit: " + ranges);
+  await send(page, "6 lakh");
+  await page.waitForFunction(() => /6,00,000/.test(document.querySelector(".chips")?.textContent || ""), null, { timeout: 30000 });
+  await page.context().close();
+});
+
+await run("form: skip at the mobile prompt reaches a sheet with no number, in saved copy too", async () => {
+  const page = await newPage(noRecognition, BASE + "?lang=en");
+  await page.click("button.mic");
+  await send(page, "fine, thank you");
+  const asked = [];
+  for (const t of [...GREET, "I am a farmer, I have 2 acres, income is low", "we own it", "Tamil Nadu", "1"]) await send(page, t);
+  // the name is already known, so the two optional fields left are district and number
+  for (const t of ["theriyala", "theriyala"]) { await waitReady(page); asked.push(await page.textContent(".caption")); await send(page, t); }
+  await page.waitForSelector(".paper", { timeout: 60000 });
+  assert.equal(asked.filter((c) => /mobile|phone|number/i.test(c)).length, 1, "the number is asked once, not repeated: " + asked.join(" | "));
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem("kv-history")));
+  assert.ok(!stored[0].form.mobile, "no number saved");
+  assert.ok(!/\d{10}/.test(await page.textContent(".paper")), "no number printed");
+  await page.context().close();
+});
+
+await run("one answer with five facts: none of those questions comes back", async () => {
+  const page = await newPage(noRecognition, BASE + "?lang=en");
+  await page.click("button.mic");
+  await send(page, "fine, thank you");
+  for (const t of GREET) await send(page, t);
+  await send(page, "I am 55, I am a farmer in Tamil Nadu, we own two acres and our income is 3 lakh a year");
+  const heard = [];
+  for (let i = 0; i < 4; i++) { try { await page.waitForSelector(".paper", { timeout: 1500 }); break; } catch { /* still asking */ } await waitReady(page); heard.push(await page.textContent(".caption")); await send(page, "1"); }
+  for (const c of heard.slice(0, 2)) assert.doesNotMatch(c, /how old|your age|what work|which state|own.*lease|income in a year/i, "a volunteered fact was asked again: " + c);
+  await page.context().close();
+});
+
 await browser.close();
 stop();
 if (failed) process.exit(1);

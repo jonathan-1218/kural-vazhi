@@ -7,7 +7,7 @@ import { SCHEMES } from "./schemes";
 import { ServerLLM, answerFromData, dialogTurn, type Facts } from "./dialog";
 import {
   cleanDistrict, cleanName, detectLanguage, turnLanguage, parseAge, parseChoice, parseCommand, parseJob, parseNameAnswer,
-  matchByName, parseTenureAnswer, type Tenure, parseDigits, parseIncome, parseMobile, parseLand, parseSkip, parseState, parseYesNo,
+  matchByName, parseTenureAnswer, type Tenure, parseDigits, parseIncome, parseIncomeAnswer, parseMobile, parseLand, parseSkip, parseState, parseYesNo,
 } from "./parser";
 import { jobSpoken } from "./jobs";
 import { NEEDS, needById, needSpoken, parseNeed } from "./needs";
@@ -546,15 +546,17 @@ export function useKural() {
       historyRef.current.push({ kind: "slot", slot });
       mergeProfile({ state });
     } else {
-      const buttons: Button[] = [
-        { label: S().incLow, send: "low", kind: "option" },
-        { label: S().incMedium, send: "medium", kind: "option" },
-        { label: S().incHigh, send: "high", kind: "option" },
-      ];
-      const income = await ask(tok, () => S().askIncome, { parse: skippable(parseIncome), buttons: [...buttons, skipButton()] });
+      // ranges end at the limits schemes actually use (1, 2.5, 5 and 8 lakh a year); the figure sent is the top of the range
+      const R: Record<UiLang, string[]> = {
+        en: ["Up to 1 lakh", "1 to 2.5 lakh", "2.5 to 5 lakh", "5 to 8 lakh", "Over 8 lakh"],
+        ta: ["1 லட்சம் வரை", "1 முதல் 2.5 லட்சம்", "2.5 முதல் 5 லட்சம்", "5 முதல் 8 லட்சம்", "8 லட்சத்துக்கு மேல்"],
+        hi: ["1 लाख तक", "1 से 2.5 लाख", "2.5 से 5 लाख", "5 से 8 लाख", "8 लाख से ज़्यादा"],
+      };
+      const buttons: Button[] = [100000, 250000, 500000, 800000, 900000].map((n, i) => ({ label: R[ui()][i], send: `${n} rupees a year`, kind: "option" as const }));
+      const income = await ask(tok, () => S().askIncome, { asking: "income", parse: skippable(parseIncomeAnswer), buttons: [...buttons, skipButton()] });
       if (income === SKIP) return skipSlot(slot);
       historyRef.current.push({ kind: "slot", slot });
-      mergeProfile({ income });
+      mergeProfile(income);
     }
   }
 
@@ -701,7 +703,7 @@ export function useKural() {
     else if (item.slot === "age") delete p.age;
     else if (item.slot === "land") delete p.landAcres;
     else if (item.slot === "tenure") { delete p.landTenure; delete p.ownedAcres; delete p.leasedAcres; }
-    else if (item.slot === "income") delete p.income;
+    else if (item.slot === "income") { delete p.income; delete p.incomeAmount; }
     else if (item.slot === "state") delete p.state;
     else {
       delete p.occupation;
@@ -914,7 +916,7 @@ export function useKural() {
     if (slot === "age") { delete p.age; delete p.elderly; }
     if (slot === "land") delete p.landAcres;
     if (slot === "tenure") { delete p.landTenure; delete p.ownedAcres; delete p.leasedAcres; }
-    if (slot === "income") delete p.income;
+    if (slot === "income") { delete p.income; delete p.incomeAmount; }
     if (slot === "state") delete p.state;
     if (slot === "occupation") { delete p.occupation; delete p.jobId; delete p.jobText; }
     if (slot === "name") { delete p.name; const f = { ...formRef.current }; delete f.name; setForm(f); }
