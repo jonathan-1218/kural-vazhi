@@ -108,6 +108,8 @@ export default function App() {
   }, []);
 
   const started = k.phase !== "welcome";
+  // A new page (or a new stage of the conversation) always opens at its top, never at the old scroll position.
+  useEffect(() => { window.scrollTo(0, 0); document.querySelector(".app")?.scrollTo?.(0, 0); }, [view, stage, started, k.phase === "done"]);
   const startedRef = useRef(false);
   startedRef.current = started;
   const p = k.profile;
