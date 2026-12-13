@@ -899,6 +899,8 @@ export function useKural() {
     setInterim("");
     const t = (r.text || "").trim();
     if (!t) return undefined;
+    const said = t.toLowerCase().split(/\s+/), spoken = `${hello} ${line}`.toLowerCase();
+    if (said.filter((w) => spoken.includes(w.replace(/[^\p{L}\p{N}]/gu, ""))).length >= said.length * 0.7 && said.length >= 3) return undefined; // the app's own question coming back through the speakers
     setHeard(t);
     return /saved|sheet|past|old|history|சேமித்த|பழைய|தாள்|सेव|पुरानी|शीट|पहले/i.test(t) ? "saved" : "find";
   };

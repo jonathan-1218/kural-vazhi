@@ -108,6 +108,8 @@ export default function App() {
   }, []);
 
   const started = k.phase !== "welcome";
+  const startedRef = useRef(false);
+  startedRef.current = started;
   const p = k.profile;
   const current = LANGS.find((l) => l.code === k.lang);
 
@@ -170,6 +172,7 @@ export default function App() {
   /** Greet, ask "what would you like to do?", listen; "saved sheets" opens them, anything else starts the conversation. */
   const askMenu = async (code: LangCode, greet = true) => {
     const r = await k.greetAndListenMenu(code, MENU_TEXT[langInfo(code).ui].menuAsk, trusted, greet);
+    if (startedRef.current) return; // the conversation already began (a tap on "Find a scheme", or the mic): the menu listener must never start it a second time
     if (r === "saved") go("history");
     else if (r === "find" || (!greet && r === undefined)) k.start(); // a tap on the mic means "let's talk": start even if nothing was heard
   };
