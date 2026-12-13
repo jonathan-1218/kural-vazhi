@@ -862,6 +862,31 @@ await run("smart planner: multiple student facts, unknown deciding answers and a
   await page.context().close();
 });
 
+await run("with the AI helper on, short answers (male, yes) answer the question instead of being read as small talk", async () => {
+  const page = await newPage(noRecognition, BASE + "?lang=en");
+  await page.evaluate(() => localStorage.setItem("kural-vazhi-ai-consent", "1"));
+  // the helper reads one-word answers as small talk (what a real model did); anything longer: nothing extra
+  await page.route("**/api/turn", (r) => /"transcript":"(male|yes|no)"/i.test(r.request().postData() ?? "")
+    ? r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ intent: "smalltalk", facts: {}, normalized: "", reply: "Thank you, that is kind of you." }) })
+    : r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ intent: "describe_situation", facts: {}, normalized: "", reply: "" }) }));
+  await page.reload();
+  page.manualDeciding = true;
+  await page.click("button.mic");
+  for (const text of ["fine, thank you", "Ravi", "yes", "scholarship", "I am a 19 year old college student in Tamil Nadu, family income is 5 lakh rupees per year"]) await send(page, text);
+  const cap = async () => (await page.locator(".caption").first().textContent()) ?? "";
+  let sawGender = false, sawYesNo = false;
+  for (let i = 0; i < 8 && !(await page.locator(".schemes, .possible").count()); i++) {
+    await waitReady(page);
+    if (sawGender && sawYesNo) break;
+    const q = await cap();
+    if (/gender/i.test(q)) { sawGender = true; await send(page, "male"); assert.doesNotMatch(await cap(), /kind of you|gender/i, "male answers the gender question"); }
+    else if (/disab|confirmed|deserted|widow/i.test(q)) { sawYesNo = true; await send(page, "yes"); assert.doesNotMatch(await cap(), /kind of you/i, "yes answers a yes/no question"); }
+    else await send(page, "skip");
+  }
+  assert.ok(sawGender && sawYesNo, `asked gender: ${sawGender}, asked a yes/no question: ${sawYesNo}`);
+  await page.context().close();
+});
+
 await browser.close();
 stop();
 if (failed) process.exit(1);

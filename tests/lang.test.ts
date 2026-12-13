@@ -97,3 +97,9 @@ import { combine as _combine } from "../src/sheet";
 for (const s of _S) if (!/^https:\/\//.test(s.portal)) { console.error("FAIL portal link", s.id, s.portal); process.exitCode = 1; }
 { const c = _combine([_S[0]], {}, "en", { still: "", src: "", fees: "", checked: "", unverified: "", shield: "" });
   if (c.links[0]?.url !== _S[0].portal) { console.error("FAIL sheet link"); process.exitCode = 1; } }
+
+// gender answers, including common mishearings, only for the gender question
+import { parseGenderWord as _g } from "../src/parser";
+for (const [s, want] of [["male", "male"], ["Mail.", "male"], ["மேல்", "male"], ["ஆண்", "male"], ["पुरुष", "male"], ["female", "female"], ["Femail", "female"], ["பெண்", "female"], ["फीमेल", "female"], ["transgender", "transgender"], ["திருநங்கை", "transgender"]] as const)
+  if (_g(s) !== want) { console.error("FAIL gender", s, _g(s)); process.exitCode = 1; }
+if (_g("I don't know") !== undefined) { console.error("FAIL gender: unrelated text"); process.exitCode = 1; }

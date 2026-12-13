@@ -7,7 +7,7 @@ import { SCHEMES } from "./schemes";
 import { ServerLLM, answerFromData, dialogTurn, type Facts } from "./dialog";
 import {
   cleanDistrict, cleanName, detectLanguage, spokenLanguage, turnLanguage, parseAge, parseChoice, parseCommand, parseJob, parseNameAnswer,
-  matchByName, parseTenureAnswer, type Tenure, parseDigits, parseIncome, parseIncomeAnswer, parseUnknownSlots, parseMobile, parseLand, parseSkip, parseState, parseYesNo, parseProfile, parseNumber,
+  matchByName, parseTenureAnswer, type Tenure, parseDigits, parseIncome, parseIncomeAnswer, parseUnknownSlots, parseMobile, parseLand, parseSkip, parseState, parseYesNo, parseGenderWord, parseProfile, parseNumber,
 } from "./parser";
 import { jobSpoken } from "./jobs";
 import { NEEDS, needById, needSpoken, parseNeed } from "./needs";
@@ -352,10 +352,13 @@ export function useKural() {
       const cands = matchSchemes({ ...profileRef.current, need: undefined }, 8);
       const named = matchByName(inp.text, SCHEMES.map((x) => [x.name.en, x.name.ta, x.name.hi])); // any scheme the person names
       if (named && !cands.includes(SCHEMES[named - 1])) cands.unshift(SCHEMES[named - 1]);
+      // A short answer the question itself understands ("male", "yes", "2") goes straight to it: the AI helper must not
+      // read it as small talk and answer back instead of moving on.
+      const quick = inp.text.trim().split(/\s+/).length < 3 && [inp.text, ...inp.alts].some((c) => opts.parse(c) !== undefined);
       const d = await dialogTurn({
         transcript: inp.text, lang: ui(), facts: profileRef.current as Facts, asking: opts.asking ?? "",
         candidates: cands.map((c) => ({ id: c.id, name: c.name[ui()], benefit: c.benefit[ui()], aliases: [c.name.en, c.name.ta, c.name.hi] })),
-      }, llmRef.current);
+      }, quick ? undefined : llmRef.current);
       if (d.intent === "ask_about_scheme" && d.schemeId) {
         const sc = SCHEMES.find((x) => x.id === d.schemeId)!;
         await say(tok, d.reply ?? answerFromData(sc, inp.text, ui())); // answered from the data, then back to the question
@@ -593,11 +596,16 @@ export function useKural() {
     const booleanField = !["gender", "community", "schoolClass", "educationLevel", "disabilityPercent", "rationCard", "crop"].includes(field);
     const choices: Button[] = booleanField ? [
       {label:S().yes,send:"yes",kind:"yes"}, {label:S().no,send:"no",kind:"no"},
+    ] : field === "gender" ? [
+      {label:{en:"Male",ta:"ஆண்",hi:"पुरुष"}[ui()],send:"male",kind:"option"},
+      {label:{en:"Female",ta:"பெண்",hi:"महिला"}[ui()],send:"female",kind:"option"},
+      {label:{en:"Transgender",ta:"திருநங்கை",hi:"ट्रांसजेंडर"}[ui()],send:"transgender",kind:"option"},
     ] : [];
     const answer = await ask(tok, () => question.prompt[ui()], {asking:`fact:${field}`, buttons:[...choices,skipButton()], parse:skippable((text): Profile | undefined => {
       const facts = parseProfile(text);
       if (facts[field] !== undefined) return facts;
       if (booleanField) { const yes = parseYesNo(text); return yes === undefined ? undefined : {[field]:yes}; }
+      if (field === "gender") { const g = parseGenderWord(text); return g ? {gender:g} : undefined; }
       if (field === "schoolClass" || field === "disabilityPercent") {
         const n = parseNumber(text);
         return n !== undefined && Number.isInteger(n) && n >= (field === "schoolClass" ? 1 : 0) && n <= (field === "schoolClass" ? 12 : 100) ? {[field]:n} : undefined;

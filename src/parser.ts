@@ -1218,3 +1218,12 @@ export function parseMobile(text: string): string | undefined {
   else if (d.length === 11 && d.startsWith("0")) d = d.slice(1);
   return /^[6-9]\d{9}$/.test(d) ? d : undefined; // Indian mobile numbers start with 6, 7, 8 or 9
 }
+
+/** One-word gender answers, including how speech engines mishear them ("mail", "மேல்", "फीमेल"). Only used when the question is gender. */
+export function parseGenderWord(text: string): "male" | "female" | "transgender" | undefined {
+  const t = normalize(text).replace(/[.,!?।]/g, " ").trim();
+  if (/\b(trans|transgender|thirunangai)\b|திருநங்கை|ट्रांस|किन्नर/.test(t)) return "transgender";
+  if (/\b(female|femail|fimale|feemale|woman|women|lady|girl|pen|ponnu)\b|ஃபீமேல்|பீமேல்|ஃபிமேல்|பெண்|லேடி|फीमेल|महिला|औरत|लड़की|स्त्री/.test(t)) return "female";
+  if (/\b(male|mail|maile|mayl|mel|meal|man|men|boy|gents|aan|aambala)\b|மேல்|மெயில்|மேல|ஆண்|ஆம்பள|பையன்|मेल|पुरुष|आदमी|लड़का|मर्द/.test(t)) return "male";
+  return undefined;
+}
