@@ -5,10 +5,10 @@
 <title>Kural Vazhi · Pitch deck</title>
 <style>
   @font-face{font-family:"KV";font-weight:400;src:url("../../node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2") format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20A0-20CF,U+2122,U+2190-21FF}
-  @font-face{font-family:"KV";font-weight:400;src:url("../../node_modules/@fontsource/noto-sans-tamil/files/noto-sans-tamil-tamil-400-normal.woff2") format("woff2");unicode-range:U+0B80-0BFF,U+200C-200D}
+  @font-face{font-family:"KV";font-weight:400;src:url("../../src/fonts/kv-tamil/KVTamilText-Regular.woff2") format("woff2");unicode-range:U+0B80-0BFF,U+200C-200D}
   @font-face{font-family:"KV";font-weight:400;src:url("../../node_modules/@fontsource/noto-sans-devanagari/files/noto-sans-devanagari-devanagari-400-normal.woff2") format("woff2");unicode-range:U+0900-097F,U+A8E0-A8FF}
   @font-face{font-family:"KV";font-weight:600;src:url("../../node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2") format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20A0-20CF,U+2122,U+2190-21FF}
-  @font-face{font-family:"KV";font-weight:600;src:url("../../node_modules/@fontsource/noto-sans-tamil/files/noto-sans-tamil-tamil-600-normal.woff2") format("woff2");unicode-range:U+0B80-0BFF,U+200C-200D}
+  @font-face{font-family:"KV";font-weight:600;src:url("../../src/fonts/kv-tamil/KVTamilText-SemiBold.woff2") format("woff2");unicode-range:U+0B80-0BFF,U+200C-200D}
   @font-face{font-family:"KV";font-weight:600;src:url("../../node_modules/@fontsource/noto-sans-devanagari/files/noto-sans-devanagari-devanagari-600-normal.woff2") format("woff2");unicode-range:U+0900-097F,U+A8E0-A8FF}
   @font-face{font-family:"KVH";font-weight:600;font-style:normal;src:url("../../node_modules/@fontsource/source-serif-4/files/source-serif-4-latin-600-normal.woff2") format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20A0-20CF,U+2122,U+2190-21FF}
   @font-face{font-family:"KVH";font-weight:600;font-style:normal;src:url("../../node_modules/@fontsource/noto-serif-tamil/files/noto-serif-tamil-tamil-600-normal.woff2") format("woff2");unicode-range:U+0B80-0BFF,U+200C-200D}
@@ -98,6 +98,23 @@
   .cv-eval b{color:#F5A524}
   .cv-foot{border-top:2px solid #F2F2F2}
   .swot-h{display:inline-block;background:#111;color:#fff;font-size:18px;font-weight:600;padding:2px 22px 2px 10px;margin-bottom:4px;clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,0 100%)}
+  @font-face{font-family:"KVD";font-weight:600;src:url("../../src/fonts/kv-tamil/KVTamilDisplay-SemiBold.woff2") format("woff2")}
+  @font-face{font-family:"KVD";font-weight:700;src:url("../../src/fonts/kv-tamil/KVTamilDisplay-Bold.woff2") format("woff2")}
+  .ta{font-family:"KVD","KV",sans-serif!important}
+  .cv-ta{font-family:"KVD","KV",sans-serif!important;font-weight:700}
+  .kick{font-family:"KVD","KV",sans-serif;font-weight:600;font-size:20px;color:#7A4A00;letter-spacing:.2px;margin-bottom:2px}
+  .pillar{border-top:3px solid #111;padding-top:18px}
+  .num{display:inline-block;background:#111;color:#fff;font-weight:600;font-size:18px;padding:3px 18px 3px 10px;clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,0 100%);margin-bottom:14px}
+  .pillar h3{font-size:30px;margin:0 0 2px}
+  .pillar .ta{font-size:21px;color:#4A4A4A;font-weight:600;margin-bottom:14px}
+  .pillar p{margin:0 0 12px;font-size:22px;line-height:1.45;color:#111}
+  .q{display:grid;grid-template-columns:92px 1fr;gap:24px;align-items:start;padding:26px 0 28px;border-top:3px solid #111}
+  .q .L{width:84px;height:84px;background:#111;color:#fff;font-weight:600;font-size:48px;display:flex;align-items:center;justify-content:center;clip-path:polygon(14% 0,100% 0,86% 100%,0 100%)}
+  .q .L.amber{background:#F5A524;color:#111}
+  .q h3{font-size:27px;margin:0}
+  .q h3 .ta{font-size:21px;color:#4A4A4A;font-weight:600;margin-left:8px}
+  .q p{margin:8px 0 0;font-size:21px;line-height:1.5;color:#111}
+  .q p span{color:#4A4A4A}
 </style>
 </head>
 <body>
@@ -163,13 +180,18 @@
 
 <!-- PRODUCT OVERVIEW -->
 <section class="slide"><div class="bar"></div>
+  <div class="kick">ஒரு பார்வை</div>
   <h2>Product overview</h2>
-  <p class="sub">A Tamil-first voice guide: find schemes you may qualify for, and know what to carry.</p>
-  <div class="cols c2" style="gap:14px;font-size:19px;align-items:stretch">
-    <div class="card" style="padding:12px 18px"><span class="swot-h">Who and how</span><ul style="margin-top:4px"><li>For farmers, elders, widows, workers, parents</li><li>Tamil first; Hindi, Hinglish, English</li><li>One question at a time; no repeats</li><li>Correct anything, ask mid-way, or say "தெரியல"</li><li>Printable sheet: documents and where to apply</li></ul></div>
-    <div class="card" style="padding:12px 18px"><span class="swot-h">What is under it</span><ul style="margin-top:4px"><li>106 sourced schemes; 10 flagged to verify</li><li>Rules decide eligibility, e.g. own vs lease land</li><li>Optional AI reads speech; never decides</li><li>No API key needed; typing and buttons always work</li><li>No submission, no official decision, no Aadhaar</li></ul></div>
+  <p class="sub">A Tamil-first voice guide to the schemes you may qualify for.</p>
+  <div class="cols c3" style="gap:48px;margin-top:36px">
+    <div class="pillar"><span class="num">01</span><h3>Who it serves</h3><div class="ta">யாருக்கு</div><p>Farmers, elders, widows, workers</p><p>Tamil, Hindi, Hinglish, English</p></div>
+    <div class="pillar"><span class="num">02</span><h3>How it works</h3><div class="ta">எப்படி</div><p>One question at a time</p><p>Ends in a printable checklist</p></div>
+    <div class="pillar"><span class="num">03</span><h3>Why trust it</h3><div class="ta">ஏன் நம்பலாம்</div><p>106 sourced schemes</p><p>No Aadhaar, no submission</p></div>
   </div>
-  <div class="card gold" style="margin-top:16px;font-size:19px;padding:10px 18px"><b>A trustworthy first step to the right office.</b></div>
+  <div style="position:absolute;left:64px;right:64px;bottom:64px;background:#111;color:#fff;padding:22px 32px;display:flex;justify-content:space-between;align-items:baseline;clip-path:polygon(0 0,100% 0,calc(100% - 24px) 100%,0 100%)">
+    <span class="ta" style="font-size:30px;font-weight:700">சரியான அலுவலகத்துக்கு, முதல் படி.</span>
+    <span style="font-size:20px;color:#F5A524;font-weight:600;padding-right:28px">The first step to the right office.</span>
+  </div>
   <div class="foot"><span>Kural Vazhi · Scaler × Wispr Flow · Build for Bharat Round 2</span><span>4</span></div>
 </section>
 
@@ -356,15 +378,18 @@
 
 <!-- SWOT -->
 <section class="slide"><div class="bar"></div>
+  <div class="kick">பலம் · பலவீனம் · வாய்ப்பு · அச்சுறுத்தல்</div>
   <h2>SWOT analysis</h2>
-  <p class="sub">Every weakness and threat has a mitigation.</p>
-  <div class="cols c2" style="gap:14px;font-size:17px;line-height:1.3;grid-auto-rows:1fr">
-    <div class="card" style="padding:12px 18px"><span class="swot-h">Strengths</span><ul style="margin-top:4px"><li>Tamil-first voice flow, bundled fonts</li><li>Mixed-language, colloquial input</li><li>Corrections re-rank results live</li><li>"Still to check" shown, not hidden</li><li>No account, phone or paid key needed</li></ul></div>
-    <div class="card" style="padding:12px 18px"><span class="swot-h">Weaknesses → mitigation</span><ul style="margin-top:4px"><li>Tamil Nadu only → add states one by one</li><li>10 records unverified → flagged on sheet</li><li>Speech varies by device → typing, buttons</li><li>No native review yet → review before pilot</li></ul></div>
-    <div class="card" style="padding:12px 18px"><span class="swot-h">Opportunities</span><ul style="margin-top:4px"><li>CSC / panchayat pilot in one district</li><li>Measure: right documents, first trip</li><li>Misheard phrases become tests</li><li>Official data updates and partners</li></ul></div>
-    <div class="card" style="padding:12px 18px"><span class="swot-h">Threats → mitigation</span><ul style="margin-top:4px"><li>Official portals with voice → stay the Tamil checklist step</li><li>Rules change → source and check date</li><li>Bad transcript → read-back, correction</li><li>Seen as approval → "not official" on every sheet</li></ul></div>
+  <div class="cols c2" style="gap:0 56px;--x:0;margin-top:18px">
+    <div class="q"><div class="L">S</div><div><h3>Strengths<span class="ta">பலம்</span></h3><p>Tamil-first voice flow</p><p>Corrections re-rank results live</p></div></div>
+    <div class="q"><div class="L">W</div><div><h3>Weaknesses<span class="ta">பலவீனம்</span></h3><p>Tamil Nadu only <span>→ add states</span></p><p>10 records unverified <span>→ flagged</span></p></div></div>
+    <div class="q"><div class="L amber">O</div><div><h3>Opportunities<span class="ta">வாய்ப்பு</span></h3><p>CSC pilot in one district</p><p>Real misheard phrases as tests</p></div></div>
+    <div class="q"><div class="L">T</div><div><h3>Threats<span class="ta">அச்சுறுத்தல்</span></h3><p>Portals add voice <span>→ stay the checklist</span></p><p>Seen as approval <span>→ "not official" on sheet</span></p></div></div>
   </div>
-  <div class="card gold" style="margin-top:12px;font-size:17px;padding:8px 18px"><b>Next:</b> pilot · verify data · test on real phones · expand by state</div>
+  <div style="position:absolute;left:64px;right:64px;bottom:64px;background:#111;color:#fff;padding:22px 32px;display:flex;justify-content:space-between;align-items:baseline;clip-path:polygon(0 0,100% 0,calc(100% - 24px) 100%,0 100%)">
+    <span class="ta" style="font-size:30px;font-weight:700">அடுத்து</span>
+    <span style="font-size:20px;color:#F5A524;font-weight:600;padding-right:28px">Pilot · verify data · test on real phones · expand by state</span>
+  </div>
   <div class="foot"><span>Kural Vazhi · Scaler × Wispr Flow · Build for Bharat Round 2</span><span>14</span></div>
 </section>
 
