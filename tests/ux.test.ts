@@ -63,7 +63,7 @@ test("what they are looking for: spoken in three languages, and results only sho
   assert.equal(parseNeed("blah"), undefined);
   assert.equal(parseNeed("number three"), "health");
   assert.equal(parseNeed("5"), "education");
-  const farmer = { name: "A", age: 50, occupation: "farmer" as const, landAcres: 2, landTenure: "owned" as const, income: "low" as const, state: "other" as const };
+  const farmer = { name: "A", age: 50, occupation: "farmer" as const, landAcres: 2, landTenure: "owned" as const, taxpayer: false, income: "low" as const, state: "other" as const };
   const farm = matchSchemes({ ...farmer, need: "farm" }, 99);
   assert.ok(farm.some((x) => x.id === "pm-kisan") && farm.every((x) => x.category === "farmers" || ["tn-pcard-animal-husbandry", "pmmsy"].includes(x.id)), farm.map((x) => x.id).join());
   assert.ok(matchSchemes({ ...farmer, need: "any" }, 99).length >= farm.length);

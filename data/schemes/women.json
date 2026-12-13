@@ -1,5 +1,5 @@
 [
-  {
+ {
     "id": "pmmvy",
     "category": "women",
     "level": "central",
@@ -18,7 +18,7 @@
     "sourceUrl": "https://www.myscheme.gov.in/schemes/pmmvy",
     "lastVerified": "2026-12-06", "confidence": "high", "needsVerification": false, "notes": "Apply within 270 days of the birth."
   },
-  {
+ {
     "id": "tn-marriage-assistance-1",
     "category": "women",
     "level": "state",
@@ -36,7 +36,7 @@
     "sourceUrl": "https://www.myscheme.gov.in/schemes/mranmas1",
     "lastVerified": "2026-12-06", "confidence": "high", "needsVerification": false, "notes": ""
   },
-  {
+ {
     "id": "tn-marriage-assistance-2",
     "category": "women",
     "level": "state",
@@ -54,7 +54,7 @@
     "sourceUrl": "https://www.myscheme.gov.in/schemes/mranmas-ii",
     "lastVerified": "2026-12-06", "confidence": "high", "needsVerification": false, "notes": "Family income limit on the source page is 24,000 rupees a year."
   },
-  {
+ {
     "id": "tn-widow-daughter-marriage",
     "category": "women",
     "level": "state",
@@ -72,25 +72,58 @@
     "sourceUrl": "https://www.myscheme.gov.in/schemes/evrmnmasfdopwsi",
     "lastVerified": "2026-12-06", "confidence": "high", "needsVerification": false, "notes": "Widows already getting the widow pension do not need the widow and income certificates."
   },
+ {
+ "id": "tn-orphan-girl-marriage",
+ "category": "women",
+ "level": "state",
+ "state": "TN",
+ "name": {
+  "en": "Annai Teresa marriage help for orphan girls (Tamil Nadu)",
+  "ta": "அன்னை தெரசா ஆதரவற்ற பெண்கள் திருமண உதவி (தமிழ்நாடு)",
+  "hi": "अन्नै तेरेसा अनाथ लड़कियों की शादी सहायता (तमिलनाडु)"
+ },
+ "benefit": {
+  "en": "25,000 rupees and an 8 gram gold coin for the marriage of an orphan girl.",
+  "ta": "ஆதரவற்ற பெண்ணின் திருமணத்துக்கு 25,000 ரூபாயும் 8 கிராம் தங்க நாணயமும்.",
+  "hi": "अनाथ लड़की की शादी के लिए 25,000 रुपये और 8 ग्राम का सोने का सिक्का।"
+ },
+ "eligibility": {
+  "gender": "female",
+  "minAge": 18,
+  "orphan": true
+ },
+ "conditions": [
   {
-    "id": "tn-orphan-girl-marriage",
-    "category": "women",
-    "level": "state",
-    "state": "TN",
-    "name": {"en": "Annai Teresa marriage help for orphan girls (Tamil Nadu)", "ta": "அன்னை தெரசா ஆதரவற்ற பெண்கள் திருமண உதவி (தமிழ்நாடு)", "hi": "अन्नै तेरेसा अनाथ लड़कियों की शादी सहायता (तमिलनाडु)"},
-    "benefit": {"en": "25,000 rupees and an 8 gram gold coin for the marriage of an orphan girl.", "ta": "ஆதரவற்ற பெண்ணின் திருமணத்துக்கு 25,000 ரூபாயும் 8 கிராம் தங்க நாணயமும்.", "hi": "अनाथ लड़की की शादी के लिए 25,000 रुपये और 8 ग्राम का सोने का सिक्का।"},
-    "eligibility": {"gender": "female", "minAge": 18},
-    "conditions": [
-      {"en": "The bride is an orphan", "ta": "மணமகள் பெற்றோர் இல்லாதவர்", "hi": "दुल्हन अनाथ हो"},
-      {"en": "Apply 40 days before the wedding", "ta": "திருமணத்துக்கு 40 நாள் முன்பே விண்ணப்பிக்க வேண்டும்", "hi": "शादी से 40 दिन पहले आवेदन करें"}
-    ],
-    "documents": [{"en": "Parents' death certificates or an orphan certificate from the MP or MLA", "ta": "பெற்றோரின் இறப்புச் சான்று, அல்லது எம்.பி./எம்.எல்.ஏ. வழங்கும் ஆதரவற்றோர் சான்று", "hi": "माता-पिता के मृत्यु प्रमाणपत्र, या सांसद/विधायक से अनाथ प्रमाणपत्र"}, "income", "marriageInvite", "age", "photo"],
-    "howToApply": "csc_tn",
-    "officialPortal": "https://www.tnsocialwelfare.tn.gov.in",
-    "sourceUrl": "https://www.myscheme.gov.in/schemes/atnmasfogi",
-    "lastVerified": "2026-12-06", "confidence": "high", "needsVerification": false, "notes": ""
+   "en": "The bride is an orphan",
+   "ta": "மணமகள் பெற்றோர் இல்லாதவர்",
+   "hi": "दुल्हन अनाथ हो"
   },
   {
+   "en": "Apply 40 days before the wedding",
+   "ta": "திருமணத்துக்கு 40 நாள் முன்பே விண்ணப்பிக்க வேண்டும்",
+   "hi": "शादी से 40 दिन पहले आवेदन करें"
+  }
+ ],
+ "documents": [
+  {
+   "en": "Parents' death certificates or an orphan certificate from the MP or MLA",
+   "ta": "பெற்றோரின் இறப்புச் சான்று, அல்லது எம்.பி./எம்.எல்.ஏ. வழங்கும் ஆதரவற்றோர் சான்று",
+   "hi": "माता-पिता के मृत्यु प्रमाणपत्र, या सांसद/विधायक से अनाथ प्रमाणपत्र"
+  },
+  "income",
+  "marriageInvite",
+  "age",
+  "photo"
+ ],
+ "howToApply": "csc_tn",
+ "officialPortal": "https://www.tnsocialwelfare.tn.gov.in",
+ "sourceUrl": "https://www.myscheme.gov.in/schemes/atnmasfogi",
+ "lastVerified": "2026-12-06",
+ "confidence": "high",
+ "needsVerification": false,
+ "notes": ""
+},
+ {
     "id": "tn-widow-remarriage",
     "category": "women",
     "level": "state",
@@ -108,7 +141,7 @@
     "sourceUrl": "https://www.myscheme.gov.in/schemes/ddanwrasii",
     "lastVerified": "2026-12-06", "confidence": "medium", "needsVerification": true, "notes": "The source page states the groom's age limit unclearly ('less than 40 years or above'); confirm at the office."
   },
-  {
+ {
     "id": "pmuy",
     "category": "women",
     "level": "central",
@@ -126,22 +159,54 @@
     "sourceUrl": "https://www.myscheme.gov.in/schemes/pmuy",
     "lastVerified": "2026-12-06", "confidence": "high", "needsVerification": false, "notes": ""
   },
+ {
+ "id": "pudhumai-penn",
+ "category": "women",
+ "level": "state",
+ "state": "TN",
+ "name": {
+  "en": "Pudhumai Penn (1,000 rupees a month for college girls)",
+  "ta": "புதுமைப் பெண் (கல்லூரி மாணவிகளுக்கு மாதம் 1,000 ரூபாய்)",
+  "hi": "पुदुमै पेण्ण (कॉलेज की छात्राओं को हर महीने 1,000 रुपये)"
+ },
+ "benefit": {
+  "en": "1,000 rupees a month until the girl finishes her first degree, diploma or ITI course.",
+  "ta": "முதல் பட்டம், பட்டயம் அல்லது ஐடிஐ படிப்பு முடியும் வரை மாதம் 1,000 ரூபாய்.",
+  "hi": "पहली डिग्री, डिप्लोमा या आईटीआई पूरा होने तक हर महीने 1,000 रुपये।"
+ },
+ "eligibility": {
+  "gender": "female",
+  "student": true,
+  "educationLevels": [
+   "college",
+   "diploma",
+   "iti"
+  ],
+  "schoolHistoryEligible": true
+ },
+ "conditions": [
   {
-    "id": "pudhumai-penn",
-    "category": "women",
-    "level": "state",
-    "state": "TN",
-    "name": {"en": "Pudhumai Penn (1,000 rupees a month for college girls)", "ta": "புதுமைப் பெண் (கல்லூரி மாணவிகளுக்கு மாதம் 1,000 ரூபாய்)", "hi": "पुदुमै पेण्ण (कॉलेज की छात्राओं को हर महीने 1,000 रुपये)"},
-    "benefit": {"en": "1,000 rupees a month until the girl finishes her first degree, diploma or ITI course.", "ta": "முதல் பட்டம், பட்டயம் அல்லது ஐடிஐ படிப்பு முடியும் வரை மாதம் 1,000 ரூபாய்.", "hi": "पहली डिग्री, डिप्लोमा या आईटीआई पूरा होने तक हर महीने 1,000 रुपये।"},
-    "eligibility": {"gender": "female", "student": true},
-    "conditions": [{"en": "She studied Class 6 to 12 in a Tamil Nadu government school", "ta": "6 முதல் 12ஆம் வகுப்பு வரை தமிழ்நாடு அரசுப் பள்ளியில் படித்திருக்க வேண்டும்", "hi": "छठी से बारहवीं तक तमिलनाडु के सरकारी स्कूल में पढ़ी हो"}],
-    "documents": ["id", "photo", "residence", "schoolCert", "bank"],
-    "howToApply": "college",
-    "officialPortal": "https://penkalvi.tn.gov.in",
-    "sourceUrl": "https://www.myscheme.gov.in/schemes/pudhumai-penn-scheme",
-    "lastVerified": "2026-12-06", "confidence": "high", "needsVerification": false, "notes": "Can be taken along with other scholarships."
-  },
-  {
+   "en": "Confirm qualifying government or Tamil-medium government-aided school history, recognised course and ITI exceptions.",
+   "ta": "அரசுப் பள்ளி அல்லது தமிழ் வழி அரசு உதவி பெறும் பள்ளிப் படிப்பு, அங்கீகரிக்கப்பட்ட படிப்பு, ஐடிஐ விதிவிலக்குகளை உறுதி செய்யுங்கள்.",
+   "hi": "पात्र सरकारी या तमिल माध्यम सहायता प्राप्त स्कूल शिक्षा, मान्य पाठ्यक्रम और ITI अपवाद जाँचें."
+  }
+ ],
+ "documents": [
+  "id",
+  "photo",
+  "residence",
+  "schoolCert",
+  "bank"
+ ],
+ "howToApply": "college",
+ "officialPortal": "https://penkalvi.tn.gov.in",
+ "sourceUrl": "https://chengalpattu.nic.in/departments/social-welfare/",
+ "lastVerified": "2026-12-13",
+ "confidence": "high",
+ "needsVerification": true,
+ "notes": "Official district page includes government-aided Tamil-medium schools and ITI exceptions. School history and recognised course require confirmation; older government-school-only condition is superseded."
+},
+ {
     "id": "tn-girl-child-protection",
     "category": "women",
     "level": "state",
@@ -160,7 +225,7 @@
     "sourceUrl": "https://www.myscheme.gov.in/schemes/cmgcpsi",
     "lastVerified": "2026-12-06", "confidence": "high", "needsVerification": false, "notes": "Scheme II covers families with two daughters; not included here."
   },
-  {
+ {
     "id": "tn-free-bus-women",
     "category": "women",
     "level": "state",
@@ -175,7 +240,7 @@
     "sourceUrl": "https://www.myscheme.gov.in/schemes/tnztbtsfw",
     "lastVerified": "2026-12-06", "confidence": "high", "needsVerification": false, "notes": "No application: show any photo ID to the conductor."
   },
-  {
+ {
     "id": "tn-free-sewing-machine",
     "category": "women",
     "level": "state",
@@ -193,7 +258,7 @@
     "sourceUrl": "https://www.myscheme.gov.in/schemes/sanfsosms",
     "lastVerified": "2026-12-06", "confidence": "high", "needsVerification": false, "notes": ""
   },
-  {
+ {
     "id": "tn-two-wheeler-working-women",
     "category": "women",
     "level": "state",

@@ -2,6 +2,7 @@ import { JOBS } from "./jobs";
 import type { Job } from "./jobs";
 import type { LangCode, Profile } from "./types";
 import { mapLoanwords } from "./translit";
+import { inferSpokenFacts } from "./inference";
 
 /**
  * Rule-based understanding for Tamil, Hindi (Devanagari and romanised), and English.
@@ -626,6 +627,7 @@ export function parseUnknownSlots(text: string): Array<"income" | "age"> {
 
 /** Does anyone in the family pay income tax? true / false / undefined (not said). PM-KISAN excludes income-tax payers. */
 export function parseTaxpayer(str: string): boolean | undefined {
+  if (/\b(nobody|no one|none of us)(\s+(in|from)\s+(my|our|the)\s+family)?\s+(ever\s+)?(pay|pays|paid|file|files|filed)\s+(any\s+)?income\s*tax\b/.test(str)) return false;
   if (/(don[ ']?t|do not|doesn[ ']?t|never|nobody|no one|not)\s+(\w+\s+)?(pay|paid|file|filed)\w*\s+(any\s+)?(income\s*tax|itr)|no\s+income\s*tax|income\s*tax\s*(kattala|kattalai|illa|nahi|nahin)|வருமான\s*வரி\s*(கட்டுவதில்லை|கட்டல|கட்டவில்லை|இல்ல)|आयकर\s*(नहीं|नही)\s*(भरत|देत)?|इनकम\s*टैक्स\s*(नहीं|नही)/.test(str)) return false;
   if (/(pay|paid|paying|file|filed)\w*\s+(my\s+|our\s+)?(income\s*tax|itr)|income\s*tax\s*(pay|paid|return|bharte|bharta|kattaren|kattinen)|வருமான\s*வரி\s*(கட்டி|செலுத்த)|आयकर\s*(भर|दे)|इनकम\s*टैक्स\s*(भर|दे)/.test(str)) return true;
   return undefined;
@@ -800,7 +802,7 @@ export function parseProfile(text: string): Profile {
   if (state === "TN") p.state = state; // only when named; "other" words alone are too ambiguous inside a sentence
   const tax = parseTaxpayer(str); if (tax !== undefined) p.taxpayer = tax;
   const bpl = parseBpl(str); if (bpl !== undefined) p.bpl = bpl;
-  return p;
+  return inferSpokenFacts(text, p);
 }
 
 export const hasFacts = (p: Profile) => Object.keys(p).length > 0;

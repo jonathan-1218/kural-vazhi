@@ -32,7 +32,7 @@ const CASES: Array<[string, string, Partial<Profile>, "eligible" | "almost" | "n
 for (const [name, said, want, st] of CASES) test(`tenure: ${name}`, () => {
   const parsed = parseProfile(said);
   for (const [k, v] of Object.entries(want)) assert.equal((parsed as Record<string, unknown>)[k], v, `${k} from "${said}": got ${JSON.stringify(parsed)}`);
-  const p: Profile = { occupation: "farmer", ...parsed };
+  const p: Profile = { taxpayer: false, occupation: "farmer", ...parsed }; // Isolate ownership; unknown tax is tested in inference.test.ts.
   assert.equal(status(p), st, said);
   assert.equal(listed(p), st === "eligible", "listed only when confirmed");
 });
@@ -58,7 +58,7 @@ test("a tenant-only answer is explained, not hidden: the failed condition names 
 });
 
 test("the correction reverses in both directions, and the list follows", () => {
-  const base: Profile = { occupation: "farmer", landAcres: 2, income: "low", state: "TN" };
+  const base: Profile = { taxpayer: false, occupation: "farmer", landAcres: 2, income: "low", state: "TN" };
   const tenant = { ...base, ...parseProfile("We lease it, our family owns no farmland") };
   assert.ok(!listed(tenant));
   const corrected = { ...tenant, ...parseProfile("Correction. Our family owns one acre and leases one") };

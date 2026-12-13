@@ -27,7 +27,7 @@ const CASES: Array<[string, "eligible" | "almost" | "no"]> = [
   ["I own two acres and paid income tax last year", "no"], ["I am a farmer, we own two acres and we don't pay income tax", "eligible"],
 ];
 for (const [text, want] of CASES) t(text, () => {
-  const p = parseProfile(text);
+  const p: Profile = { taxpayer: false, ...parseProfile(text) }; // Ownership test with the separate tax exclusion answered.
   assert.equal(p.occupation === "farmer" || p.landAcres !== undefined, true, `farmer read from: ${text}`);
   assert.equal(status(p), want, `${text} -> ${JSON.stringify(p)}`);
   assert.equal(recommended(p), want === "eligible", `recommended? ${text}`);
@@ -36,12 +36,12 @@ t("an unknown holding is never promoted to confirmed", () => assert.notEqual(sta
 t("an old saved profile with acreage alone gives no ownership evidence", () => assert.equal(status({ occupation: "farmer", landAcres: 5 }), "almost"));
 
 // reversal in both directions: the later statement replaces the earlier one (the controller deletes the old acres the same way)
-const merge = (a: Profile, b: Profile): Profile => { const base = { ...a }; if (b.landTenure !== undefined) { delete base.ownedAcres; delete base.leasedAcres; } return { ...base, ...b }; };
+const merge = (a: Profile, b: Profile): Profile => { const base = { ...a }; if (b.landTenure !== undefined) { delete base.ownedAcres; delete base.leasedAcres; } return { taxpayer: false, ...base, ...b }; };
 t("owner then tenant-only", () => { const p = merge(parseProfile("I am a farmer, we own two acres"), parseProfile("correction, we only rent it, we own no land")); assert.equal(p.landTenure, "leased"); assert.equal(status(p), "no"); assert.equal(p.ownedAcres, undefined); });
 t("tenant-only then owner", () => { const p = merge(parseProfile("I am a farmer, I rent two acres"), parseProfile("correction, our family owns one acre and leases one")); assert.equal(p.landTenure, "both"); assert.equal(status(p), "eligible"); assert.equal(p.ownedAcres, 1); assert.equal(p.leasedAcres, 1); });
 t("owner then unsure goes back to still-to-check", () => { const p = merge(parseProfile("I am a farmer, we own two acres"), parseProfile("I'm not sure whose name is on the record")); assert.equal(p.landTenure, "unsure"); assert.equal(status(p), "almost"); });
 t("a correction that removes PM-KISAN removes it from the recommended list and the sheet", () => {
-  const before = { ...parseProfile("I am a farmer, we own two acres"), need: "farm" };
+  const before = { taxpayer: false, ...parseProfile("I am a farmer, we own two acres"), need: "farm" };
   assert.ok(matchSchemes(before).some((s) => s.id === "pm-kisan"));
   const after = merge(before, parseProfile("correction, it is leased only, we own no land"));
   const list = matchSchemes(after);
@@ -83,7 +83,7 @@ t("short corrections at the selection screen are facts, in three languages", () 
 });
 t("Tanglish: leased land kept, only the income is unknown", () => {
   const text = "rendu acre kuthagai nilam, varumanam theriyala.";
-  const p = parseProfile(text);
+  const p: Profile = { taxpayer: false, ...parseProfile(text) }; // Ownership test with the separate tax exclusion answered.
   assert.equal(p.landTenure, "leased"); assert.equal(p.landAcres, 2); assert.equal(p.leasedAcres, 2); assert.equal(p.income, undefined);
   assert.deepEqual(parseUnknownSlots(text), ["income"]);
   assert.deepEqual(parseUnknownSlots("we own two acres, I don't know my age"), ["age"]);

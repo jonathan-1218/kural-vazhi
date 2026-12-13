@@ -7,11 +7,12 @@ import { SCHEMES } from "./schemes";
 import { ServerLLM, answerFromData, dialogTurn, type Facts } from "./dialog";
 import {
   cleanDistrict, cleanName, detectLanguage, spokenLanguage, turnLanguage, parseAge, parseChoice, parseCommand, parseJob, parseNameAnswer,
-  matchByName, parseTenureAnswer, type Tenure, parseDigits, parseIncome, parseIncomeAnswer, parseUnknownSlots, parseMobile, parseLand, parseSkip, parseState, parseYesNo,
+  matchByName, parseTenureAnswer, type Tenure, parseDigits, parseIncome, parseIncomeAnswer, parseUnknownSlots, parseMobile, parseLand, parseSkip, parseState, parseYesNo, parseProfile, parseNumber,
 } from "./parser";
 import { jobSpoken } from "./jobs";
 import { NEEDS, needById, needSpoken, parseNeed } from "./needs";
-import { nextSlot } from "./slots";
+import { nextSlot, nextDecidingQuestion, type DecidingQuestion } from "./slots";
+import { inferProfile, parseIncomeInterval } from "./inference";
 import { hasVoice, isNativeApp, meter, meterEnabled, speechSupported } from "./speech";
 import { engine } from "./engine";
 import { isEcho, stripFillers } from "./noise";
@@ -46,7 +47,7 @@ interface Input {
   error?: string;
 }
 
-type HistoryItem = { kind: "slot"; slot: Slot } | { kind: "form"; key: keyof FormValues };
+type HistoryItem = { kind: "slot"; slot: Slot } | { kind: "form"; key: keyof FormValues } | { kind: "fact"; field: keyof Profile };
 
 function initialLang(): LangCode {
   try {
@@ -86,6 +87,7 @@ export function useKural() {
   const [heard, setHeard] = useState(""); // what the recognizer heard last, shown so mistakes are visible
   const [waiting, setWaiting] = useState(false); // true while a getInput() is waiting for an answer
   const [demoAnswers, setDemoAnswers] = useState<string[]>([]);
+  const demoModeRef = useRef(false);
 
   const langRef = useRef(lang);
   const profileRef = useRef<Profile>({});
@@ -139,8 +141,10 @@ export function useKural() {
   };
   const mergeProfile = (p: Profile) => {
     const base = { ...profileRef.current };
+    if (p.incomeAmount !== undefined) { delete base.incomeMin; delete base.incomeMax; }
+    if (p.incomeMin !== undefined || p.incomeMax !== undefined) delete base.incomeAmount;
     if (p.landTenure !== undefined) { delete base.ownedAcres; delete base.leasedAcres; } // a new statement about who holds the land replaces the old one
-    setProfile({ ...base, ...p });
+    setProfile(inferProfile({ ...base, ...p }));
   };
   const setForm = (f: FormValues) => {
     formRef.current = f;
@@ -550,8 +554,9 @@ export function useKural() {
         ta: ["1 லட்சம் வரை", "1 முதல் 2.5 லட்சம்", "2.5 முதல் 5 லட்சம்", "5 முதல் 8 லட்சம்", "8 லட்சத்துக்கு மேல்"],
         hi: ["1 लाख तक", "1 से 2.5 लाख", "2.5 से 5 लाख", "5 से 8 लाख", "8 लाख से ज़्यादा"],
       };
-      const buttons: Button[] = [100000, 250000, 500000, 800000, 900000].map((n, i) => ({ label: R[ui()][i], send: `${n} rupees a year`, kind: "option" as const }));
-      const income = await ask(tok, () => S().askIncome, { asking: "income", parse: skippable(parseIncomeAnswer), buttons: [...buttons, skipButton()] });
+      const bands = ["annual income band 0-100000", "annual income band 100001-250000", "annual income band 250001-500000", "annual income band 500001-800000", "annual income above 800000"];
+      const buttons: Button[] = bands.map((send, i) => ({ label: R[ui()][i], send, kind: "option" as const }));
+      const income = await ask(tok, () => S().askIncome, { asking: "income", parse: skippable(t=>parseIncomeInterval(t) ?? parseIncomeAnswer(t)), buttons: [...buttons, skipButton()] });
       if (income === SKIP) return skipSlot(slot);
       historyRef.current.push({ kind: "slot", slot });
       mergeProfile(income);
@@ -561,9 +566,44 @@ export function useKural() {
   async function fillProfile(tok: number) {
     for (;;) {
       const slot = nextSlot(profileRef.current);
-      if (!slot) return;
-      await askSlot(tok, slot);
+      if (slot) { await askSlot(tok, slot); continue; }
+      const question = nextDecidingQuestion(profileRef.current);
+      if (!question) return;
+      await askDecidingQuestion(tok, question);
     }
+  }
+
+  async function askDecidingQuestion(tok: number, question: DecidingQuestion) {
+    setPhase("followup");
+    const field = question.field;
+    if (demoModeRef.current) {
+      mergeProfile({skippedFacts:[...(profileRef.current.skippedFacts ?? []),field]});
+      return; // demo skips remain unknown; no eligibility fact is manufactured
+    }
+    const booleanField = !["gender", "community", "schoolClass", "educationLevel", "disabilityPercent", "rationCard", "crop"].includes(field);
+    const choices: Button[] = booleanField ? [
+      {label:S().yes,send:"yes",kind:"yes"}, {label:S().no,send:"no",kind:"no"},
+    ] : [];
+    const answer = await ask(tok, () => question.prompt[ui()], {asking:`fact:${field}`, buttons:[...choices,skipButton()], parse:skippable((text): Profile | undefined => {
+      const facts = parseProfile(text);
+      if (facts[field] !== undefined) return facts;
+      if (booleanField) { const yes = parseYesNo(text); return yes === undefined ? undefined : {[field]:yes}; }
+      if (field === "schoolClass" || field === "disabilityPercent") {
+        const n = parseNumber(text);
+        return n !== undefined && Number.isInteger(n) && n >= (field === "schoolClass" ? 1 : 0) && n <= (field === "schoolClass" ? 12 : 100) ? {[field]:n} : undefined;
+      }
+      if (field === "educationLevel") {
+        const level = /school|பள்ளி|स्कूल/.test(text) ? "school" : /college|கல்லூரி|कॉलेज/.test(text) ? "college" : /diploma|டிப்ளமோ|डिप्लोमा/.test(text) ? "diploma" : /iti|ஐடிஐ|आईटीआई/i.test(text) ? "iti" : undefined;
+        return level ? {educationLevel:level} : undefined;
+      }
+      if (field === "rationCard") { const card = text.toUpperCase().match(/\b(NPHH|PHH|AAY)\b/); return card ? {rationCard:card[1] as Profile["rationCard"]} : undefined; }
+      if (field === "crop" && text.trim()) return {crop:text.trim().toLowerCase()};
+      return undefined;
+    })});
+    historyRef.current.push({kind:"fact",field});
+    // "No, I haven't checked with the institution" is not a failed school-history rule.
+    if (answer === SKIP || (field === "schoolHistoryEligible" && answer.schoolHistoryEligible === false)) mergeProfile({skippedFacts:[...(profileRef.current.skippedFacts ?? []),field]});
+    else mergeProfile(answer);
   }
 
   async function resultsStep(tok: number): Promise<Scheme | undefined> {
@@ -597,12 +637,10 @@ export function useKural() {
       }
       if (list.length === 0) {
         if (near.length) await say(tok, S().checkLine(near[0].scheme.name[ui()], near[0].reason[ui()]));
-        await say(tok, S().resultsNone);
-        setPhase("done");
-        return undefined;
+        else { await say(tok, S().resultsNone); setPhase("done"); return undefined; }
       }
       if (needNote) await say(tok, S().needFallback(needNote.label[ui()]));
-      await say(tok, S().resultsIntro(list.length));
+      if (list.length) await say(tok, S().resultsIntro(list.length));
       // One scheme at a time, name and the first sentence of its benefit, with a short breath between them.
       for (let i = 0; i < Math.min(3, list.length); i++) {
         // on screen just the number and name (the card below has the benefit); the voice reads both
@@ -611,7 +649,16 @@ export function useKural() {
       }
       if (near.length) await say(tok, S().checkLine(near[0].scheme.name[ui()], near[0].reason[ui()]));
     }
-    if (list.length === 0) return undefined;
+    // An unresolved condition must not block a take-away checklist. The sheet
+    // already includes evaluate().missing and labels these checks explicitly.
+    if (list.length === 0 && near.length) {
+      const possible = near.filter(m => evaluate(m.scheme, profileRef.current).failed.length === 0).map(m => m.scheme);
+      if (!possible.length) return undefined;
+      const labels = {en:"Prepare a checklist to check at the office",ta:"அலுவலகத்தில் சரிபார்க்கப் பட்டியல் தயாரிக்கலாம்",hi:"कार्यालय में जाँच के लिए सूची तैयार करें"};
+      const choice = await ask(tok, () => labels[ui()], {asking:"choose",buttons:possible.map((s,i)=>({label:`${i+1}. ${s.name[ui()]}`,send:String(i+1),kind:"option" as const})),parse:t=>parseChoice(t,possible.length) ?? matchByName(t,possible.map(s=>[s.name.en,s.name.ta,s.name.hi]))});
+      setSelected(possible[choice-1]);
+      return possible[choice-1];
+    }
     if (selectedRef.current) return selectedRef.current;
     if (list.length === 1) {
       setSelected(list[0]);
@@ -696,6 +743,12 @@ export function useKural() {
       return;
     }
     const p = { ...profileRef.current };
+    if (item.kind === "fact") {
+      delete p[item.field];
+      p.skippedFacts = p.skippedFacts?.filter(field => field !== item.field);
+      setProfile(p);
+      return;
+    }
     if (p.skipped) p.skipped = p.skipped.filter((s) => s !== item.slot);
     if (item.slot === "name") delete p.name;
     else if (item.slot === "age") delete p.age;
@@ -779,6 +832,7 @@ export function useKural() {
   // ----------------------------------------------------------- public actions
 
   const resetState = () => {
+    demoModeRef.current = false;
     resultsSpokenRef.current = false;
     formIntroRef.current = false;
     historyRef.current = [];
@@ -804,6 +858,7 @@ export function useKural() {
   /** Demo mode: no mic needed. App.tsx types each scripted answer into the box when the app asks. */
   const startDemo = () => {
     resetState();
+    demoModeRef.current = true;
     setTextMode(true);
     setDemoAnswers(DEMO_FLOW[ui()]);
     launch(true);

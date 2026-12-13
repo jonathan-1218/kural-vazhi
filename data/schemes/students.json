@@ -25,7 +25,12 @@
     "MBC",
     "DNC"
    ],
-   "maxIncome": 100000
+   "maxIncome": 100000,
+   "educationLevels": [
+    "school"
+   ],
+   "minClass": 11,
+   "maxClass": 12
   },
   "conditions": [
    {
@@ -149,6 +154,9 @@
     "BC",
     "MBC",
     "DNC"
+   ],
+   "educationLevels": [
+    "college"
    ]
   },
   "conditions": [
@@ -204,7 +212,10 @@
     "MBC",
     "DNC"
    ],
-   "maxIncome": 100000
+   "maxIncome": 100000,
+   "educationLevels": [
+    "college"
+   ]
   },
   "conditions": [
    {
@@ -265,7 +276,10 @@
     "MBC",
     "DNC"
    ],
-   "maxIncome": 100000
+   "maxIncome": 100000,
+   "educationLevels": [
+    "diploma"
+   ]
   },
   "conditions": [
    {
@@ -326,7 +340,10 @@
     "MBC",
     "DNC"
    ],
-   "maxIncome": 100000
+   "maxIncome": 100000,
+   "educationLevels": [
+    "school"
+   ]
   },
   "conditions": [
    {
@@ -370,7 +387,12 @@
    "hi": "सरकारी स्कूलों में पहली से पाँचवीं के बच्चों को हर स्कूल-दिवस मुफ़्त नाश्ता।"
   },
   "eligibility": {
-   "student": true
+   "student": true,
+   "educationLevels": [
+    "school"
+   ],
+   "minClass": 1,
+   "maxClass": 5
   },
   "conditions": [
    {
@@ -405,7 +427,10 @@
   },
   "eligibility": {
    "widow": true,
-   "maxIncome": 24000
+   "maxIncome": 24000,
+   "educationLevels": [
+    "school"
+   ]
   },
   "conditions": [
    {
@@ -447,7 +472,10 @@
   },
   "eligibility": {
    "student": true,
-   "maxIncome": 350000
+   "maxIncome": 350000,
+   "educationLevels": [
+    "school"
+   ]
   },
   "conditions": [
    {
@@ -493,7 +521,10 @@
   },
   "eligibility": {
    "student": true,
-   "maxIncome": 450000
+   "maxIncome": 450000,
+   "educationLevels": [
+    "college"
+   ]
   },
   "conditions": [
    {
@@ -515,5 +546,100 @@
   "howToApply": "nsp",
   "officialPortal": "https://scholarships.gov.in",
   "sourceUrl": "https://www.myscheme.gov.in/schemes/csss-cus"
+ },
+ {
+  "id": "tamil-pudhalvan",
+  "category": "students",
+  "level": "state",
+  "state": "TN",
+  "name": {
+   "en": "Tamil Pudhalvan higher education assistance",
+   "ta": "தமிழ்ப் புதல்வன் உயர்கல்வி உதவி",
+   "hi": "तमिल पुदलवन उच्च शिक्षा सहायता"
+  },
+  "benefit": {
+   "en": "Monthly study assistance for qualifying male students; confirm current payment and course rules with your institution.",
+   "ta": "தகுதியான மாணவர்களுக்கு மாதக் கல்வி உதவி; தற்போதைய தொகை, படிப்பு விதிகளை கல்வி நிறுவனத்தில் உறுதி செய்யுங்கள்.",
+   "hi": "पात्र छात्रों को मासिक शिक्षा सहायता; वर्तमान राशि और पाठ्यक्रम नियम संस्थान से जाँचें."
+  },
+  "eligibility": {
+   "gender": "male",
+   "student": true,
+   "educationLevels": [
+    "college",
+    "diploma",
+    "iti"
+   ],
+   "schoolHistoryEligible": true
+  },
+  "conditions": [
+   {
+    "en": "Confirm the qualifying school history and recognised course, including ITI exceptions.",
+    "ta": "தகுதியான பள்ளிப் படிப்பு, அங்கீகரிக்கப்பட்ட படிப்பு, ஐடிஐ விதிவிலக்குகளை உறுதி செய்யுங்கள்.",
+    "hi": "पात्र स्कूल शिक्षा, मान्यता प्राप्त पाठ्यक्रम और ITI अपवाद जाँचें."
+   }
+  ],
+  "documents": [
+   {
+    "en": "School study and admission certificates",
+    "ta": "பள்ளிப் படிப்பு மற்றும் சேர்க்கைச் சான்றுகள்",
+    "hi": "स्कूल शिक्षा और प्रवेश प्रमाणपत्र"
+   }
+  ],
+  "howToApply": {
+   "en": "Ask your institution to apply through UMIS.",
+   "ta": "UMIS மூலம் விண்ணப்பிக்க கல்வி நிறுவனத்தை அணுகுங்கள்.",
+   "hi": "UMIS आवेदन के लिए अपने संस्थान से संपर्क करें."
+  },
+  "officialPortal": "https://chengalpattu.nic.in/departments/social-welfare/",
+  "sourceUrl": "https://chengalpattu.nic.in/departments/social-welfare/",
+  "lastVerified": "2026-12-13",
+  "confidence": "medium",
+  "needsVerification": true,
+  "notes": "Existence, eligible education routes and application confirmed on official district page. Exact school-history/ITI exception and current document checklist require institution confirmation. Not all criteria machine-checkable."
+ },
+ {
+  "id": "tn-naan-mudhalvan-training",
+  "category": "students",
+  "level": "state",
+  "state": "TN",
+  "name": {
+   "en": "Naan Mudhalvan skills and career guidance",
+   "ta": "நான் முதல்வன் திறன் பயிற்சி மற்றும் தொழில் வழிகாட்டுதல்",
+   "hi": "नान मुदलवन कौशल और करियर मार्गदर्शन"
+  },
+  "benefit": {
+   "en": "Institution-linked skill training and career guidance.",
+   "ta": "கல்வி நிறுவனம் வழியாகத் திறன் பயிற்சி மற்றும் தொழில் வழிகாட்டுதல்.",
+   "hi": "संस्थान से जुड़ा कौशल प्रशिक्षण और करियर मार्गदर्शन."
+  },
+  "eligibility": {
+   "student": true
+  },
+  "conditions": [
+   {
+    "en": "Course, semester, institution and current intake must be confirmed.",
+    "ta": "படிப்பு, பருவம், கல்வி நிறுவனம் மற்றும் தற்போதைய சேர்க்கையை உறுதி செய்யுங்கள்.",
+    "hi": "पाठ्यक्रम, सेमेस्टर, संस्थान और वर्तमान प्रवेश जाँचें."
+   }
+  ],
+  "documents": [
+   {
+    "en": "Institution admission and course-enrolment records",
+    "ta": "கல்வி நிறுவனச் சேர்க்கை மற்றும் படிப்புப் பதிவுகள்",
+    "hi": "संस्थान प्रवेश और पाठ्यक्रम पंजीकरण अभिलेख"
+   }
+  ],
+  "howToApply": {
+   "en": "Ask your institution’s Naan Mudhalvan coordinator about available courses.",
+   "ta": "கிடைக்கும் பயிற்சிகளைப் பற்றி கல்வி நிறுவனத்தின் நான் முதல்வன் ஒருங்கிணைப்பாளரிடம் கேளுங்கள்.",
+   "hi": "उपलब्ध पाठ्यक्रम के लिए संस्थान के नान मुदलवन समन्वयक से पूछें."
+  },
+  "officialPortal": "https://oms.bdu.ac.in/egov/documents/918646.pdf",
+  "sourceUrl": "https://oms.bdu.ac.in/egov/documents/918646.pdf",
+  "lastVerified": "2026-12-13",
+  "confidence": "medium",
+  "needsVerification": true,
+  "notes": "Government TNSDC letter dated 2026-01-23 hosted by public university reviewed. Course-specific institution/semester restrictions not generalized to all students; current admissions need verification."
  }
 ]

@@ -257,5 +257,47 @@
   "confidence": "high",
   "needsVerification": false,
   "notes": ""
+ },
+ {
+  "id": "tn-kalaignarin-kanavu-illam",
+  "category": "housing",
+  "level": "state",
+  "state": "TN",
+  "name": {
+   "en": "Kalaignarin Kanavu Illam rural housing",
+   "ta": "கலைஞரின் கனவு இல்லம் ஊரக வீட்டு வசதி",
+   "hi": "कलैञरिन कनवु इल्लम ग्रामीण आवास"
+  },
+  "benefit": {
+   "en": "Housing support for selected rural hut-dwelling households.",
+   "ta": "தேர்ந்தெடுக்கப்பட்ட ஊரகக் குடிசைவாழ் குடும்பங்களுக்கு வீட்டு வசதி உதவி.",
+   "hi": "चयनित ग्रामीण झुग्गी परिवारों को आवास सहायता."
+  },
+  "eligibility": {},
+  "conditions": [
+   {
+    "en": "Rural hut residence, survey selection, house-site title and current-year sanction must be checked.",
+    "ta": "ஊரகக் குடிசைவாழ்வு, கணக்கெடுப்புத் தேர்வு, மனையுரிமை, நடப்பு ஆண்டு ஒப்புதலைச் சரிபார்க்க வேண்டும்.",
+    "hi": "ग्रामीण झुग्गी निवास, सर्वे चयन, स्थल अधिकार और चालू वर्ष की स्वीकृति जाँचें."
+   }
+  ],
+  "documents": [
+   {
+    "en": "House-site ownership or legal-heir documents and survey record",
+    "ta": "வீட்டுமனை உரிமை அல்லது வாரிசு ஆவணங்கள் மற்றும் கணக்கெடுப்புப் பதிவு",
+    "hi": "आवास स्थल स्वामित्व या उत्तराधिकारी दस्तावेज़ और सर्वे अभिलेख"
+   }
+  ],
+  "howToApply": {
+   "en": "Ask your Village Panchayat or Block Development Office to verify the survey entry.",
+   "ta": "கணக்கெடுப்புப் பதிவைச் சரிபார்க்க ஊராட்சி அல்லது வட்டார வளர்ச்சி அலுவலகத்தை அணுகுங்கள்.",
+   "hi": "सर्वे प्रविष्टि के लिए ग्राम पंचायत या खंड विकास कार्यालय से संपर्क करें."
+  },
+  "officialPortal": "https://tnrd.tn.gov.in/project/go_files/3_831_2025_41_en.pdf",
+  "sourceUrl": "https://tnrd.tn.gov.in/project/go_files/3_831_2025_41_en.pdf",
+  "lastVerified": "2026-12-13",
+  "confidence": "medium",
+  "needsVerification": true,
+  "notes": "2025-26 official GO reviewed; current-year sanctions and full document requirements not verified. Farmland ownership must never satisfy house-site ownership."
  }
 ]

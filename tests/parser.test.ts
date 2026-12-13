@@ -133,7 +133,7 @@ test("free text cleaning", () => {
 });
 
 test("matcher: demo farmer sees farmer schemes and the child's scholarship, nothing invented", () => {
-  const ids = matchSchemes({ occupation: "farmer", landAcres: 2, landTenure: "owned", income: "low", studentChild: true, girlChild: true, childClass: 10 }, 8).map((s) => s.id);
+  const ids = matchSchemes({ occupation: "farmer", landAcres: 2, landTenure: "owned", taxpayer: false, age: 40, incomeAmount: 90000, income: "low", studentChild: true, girlChild: true, childClass: 10 }, 8).map((s) => s.id);
   assert.equal(ids[0], "pm-kisan");
   for (const id of ["pmfby", "kcc", "nmmss"]) assert.ok(ids.includes(id), id + " in " + ids.join());
   assert.ok(!ids.some((id) => SCHEMES.find((s) => s.id === id)!.state), "no Tamil Nadu scheme without the state");
@@ -255,7 +255,7 @@ test("state: Tamil Nadu in three languages, other states, and TN-only schemes", 
   for (const t of ["Kerala", "other state", "வேறு மாநிலம்", "दूसरा राज्य"]) assert.equal(parseState(t), "other", t);
   assert.equal(parseState("I do not know"), undefined);
   assert.equal(parseProfile("நான் தமிழ்நாடு விவசாயி").state, "TN");
-  const girl = { girlChild: true, studentChild: true, childClass: 10, income: "low" as const, gender: "female" as const };
+  const girl = { girlChild: true, studentChild: true, childClass: 10, incomeAmount: 50000, income: "low" as const, gender: "female" as const };
   const ids = (p: Parameters<typeof matchSchemes>[0]) => matchSchemes(p, 99).map((s) => s.id);
   assert.ok(ids({ ...girl, state: "TN" }).includes("tn-girl-child-protection"));
   assert.ok(!ids({ ...girl, state: "other" }).some((id) => SCHEMES.find((s) => s.id === id)!.state) && !ids({ ...girl }).includes("tn-girl-child-protection"), "state schemes never leak to other states");
@@ -269,7 +269,7 @@ test("why not / almost eligible: near misses and missing facts are explained, ir
   assert.match(explainMisses({ age: 72, income: "low" }).find((m) => m.scheme.id === "tn-old-age-pension")!.reason.en, /^Missing: .*Tamil Nadu/);
   assert.ok(why({ studentChild: true, state: "TN" }).includes("tn-bc-postmatric"), "missing: community");
   assert.ok(!why({ occupation: "other", income: "low", age: 30 }).includes("pm-kisan"), "a non-farmer is not told about farmer schemes");
-  assert.ok(!why({ age: 72, income: "low", state: "TN" }).includes("tn-widow-pension"), "not a widow: not a near miss");
+  assert.ok(!why({ age: 72, income: "low", state: "TN" }).includes("tn-widow-pension"), "unknown target is not proactively recommended");
   assert.ok(explainMisses({ age: 55, income: "low" })[0].reason.ta.trim().length > 0);
 });
 

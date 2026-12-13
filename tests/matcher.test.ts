@@ -20,7 +20,7 @@ const ROWS: Row[] = [
   ["age 5 over the limit is almost", { minAge: 18, maxAge: 40 }, { age: 45 }, "almost"],
   ["age 6 over the limit is no", { minAge: 18, maxAge: 40 }, { age: 46 }, "no"],
   ["age 5 under the minimum is almost", { minAge: 18, maxAge: 40 }, { age: 13 }, "almost"],
-  ["young scheme, age unknown, passes", { minAge: 18, maxAge: 40 }, {}, "eligible"],
+  ["young scheme, unknown age stays to check", { minAge: 18, maxAge: 40 }, {}, "almost"],
   ["old-age scheme, age unknown, is almost (askable)", { minAge: 60 }, {}, "almost"],
   ["old-age scheme, elderly is eligible", { minAge: 60 }, { elderly: true }, "eligible"],
   ["old-age scheme, age 45 is 15 away", { minAge: 60 }, { age: 45 }, "no"],
@@ -30,30 +30,30 @@ const ROWS: Row[] = [
   ["max-only age ok", { maxAge: 30 }, { age: 20 }, "eligible"],
   ["gender match", { gender: "female" }, { gender: "female" }, "eligible"],
   ["gender mismatch", { gender: "female" }, { gender: "male" }, "no"],
-  ["gender unknown needs the fact", { gender: "female" }, {}, "no"],
+  ["gender unknown needs the fact", { gender: "female" }, {}, "almost"],
   ["widow implies female", { gender: "female" }, { widow: true }, "eligible"],
   ["pregnant implies female", { gender: "female" }, { pregnant: true }, "eligible"],
   ["male scheme gender text", { gender: "male" }, { gender: "male" }, "eligible"],
   ["transgender scheme", { gender: "transgender" }, { gender: "transgender" }, "eligible"],
   ["widow pass", { widow: true }, { widow: true }, "eligible"],
   ["widow fail", { widow: true }, { widow: false }, "no"],
-  ["widow unknown", { widow: true }, {}, "no"],
+  ["widow unknown", { widow: true }, {}, "almost"],
   ["disability pass", { disability: true }, { disability: true }, "eligible"],
-  ["disability unknown", { disability: true }, {}, "no"],
+  ["disability unknown", { disability: true }, {}, "almost"],
   ["pregnant pass", { pregnant: true }, { pregnant: true }, "eligible"],
   ["girl child pass", { girlChild: true }, { girlChild: true }, "eligible"],
   ["girl child fail", { girlChild: true }, { girlChild: false }, "no"],
   ["student by child", { student: true }, { studentChild: true }, "eligible"],
   ["student by job", { student: true }, { jobId: "student" }, "eligible"],
-  ["student unknown", { student: true }, {}, "no"],
+  ["student unknown", { student: true }, {}, "almost"],
   ["min disability met", { minDisability: 40 }, { disabilityPercent: 50 }, "eligible"],
   ["min disability not met", { minDisability: 40 }, { disabilityPercent: 30 }, "no"],
   ["min disability: said no disability", { minDisability: 40 }, { disability: false }, "no"],
   ["min disability unknown, askable", { minDisability: 40 }, {}, "almost"],
   ["bpl: low income is not a BPL card", { bpl: true }, { income: "low" }, "almost"],
   ["bpl: a low figure is not a BPL card either", { bpl: true }, { incomeAmount: 90000 }, "almost"],
-  ["bpl amount too high", { bpl: true }, { incomeAmount: 200000 }, "no"],
-  ["bpl medium income", { bpl: true }, { income: "medium" }, "no"],
+  ["income does not prove BPL status", { bpl: true }, { incomeAmount: 200000 }, "almost"],
+  ["income band does not prove BPL status", { bpl: true }, { income: "medium" }, "almost"],
   ["bpl unknown, askable", { bpl: true }, {}, "almost"],
   ["max income amount ok", { maxIncome: 250000 }, { incomeAmount: 200000 }, "eligible"],
   ["max income amount over is almost", { maxIncome: 250000 }, { incomeAmount: 300000 }, "almost"],
@@ -66,7 +66,7 @@ const ROWS: Row[] = [
   ["occupation by jobId", { occupations: ["farmer"] }, { jobId: "farmer" }, "eligible"],
   ["occupation by farmer type", { occupations: ["farmer"] }, { occupation: "farmer" }, "eligible"],
   ["occupation other fails", { occupations: ["farmer"] }, { occupation: "other" }, "no"],
-  ["occupation unknown needs the fact", { occupations: ["farmer"] }, {}, "no"],
+  ["occupation unknown needs the fact", { occupations: ["farmer"] }, {}, "almost"],
   ["generic worker matches worker scheme", { occupations: ["worker", "construction"] }, { occupation: "worker" }, "eligible"],
   ["generic worker not in construction-only", { occupations: ["construction"] }, { occupation: "worker" }, "no"],
   ["specific job matches", { occupations: ["tailor"] }, { jobId: "tailor" }, "eligible"],
@@ -77,8 +77,8 @@ const ROWS: Row[] = [
   ["land owner: 'not sure whose name' stays uncertain", { landOwner: true }, { occupation: "farmer", landAcres: 2, landTenure: "unsure" }, "almost"],
   ["zero acres fails", { landOwner: true }, { landAcres: 0 }, "no"],
   ["farmer, land and holding unknown: a possible match, to check", { landOwner: true }, { occupation: "farmer" }, "almost"],
-  ["non-farmer, acres unknown, fails", { landOwner: true }, { occupation: "worker" }, "no"],
-  ["nothing known, land unknown", { landOwner: true }, {}, "no"],
+  ["non-farmer, acres unknown, fails", { landOwner: true }, { occupation: "worker" }, "almost"],
+  ["nothing known, land unknown", { landOwner: true }, {}, "almost"],
   ["community match", { community: ["SC", "ST"] }, { community: "SC" }, "eligible"],
   ["community mismatch", { community: ["SC", "ST"] }, { community: "BC" }, "no"],
   ["community unknown is askable", { community: ["SC", "ST"] }, {}, "almost"],
@@ -110,7 +110,7 @@ test("evaluate: score counts group rules double and ignores state; target counts
 
 test("evaluate: income fact only when income was given; limits are written in Indian digit grouping", () => {
   assert.equal(evaluate(mk({ maxIncome: 250000 }), {}).reasons.length, 0);
-  assert.equal(evaluate(mk({ maxIncome: 250000 }), { income: "low" }).reasons.length, 1);
+  assert.equal(evaluate(mk({ maxIncome: 250000 }), { income: "low" }).reasons.length, 0);
   assert.match(evaluate(mk({ maxIncome: 250000 }), { incomeAmount: 400000 }).failed[0].en, /2,50,000/);
 });
 
@@ -119,7 +119,7 @@ test("evaluate: an unknown occupation code is shown as is", () => {
 });
 
 // ranking, relevance, caps
-const farmer: Profile = { occupation: "farmer", landAcres: 2, landTenure: "owned", age: 40, income: "low", state: "TN" };
+const farmer: Profile = { occupation: "farmer", landAcres: 2, landTenure: "owned", age: 40, taxpayer: false, incomeAmount: 90000, income: "low", state: "TN" };
 const ids = (xs: Scheme[]) => xs.map((s) => s.id);
 
 test("matchSchemes: farmer gets pm-kisan, capped at 5", () => {
@@ -142,7 +142,7 @@ test("matchSchemes: a named need restricts to its categories", () => {
 
 test("matchSchemes: with nothing known, group-only schemes never appear", () => {
   const out = matchSchemes({}, 50);
-  assert.ok(out.length > 0);
+  assert.equal(out.length, 0); // No age-limited insurance can pass without an age.
   const GROUP = ["widow", "disability", "pregnant", "gender", "occupations", "landOwner", "community", "student", "girlChild", "minDisability"];
   for (const s of out) assert.equal(Object.keys(s.elig).filter((k) => GROUP.includes(k)).length, 0, s.id);
 });

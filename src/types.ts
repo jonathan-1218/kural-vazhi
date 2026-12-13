@@ -24,6 +24,21 @@ export interface Profile {
   widow?: boolean;
   elderly?: boolean;
   studentChild?: boolean;
+  student?: boolean;
+  schoolClass?: number;
+  educationLevel?: "school" | "college" | "diploma" | "iti";
+  governmentSchool?: boolean;
+  schoolHistoryEligible?: boolean;
+  nursingMother?: boolean;
+  newbornFamily?: boolean;
+  deserted?: boolean;
+  orphan?: boolean;
+  unorganisedWorker?: boolean;
+  welfareBoardMember?: boolean;
+  shgMember?: boolean;
+  exServiceman?: boolean;
+  rationCard?: "PHH" | "AAY" | "NPHH";
+  crop?: string;
   childClass?: number;
   girlChild?: boolean;
   state?: "TN" | "other";
@@ -35,12 +50,16 @@ export interface Profile {
   community?: "BC" | "MBC" | "DNC" | "SC" | "ST" | "minority" | "general";
   /** Annual family income in rupees, when a number was said. */
   incomeAmount?: number;
+  incomeMin?: number;
+  incomeMax?: number;
   /** Someone in the family pays income tax (excludes PM-KISAN). Absent means not said. */
   taxpayer?: boolean;
   /** An explicit BPL card or list entry; "low income" alone never sets this. */
   bpl?: boolean;
   /** Optional questions the person chose to skip, so they are not asked again. */
   skipped?: Slot[];
+  /** Additional deciding facts explicitly skipped; their eligibility stays unknown. */
+  skippedFacts?: string[];
 }
 
 export type Slot = "name" | "need" | "occupation" | "age" | "land" | "tenure" | "income" | "state";
@@ -59,6 +78,15 @@ export interface Eligibility {
   pregnant?: boolean; student?: boolean; girlChild?: boolean;
   maxIncome?: number; occupations?: string[]; landOwner?: boolean; notTaxpayer?: boolean;
   community?: string[];
+  minClass?: number; maxClass?: number;
+  educationLevels?: NonNullable<Profile["educationLevel"]>[];
+  schoolHistoryEligible?: boolean;
+  nursingMother?: boolean; newbornFamily?: boolean; deserted?: boolean; orphan?: boolean;
+  unorganisedWorker?: boolean; welfareBoardMember?: boolean; shgMember?: boolean; exServiceman?: boolean;
+  rationCards?: NonNullable<Profile["rationCard"]>[];
+  crops?: string[];
+  /** Strict ceiling for sources that say "less than", rather than "up to". */
+  incomeExclusive?: boolean;
 }
 
 export interface Scheme {

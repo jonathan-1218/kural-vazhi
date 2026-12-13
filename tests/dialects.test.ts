@@ -72,7 +72,7 @@ const CHAT = ["வணக்கம் சார், எப்படி இரு�
   "नमस्ते भैया, कैसे हो", "एक मिनट रुकिए", "बस लेट हो गई", "मेरे पति काम पर गए हैं", "बेटा गाँव गया है", "बारिश हो रही है", "धीरे बोलिए", "दो बजे आऊँगा", "मैं सुबह पाँच बजे उठता हूँ", "ठीक है ठीक है", "हम किराए के मकान में रहते हैं", "हम लाचार हैं भैया", "पाँच साल से यहाँ रहते हैं"];
 
 // facts the speaker states about themself may come along (gender from "my husband", occupation from land); nothing else may
-const ALLOWED_EXTRA = ["gender", "occupation", "income", "landAcres"];
+const ALLOWED_EXTRA = ["gender", "occupation", "income", "landAcres", "elderly"];
 let passed = 0;
 for (const [s, want] of [...TA, ...HI]) {
   const p = parseProfile(s) as Record<string, unknown>;

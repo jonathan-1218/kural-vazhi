@@ -327,7 +327,7 @@ export default function App() {
           ? <p className="sr-only" aria-live="polite">{k.caption}</p>
           : <Stage
               caption={k.caption || (stage === "lang" ? S.chooseLanguage : M.menuAsk)} phase={micPhase} interim={k.interim} heard={k.heard ? `${S.heard}: “${k.heard}”` : ""} row={compact}
-              onMic={started ? k.micTap : stage === "lang" ? () => { void k.listenForLanguage().then((c) => { if (c) pick(c); }); } : trusted ? () => { void askMenu(k.lang, false); } : () => undefined} micLabel={statusLabel} statusLabel={statusLabel} retry={retry}
+              onMic={started ? k.micTap : stage === "lang" ? () => { void k.listenForLanguage().then((c) => { if (c) pick(c); }); } : trusted ? k.micTap : () => undefined} micLabel={statusLabel} statusLabel={statusLabel} retry={retry}
             />}
       </Hero>
 

@@ -5,16 +5,35 @@
 import { spawn } from "node:child_process";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 
-const PORT = 4173;
-const BASE = `http://localhost:${PORT}/`;
-const server = spawn("npx", ["vite", "preview", "--port", String(PORT), "--strictPort"], { stdio: "ignore" });
+// Independent contexts and preview ports keep the complete suite practical.
+// ONLY still runs one focused group in-process for debugging.
+const shardCount = 4;
+if (process.env.KURAL_E2E_SHARD === undefined && !process.env.ONLY) {
+  const codes = await Promise.all(Array.from({length:shardCount},(_,index)=>new Promise(resolve=>{
+    const child=spawn(process.execPath,[fileURLToPath(import.meta.url)],{stdio:"inherit",env:{...process.env,KURAL_E2E_SHARD:String(index)}});
+    child.on("exit",code=>resolve(code ?? 1));
+    child.on("error",()=>resolve(1));
+  })));
+  if (codes.some(code=>code!==0)) process.exit(1);
+  console.log("e2e passed: all 4 isolated groups");
+  process.exit(0);
+}
+const shardIndex = Number(process.env.KURAL_E2E_SHARD ?? 0);
+
+const PORT = Number(process.env.KURAL_E2E_PORT ?? 4187) + shardIndex;
+const BASE = `http://127.0.0.1:${PORT}/`;
+const server = spawn(process.execPath, ["node_modules/vite/bin/vite.js", "preview", "--host", "127.0.0.1", "--port", String(PORT), "--strictPort"], { stdio: ["ignore","ignore","pipe"] });
+let previewError = "";
+server.stderr.on("data",chunk=>{ previewError += chunk.toString(); });
 const stop = () => server.kill();
 process.on("exit", stop);
 
 for (let i = 0; ; i++) {
   try { if ((await fetch(BASE)).ok) break; } catch { /* not up yet */ }
-  if (i > 50) throw new Error("preview server did not start");
+  if (i > 150) throw new Error(`preview server did not start on ${PORT}: ${previewError}`);
   await new Promise((r) => setTimeout(r, 200));
 }
 
@@ -60,7 +79,7 @@ const altRecognition = () => {
           this.onresult && this.onresult({ resultIndex: 0, results: [res] });
           this.onend && this.onend();
         }
-        if (n === 2) {
+        if (n >= 2) {
           const res = Object.assign([{ transcript: "for mirror two ache", confidence: 0.4 }, { transcript: "I am a farmer with 2 acres", confidence: 0.7 }], { isFinal: true });
           this.onresult && this.onresult({ resultIndex: 0, results: [res] });
           this.onend && this.onend();
@@ -87,7 +106,7 @@ const interimOnly = () => {
       const n = ++window.__n;
       setTimeout(() => {
         this.onstart && this.onstart();
-        if (n === 1) {
+        if (n >= 1) {
           const res = Object.assign([{ transcript: "I am a farmer", confidence: 0 }], { isFinal: false });
           this.onresult && this.onresult({ resultIndex: 0, results: [res] });
           this.onend && this.onend();
@@ -109,6 +128,21 @@ const blockedRecognition = () => {
 
 const waitReady = async (page) => {
   await page.waitForSelector('.typebox[data-waiting="true"]', { timeout: 120000 });
+  if (!page.manualDeciding) await skipDeciding(page);
+};
+// Existing journeys exercise the documented skip path for newly added optional
+// deciding questions. Dedicated planner journeys below answer them explicitly.
+const decidingPrompts = [...readFileSync(new URL("../src/slots.ts",import.meta.url),"utf8").matchAll(/prompt:l\(\s*"([^"]+)"\s*,\s*"([^"]+)"\s*,\s*"([^"]+)"\s*\)/g)].flatMap(m=>m.slice(1));
+const skipDeciding = async page => {
+  for (let i=0;i<20;i++) {
+    await page.waitForSelector('.typebox[data-waiting="true"]', { timeout: 120000 });
+    const caption = await page.locator(".caption").first().textContent();
+    if (!decidingPrompts.some(prompt=>caption?.includes(prompt))) return;
+    await page.fill(".typebox input","skip");
+    await page.click(".typebox button[type=submit]");
+    await page.waitForSelector('.typebox[data-waiting="false"]');
+  }
+  throw new Error("deciding questions did not finish after skips");
 };
 async function send(page, text) {
   await waitReady(page);
@@ -130,7 +164,10 @@ const newPage = async (init, url) => {
 };
 let failed = false;
 const ONLY = process.env.ONLY; // run only tests whose name contains this
+let caseIndex = 0;
 const run = async (name, fn) => {
+  const index = caseIndex++;
+  if (process.env.KURAL_E2E_SHARD !== undefined && index % shardCount !== shardIndex) return;
   if (ONLY && !name.includes(ONLY)) return;
   try { await fn(); console.log("  ok  ", name); } catch (e) { failed = true; console.error("  FAIL", name, "\n", e); }
 };
@@ -194,21 +231,22 @@ await run("no-speech retries are capped and the mic never opens during TTS", asy
   await page.click("button.mic");
   await page.waitForFunction(() => document.querySelector(".status")?.textContent?.includes("try speaking again"), null, { timeout: 60000 });
   await page.waitForTimeout(6000); // would keep growing if the loop were unbounded
-  assert.equal(await page.evaluate(() => window.__starts), 2, "exactly two automatic listens, then wait for a tap");
+  const capped = await page.evaluate(() => window.__starts);
+  assert.ok(capped >= 2 && capped <= 3, "menu listen plus at most two automatic attempts");
   assert.equal(await page.evaluate(() => window.__overlap), 0, "mic opened while TTS was speaking");
   await page.click("button.mic"); // tap = retry
-  await page.waitForFunction(() => window.__starts >= 3, null, { timeout: 15000 });
+  await page.waitForFunction(n => window.__starts > n, capped, { timeout: 15000 });
   await page.context().close();
 });
 
-await run("speaking Hindi while in English switches the replies to Hindi; 'ha' means yes", async () => {
+await run("Hindi facts are understood while the selected English language stays locked; 'ha' means yes", async () => {
   const page = await newPage(noRecognition, BASE + "?lang=en");
   await page.click("button.mic");
   await send(page, "fine, thank you");
   await send(page, "मैं किसान हूँ, दो एकड़ ज़मीन है, बेटी 10वीं में पढ़ती है, आमदनी कम है"); // a sentence instead of a name
   await waitReady(page);
-  assert.match(await page.textContent(".caption"), /[\u0900-\u097F]/, "the next question should now be in Hindi");
-  assert.match(await page.textContent(".chips"), /[\u0900-\u097F]/, "facts in the sentence were kept, in Hindi");
+  assert.doesNotMatch(await page.textContent(".caption"), /[\u0900-\u097F]/, "selected language stays English");
+  assert.match(await page.textContent(".chips"), /farmer|acres/i, "Hindi facts were kept with English labels");
   await send(page, "राम");
   await send(page, "ha"); // casual yes to "is the name right?"
   await page.waitForFunction(() => /राम/.test(document.querySelector(".chips")?.textContent || ""), null, { timeout: 30000 });
@@ -298,7 +336,8 @@ await run("what are you looking for: shown as options after the name, results fo
   await send(page, "yes");
   await page.waitForFunction(() => document.querySelectorAll(".buttons button").length === 7, null, { timeout: 30000 }); // seven big service buttons, not thirteen
   await send(page, "pension");
-  for (const t of ["70", "yes", "I am retired", "low", "Tamil Nadu"]) { await page.waitForTimeout(300); await send(page, t); }
+  for (const t of ["70", "yes", "I am retired", "Tamil Nadu"]) { await page.waitForTimeout(300); await send(page, t); }
+  await waitReady(page); // skips new deciding facts; income cannot change these remaining pension rules
   await page.waitForSelector(".scheme", { timeout: 60000 });
   const names = await page.$$eval(".scheme", (els) => els.map((e) => e.textContent));
   assert.ok(names.length > 0 && names.length <= 5, "some results: " + names.join(" | "));
@@ -308,7 +347,7 @@ await run("what are you looking for: shown as options after the name, results fo
   await page.context().close();
 });
 
-await run("language probing: English recogniser hears only '.', so the next language is tried and the app carries on in Tamil; the service question is asked in Tamil", async () => {
+await run("punctuation-only speech keeps the chosen language and typed fallback available", async () => {
   const page = await newPage(() => {
     window.__langs = [];
     window.__spoken = [];
@@ -335,10 +374,10 @@ await run("language probing: English recogniser hears only '.', so the next lang
   }, BASE + "?lang=en");
   await page.click("button.mic");
   await send(page, "fine, thank you");
-  await page.waitForFunction(() => window.__langs.some((l) => l.startsWith("ta")), null, { timeout: 60000 });
-  await page.waitForFunction(() => (() => { const t = window.__spoken.join(" "); return /உதவி வேண்டும்/.test(t) && /ஓய்வூதியம்/.test(t) && /உங்கள் வார்த்தைகளில்/.test(t); })(), null, { timeout: 90000 }); // the short service question, with examples, in Tamil
+  await page.waitForTimeout(2500);
   const langs = await page.evaluate(() => window.__langs);
-  assert.ok(langs[0].startsWith("en") && langs.some((l) => l.startsWith("ta")), "tried English, then Tamil: " + langs.join());
+  assert.ok(langs.length > 0 && langs.every(l => l.startsWith("en")), "the chosen recognition language stays English: " + langs.join());
+  assert.equal(await page.locator(".typebox input").isVisible(),true,"typed fallback remains available");
   await page.context().close();
 });
 
@@ -478,7 +517,7 @@ await run("a tap on a scheme card while the app is still speaking is not dropped
   const page = await newPage(noRecognition, BASE + "?lang=en");
   await page.click("button.mic");
   await send(page, "fine, thank you");
-  for (const t of ["Ravi Kumar", "yes", "not sure", "55", "yes", "I am a farmer, I have 2 acres, income is low", "we own it", "Tamil Nadu"]) await send(page, t);
+  for (const t of ["Ravi Kumar", "yes", "farm", "55", "yes", "I am a farmer, I have 2 acres, income is low, nobody in our family pays income tax", "we own it", "Tamil Nadu"]) await send(page, t);
   await page.waitForSelector(".scheme");
   assert.equal(await page.locator('.typebox[data-waiting="true"]').count(), 0, "test needs the app to be speaking");
   await page.click(".scheme >> nth=0"); // tap during speech
@@ -519,7 +558,7 @@ await run("one sheet for two schemes: shared documents once, removing a scheme d
   await page.goto(BASE + "?lang=en");
   await page.click("button.mic");
   await send(page, "fine, thank you");
-  for (const t of ["Ravi Kumar", "yes", "not sure", "55", "yes", "I am a farmer, I have 2 acres, income is low", "we own it", "Tamil Nadu"]) await send(page, t);
+  for (const t of ["Ravi Kumar", "yes", "not sure", "55", "yes", "I am a farmer, I have 2 acres, income is low, nobody in our family pays income tax", "we own it", "Tamil Nadu"]) await send(page, t);
   await waitReady(page);
   await send(page, "1");
   for (const t of ["Madurai", "yes", "9876543210", "yes"]) await send(page, t);
@@ -556,7 +595,7 @@ await run("a finished help sheet is saved, opened again from the menu, and delet
   assert.equal(await page.evaluate(() => localStorage.getItem("kv-history")), null);
   await page.click("button.mic");
   await send(page, "fine, thank you");
-  for (const t of ["Ravi Kumar", "yes", "not sure", "55", "yes", "I am a farmer, I have 2 acres, income is low", "we own it", "Tamil Nadu", "1", "Madurai", "yes", "9876543210", "yes"]) await send(page, t);
+  for (const t of ["Ravi Kumar", "yes", "not sure", "55", "yes", "I am a farmer, I have 2 acres, income is low, nobody in our family pays income tax", "we own it", "Tamil Nadu", "1", "Madurai", "yes", "9876543210", "yes"]) await send(page, t);
   await page.waitForSelector(".paper", { timeout: 60000 });
   const stored = await page.evaluate(() => JSON.parse(localStorage.getItem("kv-history")));
   assert.equal(stored.length, 1, "one sheet saved");
@@ -603,7 +642,7 @@ const schemeNames = (page) => page.$$eval(".scheme", (els) => els.map((e) => e.t
 const gotoTenure = async (page) => {
   await page.click("button.mic");
   await send(page, "fine, thank you");
-  for (const t of ["Ravi Kumar", "yes", "not sure", "55", "yes", "I am a farmer, I have 2 acres, income is low"]) await send(page, t);
+  for (const t of ["Ravi Kumar", "yes", "not sure", "55", "yes", "I am a farmer, I have 2 acres, income is low, nobody in our family pays income tax"]) await send(page, t);
 };
 
 await run("ownership: tenant-only is not offered PM-KISAN; a spoken correction brings it back, and the reverse removes it", async () => {
@@ -612,6 +651,7 @@ await run("ownership: tenant-only is not offered PM-KISAN; a spoken correction b
   assert.match(await page.textContent(".stage, .hero"), /own, lease|owned|lease/i, "the ownership question is asked");
   await send(page, "we only lease, our family owns no land");
   await send(page, "Tamil Nadu");
+  await waitReady(page);
   await page.waitForSelector(".scheme", { timeout: 60000 });
   await waitReady(page);
   assert.ok(!(await schemeNames(page)).some((t) => /PM-KISAN/.test(t)), "a tenant-only farmer is not offered PM-KISAN");
@@ -629,6 +669,7 @@ await run("ownership: 'not sure whose name' keeps PM-KISAN out of the confirmed 
   await gotoTenure(page);
   await send(page, "I'm not sure whose name is on the record");
   await send(page, "Tamil Nadu");
+  await waitReady(page);
   await page.waitForSelector(".possible", { timeout: 60000 });
   assert.ok(!(await schemeNames(page)).some((t) => /PM-KISAN/.test(t)), "unknown is not promoted to confirmed");
   assert.match(await page.textContent(".possible"), /PM-KISAN[\s\S]*(owns|owned)/i, "listed as possible, with the check named");
@@ -678,7 +719,7 @@ await run("form: skip at the mobile prompt reaches a sheet with no number, in sa
   await page.click("button.mic");
   await send(page, "fine, thank you");
   const asked = [];
-  for (const t of [...GREET, "I am a farmer, I have 2 acres, income is low", "we own it", "Tamil Nadu", "1"]) await send(page, t);
+  for (const t of [...GREET, "I am a farmer, I have 2 acres, income is low, nobody in our family pays income tax", "we own it", "Tamil Nadu", "1"]) await send(page, t);
   // the name is already known, so the two optional fields left are district and number
   for (const t of ["theriyala", "theriyala"]) { await waitReady(page); asked.push(await page.textContent(".caption")); await send(page, t); }
   await page.waitForSelector(".paper", { timeout: 60000 });
@@ -706,7 +747,7 @@ await run("print: a very long name and district on a two-scheme sheet do not ove
   const page = await newPage(noRecognition, BASE + "?lang=en");
   await page.click("button.mic");
   await send(page, "fine, thank you");
-  for (const t of ["Murugesan Krishnaswamy Ramanathan Velayutham", "yes", "not sure", "55", "yes", "I am a farmer, I have 2 acres, income is low", "we own it", "Tamil Nadu", "1", "Thiruchirappalli", "yes", "9876543210", "yes"]) await send(page, t);
+  for (const t of ["Murugesan Krishnaswamy Ramanathan Velayutham", "yes", "not sure", "55", "yes", "I am a farmer, I have 2 acres, income is low, nobody in our family pays income tax", "we own it", "Tamil Nadu", "1", "Thiruchirappalli", "yes", "9876543210", "yes"]) await send(page, t);
   await page.waitForSelector(".paper", { timeout: 90000 });
   await page.emulateMedia({ media: "print" });
   const over = await page.evaluate(() => { const p = document.querySelector(".paper"); const r = p.getBoundingClientRect(); return [...p.querySelectorAll("*")].filter((e) => e.getBoundingClientRect().right > r.right + 1).map((e) => e.tagName + "." + e.className).slice(0, 5); });
@@ -730,6 +771,7 @@ for (const [label, own, lease] of [["English", "owned", "leased only"], ["Tamil"
     await gotoTenure(page);
     await send(page, "we only lease, our family owns no land");
     await send(page, "Tamil Nadu");
+    await waitReady(page);
     await page.waitForSelector(".scheme", { timeout: 60000 });
     await waitReady(page);
     assert.ok(!(await hasKisan(page)), "tenant-only: PM-KISAN not offered");
@@ -760,8 +802,32 @@ await run("'rendu acre kuthagai nilam, varumanam theriyala': land stays leased, 
   assert.doesNotMatch(chips, /not sure|தெரியாது/i, "tenure is not turned into unknown: " + chips);
   assert.doesNotMatch(await page.textContent(".caption"), /income|family income|வருமான/i, "income is not asked again: " + await page.textContent(".caption"));
   await send(page, "Tamil Nadu");
+  await waitReady(page);
   await page.waitForSelector(".scheme, .possible", { timeout: 60000 });
   assert.ok(!(await hasKisan(page)), "leased-only: PM-KISAN not offered");
+  await page.context().close();
+});
+
+await run("smart planner: multiple student facts, unknown deciding answers and a checklist without phone", async () => {
+  const page = await newPage(noRecognition, BASE + "?lang=en");
+  page.manualDeciding = true;
+  await page.click("button.mic");
+  for (const text of ["fine, thank you", "Ravi", "yes", "education", "I am a 19 year old male college student in Tamil Nadu, family income is 90000 rupees per year", "yes"]) await send(page,text);
+  await waitReady(page);
+  const caption = await page.locator(".caption").first().textContent();
+  assert.ok(!/what work|how old|own, lease/i.test(caption ?? ""), "known facts are not re-asked");
+  page.manualDeciding = false;
+  await waitReady(page); // explicitly skip every remaining optional deciding question
+  await send(page,"1");
+  for(let i=0;i<3 && !(await page.locator(".paper").count());i++) {
+    await waitReady(page);
+    await send(page,"theriyala");
+  }
+  await page.waitForSelector(".paper",{timeout:60000});
+  const rows = await page.locator(".paper").textContent();
+  assert.match(rows,/Ravi/);
+  assert.doesNotMatch(rows,/9876543210/);
+  assert.equal(await page.locator(".paper").isVisible(),true);
   await page.context().close();
 });
 

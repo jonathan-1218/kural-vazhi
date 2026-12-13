@@ -181,5 +181,50 @@
   "confidence": "high",
   "needsVerification": false,
   "notes": ""
+ },
+ {
+  "id": "tn-muthulakshmi-maternity",
+  "category": "health",
+  "level": "state",
+  "state": "TN",
+  "name": {
+   "en": "Dr Muthulakshmi Reddy maternity support",
+   "ta": "டாக்டர் முத்துலட்சுமி ரெட்டி மகப்பேறு உதவி",
+   "hi": "डॉ. मुथुलक्ष्मी रेड्डी मातृत्व सहायता"
+  },
+  "benefit": {
+   "en": "Maternity support subject to current health-service and delivery rules.",
+   "ta": "தற்போதைய மருத்துவ சேவை மற்றும் பிரசவ விதிகளின்படி மகப்பேறு உதவி.",
+   "hi": "वर्तमान स्वास्थ्य सेवा और प्रसव नियमों के अनुसार मातृत्व सहायता."
+  },
+  "eligibility": {
+   "gender": "female",
+   "pregnant": true
+  },
+  "conditions": [
+   {
+    "en": "Confirm age, economic eligibility, delivery order and required health services.",
+    "ta": "வயது, பொருளாதாரத் தகுதி, பிரசவ வரிசை மற்றும் தேவையான மருத்துவ சேவைகளை உறுதி செய்யுங்கள்.",
+    "hi": "उम्र, आर्थिक पात्रता, प्रसव क्रम और आवश्यक स्वास्थ्य सेवाएँ जाँचें."
+   }
+  ],
+  "documents": [
+   {
+    "en": "Pregnancy registration and health-service records",
+    "ta": "கர்ப்பப் பதிவு மற்றும் மருத்துவ சேவை ஆவணங்கள்",
+    "hi": "गर्भावस्था पंजीकरण और स्वास्थ्य सेवा अभिलेख"
+   }
+  ],
+  "howToApply": {
+   "en": "Contact the Village or Urban Health Nurse for PICME registration and checks.",
+   "ta": "PICME பதிவு மற்றும் சரிபார்ப்புக்கு கிராம அல்லது நகர சுகாதாரச் செவிலியரை அணுகுங்கள்.",
+   "hi": "PICME पंजीकरण और जाँच के लिए ग्रामीण या शहरी स्वास्थ्य नर्स से संपर्क करें."
+  },
+  "officialPortal": "https://chennai.nic.in/departments/social-welfare-sw/",
+  "sourceUrl": "https://chennai.nic.in/departments/social-welfare-sw/",
+  "lastVerified": "2026-12-13",
+  "confidence": "medium",
+  "needsVerification": true,
+  "notes": "Official district page describes first two deliveries and registration. Sources differ on age/current rules; no amount or age threshold asserted until current GO confirmed."
  }
 ]

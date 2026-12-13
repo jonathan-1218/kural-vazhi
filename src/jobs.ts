@@ -18,6 +18,10 @@ const j = (id: string, category: Job["category"], en: string, ta: string, hi: st
 
 // Order matters: the first match wins, so specific jobs come before general ones.
 export const JOBS: Job[] = [
+  j("farm_worker", "worker", "Agricultural labourer", "விவசாயக் கூலித் தொழிலாளி", "खेतिहर मज़दूर",
+    ["farm labourer", "farm laborer", "agricultural labourer", "agricultural laborer", "விவசாயக்கூலி", "खेतिहर"]),
+  j("livestock_farmer", "farmer", "Livestock farmer", "கால்நடை வளர்ப்பவர்", "पशुपालक",
+    ["livestock", "கால்நடை", "पशुपालक"]),
   j("teacher", "other", "Teacher", "ஆசிரியர்", "शिक्षक",
     ["teacher", "tutor", "lecturer", "professor", "headmaster", "ஆசிரியர்", "ஆசிரியை", "வாத்தியார்", "வாத்தியாரு", "டீச்சர்", "ஆசான்", "பேராசிரியர்", "शिक्षक", "शिक्षिका", "अध्यापक", "अध्यापिका", "टीचर", "मास्टर", "गुरुजी", "प्रोफेसर", "lecturer"], ["sir", "madam", "ma'am"]),
   j("doctor", "other", "Doctor or nurse", "மருத்துவர் / செவிலியர்", "डॉक्टर या नर्स",

@@ -307,5 +307,53 @@
   "confidence": "high",
   "needsVerification": false,
   "notes": ""
+ },
+ {
+  "id": "tn-fishing-ban-relief",
+  "category": "fisheries",
+  "level": "state",
+  "state": "TN",
+  "name": {
+   "en": "Marine fishing-ban relief",
+   "ta": "கடல் மீன்பிடித் தடைக்கால நிவாரணம்",
+   "hi": "समुद्री मछली पकड़ने पर प्रतिबंध अवधि राहत"
+  },
+  "benefit": {
+   "en": "Relief for qualifying marine-fishing families during the ban.",
+   "ta": "தகுதியான கடல் மீனவர் குடும்பங்களுக்குத் தடைக்கால நிவாரணம்.",
+   "hi": "पात्र समुद्री मछुआरा परिवारों को प्रतिबंध अवधि में राहत."
+  },
+  "eligibility": {
+   "occupations": [
+    "fisher"
+   ]
+  },
+  "conditions": [
+   {
+    "en": "Confirm marine-fishing activity, membership, current eligibility and payment.",
+    "ta": "கடல் மீன்பிடித் தொழில், உறுப்பினர் நிலை, தற்போதைய தகுதி மற்றும் தொகையை உறுதி செய்யுங்கள்.",
+    "hi": "समुद्री मछली पकड़ने का काम, सदस्यता, वर्तमान पात्रता और राशि जाँचें."
+   }
+  ],
+  "documents": [
+   "ration",
+   "photo",
+   {
+    "en": "Fisher cooperative passbook and fisher identity card",
+    "ta": "மீனவர் கூட்டுறவுப் புத்தகம் மற்றும் மீனவர் அடையாள அட்டை",
+    "hi": "मछुआरा सहकारी पासबुक और मछुआरा पहचान पत्र"
+   }
+  ],
+  "howToApply": {
+   "en": "Apply through e-Sevai or the local Fisheries Assistant Director.",
+   "ta": "இ-சேவை அல்லது உள்ளூர் மீன்வள உதவி இயக்குநர் அலுவலகத்தை அணுகுங்கள்.",
+   "hi": "ई-सेवा या स्थानीय मत्स्य सहायक निदेशक से संपर्क करें."
+  },
+  "officialPortal": "https://www.tnesevai.tn.gov.in/citizen/ServiceList.html",
+  "sourceUrl": "https://www.tnesevai.tn.gov.in/citizen/ServiceList.html",
+  "lastVerified": "2026-12-13",
+  "confidence": "medium",
+  "needsVerification": true,
+  "notes": "Official e-Sevai service and document list confirmed. Older Fisheries PDF has historical amount; not reused. Current amount and full eligibility not independently verified."
  }
 ]

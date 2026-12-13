@@ -377,5 +377,187 @@
   "confidence": "high",
   "needsVerification": false,
   "notes": ""
+ },
+ {
+  "id": "tn-board-education",
+  "category": "workers",
+  "level": "state",
+  "state": "TN",
+  "name": {
+   "en": "Welfare-board education assistance",
+   "ta": "நலவாரியக் கல்வி உதவி",
+   "hi": "कल्याण बोर्ड शिक्षा सहायता"
+  },
+  "benefit": {
+   "en": "Assistance under the registered worker’s applicable board; confirm the current amount and claim rules.",
+   "ta": "பதிவு பெற்ற தொழிலாளரின் வாரிய விதிகளின்படி உதவி; தற்போதைய தொகை, விதிகளை உறுதி செய்யுங்கள்.",
+   "hi": "पंजीकृत कामगार के संबंधित बोर्ड से सहायता; वर्तमान राशि और दावा नियम जाँचें."
+  },
+  "eligibility": {
+   "welfareBoardMember": true,
+   "student": true
+  },
+  "conditions": [
+   {
+    "en": "Board membership, renewal, relationship and benefit-specific conditions must be checked.",
+    "ta": "வாரியப் பதிவு, புதுப்பித்தல், உறவுமுறை மற்றும் உதவிக்கான விதிகளைச் சரிபார்க்க வேண்டும்.",
+    "hi": "बोर्ड सदस्यता, नवीनीकरण, संबंध और सहायता की शर्तें जाँचें."
+   }
+  ],
+  "documents": [
+   {
+    "en": "Welfare-board membership and benefit-specific supporting certificates",
+    "ta": "நலவாரிய உறுப்பினர் அட்டை மற்றும் உதவிக்கான சான்றுகள்",
+    "hi": "कल्याण बोर्ड सदस्यता और सहायता से जुड़े प्रमाणपत्र"
+   }
+  ],
+  "howToApply": {
+   "en": "Apply through the welfare-board claims portal or the Assistant Commissioner of Labour (Social Security).",
+   "ta": "நலவாரியக் கேட்பு மனு இணையதளம் அல்லது தொழிலாளர் உதவி ஆணையர் (சமூகப் பாதுகாப்பு) அலுவலகத்தை அணுகுங்கள்.",
+   "hi": "बोर्ड दावा पोर्टल या सहायक श्रम आयुक्त (सामाजिक सुरक्षा) से संपर्क करें."
+  },
+  "officialPortal": "https://tnuwwb.tn.gov.in/claims/login",
+  "sourceUrl": "https://tnuwwb.tn.gov.in/claims/login",
+  "lastVerified": "2026-12-13",
+  "confidence": "medium",
+  "needsVerification": true,
+  "notes": "Claim category and application route confirmed on official board portal. Amounts, board-specific membership duration, beneficiary relationship and full documents not independently confirmed; do not show as confirmed entitlement."
+ },
+ {
+  "id": "tn-board-maternity",
+  "category": "workers",
+  "level": "state",
+  "state": "TN",
+  "name": {
+   "en": "Welfare-board maternity assistance",
+   "ta": "நலவாரிய மகப்பேறு உதவி",
+   "hi": "कल्याण बोर्ड मातृत्व सहायता"
+  },
+  "benefit": {
+   "en": "Assistance under the registered worker’s applicable board; confirm the current amount and claim rules.",
+   "ta": "பதிவு பெற்ற தொழிலாளரின் வாரிய விதிகளின்படி உதவி; தற்போதைய தொகை, விதிகளை உறுதி செய்யுங்கள்.",
+   "hi": "पंजीकृत कामगार के संबंधित बोर्ड से सहायता; वर्तमान राशि और दावा नियम जाँचें."
+  },
+  "eligibility": {
+   "welfareBoardMember": true,
+   "gender": "female",
+   "pregnant": true
+  },
+  "conditions": [
+   {
+    "en": "Board membership, renewal, relationship and benefit-specific conditions must be checked.",
+    "ta": "வாரியப் பதிவு, புதுப்பித்தல், உறவுமுறை மற்றும் உதவிக்கான விதிகளைச் சரிபார்க்க வேண்டும்.",
+    "hi": "बोर्ड सदस्यता, नवीनीकरण, संबंध और सहायता की शर्तें जाँचें."
+   }
+  ],
+  "documents": [
+   {
+    "en": "Welfare-board membership and benefit-specific supporting certificates",
+    "ta": "நலவாரிய உறுப்பினர் அட்டை மற்றும் உதவிக்கான சான்றுகள்",
+    "hi": "कल्याण बोर्ड सदस्यता और सहायता से जुड़े प्रमाणपत्र"
+   }
+  ],
+  "howToApply": {
+   "en": "Apply through the welfare-board claims portal or the Assistant Commissioner of Labour (Social Security).",
+   "ta": "நலவாரியக் கேட்பு மனு இணையதளம் அல்லது தொழிலாளர் உதவி ஆணையர் (சமூகப் பாதுகாப்பு) அலுவலகத்தை அணுகுங்கள்.",
+   "hi": "बोर्ड दावा पोर्टल या सहायक श्रम आयुक्त (सामाजिक सुरक्षा) से संपर्क करें."
+  },
+  "officialPortal": "https://tnuwwb.tn.gov.in/claims/login",
+  "sourceUrl": "https://tnuwwb.tn.gov.in/claims/login",
+  "lastVerified": "2026-12-13",
+  "confidence": "medium",
+  "needsVerification": true,
+  "notes": "Claim category and application route confirmed on official board portal. Amounts, board-specific membership duration, beneficiary relationship and full documents not independently confirmed; do not show as confirmed entitlement."
+ },
+ {
+  "id": "tn-board-marriage",
+  "category": "workers",
+  "level": "state",
+  "state": "TN",
+  "name": {
+   "en": "Welfare-board marriage assistance",
+   "ta": "நலவாரியத் திருமண உதவி",
+   "hi": "कल्याण बोर्ड विवाह सहायता"
+  },
+  "benefit": {
+   "en": "Assistance under the registered worker’s applicable board; confirm the current amount and claim rules.",
+   "ta": "பதிவு பெற்ற தொழிலாளரின் வாரிய விதிகளின்படி உதவி; தற்போதைய தொகை, விதிகளை உறுதி செய்யுங்கள்.",
+   "hi": "पंजीकृत कामगार के संबंधित बोर्ड से सहायता; वर्तमान राशि और दावा नियम जाँचें."
+  },
+  "eligibility": {
+   "welfareBoardMember": true
+  },
+  "conditions": [
+   {
+    "en": "Board membership, renewal, relationship and benefit-specific conditions must be checked.",
+    "ta": "வாரியப் பதிவு, புதுப்பித்தல், உறவுமுறை மற்றும் உதவிக்கான விதிகளைச் சரிபார்க்க வேண்டும்.",
+    "hi": "बोर्ड सदस्यता, नवीनीकरण, संबंध और सहायता की शर्तें जाँचें."
+   }
+  ],
+  "documents": [
+   {
+    "en": "Welfare-board membership and benefit-specific supporting certificates",
+    "ta": "நலவாரிய உறுப்பினர் அட்டை மற்றும் உதவிக்கான சான்றுகள்",
+    "hi": "कल्याण बोर्ड सदस्यता और सहायता से जुड़े प्रमाणपत्र"
+   }
+  ],
+  "howToApply": {
+   "en": "Apply through the welfare-board claims portal or the Assistant Commissioner of Labour (Social Security).",
+   "ta": "நலவாரியக் கேட்பு மனு இணையதளம் அல்லது தொழிலாளர் உதவி ஆணையர் (சமூகப் பாதுகாப்பு) அலுவலகத்தை அணுகுங்கள்.",
+   "hi": "बोर्ड दावा पोर्टल या सहायक श्रम आयुक्त (सामाजिक सुरक्षा) से संपर्क करें."
+  },
+  "officialPortal": "https://tnuwwb.tn.gov.in/claims/login",
+  "sourceUrl": "https://tnuwwb.tn.gov.in/claims/login",
+  "lastVerified": "2026-12-13",
+  "confidence": "medium",
+  "needsVerification": true,
+  "notes": "Claim category and application route confirmed on official board portal. Amounts, board-specific membership duration, beneficiary relationship and full documents not independently confirmed; do not show as confirmed entitlement."
+ },
+ {
+  "id": "tn-weaver-old-age",
+  "category": "workers",
+  "level": "state",
+  "state": "TN",
+  "name": {
+   "en": "Cooperative handloom weaver old-age pension",
+   "ta": "கூட்டுறவுக் கைத்தறி நெசவாளர் முதியோர் ஓய்வூதியம்",
+   "hi": "सहकारी हथकरघा बुनकर वृद्धावस्था पेंशन"
+  },
+  "benefit": {
+   "en": "Pension support for qualifying cooperative handloom weavers.",
+   "ta": "தகுதியான கூட்டுறவுக் கைத்தறி நெசவாளர்களுக்கு ஓய்வூதிய உதவி.",
+   "hi": "पात्र सहकारी हथकरघा बुनकरों को पेंशन सहायता."
+  },
+  "eligibility": {
+   "occupations": [
+    "weaver"
+   ],
+   "minAge": 60
+  },
+  "conditions": [
+   {
+    "en": "Confirm cooperative membership, enrolment and current documents.",
+    "ta": "கூட்டுறவு உறுப்பினர் நிலை, பதிவு, தற்போதைய ஆவணங்களை உறுதி செய்யுங்கள்.",
+    "hi": "सहकारी सदस्यता, पंजीकरण और वर्तमान दस्तावेज़ जाँचें."
+   }
+  ],
+  "documents": [
+   {
+    "en": "Cooperative membership and pension enrolment records",
+    "ta": "கூட்டுறவு உறுப்பினர் மற்றும் ஓய்வூதியப் பதிவுகள்",
+    "hi": "सहकारी सदस्यता और पेंशन पंजीकरण अभिलेख"
+   }
+  ],
+  "howToApply": {
+   "en": "Apply via e-Sevai or your weavers cooperative.",
+   "ta": "இ-சேவை அல்லது நெசவாளர் கூட்டுறவுச் சங்கத்தை அணுகுங்கள்.",
+   "hi": "ई-सेवा या बुनकर सहकारी समिति से आवेदन करें."
+  },
+  "officialPortal": "https://erode.nic.in/handlooms-erode/",
+  "sourceUrl": "https://erode.nic.in/handlooms-erode/",
+  "lastVerified": "2026-12-13",
+  "confidence": "medium",
+  "needsVerification": true,
+  "notes": "Official Erode department page confirms pension and age 60. Full enrolment criteria/documents require verification; no amount asserted."
  }
 ]
