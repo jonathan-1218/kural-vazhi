@@ -69,6 +69,35 @@
   .cv-foot{position:absolute;left:72px;right:72px;bottom:40px;display:flex;justify-content:space-between;font-size:17px;color:#CFE3EA;border-top:1px solid rgba(255,255,255,.22);padding-top:14px}
   .cv-foot b{color:#fff}
   .src{font-size:15px;color:var(--ink2)}
+
+  /* App theme (src/styles.css final layer): ink #111 on white, square corners, slanted shapes, amber only as a spark */
+  :root{--ink:#111;--ink2:#4A4A4A;--navy:#111;--teal:#111;--gold:#F5A524;--gold-l:#F2F2F2;--sand:#F2F2F2;--line:#D9D9D9;--red:#B8301F;--green:#0C5B30}
+  h1,h2,h3,.big,.card.gold,.quote,.cv-ta,.cv-en,.title .lead{font-family:"KV",system-ui,sans-serif!important;font-style:normal!important}
+  h2{font-weight:600;letter-spacing:-.6px;text-transform:none}
+  .slide{background:#fff}
+  .bar{height:0;top:0}
+  .slide:not(.title):before{content:"";position:absolute;left:0;top:0;width:100%;height:14px;background:#111;clip-path:polygon(0 0,100% 0,100% 30%,0 100%)}
+  .card{border:2px solid #111;border-radius:0;box-shadow:none}
+  .card.gold{background:#F2F2F2;border:0;border-left:6px solid #111;font-weight:400}
+  .card.gold b{color:#111}
+  .big{color:#111;font-weight:600}
+  .tag{border-radius:0;background:#111;clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,0 100%);padding-right:20px}
+  th{background:#111;border-color:#111}
+  tr:nth-child(even) td{background:#F7F7F7}
+  td{border-color:#D9D9D9}
+  .shot{border:2px solid #111;border-radius:0;box-shadow:none}
+  .foot{border-top:2px solid #111}
+  .foot:before{border-radius:0;clip-path:polygon(16% 0,100% 0,84% 100%,0 100%);background:#111 url("../../public/logo-192.png") center/cover no-repeat}
+  .title{background:#111;clip-path:none}
+  .title .rings circle{stroke:#fff;stroke-opacity:.08}
+  .cv-logo{border-radius:0;box-shadow:none}
+  .cv-ta{font-weight:600;letter-spacing:-2px}
+  .cv-ta em{color:#F5A524}
+  .cv-top,.cv-sub{color:#B5B5B5}.cv-en,.title .lead,.cv-foot{color:#F2F2F2}
+  .cv-eval{border-radius:0;border:2px solid #F2F2F2;background:transparent}
+  .cv-eval b{color:#F5A524}
+  .cv-foot{border-top:2px solid #F2F2F2}
+  .swot-h{display:inline-block;background:#111;color:#fff;font-size:18px;font-weight:600;padding:2px 22px 2px 10px;margin-bottom:4px;clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,0 100%)}
 </style>
 </head>
 <body>
@@ -81,7 +110,7 @@
   <div class="cv-main">
     <div class="cv-ta"><span>குரல்</span> <em>வழி</em></div>
     <div class="cv-en">KURAL VAZHI</div>
-    <svg class="wave" viewBox="0 0 748 100" width="748" height="100"><rect x="0" y="40.0" width="9" height="20" rx="4.5" fill="#7FB5C7" opacity="0.55"/><rect x="17" y="38.5" width="9" height="23" rx="4.5" fill="#7FB5C7" opacity="0.55"/><rect x="34" y="33.5" width="9" height="33" rx="4.5" fill="#7FB5C7" opacity="0.55"/><rect x="51" y="26.0" width="9" height="48" rx="4.5" fill="#7FB5C7" opacity="0.55"/><rect x="68" y="26.5" width="9" height="47" rx="4.5" fill="#7FB5C7" opacity="0.55"/><rect x="85" y="26.0" width="9" height="48" rx="4.5" fill="#7FB5C7" opacity="0.55"/><rect x="102" y="25.5" width="9" height="49" rx="4.5" fill="#7FB5C7" opacity="0.55"/><rect x="119" y="33.5" width="9" height="33" rx="4.5" fill="#7FB5C7" opacity="0.55"/><rect x="136" y="41.0" width="9" height="18" rx="4.5" fill="#7FB5C7" opacity="0.55"/><rect x="153" y="33.5" width="9" height="33" rx="4.5" fill="#7FB5C7" opacity="0.55"/><rect x="170" y="27.5" width="9" height="45" rx="4.5" fill="#7FB5C7" opacity="0.55"/><rect x="187" y="20.0" width="9" height="60" rx="4.5" fill="#7FB5C7" opacity="0.55"/><rect x="204" y="12.5" width="9" height="75" rx="4.5" fill="#7FB5C7" opacity="0.55"/><rect x="221" y="15.0" width="9" height="70" rx="4.5" fill="#7FB5C7" opacity="0.55"/><rect x="238" y="18.5" width="9" height="63" rx="4.5" fill="#D98E1F" opacity="1"/><rect x="255" y="23.0" width="9" height="54" rx="4.5" fill="#D98E1F" opacity="1"/><rect x="272" y="36.5" width="9" height="27" rx="4.5" fill="#D98E1F" opacity="1"/><rect x="289" y="37.5" width="9" height="25" rx="4.5" fill="#D98E1F" opacity="1"/><rect x="306" y="22.5" width="9" height="55" rx="4.5" fill="#D98E1F" opacity="1"/><rect x="323" y="15.5" width="9" height="69" rx="4.5" fill="#D98E1F" opacity="1"/><rect x="340" y="9.5" width="9" height="81" rx="4.5" fill="#D98E1F" opacity="1"/><rect x="357" y="5.5" width="9" height="89" rx="4.5" fill="#D98E1F" opacity="1"/><rect x="374" y="12.5" width="9" height="75" rx="4.5" fill="#D98E1F" opacity="1"/><rect x="391" y="21.0" width="9" height="58" rx="4.5" fill="#D98E1F" opacity="1"/><rect x="408" y="30.0" width="9" height="40" rx="4.5" fill="#D98E1F" opacity="1"/><rect x="425" y="40.5" width="9" height="19" rx="4.5" fill="#D98E1F" opacity="1"/><rect x="442" y="28.5" width="9" height="43" rx="4.5" fill="#D98E1F" opacity="1"/><rect x="459" y="15.5" width="9" height="69" rx="4.5" fill="#D98E1F" opacity="1"/><rect x="476" y="13.0" width="9" height="74" rx="4.5" fill="#D98E1F" opacity="1"/><rect x="493" y="12.0" width="9" height="76" rx="4.5" fill="#D98E1F" opacity="1"/><rect x="510" y="12.5" width="9" height="75" rx="4.5" fill="#D98E1F" opacity="1"/><rect x="527" y="22.5" width="9" height="55" rx="4.5" fill="#7FB5C7" opacity="0.55"/><rect x="544" y="32.0" width="9" height="36" rx="4.5" fill="#7FB5C7" opacity="0.55"/><rect x="561" y="39.5" width="9" height="21" rx="4.5" fill="#7FB5C7" opacity="0.55"/><rect x="578" y="34.5" width="9" height="31" rx="4.5" fill="#7FB5C7" opacity="0.55"/><rect x="595" y="27.0" width="9" height="46" rx="4.5" fill="#7FB5C7" opacity="0.55"/><rect x="612" y="20.0" width="9" height="60" rx="4.5" fill="#7FB5C7" opacity="0.55"/><rect x="629" y="22.0" width="9" height="56" rx="4.5" fill="#7FB5C7" opacity="0.55"/><rect x="646" y="24.5" width="9" height="51" rx="4.5" fill="#7FB5C7" opacity="0.55"/><rect x="663" y="26.0" width="9" height="48" rx="4.5" fill="#7FB5C7" opacity="0.55"/><rect x="680" y="35.0" width="9" height="30" rx="4.5" fill="#7FB5C7" opacity="0.55"/><rect x="697" y="41.5" width="9" height="17" rx="4.5" fill="#7FB5C7" opacity="0.55"/><rect x="714" y="36.5" width="9" height="27" rx="4.5" fill="#7FB5C7" opacity="0.55"/><rect x="731" y="35.5" width="9" height="29" rx="4.5" fill="#7FB5C7" opacity="0.55"/></svg>
+    <svg class="wave" viewBox="0 0 748 100" width="748" height="100"><rect x="0" y="40.0" width="9" height="20" rx="4.5" fill="#F2F2F2" opacity="0.35"/><rect x="17" y="38.5" width="9" height="23" rx="4.5" fill="#F2F2F2" opacity="0.35"/><rect x="34" y="33.5" width="9" height="33" rx="4.5" fill="#F2F2F2" opacity="0.35"/><rect x="51" y="26.0" width="9" height="48" rx="4.5" fill="#F2F2F2" opacity="0.35"/><rect x="68" y="26.5" width="9" height="47" rx="4.5" fill="#F2F2F2" opacity="0.35"/><rect x="85" y="26.0" width="9" height="48" rx="4.5" fill="#F2F2F2" opacity="0.35"/><rect x="102" y="25.5" width="9" height="49" rx="4.5" fill="#F2F2F2" opacity="0.35"/><rect x="119" y="33.5" width="9" height="33" rx="4.5" fill="#F2F2F2" opacity="0.35"/><rect x="136" y="41.0" width="9" height="18" rx="4.5" fill="#F2F2F2" opacity="0.35"/><rect x="153" y="33.5" width="9" height="33" rx="4.5" fill="#F2F2F2" opacity="0.35"/><rect x="170" y="27.5" width="9" height="45" rx="4.5" fill="#F2F2F2" opacity="0.35"/><rect x="187" y="20.0" width="9" height="60" rx="4.5" fill="#F2F2F2" opacity="0.35"/><rect x="204" y="12.5" width="9" height="75" rx="4.5" fill="#F2F2F2" opacity="0.35"/><rect x="221" y="15.0" width="9" height="70" rx="4.5" fill="#F2F2F2" opacity="0.35"/><rect x="238" y="18.5" width="9" height="63" rx="4.5" fill="#F5A524" opacity="1"/><rect x="255" y="23.0" width="9" height="54" rx="4.5" fill="#F5A524" opacity="1"/><rect x="272" y="36.5" width="9" height="27" rx="4.5" fill="#F5A524" opacity="1"/><rect x="289" y="37.5" width="9" height="25" rx="4.5" fill="#F5A524" opacity="1"/><rect x="306" y="22.5" width="9" height="55" rx="4.5" fill="#F5A524" opacity="1"/><rect x="323" y="15.5" width="9" height="69" rx="4.5" fill="#F5A524" opacity="1"/><rect x="340" y="9.5" width="9" height="81" rx="4.5" fill="#F5A524" opacity="1"/><rect x="357" y="5.5" width="9" height="89" rx="4.5" fill="#F5A524" opacity="1"/><rect x="374" y="12.5" width="9" height="75" rx="4.5" fill="#F5A524" opacity="1"/><rect x="391" y="21.0" width="9" height="58" rx="4.5" fill="#F5A524" opacity="1"/><rect x="408" y="30.0" width="9" height="40" rx="4.5" fill="#F5A524" opacity="1"/><rect x="425" y="40.5" width="9" height="19" rx="4.5" fill="#F5A524" opacity="1"/><rect x="442" y="28.5" width="9" height="43" rx="4.5" fill="#F5A524" opacity="1"/><rect x="459" y="15.5" width="9" height="69" rx="4.5" fill="#F5A524" opacity="1"/><rect x="476" y="13.0" width="9" height="74" rx="4.5" fill="#F5A524" opacity="1"/><rect x="493" y="12.0" width="9" height="76" rx="4.5" fill="#F5A524" opacity="1"/><rect x="510" y="12.5" width="9" height="75" rx="4.5" fill="#F5A524" opacity="1"/><rect x="527" y="22.5" width="9" height="55" rx="4.5" fill="#F2F2F2" opacity="0.35"/><rect x="544" y="32.0" width="9" height="36" rx="4.5" fill="#F2F2F2" opacity="0.35"/><rect x="561" y="39.5" width="9" height="21" rx="4.5" fill="#F2F2F2" opacity="0.35"/><rect x="578" y="34.5" width="9" height="31" rx="4.5" fill="#F2F2F2" opacity="0.35"/><rect x="595" y="27.0" width="9" height="46" rx="4.5" fill="#F2F2F2" opacity="0.35"/><rect x="612" y="20.0" width="9" height="60" rx="4.5" fill="#F2F2F2" opacity="0.35"/><rect x="629" y="22.0" width="9" height="56" rx="4.5" fill="#F2F2F2" opacity="0.35"/><rect x="646" y="24.5" width="9" height="51" rx="4.5" fill="#F2F2F2" opacity="0.35"/><rect x="663" y="26.0" width="9" height="48" rx="4.5" fill="#F2F2F2" opacity="0.35"/><rect x="680" y="35.0" width="9" height="30" rx="4.5" fill="#F2F2F2" opacity="0.35"/><rect x="697" y="41.5" width="9" height="17" rx="4.5" fill="#F2F2F2" opacity="0.35"/><rect x="714" y="36.5" width="9" height="27" rx="4.5" fill="#F2F2F2" opacity="0.35"/><rect x="731" y="35.5" width="9" height="29" rx="4.5" fill="#F2F2F2" opacity="0.35"/></svg>
     <p class="lead">Speak in your language. Find the government schemes you may qualify for. Know exactly what to carry.</p>
     <p class="cv-sub">A voice-first first-stop buddy for civic services, in Tamil, Hindi and English</p>
     <p class="cv-eval"><b>For evaluators:</b> please open the live link in <b>Chrome on an Android phone</b> for the best voice experience.</p>
@@ -132,6 +161,36 @@
   <div class="foot"><span>Kural Vazhi · Scaler × Wispr Flow · Build for Bharat Round 2</span><span>3</span></div>
 </section>
 
+<!-- PRODUCT OVERVIEW -->
+<section class="slide"><div class="bar"></div>
+  <h2>Product overview</h2>
+  <p class="sub">A Tamil-first, voice-first guide to the schemes you may qualify for, and what to carry to the office.</p>
+  <div class="cols c2" style="gap:24px">
+    <div>
+      <h3>For whom</h3>
+      <p style="margin:0 0 10px;font-size:18px">People with limited literacy or digital confidence: farmers, older people, widows, workers, parents. Tamil first; also Hindi, Hinglish and English.</p>
+      <h3>How it works</h3>
+      <ul style="font-size:17.5px;margin-top:2px">
+        <li>One question at a time; several facts in one answer are remembered and not asked again.</li>
+        <li>Correct a fact, ask a question mid-way, or say "தெரியல" / "I don't know".</li>
+        <li>Likely matches with reasons, plus conditions <b>still to check</b>.</li>
+        <li>A printable help sheet: documents to bring and where to apply. Phone number optional.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>What is under it</h3>
+      <ul style="font-size:17.5px;margin-top:2px">
+        <li><b>106</b> central and Tamil Nadu scheme records, each with a source link, check date and confidence label; <b>10</b> marked as needing verification.</li>
+        <li><b>The app's rules decide eligibility</b>, e.g. owning versus leasing land for PM-KISAN. Optional AI only helps read messy speech; it cannot decide or invent a scheme.</li>
+        <li>Works <b>with no API key</b>: browser speech and built-in rules; typing and buttons always available.</li>
+        <li>The PWA shell works offline; browser speech recognition may still need a connection.</li>
+      </ul>
+      <div class="card gold" style="margin-top:8px;font-size:17px;padding:10px 16px">It does not submit applications, does not give an official eligibility decision, and never asks for Aadhaar. <b>A trustworthy first step to the right office, better prepared.</b></div>
+    </div>
+  </div>
+  <div class="foot"><span>Kural Vazhi · Scaler × Wispr Flow · Build for Bharat Round 2</span><span>4</span></div>
+</section>
+
 <!-- 4 HOW IT WORKS -->
 <section class="slide"><div class="bar"></div>
   <h2>How it works</h2>
@@ -152,7 +211,7 @@
     <div class="shot" style="height:410px"><img src="../screenshots/en-3-results.png" alt="Scheme results"/></div>
   </div>
   <p class="small" style="position:absolute;left:64px;bottom:40px;right:64px">Screens: Tamil listening state, and scheme results with "Almost eligible". Installable PWA; the app works offline after the first load. A two-panel layout is used on desktop.</p>
-  <div class="foot"><span>Kural Vazhi · Scaler × Wispr Flow · Build for Bharat Round 2</span><span>4</span></div>
+  <div class="foot"><span>Kural Vazhi · Scaler × Wispr Flow · Build for Bharat Round 2</span><span>5</span></div>
 </section>
 
 <!-- 5 BUILT TODAY -->
@@ -166,11 +225,11 @@
   </div>
   <ul style="margin-top:16px;font-size:19.5px">
     <li><b>Interview-first:</b> it asks your name, what you are looking for (pension, farming, health, house, loan and more), then age and work, and shows only real schemes that serve that need. Every match gets one combined, printable <b>one-trip document list</b>.</li>
-    <li><b>Tested:</b> 400 unit checks, a 100/100 language evaluation, 400+ dialect, keyless, negation and noisy-room checks and 30 browser scenarios, including the ownership correction.</li>
+    <li><b>Tested:</b> 400 unit checks, 100/100 on an internal typed-transcript regression test (not real-world speech accuracy), 400+ dialect, keyless, negation and noisy-room checks and 30 browser scenarios, including the ownership correction.</li>
     <li><b>Reliable by design:</b> up to 5 recognizer guesses are parsed per answer, silence is tolerated, the mic never opens while the app speaks, and every retry loop is capped.</li>
     <li><b>Easy to run, easy to read:</b> <code>docker compose up --build</code> or the live link; large captions, big touch targets, bundled Tamil and Devanagari fonts, text-size and voice-speed settings.</li>
     </ul>
-  <div class="foot"><span>Kural Vazhi · Scaler × Wispr Flow · Build for Bharat Round 2</span><span>5</span></div>
+  <div class="foot"><span>Kural Vazhi · Scaler × Wispr Flow · Build for Bharat Round 2</span><span>6</span></div>
 </section>
 
 <!-- 6 USERS AND MARKET -->
@@ -187,7 +246,7 @@
     <tr style="background:var(--gold-l)"><td><b>Our illustrative estimate:</b> rural internet users who cannot comfortably read</td><td><b>about 11 crore</b></td><td>488 million × (100% − 77.4%) = 110 million. An upper bound: it assumes literacy and internet use are unrelated, which overstates it. To be measured in the pilot.</td></tr>
   </table>
   <p class="small" style="margin-top:12px"><b>Two kinds of user:</b> (1) citizens who use the buddy directly, (2) CSC and panchayat helpers who use it to serve more people faster. The helper channel gives a path to scale without each citizen needing to discover the app.</p>
-  <div class="foot"><span>Kural Vazhi · Scaler × Wispr Flow · Build for Bharat Round 2</span><span>6</span></div>
+  <div class="foot"><span>Kural Vazhi · Scaler × Wispr Flow · Build for Bharat Round 2</span><span>7</span></div>
 </section>
 
 <!-- 7 COMPETITION -->
@@ -202,7 +261,7 @@
     <tr><td>Namma Arasu (Tamil Nadu e-Governance, WhatsApp)</td><td>AI chatbot for state services such as certificates and bills.</td><td>A chat for services, not a voice-first scheme finder that says what you miss and why.</td></tr>
   </table>
   <div class="card gold" style="margin-top:18px;font-size:21px"><b>Our edge:</b> it interviews you, asks what you are looking for, is Tamil first, and turns every match into one combined, printable one-trip document list. Our limit: 106 sourced schemes against thousands, so we are a first stop. It is honest about what it does not do. And because the keyless path is the base, adding a key (next slides) only makes it better, never required.</div>
-  <div class="foot"><span>Kural Vazhi · Scaler × Wispr Flow · Build for Bharat Round 2</span><span>7</span></div>
+  <div class="foot"><span>Kural Vazhi · Scaler × Wispr Flow · Build for Bharat Round 2</span><span>8</span></div>
 </section>
 
 <!-- 8 DEPENDENCIES -->
@@ -217,7 +276,7 @@
     <tr><td><b>Hosting</b> (Vercel static hosting)</td><td>Public live link</td><td>Free tier</td><td>Downtime or account limits.</td><td>The same build runs anywhere with <code>docker compose up</code>.</td></tr>
     <tr><td><b>Open-source libraries</b> (React, Vite)</td><td>The app itself</td><td>None</td><td>None at runtime; no remote calls.</td><td>Bundled; works offline after first load (speech itself needs internet).</td></tr>
   </table>
-  <div class="foot"><span>Kural Vazhi · Scaler × Wispr Flow · Build for Bharat Round 2</span><span>8</span></div>
+  <div class="foot"><span>Kural Vazhi · Scaler × Wispr Flow · Build for Bharat Round 2</span><span>9</span></div>
 </section>
 
 <!-- 9 API UPGRADE -->
@@ -235,7 +294,7 @@
     <tr><td><b>7. Any language, any state</b> (pan-India speech models and state data)</td><td>The same interview in more languages, with each state's own document list and number of copies.</td><td>One India, one app. Planned, not built.</td></tr>
   </table>
   <div class="card gold" style="margin-top:8px;font-size:14.5px;padding:8px 14px"><b>Wiring:</b> a small server function holds the key, never browser code; with no key the app uses the built-in path. Placeholders are in <code>.env.example</code>. Judges run the keyless path.</div>
-  <div class="foot"><span>Kural Vazhi · Scaler × Wispr Flow · Build for Bharat Round 2</span><span>9</span></div>
+  <div class="foot"><span>Kural Vazhi · Scaler × Wispr Flow · Build for Bharat Round 2</span><span>10</span></div>
 </section>
 
 <!-- 10 COST AND SAFETY OF KEYS -->
@@ -266,7 +325,7 @@
       </ul>
     </div>
   </div>
-  <div class="foot"><span>Kural Vazhi · Scaler × Wispr Flow · Build for Bharat Round 2</span><span>10</span></div>
+  <div class="foot"><span>Kural Vazhi · Scaler × Wispr Flow · Build for Bharat Round 2</span><span>11</span></div>
 </section>
 
 <!-- 11 ACCURACY -->
@@ -294,7 +353,7 @@
     </div>
   </div>
   <div class="card gold" style="margin-top:14px;font-size:20px"><b>Evidence:</b> a permanent test corpus of 130+ realistic utterances in English, Tamil and Hindi (ages, land, income, yes/no, phone numbers, scheme choice, districts, school classes) passes, alongside 30 end-to-end browser scenarios. <b>Honest status:</b> real-phone accuracy across accents is still being measured; the optional upgrades on slides 9 and 10 target exactly this.</div>
-  <div class="foot"><span>Kural Vazhi · Scaler × Wispr Flow · Build for Bharat Round 2</span><span>11</span></div>
+  <div class="foot"><span>Kural Vazhi · Scaler × Wispr Flow · Build for Bharat Round 2</span><span>12</span></div>
 </section>
 
 <!-- 12 LIMITS AND RISKS -->
@@ -310,7 +369,37 @@
     <tr><td><b>Tamil and Hindi wording</b></td><td>Written by us; regional variants will have gaps.</td><td>Native-speaker review; every miss found in a pilot becomes a test.</td></tr>
     <tr><td><b>Trust and privacy</b></td><td>Users share personal details.</td><td>Details stay on the device; Aadhaar, bank numbers and OTPs are never asked; one-tap delete; plain-language privacy page.</td></tr>
   </table>
-  <div class="foot"><span>Kural Vazhi · Scaler × Wispr Flow · Build for Bharat Round 2</span><span>12</span></div>
+  <div class="foot"><span>Kural Vazhi · Scaler × Wispr Flow · Build for Bharat Round 2</span><span>13</span></div>
+</section>
+
+<!-- SWOT -->
+<section class="slide"><div class="bar"></div>
+  <h2>SWOT analysis</h2>
+  <p class="sub">Each weakness and threat is paired with what we do about it.</p>
+  <div class="cols c2" style="gap:12px;font-size:14.5px;line-height:1.28">
+    <div class="card" style="padding:8px 14px"><span class="swot-h">Strengths</span><ul style="margin-top:2px">
+      <li>Tamil-first design with bundled Tamil typography; simple guided voice flow.</li>
+      <li>Mixed-language and colloquial input; several facts remembered from one answer.</li>
+      <li>Corrections update recommendations; explicit "possible / still to check".</li>
+      <li>Printable combined document checklist; no account or phone number needed; no paid key needed.</li></ul></div>
+    <div class="card" style="padding:8px 14px"><span class="swot-h">Weaknesses  → mitigation</span><ul style="margin-top:2px">
+      <li>Only Tamil Nadu state schemes; far smaller than a national directory → add verified states one by one.</li>
+      <li>10 records need verification → flagged on the sheet; verify with departments.</li>
+      <li>Browser speech varies by device, dialect and noise → typing and buttons; real-phone trials.</li>
+      <li>Native-speaker review still pending; does not submit applications → review before pilot; hand off to CSC.</li></ul></div>
+    <div class="card" style="padding:8px 14px"><span class="swot-h">Opportunities</span><ul style="margin-top:2px">
+      <li>Pilot with a CSC or panchayat helper in one district.</li>
+      <li>Measure whether people understand the result and arrive with the right documents.</li>
+      <li>Turn real misheard phrases into language tests.</li>
+      <li>Add another state; an official update process and trusted distribution partners.</li></ul></div>
+    <div class="card" style="padding:8px 14px"><span class="swot-h">Threats  → mitigation</span><ul style="margin-top:2px">
+      <li>Larger official platforms already offer scheme search and some voice → stay a Tamil-first, checklist-ending first step.</li>
+      <li>Rules and benefits change; stale data or bad transcripts mislead → check dates, read-back, "confirm at the office".</li>
+      <li>Browser speech or paid APIs affect reliability and cost → keyless base, spending caps, fallback.</li>
+      <li>Guidance mistaken for approval → every sheet says it is not an official decision.</li></ul></div>
+  </div>
+  <div class="card gold" style="margin-top:8px;font-size:16px;padding:6px 14px"><b>Next:</b> pilot with real users · verify and update scheme data · test speech on real phones · expand state by state.</div>
+  <div class="foot"><span>Kural Vazhi · Scaler × Wispr Flow · Build for Bharat Round 2</span><span>14</span></div>
 </section>
 
 <!-- 13 GO TO MARKET -->
@@ -325,7 +414,7 @@
   <h3 style="margin-top:12px">How people find it</h3>
   <ul style="font-size:18px;margin-top:2px"><li>Through helpers: CSC and panchayat staff open it for a visitor; QR-code posters at help desks and post offices.</li><li>Share by link and WhatsApp; install as an app on the home screen; works for any browser-capable phone.</li></ul>
   <p class="small" style="margin-top:4px;font-size:16px"><b>Sustainability (hypothesis, not yet validated):</b> free for citizens; paid helper and department editions, or sponsorship by agencies that want more completed applications. The keyless base keeps running costs near zero.</p>
-  <div class="foot"><span>Kural Vazhi · Scaler × Wispr Flow · Build for Bharat Round 2</span><span>13</span></div>
+  <div class="foot"><span>Kural Vazhi · Scaler × Wispr Flow · Build for Bharat Round 2</span><span>15</span></div>
 </section>
 
 <!-- 14 NEXT AND ASK -->
@@ -334,13 +423,13 @@
   <p class="sub">Today we cover central schemes and Tamil Nadu. The same design scales to every state and language.</p>
   <table>
     <tr><th style="width:20%">Stage</th><th style="width:40%">What changes</th><th>Why it matters</th></tr>
-    <tr><td><b>Today</b></td><td>25 sourced schemes: central for every state, plus Tamil Nadu. Tamil, Hindi, English; typed fallback.</td><td>Works with no keys and no server.</td></tr>
+    <tr><td><b>Today</b></td><td>106 sourced schemes: central for every state, plus Tamil Nadu. Tamil, Hindi, English; typed fallback.</td><td>Works with no keys and no server.</td></tr>
     <tr><td><b>Next: more states</b></td><td>State question picks that state's schemes, like Tamil Nadu does now. Add Telugu, Kannada, Malayalam, Bengali and more.</td><td>Same app, same conversation, local schemes and local language.</td></tr>
     <tr><td><b>Then: official state data</b></td><td>Connect to state scheme databases so each sheet lists the exact documents, the number of copies and the office, as that state requires.</td><td>The pre-filled sheet becomes the exact checklist the counter clerk expects: one trip.</td></tr>
     <tr><td><b>Then: sign-in</b></td><td>Optional mobile number and OTP, as the Haryana Jan-Sahayak app does, to keep a person's details across visits. Still no Aadhaar or bank data in our app.</td><td>Convenience for repeat users; opt-in, so the keyless path stays.</td></tr>
   </table>
   <div class="card gold" style="margin-top:18px;font-size:21px"><b>Honest dependency:</b> state data needs permission and a data-sharing agreement. Until then we use only published, sourced rules and say so on every sheet.</div>
-  <div class="foot"><span>Kural Vazhi · Scaler × Wispr Flow · Build for Bharat Round 2</span><span>14</span></div>
+  <div class="foot"><span>Kural Vazhi · Scaler × Wispr Flow · Build for Bharat Round 2</span><span>16</span></div>
 </section>
 
 <section class="slide"><div class="bar"></div>
@@ -368,7 +457,7 @@
     </div>
   </div>
   <div class="card gold" style="margin-top:20px;font-size:21px"><b>Try it now:</b> https://kural-vazhi.vercel.app (best in <b>Chrome on an Android phone</b>; tap தமிழ், and speak) &nbsp;·&nbsp; <b>Code:</b> https://github.com/jonathan-1218/kural-vazhi &nbsp;·&nbsp; <b>Run it:</b> <code>docker compose up --build</code> &nbsp;·&nbsp; <b>Demo video:</b> https://youtu.be/hHAdwToSdic</div>
-  <div class="foot"><span>Kural Vazhi · Scaler × Wispr Flow · Build for Bharat Round 2</span><span>15</span></div>
+  <div class="foot"><span>Kural Vazhi · Scaler × Wispr Flow · Build for Bharat Round 2</span><span>17</span></div>
 </section>
 
 <!-- 15 SOURCES -->
@@ -392,7 +481,7 @@
     <li>OpenAI transcription pricing and whisper-1 retirement (26 Feb 2027): developers.openai.com/api/docs/pricing, as summarised by cekura.ai and cartesia.ai (verified against OpenAI's page on 28 Oct 2026)</li>
     <li>Full per-scheme source list, weak spots and what is not covered: docs/SCHEMES.md in the repository</li>
   </ul>
-  <div class="foot"><span>Kural Vazhi · Scaler × Wispr Flow · Build for Bharat Round 2</span><span>16</span></div>
+  <div class="foot"><span>Kural Vazhi · Scaler × Wispr Flow · Build for Bharat Round 2</span><span>18</span></div>
 </section>
 
 </body>
