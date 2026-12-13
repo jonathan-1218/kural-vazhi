@@ -3,7 +3,7 @@
 Build under test: `overnight-polish`, `npm run build` then `vite preview --port 4191`, 29 Nov 2026.
 Harness: `tests/qa-quality.mjs` (Playwright, axe-core 4.x from a scratch dir, not in package.json).
 Run: `AXE=<path>/axe.min.js QA_OUT=<dir> node tests/qa-quality.mjs a11y kbd extras scale motion print resp compat perf pwa robust synth`.
-Evidence (screenshots, PDFs, JSON) is in `E = /private/tmp/claude-501/-Users-jonathanjeshua--claude-spares-spare-ml0dK2/e1c2b510-6254-40d8-9d1e-d5b09f956297/scratchpad/qa/` (session scratch: copy it if you need it after a reboot).
+Evidence (screenshots, PDFs, JSON) is in `E` (a local scratch folder) (session scratch: copy it if you need it after a reboot).
 Nothing under `src/` or `public/` was touched.
 
 ## Summary table
