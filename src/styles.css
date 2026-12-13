@@ -498,9 +498,10 @@ button.big.yes,button.big.no,.buttons>button.big.option{clip-path:none;padding-r
 }
 
 /* vector K/V mark (header, legal footer): white tile, ink #171717, the fold under the K arm keeps its gradient */
-.logo{display:grid;place-items:center;background:#F6F9F4;flex:none}
+.logo{display:grid;place-items:center;flex:none}
 .logo .mark{width:84%;height:auto;display:block;overflow:visible}
 .logo .mark path:not(.m-fold){fill:#171717}
+.hero .logo .mark path:not(.m-fold){fill:var(--fg)}
 .legal-foot .logo{padding:0}
 
 /* Motion, final pass: one easing for everything, and the header mark draws itself the way the splash does,
