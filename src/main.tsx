@@ -5,12 +5,12 @@ import "./styles.css";
 
 createRoot(document.getElementById("root")!).render(<App />);
 
-// Hide the loading screen once the fonts are ready, but never flash it: keep it up for at least 5 s (the logo is shown).
+// Hide the loading screen once the fonts are ready, but never flash it: keep it up for at least 2.2 s (the logo is shown).
 const splash = document.getElementById("splash");
 if (splash) {
   const shownAt = performance.now();
   const hide = () => {
-    const wait = Math.max(0, 5000 - (performance.now() - shownAt));
+    const wait = Math.max(0, 2200 - (performance.now() - shownAt));
     window.setTimeout(() => {
       splash.classList.add("out");
       window.setTimeout(() => splash.remove(), 450);

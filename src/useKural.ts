@@ -856,8 +856,7 @@ export function useKural() {
     if (!speechSupported) return undefined;
     engine.cancel();
     setSpeaking(true);
-    for (const [line, code] of [["எந்த மொழியில் பேசலாம்?", "ta"], ["Which language?", "en"], ["कौन सी भाषा?", "hi"]] as const)
-      await engine.speak(line, langInfo(code).speech).catch(() => false);
+    await engine.speak("Which language? Tamil, Hindi or English?", langInfo("en").speech).catch(() => false); // English voice always exists; Tamil/Hindi voices often do not, and then nothing is heard
     setSpeaking(false);
     for (const code of ["ta", "hi", "en"] as const) {
       setListening(true);
