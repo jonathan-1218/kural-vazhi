@@ -16,7 +16,7 @@
    - Optional Sarvam: bulbul:v3 voices are listed at ₹30 per 10,000 characters (Sarvam pricing page, checked Dec 2026); check speech-to-text pricing before launch. If Sarvam fails, the app uses browser speech.
    - Hosting: static (GitHub Pages, Vercel or Render). Only the optional routes need Vercel.
 10. **Delivery**: PWA (installable, works offline for the app shell), and an Android APK built with Capacitor.
-11. **Honest limits**: Real-phone testing of the APK's speech, and native-speaker review of the Tamil and Hindi text, are still pending. Income is low, medium or high rather than exact limits. Only Tamil Nadu has state schemes.
+11. **Honest limits**: Real-phone testing of the APK's speech, and native-speaker review of the Tamil and Hindi text, are still pending. Income is asked as a yearly rupee figure (or a range ending at 8 lakh) and compared with each scheme's own recorded ceiling; a spoken "low" is never treated as a BPL card or as passing a rupee ceiling that matters. Only Tamil Nadu has state schemes.
 12. **Launch plan**: Pilot with one CSC or panchayat helper in one district, run the user test plan (docs/USER_TEST_PLAN.md), add misheard phrases to the eval, then add the next state's schemes from official sources.
 13. **How Wispr Flow was used**: by the team, while building (dictating prompts and notes). It is not in the app. Runtime speech to text is Sarvam AI (with a server key) or the browser's speech service; speaking uses the phone's voices.
 14. **Ask**: A pilot partner, official data access, and language reviewers.

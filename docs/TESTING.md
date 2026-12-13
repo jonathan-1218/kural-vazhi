@@ -23,6 +23,7 @@ First Playwright run: `npx playwright install chromium`.
 | `tests/parser.test.ts` | parser units (age, income, land, numbers, yes/no, commands, state, jobs, names, language detection) and scheme eligibility, near misses, and data checks on `SCHEMES` |
 | `tests/corpus.test.ts` | a table of realistic utterances in English, Tamil and Hindi (ages, land, income, yes/no, digits, choices, districts, classes, mobile numbers) with the expected parse. It prints a `MISS` line per failure |
 | `tests/dialog.test.ts` | dialog rules (stop, repeat, questions mid-flow, corrections, form details in any order), grounding of AI replies, strict validation, fallback when the AI fails |
+| `tests/finale.test.ts` | ownership bound to the land (tractor, house, unsure), tenant/owner/mixed in either order, reversals, income-tax exclusion, BPL versus low income, correction removing a scheme from list and sheet |
 | `tests/lang.test.ts` | per-turn language switching, loanwords, income filler words, scheme names across scripts, opt-in feedback storage |
 | `scripts/eval.ts` | mixed-language understanding (Tamil, Tanglish, Hindi, Hinglish, English, switching, intents) with a report in `docs/EVAL.md` |
 | `tests/ux.test.ts` | skip phrases, next-question order and step counts (`slots.ts`), "why you match" text |
