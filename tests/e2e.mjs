@@ -718,6 +718,53 @@ await run("print: a very long name and district on a two-scheme sheet do not ove
   await page.context().close();
 });
 
+
+// short corrections at the scheme-selection screen, AI helper off (the default), in three languages
+const KISAN = /PM-KISAN|பிஎம்-கிசான்|पीएम-किसान/;
+const hasKisan = (page) => page.evaluate((re) => [...document.querySelectorAll(".scheme")].some((e) => new RegExp(re).test(e.textContent || "")), KISAN.source);
+for (const [label, own, lease] of [["English", "owned", "leased only"], ["Tamil", "சொந்தம்", "குத்தகை தான்"], ["Hindi", "हमारी अपनी ज़मीन है", "ठेके की है"]]) {
+  await run(`selection screen: short ${label} corrections re-rank, AI off; "one" still selects the first scheme`, async () => {
+    const page = await newPage(noRecognition, BASE + "?lang=en");
+    const hits = [];
+    await page.route("**/api/turn", (r) => { hits.push(1); r.fulfill({ status: 501, body: "" }); });
+    await gotoTenure(page);
+    await send(page, "we only lease, our family owns no land");
+    await send(page, "Tamil Nadu");
+    await page.waitForSelector(".scheme", { timeout: 60000 });
+    await waitReady(page);
+    assert.ok(!(await hasKisan(page)), "tenant-only: PM-KISAN not offered");
+    await send(page, own);
+    await page.waitForFunction((re) => [...document.querySelectorAll(".scheme")].some((e) => new RegExp(re).test(e.textContent || "")), KISAN.source, { timeout: 60000 });
+    await waitReady(page);
+    assert.ok(await page.$(".scheme"), "still on the selection screen: the correction was not read as a choice");
+    await send(page, lease);
+    await page.waitForFunction((re) => ![...document.querySelectorAll(".scheme")].some((e) => new RegExp(re).test(e.textContent || "")), KISAN.source, { timeout: 60000 });
+    await waitReady(page);
+    const first = (await page.textContent(".scheme")).trim().slice(0, 25);
+    await send(page, "one");
+    await page.waitForFunction(() => /district|மாவட்ட|ज़िल|जिल/i.test(document.querySelector(".caption")?.textContent || ""), null, { timeout: 60000 });
+    assert.equal(hits.length, 0, "no remote AI request");
+    await page.context().close();
+  });
+}
+
+await run("'rendu acre kuthagai nilam, varumanam theriyala': land stays leased, only income is unknown and not asked again", async () => {
+  const page = await newPage(noRecognition, BASE + "?lang=en");
+  await page.click("button.mic");
+  await send(page, "fine, thank you");
+  for (const t of ["Ravi Kumar", "yes", "not sure", "55", "yes", "rendu acre kuthagai nilam, varumanam theriyala."]) await send(page, t);
+  await waitReady(page);
+  const chips = await page.textContent(".chips");
+  assert.match(chips, /leased|குத்தகை/i, "land is held as leased: " + chips);
+  assert.match(chips, /2 (acres|ஏக்கர்)/i, "two acres kept: " + chips);
+  assert.doesNotMatch(chips, /not sure|தெரியாது/i, "tenure is not turned into unknown: " + chips);
+  assert.doesNotMatch(await page.textContent(".caption"), /income|family income|வருமான/i, "income is not asked again: " + await page.textContent(".caption"));
+  await send(page, "Tamil Nadu");
+  await page.waitForSelector(".scheme, .possible", { timeout: 60000 });
+  assert.ok(!(await hasKisan(page)), "leased-only: PM-KISAN not offered");
+  await page.context().close();
+});
+
 await browser.close();
 stop();
 if (failed) process.exit(1);

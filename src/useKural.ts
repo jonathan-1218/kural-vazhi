@@ -7,7 +7,7 @@ import { SCHEMES } from "./schemes";
 import { ServerLLM, answerFromData, dialogTurn, type Facts } from "./dialog";
 import {
   cleanDistrict, cleanName, detectLanguage, turnLanguage, parseAge, parseChoice, parseCommand, parseJob, parseNameAnswer,
-  matchByName, parseTenureAnswer, type Tenure, parseDigits, parseIncome, parseIncomeAnswer, parseMobile, parseLand, parseSkip, parseState, parseYesNo,
+  matchByName, parseTenureAnswer, type Tenure, parseDigits, parseIncome, parseIncomeAnswer, parseUnknownSlots, parseMobile, parseLand, parseSkip, parseState, parseYesNo,
 } from "./parser";
 import { jobSpoken } from "./jobs";
 import { NEEDS, needById, needSpoken, parseNeed } from "./needs";
@@ -365,7 +365,7 @@ export function useKural() {
       const sentence = inp.text.trim().split(/\s+/).length >= 3; // a one-word answer belongs to the question asked, not to other slots
       const baseFresh = d.intent === "correction" ? d.facts : !sentence ? {} : Object.fromEntries(Object.entries(d.facts).filter(([k]) => profileRef.current[k as keyof Profile] === undefined));
       // Who holds the land is an explicit statement: it replaces what was said before, in either direction.
-      const tenureFacts = d.facts.landTenure && (sentence || d.intent === "correction") ? Object.fromEntries((["landTenure", "ownedAcres", "leasedAcres", "landAcres"] as const).filter((k) => d.facts[k] !== undefined).map((k) => [k, d.facts[k]])) : {};
+      const tenureFacts = d.facts.landTenure && (sentence || d.intent === "correction" || opts.asking === "choose") ? Object.fromEntries((["landTenure", "ownedAcres", "leasedAcres", "landAcres"] as const).filter((k) => d.facts[k] !== undefined).map((k) => [k, d.facts[k]])) : {};
       const fresh = { ...baseFresh, ...tenureFacts };
       if (Object.keys(fresh).length && opts.asking !== "name") {
         const hadSelected = !!selectedRef.current;
@@ -375,6 +375,8 @@ export function useKural() {
         // a correction while choosing (or filling a form) re-ranks first; nothing is read as a numbered choice from a stale list
         if (resultsSpokenRef.current && changed && (opts.asking === "choose" || (hadSelected && !selectedRef.current))) throw new Rerank();
       }
+      const unknown = parseUnknownSlots(inp.text).filter((x) => profileRef.current[x === "income" ? "income" : "age"] === undefined && !(profileRef.current.skipped ?? []).includes(x));
+      if (unknown.length && opts.asking !== "name") mergeProfile({ skipped: [...(profileRef.current.skipped ?? []), ...unknown] }); // "varumanam theriyala": income is unknown, not asked again
       const corrected = d.intent === "correction" && Object.keys(fresh).length > 0;
 
       // The engine often has the right words in its 2nd to 5th guess. Try them all and keep the best parse.

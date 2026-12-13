@@ -613,6 +613,17 @@ export function parseIncomeAnswer(text: string): { income: NonNullable<Profile["
   return band ? { income: band } : undefined;
 }
 
+/** "varumanam theriyala", "income I don't know", "வயசு தெரியல": which fact the person said they do not know, so it is recorded as unknown and not asked again. */
+export function parseUnknownSlots(text: string): Array<"income" | "age"> {
+  const out = new Set<"income" | "age">();
+  for (const c of text.toLowerCase().replace(/[\u2019]/g, "'").split(/[,.;!?]| and | but | aur | lekin | aana | aanaa /)) {
+    if (!UNSURE_RE.test(c)) continue;
+    if (/varumanam|sambalam|income|salary|kamai|aamdani|வருமான|சம்பள|आमदनी|कमाई/.test(c)) out.add("income");
+    if (/vayasu|vayathu|\bage\b|umar|வயசு|வயது|उम्र|उमर/.test(c)) out.add("age");
+  }
+  return [...out];
+}
+
 /** Does anyone in the family pay income tax? true / false / undefined (not said). PM-KISAN excludes income-tax payers. */
 export function parseTaxpayer(str: string): boolean | undefined {
   if (/(don[ ']?t|do not|doesn[ ']?t|never|nobody|no one|not)\s+(\w+\s+)?(pay|paid|file|filed)\w*\s+(any\s+)?(income\s*tax|itr)|no\s+income\s*tax|income\s*tax\s*(kattala|kattalai|illa|nahi|nahin)|வருமான\s*வரி\s*(கட்டுவதில்லை|கட்டல|கட்டவில்லை|இல்ல)|आयकर\s*(नहीं|नही)\s*(भरत|देत)?|इनकम\s*टैक्स\s*(नहीं|नही)/.test(str)) return false;
@@ -656,11 +667,12 @@ export interface Tenure { landTenure?: "owned" | "leased" | "both" | "unsure"; o
  * so a bare "I don't know" means "not sure whose land it is".
  */
 export function parseTenure(text: string, answering = false): Tenure {
+  text = text.replace(/^\s*(no|nope|illa|illai|இல்ல|இல்லை|nahi|nahin|नहीं|नही)\s*[,.]\s*/i, ""); // "இல்லை, குத்தகை": "no," answers the last question; it does not negate the next word
   const toks = tokenize(text);
   const str = normalize(text);
   const negated = (j: number) => toks.slice(Math.max(0, j - 5), j).concat(toks.slice(j + 1, j + 4)).some((t) => NEG_TENURE.includes(t));
   // A clause that says "not sure if we own it" leaves ownership unknown; it must not read as a denial.
-  const unsureOwn = str.split(/[,.;!?]| and | but | aur | lekin | aana | aanaa /).some((c) => UNSURE_RE.test(c) && tokenize(c).some((t) => hasW(t, OWN_W) || hasW(t, LEASE_W)));
+  const unsureOwn = text.toLowerCase().replace(/[\u2019]/g, "'").split(/[,.;!?]| and | but | aur | lekin | aana | aanaa /).some((c) => UNSURE_RE.test(c) && tokenize(c).some((t) => hasW(t, OWN_W) || hasW(t, LEASE_W)));
   const own: number[] = [], lease: number[] = [];
   let ownNeg = false;
   toks.forEach((t, j) => {

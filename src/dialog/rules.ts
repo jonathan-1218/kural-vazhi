@@ -17,7 +17,9 @@ export function ruleTurn(req: TurnRequest): TurnResponse {
   if (cmd === "repeat" && !(named && QUESTION.test(t))) return { ...base, intent: "repeat" };
   if (named && QUESTION.test(t)) return { ...base, intent: "ask_about_scheme", schemeId: req.candidates[named - 1].id };
   // a correction while choosing ("one acre owned…") changes the facts first; its number is not a choice
-  const restates = Object.keys(parseProfile(t)).length > 0 && (CORRECTION.test(t) || tokenize(t).length >= 4); // a long sentence of facts is not "number 2", with or without the word "correction"
+  const heard = parseProfile(t);
+  const land = ["landTenure", "ownedAcres", "leasedAcres", "landAcres"].some((k) => k in heard); // "ஒரு ஏக்கர் சொந்தம்" is a fact about land, never "number 1"
+  const restates = Object.keys(heard).length > 0 && (CORRECTION.test(t) || land || tokenize(t).length >= 4); // a long sentence of facts is not "number 2", with or without the word "correction"
   if (req.asking === "choose" && !restates) {
     const k = parseChoice(t, req.candidates.length) ?? named;
     if (k) return { ...base, intent: "choose_scheme", schemeId: req.candidates[k - 1].id };
