@@ -86,3 +86,7 @@ console.log(`${passed} language and feedback tests passed`);
 import { parseSkip as _ps } from "../src/parser";
 for (const s of ["skip", "ஸ்கிப்", "स्किप", "अगला", "அடுத்தது", "next", "aduthu"]) if (!_ps(s)) { console.error("FAIL parseSkip", s); process.exitCode = 1; }
 if (_ps("my name is skipper and I am a farmer from Salem")) { console.error("FAIL long sentence read as skip"); process.exitCode = 1; }
+
+import { parseYesNo as _yn } from "../src/parser";
+for (const s of ["yea", "yeah", "yep", "yup", "ya", "yah", "yeh", "mhm", "alright", "yeahh", "Yea."]) if (_yn(s) !== true) { console.error("FAIL yes:", s); process.exitCode = 1; }
+for (const s of ["nope", "nah", "no", "nah nope"]) if (_yn(s) !== false) { console.error("FAIL no:", s); process.exitCode = 1; }

@@ -851,12 +851,12 @@ const YES_START = [
   "haan", "hanji", "haa", "हाँ", "हां", "हा", "सही", "ठीक", "बिल्कुल", "बिलकुल", "जी",
   "sahi", "theek", "thik", "bilkul", "bilkool",
 ];
-const YES_EXACT = ["हओ", "हौ", "हव", "absolutely", "definitely", "sure", "ofcourse", "ம்ம்", "ம்", "ஊம்", "ஓம்", "அதான்", "correctu", "correcta", "rightu", "super", "sema", "exactly", "kandippa", "kandipa", "yes", "yeah", "yep", "yup", "ok", "okay", "correct", "right", "sure", "ha", "han", "ji", "hmm", "haa"];
+const YES_EXACT = ["हओ", "हौ", "हव", "absolutely", "definitely", "sure", "ofcourse", "ம்ம்", "ம்", "ஊம்", "ஓம்", "அதான்", "correctu", "correcta", "rightu", "super", "sema", "exactly", "kandippa", "kandipa", "yes", "yeah", "yep", "yup", "ok", "okay", "correct", "right", "sure", "ha", "han", "ji", "hmm", "haa", "yea", "yeh", "ye", "ya", "yah", "yas", "yaas", "yez", "yeap", "yep", "aye", "mhm", "mmhm", "mmhmm", "uhhuh", "alright", "fine", "cool", "affirmative", "yessir", "yeppers"];
 const NO_START = [
   "sariyill", "sariyila", "thappu", "thappa", "tappu", "maathunga", "mathunga", "நோ", "नो", "இல்ல", "இல்லை", "வேண்டாம", "வேணாம", "வேணா", "தவறு", "தப்பு", "சரியில்ல", "illa", "vendam", "venda", "incorrect",
   "nahi", "nahin", "नहीं", "नही", "नहि", "galat", "गलत", "wrong", "mat",
 ];
-const NO_EXACT = ["venam", "venaam", "venaa", "no", "nope", "na", "naa", "nai", "not", "isnt", "incorrect", "ना", "नइ"];
+const NO_EXACT = ["venam", "venaam", "venaa", "no", "nope", "nah", "nay", "na", "naa", "nai", "not", "isnt", "incorrect", "ना", "नइ"];
 
 export function parseYesNo(text: string): boolean | undefined {
   const toks = tokenize(text).map((t) => t.replace(/(.)\1+$/u, "$1")); // "correctuu" -> "correctu", "okayyy" -> "okay"
