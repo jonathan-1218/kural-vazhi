@@ -253,6 +253,32 @@ await run("Hindi facts are understood while the selected English language stays 
   await page.context().close();
 });
 
+await run("Back goes several steps, stays silent, and Restart starts the whole conversation again", async () => {
+  const page = await newPage(noRecognition, BASE + "?lang=en");
+  await page.click("button.mic");
+  await send(page, "fine, thank you");
+  await send(page, "Ravi Kumar");
+  await send(page, "yes");
+  await send(page, "not sure");
+  await send(page, "55");
+  await send(page, "yes");
+  await waitReady(page);
+  const chips = async () => (await page.textContent(".chips").catch(() => "")) || "";
+  assert.match(await chips(), /55/, "age is set: " + await chips());
+  const said = () => page.evaluate(() => (window.__said || []).length);
+  const before = await said();
+  const back = async () => { await page.click(".tools button:nth-child(2)"); await waitReady(page); };
+  await back();
+  assert.doesNotMatch(await chips(), /55/, "one step back clears the age: " + await chips());
+  await back(); // the "what are you looking for" question
+  await back(); // the name
+  assert.doesNotMatch(await chips(), /Ravi/, "three steps back clears the name: " + await chips());
+  assert.equal(await said(), before, "Back shows the earlier question without speaking it");
+  await page.click(".tools button:nth-child(3)"); // Restart
+  await page.waitForSelector(".menu, .langs", { timeout: 30000 });
+  await page.context().close();
+});
+
 await run("Settings: dark theme, text size, legal pages, delete dialog traps focus", async () => {
   const page = await newPage(noRecognition, BASE + "?lang=en");
   await page.click('button[aria-label="Settings"]');

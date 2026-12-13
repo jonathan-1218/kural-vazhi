@@ -97,6 +97,7 @@ export function useKural() {
   const tokenRef = useRef(0);
   const injectRef = useRef<((t: string) => void) | null>(null);
   const lastSpokenRef = useRef(""); // what the app said last, so its own voice caught by the mic is not taken as an answer
+  const quietAfterBack = useRef(false); // after "Back": show the earlier question, but stay silent and do not open the mic until the person taps
   const pendingTap = useRef<string | null>(null); // a tap made while the app was still speaking: it cuts the speech short and runs next
   const resultsSpokenRef = useRef(false);
   const shownRef = useRef<{ eligible: string[]; possible: string[] } | undefined>();
@@ -244,7 +245,9 @@ export function useKural() {
     getPrompt: () => string,
     opts: { parse: (text: string) => T | undefined; buttons?: Button[]; score?: (value: T) => number; spoken?: () => string; lenient?: (text: string) => T | undefined; asking?: string },
   ): Promise<T> {
-    let failures = 0;
+    const quiet = quietAfterBack.current;
+    quietAfterBack.current = false;
+    let failures = quiet ? 2 : 0; // 2 means: no auto-listening, wait for a tap, a button or typing
     // The recogniser listens in one language at a time. Hear nothing usable? Try the next language
     // (Tamil, Hindi, English) and, when that one works, carry on in it.
     let probe = 0;
@@ -253,12 +256,19 @@ export function useKural() {
     const canProbe = () => false; // the person chose the language on the first screen: never guess another one (an English phrase heard by a Hindi recogniser comes back in Devanagari and flipped the whole app) // only while the language is still being found; once the name is in, the conversation stays in its language
     const probeOrder = (): LangCode[] => { const cur = langRef.current; return [cur, ...(["ta", "hi", "en"] as LangCode[]).filter((c) => c !== cur && !(cur === "hinglish" && c === "en"))]; };
     let needPrompt = true;
+    let quietShown = false;
     let lead: string | undefined;
     let askedAt = Date.now();
     for (;;) {
       if (needPrompt) {
         if (lead === undefined) { lead = ackNext.current ? S().acks[ackIdx.current++ % S().acks.length] + " " : ""; ackNext.current = false; } // a short thank-you before the question; a repeat says exactly the same words
-        await say(tok, lead + getPrompt(), opts.spoken ? lead + opts.spoken() : undefined); askedAt = Date.now();
+        if (quiet && !quietShown) { // back: just show the earlier question
+          quietShown = true;
+          check(tok);
+          const shown = getPrompt();
+          setCaption(shown); pushLog("app", shown); lastSpokenRef.current = shown;
+        } else await say(tok, lead + getPrompt(), opts.spoken ? lead + opts.spoken() : undefined);
+        askedAt = Date.now();
       }
       needPrompt = false;
       setButtons(opts.buttons ?? []);
@@ -786,6 +796,7 @@ export function useKural() {
         } catch (e) {
           if (e instanceof GoBack) {
             undoLast();
+            quietAfterBack.current = true;
             continue;
           }
           if (e instanceof Rerank) { // a correction changed the recommendations: read what changed, then the new list

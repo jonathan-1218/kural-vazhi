@@ -189,12 +189,13 @@ export const Sheet = ({ title, rows, scheme, docsTitle, docs, applyLabel, apply,
 );
 
 /** Two big controls only. Starting over is on the finished form, or say "stop". */
-export const Tools = ({ onRepeat, onBack, repeat, back }: {
-  onRepeat: () => void; onBack: () => void; repeat: string; back: string;
+export const Tools = ({ onRepeat, onBack, onRestart, repeat, back, restart }: {
+  onRepeat: () => void; onBack: () => void; onRestart: () => void; repeat: string; back: string; restart: string;
 }) => (
   <nav className="tools no-print" aria-label="Tools">
     <button onClick={onRepeat}><Icon name="repeat" size={26} /><span>{repeat}</span></button>
     <button onClick={onBack}><Icon name="back" size={26} /><span>{back}</span></button>
+    <button onClick={onRestart}><Icon name="restart" size={26} /><span>{restart}</span></button>
   </nav>
 );
 export const TypeBox = ({ value, onChange, onSend, placeholder, ariaLabel, send, waiting }: {

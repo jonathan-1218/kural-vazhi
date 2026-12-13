@@ -448,7 +448,7 @@ export default function App() {
               value={typed} onChange={setTyped} onSend={submit} placeholder={S.typePlaceholder} ariaLabel={S.typeInstead}
               send={S.send} waiting={k.waiting}
             />
-            <Tools onRepeat={() => k.tap("repeat")} onBack={() => k.tap("back")} repeat={S.repeat} back={S.back} />
+            <Tools onRepeat={() => k.tap("repeat")} onBack={() => k.tap("back")} onRestart={k.startOver} repeat={S.repeat} back={S.back} restart={S.startOver} />
           </>
         )}
       </Dock>
