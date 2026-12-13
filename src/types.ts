@@ -35,6 +35,10 @@ export interface Profile {
   community?: "BC" | "MBC" | "DNC" | "SC" | "ST" | "minority" | "general";
   /** Annual family income in rupees, when a number was said. */
   incomeAmount?: number;
+  /** Someone in the family pays income tax (excludes PM-KISAN). Absent means not said. */
+  taxpayer?: boolean;
+  /** An explicit BPL card or list entry; "low income" alone never sets this. */
+  bpl?: boolean;
   /** Optional questions the person chose to skip, so they are not asked again. */
   skipped?: Slot[];
 }
@@ -53,7 +57,7 @@ export interface Eligibility {
   gender?: "female" | "male" | "transgender";
   widow?: boolean; bpl?: boolean; disability?: boolean; minDisability?: number;
   pregnant?: boolean; student?: boolean; girlChild?: boolean;
-  maxIncome?: number; occupations?: string[]; landOwner?: boolean;
+  maxIncome?: number; occupations?: string[]; landOwner?: boolean; notTaxpayer?: boolean;
   community?: string[];
 }
 

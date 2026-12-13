@@ -7,7 +7,7 @@
       "ta": "நிலம் உள்ள விவசாயக் குடும்பங்களுக்கு ஆண்டுக்கு 6,000 ரூபாய்; 2,000 ரூபாய் வீதம் மூன்று தவணைகளாக வங்கிக் கணக்கில் வரும்.",
       "hi": "जिन किसान परिवारों के नाम खेती की ज़मीन है, उन्हें साल में 6,000 रुपये, 2,000 की तीन किस्तों में सीधे बैंक खाते में।"
     },
-    "eligibility": { "occupations": ["farmer"], "landOwner": true },
+    "eligibility": { "occupations": ["farmer"], "landOwner": true, "notTaxpayer": true },
     "conditions": [
       { "en": "The cultivable land must be in the name of you, your spouse or your minor children in the land records. Land you only lease, or that is still in a parent's name, does not count", "ta": "நிலம் உங்கள், உங்கள் துணைவர் அல்லது மைனர் குழந்தைகள் பெயரில் நில ஆவணத்தில் இருக்க வேண்டும். குத்தகை நிலம், அல்லது இன்னும் பெற்றோர் பெயரில் உள்ள நிலம் கணக்கில் வராது", "hi": "खेती की ज़मीन ज़मीन के रिकॉर्ड में आपके, आपके जीवनसाथी या नाबालिग बच्चों के नाम होनी चाहिए। सिर्फ़ पट्टे की ज़मीन या माता-पिता के नाम की ज़मीन नहीं गिनी जाती" },
       { "en": "No one in the family paid income tax last year, holds a constitutional post, or is a government employee (Group D excepted)", "ta": "குடும்பத்தில் யாரும் கடந்த ஆண்டு வருமான வரி கட்டியிருக்கக் கூடாது, அரசு ஊழியராக (D பிரிவு தவிர) இருக்கக் கூடாது", "hi": "परिवार में किसी ने पिछले साल आयकर न भरा हो, न कोई सरकारी कर्मचारी हो (ग्रुप डी छोड़कर)" }

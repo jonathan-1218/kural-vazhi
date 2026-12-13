@@ -626,6 +626,7 @@ export function useKural() {
 
   const spacedDigits = (d: string) => d.split("").join(" ");
 
+  /** Name, district and number are optional: "skip", "theriyala" or the Skip button leaves the field empty ("") and goes on, with no read-back. */
   async function askFormField(tok: number, key: keyof FormValues): Promise<string> {
     const s = () => S();
     for (;;) {
@@ -634,18 +635,19 @@ export function useKural() {
       let label: string;
       if (key === "name") {
         label = s().fName;
-        value = await ask(tok, () => s().askName, { asking: "form:name", parse: cleanName });
-        display = value;
+        const v = await ask(tok, () => s().askName, { asking: "form:name", parse: skippable(cleanName), buttons: [skipButton()] });
+        if (v === SKIP) return "";
+        value = v; display = value;
       } else if (key === "district") {
         label = s().fDistrict;
-        value = await ask(tok, () => s().askDistrict, { asking: "form:district", parse: cleanDistrict });
-        display = value;
+        const v = await ask(tok, () => s().askDistrict, { asking: "form:district", parse: skippable(cleanDistrict), buttons: [skipButton()] });
+        if (v === SKIP) return "";
+        value = v; display = value;
       } else {
         label = s().fMobile;
-        value = await ask(tok, () => s().askMobile, {
-          asking: "form:mobile", parse: parseMobile,
-        });
-        display = spacedDigits(value);
+        const v = await ask(tok, () => s().askMobile, { asking: "form:mobile", parse: skippable(parseMobile), buttons: [skipButton()] });
+        if (v === SKIP) return "";
+        value = v; display = spacedDigits(value);
       }
       const ok = await confirm(tok, () => s().readBack(label, display));
       if (ok) return value;
@@ -661,7 +663,7 @@ export function useKural() {
     }
     if (profileRef.current.name && !formRef.current.name) setForm({ ...formRef.current, name: profileRef.current.name });
     for (const key of ["name", "district", "mobile"] as const) {
-      if (formRef.current[key]) continue;
+      if (formRef.current[key] !== undefined) continue; // "" means the person chose to skip it: never asked again, never printed
       const value = await askFormField(tok, key);
       historyRef.current.push({ kind: "form", key });
       setForm({ ...formRef.current, [key]: value });
