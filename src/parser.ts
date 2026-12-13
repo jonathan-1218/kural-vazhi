@@ -765,6 +765,12 @@ export function parseProfile(text: string): Profile {
     p.studentChild = true;
     if (cls !== undefined) p.childClass = cls;
   }
+  // "I'm a college student", "நான் கல்லூரி மாணவன்", "मैं कॉलेज का छात्र हूँ": the person is the student, so the work question is answered (never asked again)
+  const studyingSelf = /\b(i|im|i'm|am)\b[^.]*\b(studying|study|studies)\b|நான்[^.]*(படிக்கிற|படிக்கிறேன்|படிப்பு)|मैं[^.]*(पढ़|पढ)/i.test(str);
+  if ((hasFact(toks, STUDENT) || studyingSelf) && !p.occupation && !anyToken(toks, CHILD_WORDS) && (studyingSelf || (/\b(i|im|i'm|am)\b|நான்|naan|மாணவ|मैं|मै/i.test(str) || toks.length <= 3 || /college|university|engineering|degree|b\.?tech|diploma|கல்லூரி|பல்கலை|कॉलेज|विश्वविद्यालय/i.test(str)))) {
+    p.occupation = "other";
+    p.jobId = "student";
+  }
   const selfWoman = /(நான்|naan)\s+(ஒரு\s+|oru\s+)?(பெண்|ponnu|pen)(\s|$)/.test(str) && !anyToken(toks, ["மகள", "பொண்ணு", "daughter", "बेटी", "beti"], GIRL_EXACT);
   if (selfWoman) p.gender = "female";
   else if (hasFact(toks, GIRL, GIRL_EXACT)) p.girlChild = true;
@@ -1156,6 +1162,7 @@ export function parseJob(text: string): JobAnswer | undefined {
   if (toks.length === 0) return undefined;
   if (toks.length <= 3 && anyToken(toks, GENERIC_OTHER) && !matchJob(toks, { student: true })) return { profile: {}, generic: true };
   const facts = parseProfile(text); // anything else said in the same breath: age, land, income, children
+  if (facts.jobId === "student") return { profile: facts };
   const hasChild = anyToken(toks, CHILD_WORDS);
   const job = hasChild && toks.length > 3 ? undefined : matchJob(toks, { student: true });
   if (job) return { profile: { ...facts, occupation: job.category, jobId: job.id } };

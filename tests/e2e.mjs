@@ -123,7 +123,7 @@ const newPage = async (init, url) => {
   const page = await ctx.newPage();
   page.on("pageerror", (e) => { throw e; });
   await page.addInitScript(fakeTts);
-  await page.addInitScript(() => { try { localStorage.setItem("kv-trust", "1"); } catch { /* no storage */ } }); // the agreement is shown only on a first run (tested separately)
+  await page.addInitScript(() => { try { localStorage.setItem("kv-trust", "1"); if (localStorage.getItem("kural-vazhi-ai-consent") === null) localStorage.setItem("kural-vazhi-ai-consent", "0"); } catch { /* no storage */ } }); // the agreement is shown only on a first run (tested separately)
   await page.addInitScript(init);
   await page.goto(url);
   return page;

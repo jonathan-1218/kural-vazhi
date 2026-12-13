@@ -171,7 +171,7 @@ export default function App() {
   const askMenu = async (code: LangCode, greet = true) => {
     const r = await k.greetAndListenMenu(code, MENU_TEXT[langInfo(code).ui].menuAsk, trusted, greet);
     if (r === "saved") go("history");
-    else if (r === "find") k.start();
+    else if (r === "find" || (!greet && r === undefined)) k.start(); // a tap on the mic means "let's talk": start even if nothing was heard
   };
 
   const submit = (text: string) => {

@@ -71,3 +71,13 @@ console.log(`${passed} language and feedback tests passed`);
   for (const [t, c] of [["restart", "restart"], ["start over", "restart"], ["शुरू", "restart"], ["repeat", "repeat"], ["back", "back"], ["go back", "back"]] as const)
     if (parseCommand(t) !== c) { console.error("FAIL command", t, parseCommand(t)); process.exitCode = 1; }
 }
+
+{ // a student who says so is never asked what work they do
+  const { parseProfile } = await import("../src/parser");
+  const { nextSlot } = await import("../src/slots");
+  for (const t of ["I'm a college student", "நான் கல்லூரி மாணவன்", "मैं कॉलेज का छात्र हूँ", "I'm 19 and studying engineering"]) {
+    const p = { name: "Ravi", need: "scholarship", age: 19, ...parseProfile(t) } as import("../src/types").Profile;
+    if (nextSlot(p) === "occupation" || p.jobId !== "student") { console.error("FAIL student fills work", t, p); process.exitCode = 1; }
+  }
+  if (parseProfile("my son is a student").jobId) { console.error("FAIL child student is not the person"); process.exitCode = 1; }
+}
