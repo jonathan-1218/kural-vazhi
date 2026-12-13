@@ -605,6 +605,20 @@ export function parseIncome(text: string, inSentence = false): Profile["income"]
   return amount !== undefined ? incomeBand(amount) : undefined;
 }
 
+/** Does anyone in the family pay income tax? true / false / undefined (not said). PM-KISAN excludes income-tax payers. */
+export function parseTaxpayer(str: string): boolean | undefined {
+  if (/(don[ ']?t|do not|doesn[ ']?t|never|nobody|no one|not)\s+(\w+\s+)?(pay|paid|file|filed)\w*\s+(any\s+)?(income\s*tax|itr)|no\s+income\s*tax|income\s*tax\s*(kattala|kattalai|illa|nahi|nahin)|வருமான\s*வரி\s*(கட்டுவதில்லை|கட்டல|கட்டவில்லை|இல்ல)|आयकर\s*(नहीं|नही)\s*(भरत|देत)?|इनकम\s*टैक्स\s*(नहीं|नही)/.test(str)) return false;
+  if (/(pay|paid|paying|file|filed)\w*\s+(my\s+|our\s+)?(income\s*tax|itr)|income\s*tax\s*(pay|paid|return|bharte|bharta|kattaren|kattinen)|வருமான\s*வரி\s*(கட்டி|செலுத்த)|आयकर\s*(भर|दे)|इनकम\s*टैक्स\s*(भर|दे)/.test(str)) return true;
+  return undefined;
+}
+
+/** An explicit BPL card or list entry. "Low income" is not this: only a card or list proves it. */
+export function parseBpl(str: string): boolean | undefined {
+  if (/(no|not|without|don[ ']?t have|do not have)\s+(a\s+)?bpl|bpl\s*(card\s*)?(illa|nahi|nahin|இல்ல)|வறுமைக்\s*கோட்டுக்கு\s*(மேல்|மேலே)|गरीबी\s*रेखा\s*से\s*ऊपर/.test(str)) return false;
+  if (/\bbpl\b|below\s+(the\s+)?poverty\s+line|வறுமைக்?\s*கோட்டுக்?\s*கீழ|गरीबी\s*रेखा\s*से\s*नीचे|\bबीपीएल\b|பிபிஎல்/.test(str)) return true;
+  return undefined;
+}
+
 // ---- land tenure: does the family OWN farmland, lease it, both, or is it not known? (PM-KISAN needs owned land) ----
 const OWN_W = ["சொந்த", "sontha", "sondha", "sontham", "sondham", "own", "अपनी", "अपना", "अपने", "मालिक", "malik", "apni", "apna", "பட்டா", "patta"];
 const NO_LAND_IDIOM = /(ज़मीन|जमीन|खेत)\s+के\s+नाम\s+पर\s+(कुछ\s+)?(भी\s+)?(नहीं|नही)|(நிலம்|நெலம்)\s*(\S+\s+)?(ஒண்ணும்|ஒன்னும்|எதுவும்)\s*(இல்ல|கிடையாது)|no\s+land\s+at\s+all/;
@@ -615,6 +629,16 @@ const ANOTHER = ["another", "other", "இன்னொரு", "இன்னொ�
 const UNSURE_RE = /not sure|don'?t know|do not know|no idea|unsure|not certain|theriyaadhu|theriyadhu|theriyala|theriyaathu|தெரியாது|தெரியல|தெரியவில்லை|पता नहीं|पता नही|nahi pata|maloom nahi/;
 const RECORD_RE = /whose name|record|patta|பட்டா|பெயரில்|யார் பெயர்|name is on|किसके नाम|नाम पर|नाम है/;
 const hasW = (t: string, list: string[]) => list.some((w) => t.startsWith(w));
+/** Things a person can own or rent that are not farmland: "I own a tractor and rent two acres" owns no land. */
+const OTHER_THING = new Set(["tractor", "tractors", "house", "home", "flat", "room", "shop", "store", "vehicle", "car", "bike", "bus", "lorry", "truck", "auto", "cow", "cows", "buffalo", "goat", "goats", "pump", "motor", "machine", "equipment", "phone", "mobile", "gold", "veedu", "veetu", "dukaan", "gaadi", "ghar", "gai", "madu", "maadu",
+  "டிராக்டர்", "ட்ராக்டர்", "டிராக்டரை", "வீடு", "வீட்டை", "கடை", "கடையை", "வண்டி", "மாடு", "ஆடு", "பம்பு", "மோட்டார்", "ट्रैक्टर", "घर", "मकान", "दुकान", "गाड़ी", "गाय", "भैंस", "बकरी", "पंप", "मोटर", "कमरा"]);
+const isLandTok = (t: string) => startsAny(t, ACRE) || LAND_WORD.some((w) => t.startsWith(w));
+/** What a tenure word is about: "land", "other" (tractor, house...) or undefined. English reads forward ("own a tractor"); Tamil and Hindi may put the object first ("டிராக்டர் சொந்தம்"). */
+function objectOf(toks: string[], j: number): "land" | "other" | undefined {
+  if (/[^\x00-\x7f]/.test(toks[j])) for (let i = j - 1; i >= Math.max(0, j - 2); i--) { if (isLandTok(toks[i])) return "land"; if (OTHER_THING.has(toks[i])) return "other"; }
+  for (let i = j + 1; i <= Math.min(toks.length - 1, j + 3); i++) { if (isLandTok(toks[i])) return "land"; if (OTHER_THING.has(toks[i])) return "other"; }
+  return undefined;
+}
 
 export interface Tenure { landTenure?: "owned" | "leased" | "both" | "unsure"; ownedAcres?: number; leasedAcres?: number }
 
@@ -627,15 +651,19 @@ export function parseTenure(text: string, answering = false): Tenure {
   const toks = tokenize(text);
   const str = normalize(text);
   const negated = (j: number) => toks.slice(Math.max(0, j - 5), j).concat(toks.slice(j + 1, j + 4)).some((t) => NEG_TENURE.includes(t));
+  // A clause that says "not sure if we own it" leaves ownership unknown; it must not read as a denial.
+  const unsureOwn = str.split(/[,.;!?]| and | but | aur | lekin | aana | aanaa /).some((c) => UNSURE_RE.test(c) && tokenize(c).some((t) => hasW(t, OWN_W) || hasW(t, LEASE_W)));
   const own: number[] = [], lease: number[] = [];
   let ownNeg = false;
   toks.forEach((t, j) => {
+    if (objectOf(toks, j) === "other") return; // a tractor or a house, not the land
     if (hasW(t, LEASE_W) && !hasW(t, OWN_W)) { if (!negated(j)) lease.push(j); }
     else if (hasW(t, OWN_W)) { if (negated(j)) ownNeg = true; else own.push(j); }
   });
   const both = answering && toks.some((t) => hasW(t, BOTH_W));
   const out: Tenure = {};
-  if ((own.length && lease.length) || both) out.landTenure = "both";
+  if (unsureOwn) out.landTenure = "unsure";
+  else if ((own.length && lease.length) || both) out.landTenure = "both";
   else if (own.length) out.landTenure = "owned";
   else if (lease.length || ownNeg) out.landTenure = "leased";
   else if (UNSURE_RE.test(str) && (answering || RECORD_RE.test(str))) out.landTenure = "unsure";
@@ -744,6 +772,8 @@ export function parseProfile(text: string): Profile {
   if (income) p.income = income;
   const state = parseState(text);
   if (state === "TN") p.state = state; // only when named; "other" words alone are too ambiguous inside a sentence
+  const tax = parseTaxpayer(str); if (tax !== undefined) p.taxpayer = tax;
+  const bpl = parseBpl(str); if (bpl !== undefined) p.bpl = bpl;
   return p;
 }
 

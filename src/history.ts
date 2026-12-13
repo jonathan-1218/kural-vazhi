@@ -1,7 +1,9 @@
 import type { FormValues, Profile, UiLang } from "./types";
 
 /** Finished help sheets, kept only on this phone (localStorage). Never sent anywhere. */
-export interface Saved { id: string; ts: number; lang: UiLang; schemeId: string; profile: Profile; form: FormValues; matched: string[] }
+export interface Saved { id: string; ts: number; lang: UiLang; schemeId: string; profile: Profile; form: FormValues; matched: string[];
+  /** The schemes actually on the sheet when it was saved (one or two), after any removal. Older entries lack it. */
+  chosen?: string[] }
 
 const KEY = "kv-history";
 const MAX = 30;

@@ -4,7 +4,7 @@ import { INTENTS, type Facts, type LLMClient, type TurnRequest, type TurnRespons
 const FACT_TYPES: Record<keyof Facts, string> = {
   name: "string", age: "number", occupation: "string", jobId: "string", landAcres: "number", landTenure: "string", ownedAcres: "number", leasedAcres: "number", income: "string", incomeAmount: "number",
   widow: "boolean", elderly: "boolean", studentChild: "boolean", childClass: "number", girlChild: "boolean", state: "string",
-  gender: "string", disability: "boolean", disabilityPercent: "number", pregnant: "boolean", community: "string",
+  gender: "string", disability: "boolean", disabilityPercent: "number", pregnant: "boolean", community: "string", taxpayer: "boolean", bpl: "boolean",
 };
 const ENUMS: Partial<Record<keyof Facts, string[]>> = {
   landTenure: ["owned", "leased", "both", "unsure"], occupation: ["farmer", "worker", "other"], income: ["low", "medium", "high"], state: ["TN", "other"],

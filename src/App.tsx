@@ -33,6 +33,7 @@ const SRC_NOTE: L3 = { en: "Not fully verified. Confirm the details at the offic
 const FEES: L3 = { en: "Fees", ta: "கட்டணம்", hi: "फ़ीस" };
 const CHECKED: L3 = { en: "checked", ta: "சரிபார்த்த தேதி", hi: "जाँचा गया" };
 const SHARE_NOTE: L3 = { en: "Sharing sends this sheet's text (scheme, documents, where to go) through the app you pick. Your phone number and name are not included.", ta: "பகிர்தல் நீங்கள் தேர்ந்தெடுக்கும் செயலி வழியாக இந்தத் தாளின் உரையை (திட்டம், ஆவணங்கள், எங்கே செல்வது) அனுப்பும். உங்கள் எண்ணும் பெயரும் சேராது.", hi: "साझा करने पर इस शीट का पाठ (योजना, दस्तावेज़, कहाँ जाना है) आपके चुने ऐप से जाएगा। आपका नंबर और नाम शामिल नहीं हैं।" };
+const SNAPSHOT: L3 = { en: "A saved copy as it was on", ta: "சேமித்த நகல், இந்தத் தேதியில் இருந்தபடி:", hi: "सहेजी हुई प्रति, इस तारीख़ की स्थिति:" };
 const REMOVE: L3 = { en: "Remove", ta: "நீக்கு", hi: "हटाएँ" };
 const ALSO: L3 = { en: "On this sheet", ta: "இந்தத் தாளில்", hi: "इस शीट में" };
 /** What is still open, where the facts came from and the fee note: the same lines on screen, on paper and when shared. */
@@ -145,14 +146,16 @@ export default function App() {
   }, [k.phase, view]);
 
   // A finished help sheet is saved on this phone (once per run) so it can be opened again from "My saved help sheets".
+  // up to two featured schemes share one sheet; the person can remove either, but one always stays
+  const featured = k.selected ? [k.selected, ...k.schemes.filter((x) => x.id !== k.selected!.id)].slice(0, 2).filter((x) => !dropped.includes(x.id)) : [];
   const savedRun = useRef(false);
   useEffect(() => {
     if (k.phase !== "done") { savedRun.current = false; return; }
-    if (savedRun.current || !k.selected) return;
-    savedRun.current = true;
-    addHistory({ lang: ui, schemeId: k.selected.id, profile: p, form: k.form, matched: k.schemes.map((x) => x.id) });
+    if (!k.selected || !featured.length) return;
+    // saved again when a scheme is removed, so the saved copy is exactly the sheet that was printed
+    addHistory({ lang: ui, schemeId: featured[0].id, profile: p, form: k.form, matched: k.schemes.map((x) => x.id), chosen: featured.map((x) => x.id) });
     setSaved(listHistory());
-  }, [k.phase]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [k.phase, featured.map((x) => x.id).join(",")]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (view === "history") setSaved(listHistory()); if (view !== "history") setOpenId(undefined); }, [view]);
 
   const pick = (code: LangCode) => {
@@ -299,7 +302,6 @@ export default function App() {
   const top = <Top name="குரல் வழி" settingsLabel={T.settingsLabel} onSettings={() => go("settings")} helpLabel={T.helpLabel} onHelp={() => go("help")} />;
   const canShare = typeof navigator.share === "function"; // hidden where the browser cannot share
   // up to two featured schemes share one sheet; the person can remove either, but one always stays
-  const featured = k.selected ? [k.selected, ...k.schemes.filter((x) => x.id !== k.selected!.id)].slice(0, 2).filter((x) => !dropped.includes(x.id)) : [];
   const combo = featured.length ? sheetFor(featured, p, ui) : undefined;
   const share = () => {
     if (!combo) return;
@@ -487,15 +489,18 @@ function HistoryPage({ saved, openId, onOpen, onDelete, ui, T, M }: { saved: Sav
   const when = (ts: number) => new Date(ts).toLocaleDateString(ui === "ta" ? "ta-IN" : ui === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "short", year: "numeric" });
   const open = saved.find((x) => x.id === openId);
   const sc = open && SCHEMES.find((x) => x.id === open.schemeId);
-  if (open && sc) {
+  const chosen = open ? (open.chosen?.length ? open.chosen : [open.schemeId]).map((id) => SCHEMES.find((x) => x.id === id)).filter((x): x is Scheme => !!x) : [];
+  const combo = open && chosen.length ? sheetFor(chosen, open.profile, ui) : undefined;
+  if (open && sc && combo) {
     return (
       <>
+        <p className="hint no-print"><Icon name="info" size={26} /><span>{SNAPSHOT[ui]} {when(open.ts)}</span></p>
         <Sheet
-          title={S.formTitle} scheme={{ label: S.fScheme, name: sc.name[ui] }} rows={sheetRows(open.profile, open.form, ui)}
-          docsTitle={S.docsTitle} docs={sc.docs.map((d) => d[ui])} applyLabel={S.applyAt} apply={sc.apply[ui]} foot={S.sampleNote}
+          title={S.formTitle} scheme={{ label: S.fScheme, name: combo.names.join(" + ") }} rows={sheetRows(open.profile, open.form, ui)}
+          docsTitle={S.docsTitle} docs={combo.docs} applyLabel={S.applyAt} apply={combo.apply.join("\n")} extras={combo.extras} foot={S.sampleNote}
           printLabel={S.printPdf} startLabel={T.back} onStart={() => onOpen(undefined)}
         />
-        {open.matched.length > 1 && <p className="hint no-print"><Icon name="info" size={26} /><span>{M.alsoMatched}: {open.matched.filter((id) => id !== open.schemeId).map((id) => SCHEMES.find((x) => x.id === id)?.name[ui]).filter(Boolean).join(", ")}</span></p>}
+        {open.matched.length > chosen.length && <p className="hint no-print"><Icon name="info" size={26} /><span>{M.alsoMatched}: {open.matched.filter((id) => !chosen.some((c) => c.id === id)).map((id) => SCHEMES.find((x) => x.id === id)?.name[ui]).filter(Boolean).join(", ")}</span></p>}
         <button className="big danger no-print" onClick={() => onDelete(open.id)}><Icon name="trash" size={26} /><span>{M.deleteSheet}</span></button>
       </>
     );

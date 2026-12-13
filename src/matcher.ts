@@ -51,8 +51,8 @@ function rules(e: Eligibility, s: Scheme, p: Profile): Rule[] {
   if (e.minDisability !== undefined) r.push({ key: "minDisability", ok: p.disabilityPercent === undefined ? (p.disability === false ? false : undefined) : p.disabilityPercent >= e.minDisability,
     fact: L(`disability ${p.disabilityPercent}%`, `மாற்றுத்திறன் ${p.disabilityPercent}%`, `दिव्यांगता ${p.disabilityPercent}%`),
     miss: L(`Disability of at least ${e.minDisability}%`, `குறைந்தது ${e.minDisability}% மாற்றுத்திறன்`, `कम से कम ${e.minDisability}% दिव्यांगता`) });
-  if (e.bpl) r.push({ key: "bpl", ok: (p.incomeAmount !== undefined && p.incomeAmount > 100000) || p.income === "medium" || p.income === "high" ? false : undefined, // ponytail: "low income" is not a BPL card; only a card or list proves BPL, so it stays "to check"
-    fact: undefined, miss: L("For families below the poverty line", "வறுமைக் கோட்டுக்குக் கீழுள்ள குடும்பங்களுக்கு", "गरीबी रेखा से नीचे के परिवारों के लिए") });
+  if (e.bpl) r.push({ key: "bpl", ok: p.bpl !== undefined ? p.bpl : (p.incomeAmount !== undefined && p.incomeAmount > 100000) || p.income === "medium" || p.income === "high" ? false : undefined, // ponytail: "low income" is not a BPL card; only a card or list proves BPL, so it stays "to check"
+    fact: p.bpl ? L("has a BPL card", "BPL அட்டை உள்ளது", "BPL कार्ड है") : undefined, miss: L("For families below the poverty line", "வறுமைக் கோட்டுக்குக் கீழுள்ள குடும்பங்களுக்கு", "गरीबी रेखा से नीचे के परिवारों के लिए") });
   if (e.maxIncome !== undefined) {
     // Unknown income never passes a numeric ceiling; only a figure or a stated band does.
     const ok = p.incomeAmount !== undefined ? p.incomeAmount <= e.maxIncome : p.income === "high" ? (e.maxIncome >= 800000 ? undefined : false) : p.income === "low" ? true : undefined;
@@ -72,6 +72,9 @@ function rules(e: Eligibility, s: Scheme, p: Profile): Rule[] {
     miss: p.landTenure === "leased" || p.landAcres === 0
       ? L("Needs farmland owned by the family (in your, your spouse's or minor children's name); leased land alone does not count", "குடும்பத்துக்குச் சொந்த நிலம் வேண்டும் (உங்கள், துணைவர் அல்லது மைனர் குழந்தைகள் பெயரில்); குத்தகை நிலம் மட்டும் போதாது", "परिवार की अपनी ज़मीन चाहिए (आपके, जीवनसाथी या नाबालिग बच्चों के नाम); सिर्फ़ पट्टे की ज़मीन काफ़ी नहीं")
       : L("Check whether the family owns the farmland (whose name is on the land record)", "நிலம் குடும்பத்துக்குச் சொந்தமா என்று பார்க்க வேண்டும் (நில ஆவணத்தில் யார் பெயர்)", "जाँचना है कि ज़मीन परिवार की अपनी है या नहीं (ज़मीन के काग़ज़ में किसका नाम)") });
+  if (e.notTaxpayer && p.taxpayer !== undefined) r.push({ key: "tax", ok: !p.taxpayer,
+    fact: L("no income-tax payer in the family", "குடும்பத்தில் வருமான வரி கட்டுபவர் இல்லை", "परिवार में कोई आयकर दाता नहीं"),
+    miss: L("Families with an income-tax payer are excluded", "வருமான வரி கட்டுபவர் உள்ள குடும்பங்கள் விலக்கப்படுகின்றன", "आयकर देने वाले सदस्य वाले परिवार शामिल नहीं हैं") });
   if (e.community) r.push({ key: "community", ok: p.community === undefined ? undefined : e.community.includes(p.community),
     fact: p.community ? COMM[p.community] : undefined,
     miss: L(`For ${e.community.map((c) => COMM[c]?.en ?? c).join(", ")} communities`, `${e.community.map((c) => COMM[c]?.ta ?? c).join(", ")} சமூகத்தினருக்கு`, `${e.community.map((c) => COMM[c]?.hi ?? c).join(", ")} समुदाय के लिए`) });
