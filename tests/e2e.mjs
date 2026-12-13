@@ -701,6 +701,23 @@ await run("one answer with five facts: none of those questions comes back", asyn
   await page.context().close();
 });
 
+
+await run("print: a very long name and district on a two-scheme sheet do not overflow the page", async () => {
+  const page = await newPage(noRecognition, BASE + "?lang=en");
+  await page.click("button.mic");
+  await send(page, "fine, thank you");
+  for (const t of ["Murugesan Krishnaswamy Ramanathan Velayutham", "yes", "not sure", "55", "yes", "I am a farmer, I have 2 acres, income is low", "we own it", "Tamil Nadu", "1", "Thiruchirappalli", "yes", "9876543210", "yes"]) await send(page, t);
+  await page.waitForSelector(".paper", { timeout: 90000 });
+  await page.emulateMedia({ media: "print" });
+  const over = await page.evaluate(() => { const p = document.querySelector(".paper"); const r = p.getBoundingClientRect(); return [...p.querySelectorAll("*")].filter((e) => e.getBoundingClientRect().right > r.right + 1).map((e) => e.tagName + "." + e.className).slice(0, 5); });
+  assert.deepEqual(over, [], "nothing sticks out of the sheet in print: " + over.join(", "));
+  const pdf = await page.pdf({ format: "A4" });
+  const pages = (pdf.toString("latin1").match(/\/Type\s*\/Page[^s]/g) || []).length;
+  assert.ok(pages >= 1 && pages <= 3, "sheet prints on " + pages + " pages");
+  console.log("     printed pages:", pages);
+  await page.context().close();
+});
+
 await browser.close();
 stop();
 if (failed) process.exit(1);
