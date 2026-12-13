@@ -184,7 +184,7 @@ export default function App() {
     const r = await k.greetAndListenMenu(code, MENU_TEXT[langInfo(code).ui].menuAsk, trusted, greet);
     if (startedRef.current) return; // the conversation already began (a tap on "Find a scheme", or the mic): the menu listener must never start it a second time
     if (r === "saved") go("history");
-    else if (r === "find" || (!greet && r === undefined)) k.start(); // a tap on the mic means "let's talk": start even if nothing was heard
+    else if (r === "find" || (!greet && r === undefined)) k.start(false); // the menu already greeted and listened; continue directly to the first scheme question
   };
 
   const submit = (text: string) => {
@@ -367,7 +367,7 @@ export default function App() {
           <>
             {!trusted && <Notice calm icon="lock" text={M.agree} action={M.agreeBtn} onAction={acceptTrust} />}
             <section className="menu" aria-label={M.menuAsk}>
-              <button className="big go menu-main" disabled={!trusted} onClick={k.start}><Icon name="mic" size={34} /><span>{M.newChat}<small>{M.newChatSub}</small></span></button>
+              <button className="big go menu-main" disabled={!trusted} onClick={() => k.start()}><Icon name="mic" size={34} /><span>{M.newChat}<small>{M.newChatSub}</small></span></button>
               <button className="big menu-hist" onClick={() => go("history")}><Icon name="doc" size={30} /><span>{M.pastSheets}<small>{M.pastSheetsSub}{saved.length ? ` · ${saved.length}` : ""}</small></span></button>
             </section>
             {k.hasSaved && trusted && (

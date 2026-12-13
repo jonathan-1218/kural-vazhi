@@ -860,12 +860,12 @@ export function useKural() {
   };
 
   /** Called from the big mic button when nothing has started. Must run inside a tap so audio is allowed. */
-  const start = () => {
+  const start = (greet = true) => {
     resetState();
     setTextMode(!speechSupported);
     if (!speechSupported) showNotice(S().noSpeechApi);
     if (meterEnabled) void meter.start();
-    launch(true);
+    launch(greet);
   };
 
   /** Demo mode: no mic needed. App.tsx types each scripted answer into the box when the app asks. */
